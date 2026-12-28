@@ -66,7 +66,6 @@ jobs:
             mkdir -p test-results
             set +e
             set +u
-            set +o pipefail
             set -x
             # Helper: dismiss the emulator launcher ANR dialog ("Pixel Launcher isn't responding") if present.
             # The dialog appears at unpredictable times, so call this before every UI interaction/screenshot.
