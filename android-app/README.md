@@ -15,7 +15,7 @@ gradle assembleDebug   # خروجی: app/build/outputs/apk/debug/app-debug.apk
 ```
 
 ## استفاده
-１. DNS رو انتخاب کن (پیش‌فرض: Null's Proxy)  
+1. DNS رو انتخاب کن (پیش‌فرض: Null's Proxy)  
 ２. «🚀 وصل شو» ← اجازه VPN اندروید رو بده  
 ３. براول استارز رو باز کن
 
