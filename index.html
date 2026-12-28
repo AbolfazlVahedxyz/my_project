@@ -111,6 +111,8 @@
   <div class="wrap">
     <div class="logo">⭐ <b>BRAWL DNS</b></div>
     <nav>
+      <a href="#foreign">🔎 روش خارجی‌ها</a>
+      <a href="#panel">🎮 پنل شخصی من</a>
       <a href="#test">تست سرعت</a>
       <a href="#list">لیست DNSها</a>
       <a href="#android">اندروید</a>
@@ -215,6 +217,51 @@
         </div>
       </div>
       <div class="hint" id="panelMsg" style="text-align:center;margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- FOREIGN / GITHUB FINDINGS -->
+  <section id="foreign">
+    <h2 class="title">🔎 رفتم کل گیت‌هاب رو گشتم — خارجی‌ها برای رفع لگ براول چی کار کردن؟</h2>
+    <p class="sub">نتیجه‌ی واقعی گشتن توی GitHub (امروز، ۲۸ دسامبر ۲۰۲۶): خارجی‌ها DNS عمومی نمی‌زنن؛ یه DNS مخصوصِ «فقط بازی‌های سوپرسل» دارن که دامنه‌های بازی رو از پروکسی رد می‌کنه.</p>
+
+    <div class="steps">
+      <div class="step" style="border-color:#ffd93b88">
+        <h3>⭐ روش روس‌ها: Null's Proxy DNS</h3>
+        <p style="color:var(--muted);font-size:14px;margin-top:0">توی گیت‌هاب چند ریپو براش هست (<span class="mono">mis73hka/brawl-stars-dns</span> آپدیت ۲۷ دسامبر ۲۰۲۶، <span class="mono">Raydias5678/DNS-brawls-stars</span>). این DNS دامنه‌های سوپرسل رو به پروکسی سوئیس برای براول استارز وصل می‌کنه و بقیه‌ی اینترنت رو دست نمی‌زنه. خودم تست کردم: <span class="mono">dns.nullsproxy.com</span> همین امروز زنده جواب می‌ده ✅</p>
+        <div style="background:#050a1c;border-radius:12px;padding:12px;text-align:center">
+          <span class="mono" style="font-size:19px">dns.nullsproxy.com</span>
+          <button class="mini" onclick="copyText('dns.nullsproxy.com')">کپی</button>
+        </div>
+        <ol style="margin-top:12px">
+          <li><b>اندروید:</b> Private DNS ← نام میزبان خصوصی ← <span class="mono">dns.nullsproxy.com</span></li>
+          <li><b>آیفون:</b> پروفایل رسمی: <a href="https://dnull.xyz/nullsproxy.mobileconfig" target="_blank" rel="noopener">dnull.xyz/nullsproxy.mobileconfig</a> رو نصب کن</li>
+          <li><b>DoH:</b> <span class="mono">https://dns.nullsproxy.com/dns-query</span></li>
+        </ol>
+        <p style="color:var(--muted);font-size:13px">⚠️ خود سازنده‌ها می‌گن: اتصالِ داخلِ مچ مستقیم به سرور نبرد می‌ره و از این DNS رد نمی‌شه — این روش لودینگ، ورود و پیدا کردن مچ رو درست می‌کنه، نه فریز وسط فایت.</p>
+      </div>
+
+      <div class="step">
+        <h3>📱 اپ اندرویدی Bypass Tunnel</h3>
+        <p style="color:var(--muted);font-size:14px;margin-top:0">ریپوی خارجی <a href="https://github.com/Korsany/bypass-tunnel" target="_blank" rel="noopener">Korsany/bypass-tunnel</a> (آخرین ریلیز v1.3.8 — امروز ۲۸ دسامبر ۲۰۲۶): دامنه‌های سوپرسل رو دقیقاً از طریق <span class="mono">dns.nullsproxy.com</span> (DoH) می‌بره، بدون تونل دوبل، و اگه NullsProxy جواب نده خودکار برمی‌گرده DNS عادی.</p>
+        <p style="color:var(--muted);font-size:13px">اگه Private DNS ساده جواب نداد، این اپ روش خارجی‌هاست:</p>
+        <a href="https://github.com/Korsany/bypass-tunnel/releases" target="_blank" rel="noopener"><button class="btn small">⬇️ دانلود از GitHub Releases</button></a>
+      </div>
+
+      <div class="step">
+        <h3>💻 برای شبیه‌ساز/کامپیوتر: Pingless</h3>
+        <p style="color:var(--muted);font-size:14px;margin-top:0">جایگزین رایگان و اوپن‌سورسِ ExitLag توی گیت‌هاب: <a href="https://github.com/Del-Iternenko/pingless" target="_blank" rel="noopener">Del-Iternenko/pingless</a> — فقط ترافیک بازی رو از مسیر VPN/ریلی خودت می‌فرسته (چندمسیره)، بقیه‌ی اینترنت مستقیم می‌مونه. برای لگِ وسط مچ روی کامپیوتر خارجی‌ها اینو می‌زنن.</p>
+        <p style="color:var(--muted);font-size:13px">خارجی‌های پولی هم معمولاً ExitLag/GearUP می‌زنن و نزدیک‌ترین دیتاسنتر سوپرسل (برای اروپا: فرانکفورت) رو انتخاب می‌کنن — اصلِ کارشون «مسیر کوتاه‌تر تا سروره»، نه تغییر DNS.</p>
+      </div>
+    </div>
+
+    <div class="truth" style="margin-top:18px">
+      <h3>🎯 پس برای لگ تو کدوم درسته؟</h3>
+      <ul>
+        <li><b>لودینگ طول می‌کشه، وسط لود گیر می‌کنه، مچ پیدا نمی‌کنه:</b> اول <span class="mono">dns.nullsproxy.com</span> رو تست کن (روش خارجی‌ها)، بعد الکترو <span class="mono">dns.elteam.ir</span></li>
+        <li><b>وسط مچ فریز می‌شی / تیر دیر می‌خوره:</b> این پای DNS نیست (اتصال مچ مستقیمه) — مسیر اینترنتت به سرور نبرد بده؛ روی موبایل با VPNِ WireGuard به نزدیک‌ترین سرور (فرانکفورت برای اروپا) تست کن، روی کامپیوتر Pingless</li>
+        <li><b>فقط یه بار امتحان کن و برو توی مچ تمرینی</b> — اگه درست نشد DNS رو عوض کن، کدها رو با هم قاطی نکن</li>
+      </ul>
     </div>
   </section>
 
