@@ -8,6 +8,9 @@ name: V2Ray live test
 # Usage:  gh workflow run "V2Ray live test" --ref <branch>
 
 on:
+  push:
+    branches:
+      - arena/b9cc6881-my-project
   workflow_dispatch:
     inputs:
       sources:
