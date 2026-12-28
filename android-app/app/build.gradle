@@ -35,7 +35,7 @@ android {
             // v2/v3 for Android 14+ requirements, v1 for strict legacy checks.
             v1SigningEnabled true
             v2SigningEnabled true
-            v3SigningEnabled true
+            enableV3Signing true
         }
     }
 
