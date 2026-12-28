@@ -1,107 +1,96 @@
-12-28 22:25:58.879  2649  6062 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=95 ms=16
-12-28 22:25:58.879  2649  6062 D BrawlDNS: pkt#24 qname=supercell.com resp=95B
-12-28 22:25:58.879  2649  6062 D BrawlDNS: pkt#24 wrote response 123B to clientPort=58398
-12-28 22:25:58.900  2649  6062 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=99 ms=10
-12-28 22:25:58.900  2649  6062 D BrawlDNS: pkt#25 qname=112.6.161.18.in-addr.arpa resp=99B
-12-28 22:25:58.900  2649  6062 D BrawlDNS: pkt#25 wrote response 127B to clientPort=47752
-12-28 22:25:59.312  2649  6062 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=160 ms=8
-12-28 22:25:59.312  2649  6062 D BrawlDNS: pkt#26 qname=www.google.com resp=160B
-12-28 22:25:59.312  2649  6062 D BrawlDNS: pkt#26 wrote response 188B to clientPort=22568
-12-28 22:26:00.598  2649  6062 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=143 ms=9
-12-28 22:26:00.598  2649  6062 D BrawlDNS: pkt#27 qname=clientservices.googleapis.com resp=143B
-12-28 22:26:00.598  2649  6062 D BrawlDNS: pkt#27 wrote response 171B to clientPort=9205
-12-28 22:26:00.879   521   555 W ProcessStats: Tracking association SourceState{2ffe5f9 system/1000 BTopFgs #11176} whose proc state 2 is better than process ProcessState{69cf93e com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (17 skipped)
-12-28 22:26:01.686  2649  6062 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=53 ms=9
-12-28 22:26:01.686  2649  6062 D BrawlDNS: pkt#28 qname=accounts.google.com resp=53B
-12-28 22:26:01.686  2649  6062 D BrawlDNS: pkt#28 wrote response 81B to clientPort=11959
-12-28 22:26:01.708  2649  6062 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=53 ms=8
-12-28 22:26:01.708  2649  6062 D BrawlDNS: pkt#29 qname=accounts.google.com resp=53B
-12-28 22:26:01.708  2649  6062 D BrawlDNS: pkt#29 wrote response 81B to clientPort=31023
-12-28 22:26:04.342  2649  6062 D BrawlDNS: drop non-udp proto=6
-12-28 22:26:06.572  2649  6062 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=75 ms=7
-12-28 22:26:06.573  2649  6064 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=75 ms=8
-12-28 22:26:06.573  2649  6064 D BrawlDNS: pkt#31 qname=chrome.cloudflare-dns.com resp=75B
-12-28 22:26:06.574  2649  6062 D BrawlDNS: pkt#31 qname=chrome.cloudflare-dns.com resp=75B
-12-28 22:26:06.574  2649  6064 D BrawlDNS: pkt#31 wrote response 103B to clientPort=19456
-12-28 22:26:06.575  2649  6062 D BrawlDNS: pkt#31 wrote response 103B to clientPort=23524
-12-28 22:26:10.344  6474  6474 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:26:10.358  6474  6474 I AndroidRuntime: Using default boot image
-12-28 22:26:10.358  6474  6474 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:26:10.486  6474  6474 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:26:10.562  2649  6062 D BrawlDNS: drop non-udp proto=6
-12-28 22:26:11.526  6474  6474 D AndroidRuntime: Shutting down VM
-12-28 22:26:12.502   521  1255 W ProcessStats: Tracking association SourceState{2ffe5f9 system/1000 BTopFgs #11317} whose proc state 2 is better than process ProcessState{69cf93e com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (71 skipped)
-12-28 22:26:13.023  2649  6062 D BrawlDNS: drop non-udp proto=6
-12-28 22:26:14.146  2649  6062 D BrawlDNS: drop non-ipv4 v=6 len=48
-12-28 22:26:16.482  6498  6498 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:26:16.484  6498  6498 I AndroidRuntime: Using default boot image
-12-28 22:26:16.484  6498  6498 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:26:16.548  6498  6498 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:26:17.013  2649  6062 D BrawlDNS: drop non-udp proto=6
-12-28 22:26:17.571  6498  6498 D AndroidRuntime: Shutting down VM
-12-28 22:26:18.057  2649  6062 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=161 ms=10
-12-28 22:26:18.057  2649  6062 D BrawlDNS: pkt#36 qname=www.gstatic.com resp=161B
-12-28 22:26:18.057  2649  6062 D BrawlDNS: pkt#36 wrote response 189B to clientPort=44188
-12-28 22:26:19.351  2649  6062 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=75 ms=11
-12-28 22:26:19.351  2649  6062 D BrawlDNS: pkt#37 qname=chrome.cloudflare-dns.com resp=75B
-12-28 22:26:19.351  2649  6062 D BrawlDNS: pkt#37 wrote response 103B to clientPort=54100
-12-28 22:26:19.945  2649  6062 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=61 ms=8
-12-28 22:26:19.945  2649  6062 D BrawlDNS: pkt#38 qname=safebrowsing.googleapis.com resp=61B
-12-28 22:26:19.946  2649  6062 D BrawlDNS: pkt#38 wrote response 89B to clientPort=56787
-12-28 22:26:21.468  2649  2660 I .brawldns.pane: Background concurrent copying GC freed 29189(2416KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 3242KB/6484KB, paused 16.092ms,5us total 110.810ms
-12-28 22:26:22.619  6689  6689 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:26:22.622  6689  6689 I AndroidRuntime: Using default boot image
-12-28 22:26:22.622  6689  6689 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:26:22.694  6689  6689 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:26:23.790  6689  6689 D AndroidRuntime: Shutting down VM
-12-28 22:26:23.914   521   562 W ProcessStats: Tracking association SourceState{2ffe5f9 system/1000 BTopFgs #11621} whose proc state 2 is better than process ProcessState{69cf93e com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (195 skipped)
-12-28 22:26:24.491  2649  6062 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=135 ms=9
-12-28 22:26:24.491  2649  6062 D BrawlDNS: pkt#39 qname=update.googleapis.com resp=135B
-12-28 22:26:24.491  2649  6062 D BrawlDNS: pkt#39 wrote response 163B to clientPort=43356
-12-28 22:26:30.124  2649  2660 I .brawldns.pane: Background concurrent copying GC freed 43350(3584KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2970KB/5940KB, paused 5.159ms,7us total 67.264ms
-12-28 22:26:30.390  2649  6062 D BrawlDNS: drop non-udp proto=6
-12-28 22:26:32.249  2649  6062 D BrawlDNS: pkt#41 qname=play.googleapis.com resp=165B
-12-28 22:26:32.250  2649  6062 D BrawlDNS: pkt#41 wrote response 193B to clientPort=22605
-12-28 22:26:33.914   521  1210 W ProcessStats: Tracking association SourceState{2ffe5f9 system/1000 BTopFgs #11789} whose proc state 2 is better than process ProcessState{69cf93e com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (140 skipped)
-12-28 22:26:34.921  6756  6756 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:26:34.923  6756  6756 I AndroidRuntime: Using default boot image
-12-28 22:26:34.923  6756  6756 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:26:35.019  6756  6756 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:26:36.178  6756  6756 D AndroidRuntime: Shutting down VM
-12-28 22:26:38.722  2649  6062 D BrawlDNS: drop non-udp proto=6
-12-28 22:26:41.249  6773  6773 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:26:41.253  6773  6773 I AndroidRuntime: Using default boot image
-12-28 22:26:41.253  6773  6773 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:26:41.338  6773  6773 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:26:42.362  6773  6773 D AndroidRuntime: Shutting down VM
-12-28 22:26:42.825  2649  6062 D BrawlDNS: drop non-udp proto=6
-12-28 22:26:45.127   521   607 W ProcessStats: Tracking association SourceState{2ffe5f9 system/1000 BTopFgs #11822} whose proc state 2 is better than process ProcessState{69cf93e com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (23 skipped)
-12-28 22:26:47.449  6789  6789 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:26:47.453  6789  6789 I AndroidRuntime: Using default boot image
-12-28 22:26:47.453  6789  6789 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:26:47.461  2649  2660 W .brawldns.pane: Suspending all threads took: 8.305ms
-12-28 22:26:47.462  2649  2660 I .brawldns.pane: Background young concurrent copying GC freed 31096(2575KB) AllocSpace objects, 0(0B) LOS objects, 48% free, 2665KB/5172KB, paused 12us,8.342ms total 12.346ms
-12-28 22:26:47.530  6789  6789 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:26:48.557  6789  6789 D AndroidRuntime: Shutting down VM
-12-28 22:26:51.010  2649  6062 D BrawlDNS: drop non-ipv4 v=6 len=48
-12-28 22:26:53.611  6805  6805 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:26:53.614  6805  6805 I AndroidRuntime: Using default boot image
-12-28 22:26:53.615  6805  6805 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:26:53.686  6805  6805 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:26:54.716  6805  6805 D AndroidRuntime: Shutting down VM
-12-28 22:26:54.814  2649  6062 D BrawlDNS: drop non-udp proto=6
-12-28 22:26:58.582   521  1210 W ProcessStats: Tracking association SourceState{2ffe5f9 system/1000 BTopFgs #11837} whose proc state 2 is better than process ProcessState{69cf93e com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (9 skipped)
-12-28 22:26:59.803  6823  6823 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:26:59.806  6823  6823 I AndroidRuntime: Using default boot image
-12-28 22:26:59.806  6823  6823 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:26:59.817  2649  2660 I .brawldns.pane: Background concurrent copying GC freed 32773(2689KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2586KB/5173KB, paused 10.715ms,5us total 15.553ms
-12-28 22:26:59.878  6823  6823 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:27:00.910  6823  6823 D AndroidRuntime: Shutting down VM
-12-28 22:27:01.636  2649  6062 D BrawlDNS: pkt#46 qname=chrome.cloudflare-dns.com resp=75B
-12-28 22:27:01.636  2649  6062 D BrawlDNS: pkt#46 wrote response 103B to clientPort=18161
-12-28 22:27:08.687   521  2447 W ProcessStats: Tracking association SourceState{2ffe5f9 system/1000 BTopFgs #11910} whose proc state 2 is better than process ProcessState{69cf93e com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (18 skipped)
-12-28 22:27:14.450  7124  7124 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:27:14.452  7124  7124 I AndroidRuntime: Using default boot image
-12-28 22:27:14.452  7124  7124 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:27:14.531  7124  7124 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:27:15.563  7124  7124 D AndroidRuntime: Shutting down VM
+12-28 22:39:02.766  2127  6147 D BrawlDNS: pkt#24 qname=www.google.com resp=160B
+12-28 22:39:02.766  2127  6147 D BrawlDNS: pkt#24 wrote response 188B to clientPort=54886
+12-28 22:39:10.045  2127  6147 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=161 ms=4
+12-28 22:39:10.046  2127  6147 D BrawlDNS: pkt#25 qname=www.gstatic.com resp=161B
+12-28 22:39:10.046  2127  6147 D BrawlDNS: pkt#25 wrote response 189B to clientPort=31198
+12-28 22:39:10.672  2127  6147 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=63 ms=10
+12-28 22:39:10.672  2127  6147 D BrawlDNS: pkt#26 qname=clientservices.googleapis.com resp=63B
+12-28 22:39:10.677  2127  6147 D BrawlDNS: pkt#26 wrote response 91B to clientPort=18094
+12-28 22:39:10.956  2127  6147 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=39 ms=4
+12-28 22:39:10.956  2127  6147 D BrawlDNS: pkt#27 qname=2.2.0.10.in-addr.arpa resp=39B
+12-28 22:39:10.956  2127  6147 D BrawlDNS: pkt#27 wrote response 67B to clientPort=2191
+12-28 22:39:13.112   523   558 W ProcessStats: Tracking association SourceState{78ff26d system/1000 BTopFgs #11439} whose proc state 2 is better than process ProcessState{1759ea2 com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (2326 skipped)
+12-28 22:39:14.202  2127  6147 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=53 ms=5
+12-28 22:39:14.202  2127  6147 D BrawlDNS: pkt#28 qname=accounts.google.com resp=53B
+12-28 22:39:14.202  2127  6147 D BrawlDNS: pkt#28 wrote response 81B to clientPort=39125
+12-28 22:39:14.299  2127  6147 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=53 ms=14
+12-28 22:39:14.299  2127  6147 D BrawlDNS: pkt#29 qname=accounts.google.com resp=53B
+12-28 22:39:14.299  2127  6147 D BrawlDNS: pkt#29 wrote response 81B to clientPort=3968
+12-28 22:39:19.059  2127  6147 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=75 ms=4
+12-28 22:39:19.059  2127  6147 D BrawlDNS: pkt#30 qname=chrome.cloudflare-dns.com resp=75B
+12-28 22:39:19.060  2127  6147 D BrawlDNS: pkt#30 wrote response 103B to clientPort=58432
+12-28 22:39:19.061  2127  6148 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=75 ms=6
+12-28 22:39:19.062  2127  6148 D BrawlDNS: pkt#31 qname=chrome.cloudflare-dns.com resp=75B
+12-28 22:39:19.063  2127  6148 D BrawlDNS: pkt#31 wrote response 103B to clientPort=25476
+12-28 22:39:22.397  6766  6766 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:39:22.399  6766  6766 I AndroidRuntime: Using default boot image
+12-28 22:39:22.400  6766  6766 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:39:22.483  6766  6766 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:39:23.512  6766  6766 D AndroidRuntime: Shutting down VM
+12-28 22:39:24.501   523   745 W ProcessStats: Tracking association SourceState{78ff26d system/1000 BTopFgs #11487} whose proc state 2 is better than process ProcessState{1759ea2 com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (29 skipped)
+12-28 22:39:28.486  6792  6792 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:39:28.488  6792  6792 I AndroidRuntime: Using default boot image
+12-28 22:39:28.488  6792  6792 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:39:28.564  6792  6792 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:39:29.589  6792  6792 D AndroidRuntime: Shutting down VM
+12-28 22:39:31.632  2127  6148 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=75 ms=6
+12-28 22:39:31.634  2127  6148 D BrawlDNS: pkt#32 qname=chrome.cloudflare-dns.com resp=75B
+12-28 22:39:31.634  2127  6148 D BrawlDNS: pkt#32 wrote response 103B to clientPort=24576
+12-28 22:39:32.112  2127  6148 D BrawlDNS: pkt#33 qname=safebrowsing.googleapis.com resp=61B
+12-28 22:39:32.130  2127  6148 D BrawlDNS: pkt#33 wrote response 89B to clientPort=51945
+12-28 22:39:32.188  2127  6148 D BrawlDNS: drop non-ipv4 v=6 len=48
+12-28 22:39:32.263  2127  2134 I .brawldns.pane: Background concurrent copying GC freed 31285(2608KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 3021KB/6043KB, paused 30us,132us total 110.599ms
+12-28 22:39:33.268  2127  2134 I .brawldns.pane: Background young concurrent copying GC freed 34580(2863KB) AllocSpace objects, 0(0B) LOS objects, 27% free, 3805KB/5242KB, paused 43.958ms,14us total 160.395ms
+12-28 22:39:33.457  2127  2134 I .brawldns.pane: Background concurrent copying GC freed 38862(3215KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2637KB/5275KB, paused 15us,7us total 132.918ms
+12-28 22:39:34.344  2127  2134 I .brawldns.pane: Background concurrent copying GC freed 31437(2608KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 3213KB/6426KB, paused 17us,2.528ms total 122.548ms
+12-28 22:39:34.552   523   566 W ProcessStats: Tracking association SourceState{78ff26d system/1000 BTopFgs #11625} whose proc state 2 is better than process ProcessState{1759ea2 com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (91 skipped)
+12-28 22:39:34.816  6910  6910 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:39:34.820  6910  6910 I AndroidRuntime: Using default boot image
+12-28 22:39:34.820  6910  6910 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:39:34.897  6910  6910 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:39:35.067  2127  6148 D BrawlDNS: pkt#35 qname=android.googleapis.com resp=168B
+12-28 22:39:35.068  2127  6148 D BrawlDNS: pkt#35 wrote response 196B to clientPort=52545
+12-28 22:39:35.955  6910  6910 D AndroidRuntime: Shutting down VM
+12-28 22:39:36.235  2127  6148 D BrawlDNS: pkt#36 qname=play.googleapis.com resp=165B
+12-28 22:39:36.235  2127  6148 D BrawlDNS: pkt#36 wrote response 193B to clientPort=2870
+12-28 22:39:36.705  2127  6148 D BrawlDNS: pkt#37 qname=update.googleapis.com resp=55B
+12-28 22:39:36.705  2127  6148 D BrawlDNS: pkt#37 wrote response 83B to clientPort=53815
+12-28 22:39:41.446  2127  6148 D BrawlDNS: pkt#38 qname=supercell.com resp=95B
+12-28 22:39:41.447  2127  6148 D BrawlDNS: pkt#38 wrote response 123B to clientPort=54052
+12-28 22:39:45.736   523   555 W ProcessStats: Tracking association SourceState{78ff26d system/1000 BTopFgs #11784} whose proc state 2 is better than process ProcessState{1759ea2 com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (135 skipped)
+12-28 22:39:47.363  6985  6985 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:39:47.367  6985  6985 I AndroidRuntime: Using default boot image
+12-28 22:39:47.367  6985  6985 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:39:47.464  6985  6985 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:39:48.621  6985  6985 D AndroidRuntime: Shutting down VM
+12-28 22:39:53.810  7004  7004 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:39:53.816  7004  7004 I AndroidRuntime: Using default boot image
+12-28 22:39:53.816  7004  7004 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:39:53.903  7004  7004 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:39:54.950  7004  7004 D AndroidRuntime: Shutting down VM
+12-28 22:39:57.801   523  1763 W ProcessStats: Tracking association SourceState{78ff26d system/1000 BTopFgs #11831} whose proc state 2 is better than process ProcessState{1759ea2 com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (40 skipped)
+12-28 22:40:00.176  7022  7022 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:40:00.178  7022  7022 I AndroidRuntime: Using default boot image
+12-28 22:40:00.178  7022  7022 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:40:00.242  7022  7022 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:40:01.279  7022  7022 D AndroidRuntime: Shutting down VM
+12-28 22:40:06.472  7039  7039 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:40:06.474  7039  7039 I AndroidRuntime: Using default boot image
+12-28 22:40:06.475  7039  7039 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:40:06.542  7039  7039 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:40:07.569  7039  7039 D AndroidRuntime: Shutting down VM
+12-28 22:40:09.836   523  1763 W ProcessStats: Tracking association SourceState{78ff26d system/1000 BTopFgs #11840} whose proc state 2 is better than process ProcessState{1759ea2 com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (4 skipped)
+12-28 22:40:12.761  7056  7056 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:40:12.764  7056  7056 I AndroidRuntime: Using default boot image
+12-28 22:40:12.764  7056  7056 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:40:12.835  7056  7056 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:40:13.873  7056  7056 D AndroidRuntime: Shutting down VM
+12-28 22:40:14.147  2127  6148 D BrawlDNS: pkt#39 qname=chrome.cloudflare-dns.com resp=75B
+12-28 22:40:14.147  2127  6148 D BrawlDNS: pkt#39 wrote response 103B to clientPort=2727
+12-28 22:40:19.888   523  2117 W ProcessStats: Tracking association SourceState{78ff26d system/1000 BTopFgs #11886} whose proc state 2 is better than process ProcessState{1759ea2 com.brawldns.panel/10145 pkg=com.brawldns.panel} proc state 3 (9 skipped)
+12-28 22:40:21.792  7321  7321 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 22:40:27.640  7361  7361 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:40:27.642  7361  7361 I AndroidRuntime: Using default boot image
+12-28 22:40:27.642  7361  7361 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:40:27.724  7361  7361 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:40:28.758  7361  7361 D AndroidRuntime: Shutting down VM

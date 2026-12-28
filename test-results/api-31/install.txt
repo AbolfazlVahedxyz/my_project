@@ -5,8 +5,8 @@ Starting: Intent { cmp=com.brawldns.panel/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.brawldns.panel/.MainActivity
-TotalTime: 1525
-WaitTime: 1541
+TotalTime: 1785
+WaitTime: 1786
 Complete
 stage launched
 11916 dump.xml
