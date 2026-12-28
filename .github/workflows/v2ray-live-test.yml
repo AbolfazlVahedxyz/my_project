@@ -1,0 +1,66 @@
+name: V2Ray live test
+
+# Temporary live-testing harness for the v2ray_agent.
+# Runs the agent on a GitHub-hosted runner (full internet), which is the only
+# place where xray-core can actually connect to the proxy servers and measure
+# real ping.  Results are uploaded as artifacts.
+#
+# Usage:  gh workflow run "V2Ray live test" --ref <branch>
+
+on:
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: "comma separated source ids"
+        default: "penvpn-top,radikal-iran,radikal-fast,caa-iran,mahsafree-mtn,mahsafree-mci,radikal-verified"
+      max_test:
+        description: "max configs to live test"
+        default: "300"
+      ping_max:
+        description: "max acceptable ping (ms)"
+        default: "1200"
+      attempts:
+        description: "requests per config"
+        default: "2"
+
+jobs:
+  live-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: install python deps
+        run: pip install requests
+
+      - name: run agent with live xray test
+        run: |
+          cd v2ray_agent
+          python3 agent.py --once --download-xray \
+            --sources "${{ github.event.inputs.sources }}" \
+            --max-test "${{ github.event.inputs.max_test }}" \
+            --ping-max "${{ github.event.inputs.ping_max }}" \
+            --attempts "${{ github.event.inputs.attempts }}" \
+            --tested-from "GitHub Actions runner (ubuntu-latest)" \
+            --out out --email-file out/email.json
+
+      - name: summary
+        if: always()
+        run: |
+          cd v2ray_agent
+          if [ -f out/report.md ]; then
+            echo "### verified configs" >> "$GITHUB_STEP_SUMMARY"
+            head -12 out/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2ray-results
+          path: v2ray_agent/out/
+          if-no-files-found: warn
