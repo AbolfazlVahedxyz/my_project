@@ -1,23 +1,52 @@
-=== checking ALL 6 sites (google, youtube, telegram, gemini, tiktok, instagram) ===
-  + radikal-iran: 147 new configs
-  + caa-iran: 435 new configs
-  + mahsafree-mtn: 15 new configs
-  + mahsafree-mci: 12 new configs
-  + radikal-verified: 3604 new configs
-checking up to 180 candidates for ALL 6 sites (target 15) ...
-  [1/180] PASS #1 ss     149.40.57.134:19999 google:204/60ms youtube:204/96ms telegram:200/480ms gemini:200/575ms tiktok:200/631ms instagram:302/172ms
-  [2/180] PASS #2 vless  38.65.92.161:22707 google:204/270ms youtube:204/273ms telegram:200/878ms gemini:200/3401ms tiktok:200/3409ms instagram:200/1732ms
-  [3/180] PASS #3 vless  82.41.188.205:443 google:204/573ms youtube:204/461ms telegram:200/487ms gemini:200/5219ms tiktok:200/5234ms instagram:200/1136ms
-  [4/180] PASS #4 vless  179.253.95.181:2053 google:204/612ms youtube:204/745ms telegram:200/771ms gemini:302/769ms tiktok:200/1306ms instagram:200/607ms
-  [5/180] PASS #5 vless  179.253.95.106:2053 google:204/623ms youtube:204/762ms telegram:200/755ms gemini:302/727ms tiktok:200/1221ms instagram:200/1056ms
-  [6/180] PASS #6 vless  179.253.95.183:2053 google:204/691ms youtube:204/780ms telegram:200/828ms gemini:302/888ms tiktok:200/1365ms instagram:200/858ms
-  [7/180] PASS #7 vless  179.253.95.137:2053 google:204/655ms youtube:204/1385ms telegram:200/860ms gemini:200/1578ms tiktok:200/1459ms instagram:200/1119ms
-  [8/180] PASS #8 vless  sawyers-debrief.sports-streams.org:443 google:204/1362ms youtube:204/1256ms telegram:200/1753ms gemini:200/3027ms tiktok:200/2193ms instagram:200/2535ms
-  [9/180] PASS #9 vmess  103.225.22.54:56780 google:204/849ms youtube:204/863ms telegram:200/1603ms gemini:200/2652ms tiktok:302/933ms instagram:200/2479ms
-  [10/180] PASS #10 vless  85.192.31.110:11443 google:204/744ms youtube:204/1565ms telegram:200/714ms gemini:200/1618ms tiktok:200/1741ms instagram:200/2454ms
-  [12/180] PASS #11 vless  179.253.95.188:2053 google:204/614ms youtube:204/703ms telegram:200/757ms gemini:302/770ms tiktok:200/1225ms instagram:200/1148ms
-  [13/180] PASS #12 vless  179.253.95.154:2053 google:204/630ms youtube:204/807ms telegram:200/747ms gemini:302/959ms tiktok:200/1254ms instagram:200/1028ms
-  [15/180] PASS #13 vless  179.253.95.179:2053 google:204/701ms youtube:204/815ms telegram:200/800ms gemini:200/1361ms tiktok:200/1467ms instagram:200/797ms
-  [16/180] PASS #14 vless  179.253.95.160:2053 google:204/682ms youtube:204/776ms telegram:200/793ms gemini:302/912ms tiktok:200/1478ms instagram:200/876ms
-  [17/180] PASS #15 vless  179.253.95.172:2053 google:204/696ms youtube:204/1032ms telegram:200/967ms gemini:302/822ms tiktok:200/1502ms instagram:200/1274ms
-DONE in 109.4s — 15 config(s) passed ALL 6 sites
+=== checking ALL 6 sites (google, youtube, telegram, gemini, tiktok, instagram) — FAST configs only ===
+  + radikal-iran: 152 new configs
+  + radikal-fast: 3548 new configs
+  + caa-iran: 214 new configs
+  + mahsafree-mtn: 6 new configs
+  + mahsafree-mci: 9 new configs
+  + radikal-verified: 303 new configs
+checking up to 250 candidates for ALL 6 sites (target 40) ...
+  [1/250] PASS #1 ss     149.40.57.134:19999 google:204/248ms youtube:204/243ms telegram:200/626ms gemini:200/828ms tiktok:200/1132ms instagram:302/318ms
+  [2/250] PASS #2 vless  38.65.92.161:22707 google:204/172ms youtube:204/175ms telegram:200/734ms gemini:200/440ms tiktok:200/1081ms instagram:200/482ms
+  [3/250] PASS #3 vless  82.41.188.205:443 google:204/4655ms youtube:204/609ms telegram:200/699ms gemini:200/5001ms tiktok:200/3381ms instagram:200/1619ms
+  [4/250] PASS #4 vless  179.253.95.181:2053 google:204/707ms youtube:204/855ms telegram:200/862ms gemini:302/921ms tiktok:200/1437ms instagram:200/1295ms
+  [5/250] PASS #5 vless  179.253.95.106:2053 google:204/699ms youtube:204/977ms telegram:200/845ms gemini:302/745ms tiktok:200/1359ms instagram:200/1141ms
+  [6/250] PASS #6 vless  179.253.95.183:2053 google:204/756ms youtube:204/818ms telegram:200/893ms gemini:302/891ms tiktok:200/1565ms instagram:200/1255ms
+  [8/250] PASS #7 vless  179.253.95.137:2053 google:204/726ms youtube:204/891ms telegram:200/903ms gemini:200/1403ms tiktok:200/1473ms instagram:200/1499ms
+  [9/250] PASS #8 vless  sawyers-debrief.sports-streams.org:443 google:204/1554ms youtube:204/1468ms telegram:200/1838ms gemini:200/2432ms tiktok:200/3354ms instagram:200/2557ms
+  [10/250] PASS #9 vmess  103.225.22.54:56780 google:204/606ms youtube:204/616ms telegram:200/1363ms gemini:200/1485ms tiktok:302/715ms instagram:200/1574ms
+  [11/250] PASS #10 vless  85.192.31.110:11443 google:204/2250ms youtube:204/1588ms telegram:200/1276ms gemini:200/1985ms tiktok:200/1972ms instagram:200/1858ms
+  [13/250] PASS #11 vless  179.253.95.188:2053 google:204/707ms youtube:204/845ms telegram:200/845ms gemini:302/909ms tiktok:200/1399ms instagram:200/1326ms
+  [14/250] PASS #12 vless  179.253.95.154:2053 google:204/706ms youtube:204/881ms telegram:200/868ms gemini:302/721ms tiktok:200/1299ms instagram:200/695ms
+  [15/250] PASS #13 vless  179.253.95.179:2053 google:204/785ms youtube:204/855ms telegram:200/942ms gemini:200/1579ms tiktok:200/1581ms instagram:200/1716ms
+  [16/250] PASS #14 vless  179.253.95.160:2053 google:204/882ms youtube:204/890ms telegram:200/957ms gemini:302/767ms tiktok:200/1608ms instagram:200/1577ms
+  [17/250] PASS #15 vless  179.253.95.172:2053 google:204/758ms youtube:204/925ms telegram:200/893ms gemini:302/691ms tiktok:200/1325ms instagram:200/1394ms
+  [19/250] PASS #16 vless  eu.cosmograff.com:443 google:204/716ms youtube:204/710ms telegram:200/923ms gemini:200/1533ms tiktok:200/1831ms instagram:200/1772ms
+  [20/250] ... 16 full-pass so far (131s)
+  [21/250] PASS #17 vless  151.101.1.242:443 google:204/501ms youtube:204/507ms telegram:200/1120ms gemini:200/1145ms tiktok:200/2152ms instagram:200/2320ms
+  [22/250] PASS #18 vless  151.101.129.242:443 google:204/497ms youtube:204/493ms telegram:200/908ms gemini:200/1796ms tiktok:200/1199ms instagram:200/1177ms
+  [23/250] PASS #19 vless  hostelers-vocatives.freevideochats.org:443 google:204/651ms youtube:204/581ms telegram:200/720ms gemini:200/951ms tiktok:200/1058ms instagram:200/1129ms
+  [24/250] PASS #20 vless  151.101.65.242:443 google:204/496ms youtube:204/497ms telegram:200/895ms gemini:200/1726ms tiktok:200/1193ms instagram:200/1300ms
+  [25/250] PASS #21 vless  piracy-android.video-streams.org:443 google:204/547ms youtube:204/503ms telegram:200/875ms gemini:200/1057ms tiktok:200/1110ms instagram:200/1480ms
+  [26/250] PASS #22 vmess  134.195.196.211:18000 google:204/209ms youtube:204/208ms telegram:200/539ms gemini:302/657ms tiktok:200/490ms instagram:200/675ms
+  [27/250] PASS #23 vless  199.232.153.242:443 google:204/420ms youtube:204/468ms telegram:200/776ms gemini:200/733ms tiktok:200/832ms instagram:200/1244ms
+  [28/250] PASS #24 vless  guessable-turnpikes.cdn-content.com:443 google:204/543ms youtube:204/510ms telegram:200/894ms gemini:200/1616ms tiktok:200/1053ms instagram:200/1398ms
+  [30/250] ... 24 full-pass so far (188s)
+  [31/250] PASS #25 vless  joyfuller-altruists.quick-cdn.net:443 google:204/593ms youtube:204/525ms telegram:200/881ms gemini:200/1631ms tiktok:200/1155ms instagram:200/1301ms
+  [32/250] PASS #26 vless  sparkling-gadabout.quick-cdn.net:443 google:204/557ms youtube:204/506ms telegram:200/895ms gemini:200/1076ms tiktok:200/1687ms instagram:200/1326ms
+  [34/250] PASS #27 vless  barbered-mattocks.video-streams.org:443 google:204/550ms youtube:204/504ms telegram:200/1142ms gemini:200/1214ms tiktok:200/1459ms instagram:200/1877ms
+  [35/250] PASS #28 vless  140.248.145.242:443 google:204/411ms youtube:204/417ms telegram:200/782ms gemini:200/1375ms tiktok:200/924ms instagram:200/1198ms
+  [36/250] PASS #29 vless  anecdotal-part.video-streams.org:443 google:204/548ms youtube:204/498ms telegram:200/857ms gemini:200/1120ms tiktok:200/1148ms instagram:200/1374ms
+  [38/250] PASS #30 vless  108.165.122.252:8890 google:204/513ms youtube:204/296ms telegram:200/744ms gemini:200/2032ms tiktok:200/1362ms instagram:200/891ms
+  [39/250] PASS #31 ss     173.244.56.9:443 google:204/163ms youtube:204/350ms telegram:200/675ms gemini:200/1501ms tiktok:200/1019ms instagram:200/655ms
+  [40/250] PASS #32 vless  140.248.149.242:443 google:204/539ms youtube:204/569ms telegram:200/897ms gemini:200/919ms tiktok:200/1168ms instagram:200/1306ms
+  [41/250] PASS #33 vless  188.114.99.137:2083 google:204/1254ms youtube:204/2071ms telegram:200/3992ms gemini:200/2924ms tiktok:200/2724ms instagram:200/3269ms
+  [42/250] PASS #34 ss     82.38.31.211:8080 google:204/474ms youtube:204/467ms telegram:200/614ms gemini:200/1446ms tiktok:200/1774ms instagram:200/1377ms
+  [43/250] PASS #35 ss     82.38.31.186:8080 google:204/471ms youtube:204/485ms telegram:200/616ms gemini:200/1427ms tiktok:200/1586ms instagram:200/1343ms
+  [44/250] PASS #36 vless  157.90.163.56:443 google:204/847ms youtube:204/846ms telegram:200/999ms gemini:200/1743ms tiktok:200/2062ms instagram:200/1882ms
+  [45/250] PASS #37 vless  149.50.214.5:52014 google:204/847ms youtube:204/739ms telegram:200/824ms gemini:200/1641ms tiktok:200/1650ms instagram:302/848ms
+  [46/250] PASS #38 vless  154.47.19.45:52014 google:204/828ms youtube:204/854ms telegram:200/1115ms gemini:200/1804ms tiktok:200/2163ms instagram:302/888ms
+  [50/250] ... 38 full-pass so far (322s)
+  [51/250] PASS #39 vless  b99f90x.es2.hopnode.icu:443 google:204/1247ms youtube:204/1241ms telegram:200/1546ms gemini:200/1676ms tiktok:200/728ms instagram:200/1612ms
+  [52/250] PASS #40 ss     149.50.214.5:19999 google:204/531ms youtube:204/665ms telegram:200/732ms gemini:200/1521ms tiktok:200/1895ms instagram:302/688ms
+DONE in 335.9s — 40 config(s) passed ALL 6 sites

@@ -8,51 +8,50 @@
     "tiktok",
     "instagram"
   ],
-  "count": 15,
+  "count": 40,
   "winners": [
     {
       "protocol": "ss",
-      "name": "US 🇺🇸 | @Raydikalx | 9A2303",
-      "address": "149.40.57.134",
-      "port": 19999,
-      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@149.40.57.134:19999#US 🇺🇸 | @Raydikalx | 9A2303",
+      "name": "US 🇺🇸 | @Raydikalx | E2EDF3",
+      "address": "173.244.56.9",
+      "port": 443,
+      "link": "ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M@173.244.56.9:443#US 🇺🇸 | @Raydikalx | E2EDF3",
       "sources": [
         "radikal-iran",
-        "mahsafree-mtn",
-        "mahsafree-mci",
+        "radikal-fast",
         "radikal-verified"
       ],
-      "ping_ms": 60,
+      "ping_ms": 163,
       "sites": {
         "google": {
           "ok": true,
           "code": 204,
-          "ms": 60
+          "ms": 163
         },
         "youtube": {
           "ok": true,
           "code": 204,
-          "ms": 96
+          "ms": 350
         },
         "telegram": {
           "ok": true,
           "code": 200,
-          "ms": 480
+          "ms": 675
         },
         "gemini": {
           "ok": true,
           "code": 200,
-          "ms": 575
+          "ms": 1501
         },
         "tiktok": {
           "ok": true,
           "code": 200,
-          "ms": 631
+          "ms": 1019
         },
         "instagram": {
           "ok": true,
-          "code": 302,
-          "ms": 172
+          "code": 200,
+          "ms": 655
         }
       }
     },
@@ -64,293 +63,754 @@
       "link": "vless://469739d2-5bac-4955-86b2-08d48b810441@38.65.92.161:22707?flow=xtls-rprx-vision&fp=chrome&pbk=R_CCwN5zf2CiYJ3QvrysK8eukBNiRTTpbzw-KzPYAE4&security=reality&sid=2bec4cf2&sni=apple.com&type=tcp#US 🇺🇸 | @Raydikalx | D747C8",
       "sources": [
         "radikal-iran",
+        "radikal-fast",
         "radikal-verified"
       ],
-      "ping_ms": 270,
+      "ping_ms": 172,
       "sites": {
         "google": {
           "ok": true,
           "code": 204,
-          "ms": 270
+          "ms": 172
         },
         "youtube": {
           "ok": true,
           "code": 204,
-          "ms": 273
+          "ms": 175
         },
         "telegram": {
           "ok": true,
           "code": 200,
-          "ms": 878
+          "ms": 734
         },
         "gemini": {
           "ok": true,
           "code": 200,
-          "ms": 3401
+          "ms": 440
         },
         "tiktok": {
           "ok": true,
           "code": 200,
-          "ms": 3409
+          "ms": 1081
         },
         "instagram": {
           "ok": true,
           "code": 200,
-          "ms": 1732
+          "ms": 482
         }
       }
     },
     {
-      "protocol": "vless",
-      "name": "NL 🇳🇱 | @Raydikalx | 185766",
-      "address": "82.41.188.205",
-      "port": 443,
-      "link": "vless://3bdb9b1b-7d0f-4ec0-a9b5-e141ea66ce2d@82.41.188.205:443?flow=xtls-rprx-vision&security=reality&sni=11a3aet.al1.safetunn.shop&fp=firefox&pbk=7hfcirs6-nnlG8lUlMjxMjAkDYYqcTQ68QtZXFy6SWI&sid=8a554f2a5bffb13f#NL 🇳🇱 | @Raydikalx | 185766",
+      "protocol": "vmess",
+      "name": "CA 🇨🇦 | @Raydikalx | 874860",
+      "address": "134.195.196.211",
+      "port": 18000,
+      "link": "vmess://eyJhZGQiOiIxMzQuMTk1LjE5Ni4yMTEiLCJhaWQiOjAsImhvc3QiOiIxMzQuMTk1LjE5Ni4yMTEiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsIm5ldCI6InRjcCIsInBhdGgiOiIvIiwicG9ydCI6IjE4MDAwIiwicHMiOiJDQSDwn4eo8J+HpiB8IEBSYXlkaWthbHggfCA4NzQ4NjAiLCJzbmkiOiIxMzQuMTk1LjE5Ni4yMTEiLCJ0bHMiOiIiLCJ0eXBlIjoibm9uZSIsInYiOiIyIn0=",
       "sources": [
         "radikal-iran",
+        "radikal-fast",
         "radikal-verified"
       ],
-      "ping_ms": 573,
+      "ping_ms": 209,
       "sites": {
         "google": {
           "ok": true,
           "code": 204,
-          "ms": 573
+          "ms": 209
         },
         "youtube": {
           "ok": true,
           "code": 204,
-          "ms": 461
+          "ms": 208
         },
         "telegram": {
           "ok": true,
           "code": 200,
-          "ms": 487
-        },
-        "gemini": {
-          "ok": true,
-          "code": 200,
-          "ms": 5219
-        },
-        "tiktok": {
-          "ok": true,
-          "code": 200,
-          "ms": 5234
-        },
-        "instagram": {
-          "ok": true,
-          "code": 200,
-          "ms": 1136
-        }
-      }
-    },
-    {
-      "protocol": "vless",
-      "name": "PL 🇵🇱 | @Raydikalx | 77775A",
-      "address": "179.253.95.181",
-      "port": 2053,
-      "link": "vless://932fc3dd-5fb7-439b-8a2f-22280fdcea86@179.253.95.181:2053?encryption=none&type=xhttp&security=tls&sni=streamlive.portal-guard.com&fp=chrome&alpn=h2&path=%2Fassets%2Fstream-7e92c4%2F&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | 77775A",
-      "sources": [
-        "radikal-iran",
-        "radikal-verified"
-      ],
-      "ping_ms": 612,
-      "sites": {
-        "google": {
-          "ok": true,
-          "code": 204,
-          "ms": 612
-        },
-        "youtube": {
-          "ok": true,
-          "code": 204,
-          "ms": 745
-        },
-        "telegram": {
-          "ok": true,
-          "code": 200,
-          "ms": 771
+          "ms": 539
         },
         "gemini": {
           "ok": true,
           "code": 302,
-          "ms": 769
+          "ms": 657
         },
         "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 490
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 675
+        }
+      }
+    },
+    {
+      "protocol": "ss",
+      "name": "US 🇺🇸 | @Raydikalx | 9A2303",
+      "address": "149.40.57.134",
+      "port": 19999,
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@149.40.57.134:19999#US 🇺🇸 | @Raydikalx | 9A2303",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "mahsafree-mtn",
+        "mahsafree-mci",
+        "radikal-verified"
+      ],
+      "ping_ms": 248,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 248
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 243
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 626
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 828
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1132
+        },
+        "instagram": {
+          "ok": true,
+          "code": 302,
+          "ms": 318
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | 77D408",
+      "address": "140.248.145.242",
+      "port": 443,
+      "link": "vless://d2285863-72f2-4ba5-8046-21f5066877ab@140.248.145.242:443?host=piracy-android.video-streams.org&path=%2Fws&security=tls&sni=piracy-android.video-streams.org&type=ws#US 🇺🇸 | @Raydikalx | 77D408",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 411,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 411
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 417
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 782
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1375
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 924
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1198
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | FD9E92",
+      "address": "199.232.153.242",
+      "port": 443,
+      "link": "vless://d2285863-72f2-4ba5-8046-21f5066877ab@199.232.153.242:443?path=%2Fws&security=tls&encryption=none&host=anecdotal-part.video-streams.org&fp=chrome&type=ws&allowInsecure=0&sni=anecdotal-part.video-streams.org#US 🇺🇸 | @Raydikalx | FD9E92",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 420,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 420
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 468
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 776
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 733
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 832
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1244
+        }
+      }
+    },
+    {
+      "protocol": "ss",
+      "name": "NL 🇳🇱 | @Raydikalx | BA9EC2",
+      "address": "82.38.31.186",
+      "port": 8080,
+      "link": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.186:8080#NL 🇳🇱 | @Raydikalx | BA9EC2",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 471,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 471
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 485
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 616
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1427
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1586
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1343
+        }
+      }
+    },
+    {
+      "protocol": "ss",
+      "name": "NL 🇳🇱 | @Raydikalx | 5CFE52",
+      "address": "82.38.31.211",
+      "port": 8080,
+      "link": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.211:8080#NL 🇳🇱 | @Raydikalx | 5CFE52",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 474,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 474
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 467
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 614
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1446
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1774
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1377
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | 34E678",
+      "address": "151.101.65.242",
+      "port": 443,
+      "link": "vless://d2285863-72f2-4ba5-8046-21f5066877ab@151.101.65.242:443?security=tls&sni=barbered-mattocks.video-streams.org&type=ws&host=barbered-mattocks.video-streams.org&path=%2Fws&fp=chrome&allowInsecure=0#US 🇺🇸 | @Raydikalx | 34E678",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "caa-iran",
+        "radikal-verified"
+      ],
+      "ping_ms": 496,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 496
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 497
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 895
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1726
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1193
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1300
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | F247C1",
+      "address": "151.101.129.242",
+      "port": 443,
+      "link": "vless://d2285863-72f2-4ba5-8046-21f5066877ab@151.101.129.242:443?type=ws&security=tls&sni=joyfuller-altruists.quick-cdn.net&path=/ws&host=joyfuller-altruists.quick-cdn.net#US 🇺🇸 | @Raydikalx | F247C1",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "caa-iran",
+        "radikal-verified"
+      ],
+      "ping_ms": 497,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 497
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 493
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 908
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1796
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1199
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1177
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | 2DCEAC",
+      "address": "151.101.1.242",
+      "port": 443,
+      "link": "vless://d2285863-72f2-4ba5-8046-21f5066877ab@151.101.1.242:443?type=ws&security=tls&sni=anecdotal-part.video-streams.org&path=/ws&host=anecdotal-part.video-streams.org#US 🇺🇸 | @Raydikalx | 2DCEAC",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 501,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 501
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 507
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1120
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1145
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 2152
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 2320
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | 7FDE9B",
+      "address": "108.165.122.252",
+      "port": 8890,
+      "link": "vless://e6b39bae-ee37-4565-b8af-8bb35189013b@108.165.122.252:8890?type=grpc&serviceName=grpc&security=reality&pbk=tTHRd5LsG-0NkQFnAhzW9Y9bJZmQ78te-N0go0NEPW4&sid=&fp=chrome&sni=addons.mozilla.org#US 🇺🇸 | @Raydikalx | 7FDE9B",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 513,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 513
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 296
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 744
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 2032
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1362
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 891
+        }
+      }
+    },
+    {
+      "protocol": "ss",
+      "name": "CH 🇨🇭 | @Raydikalx | 0B5D7C",
+      "address": "149.50.214.5",
+      "port": 19999,
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@149.50.214.5:19999#CH 🇨🇭 | @Raydikalx | 0B5D7C",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 531,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 531
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 665
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 732
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1521
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1895
+        },
+        "instagram": {
+          "ok": true,
+          "code": 302,
+          "ms": 688
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | 3C1AC9",
+      "address": "140.248.149.242",
+      "port": 443,
+      "link": "vless://d2285863-72f2-4ba5-8046-21f5066877ab@140.248.149.242:443?path=%2Fws&security=tls&encryption=none&host=barbered-mattocks.video-streams.org&fp=chrome&type=ws&allowInsecure=0&sni=barbered-mattocks.video-streams.org#US 🇺🇸 | @Raydikalx | 3C1AC9",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 539,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 539
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 569
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 897
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 919
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1168
+        },
+        "instagram": {
           "ok": true,
           "code": 200,
           "ms": 1306
-        },
-        "instagram": {
-          "ok": true,
-          "code": 200,
-          "ms": 607
         }
       }
     },
     {
       "protocol": "vless",
-      "name": "PL 🇵🇱 | @Raydikalx | 2DB46C",
-      "address": "179.253.95.188",
-      "port": 2053,
-      "link": "vless://932fc3dd-5fb7-439b-8a2f-22280fdcea86@179.253.95.188:2053?type=xhttp&security=tls&fp=chrome&sni=streamlive.portal-guard.com&path=/assets/stream-7e92c4/&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | 2DB46C",
+      "name": "US 🇺🇸 | @Raydikalx | 48B9AF",
+      "address": "guessable-turnpikes.cdn-content.com",
+      "port": 443,
+      "link": "vless://d2285863-72f2-4ba5-8046-21f5066877ab@guessable-turnpikes.cdn-content.com:443?&security=tls&fp=chrome&packet-encoding=xudp&sni=guessable-turnpikes.cdn-content.com&type=ws&headerType=none&host=guessable-turnpikes.cdn-content.com&path=/ws#US 🇺🇸 | @Raydikalx | 48B9AF",
       "sources": [
         "radikal-iran",
+        "radikal-fast",
         "radikal-verified"
       ],
-      "ping_ms": 614,
+      "ping_ms": 543,
       "sites": {
         "google": {
           "ok": true,
           "code": 204,
-          "ms": 614
+          "ms": 543
         },
         "youtube": {
           "ok": true,
           "code": 204,
-          "ms": 703
+          "ms": 510
         },
         "telegram": {
           "ok": true,
           "code": 200,
-          "ms": 757
+          "ms": 894
         },
         "gemini": {
           "ok": true,
-          "code": 302,
-          "ms": 770
+          "code": 200,
+          "ms": 1616
         },
         "tiktok": {
           "ok": true,
           "code": 200,
-          "ms": 1225
+          "ms": 1053
         },
         "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1398
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | 588124",
+      "address": "piracy-android.video-streams.org",
+      "port": 443,
+      "link": "vless://d2285863-72f2-4ba5-8046-21f5066877ab@piracy-android.video-streams.org:443?host=piracy-android.video-streams.org&path=%2Fws&security=tls&sni=piracy-android.video-streams.org&type=ws#US 🇺🇸 | @Raydikalx | 588124",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 547,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 547
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 503
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 875
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1057
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1110
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1480
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | 09DEF8",
+      "address": "anecdotal-part.video-streams.org",
+      "port": 443,
+      "link": "vless://d2285863-72f2-4ba5-8046-21f5066877ab@anecdotal-part.video-streams.org:443?path=/ws&security=tls&encryption=none&host=anecdotal-part.video-streams.org&fp=chrome&type=ws&allowInsecure=0&sni=anecdotal-part.video-streams.org#US 🇺🇸 | @Raydikalx | 09DEF8",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 548,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 548
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 498
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 857
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1120
+        },
+        "tiktok": {
           "ok": true,
           "code": 200,
           "ms": 1148
-        }
-      }
-    },
-    {
-      "protocol": "vless",
-      "name": "PL 🇵🇱 | @Raydikalx | 4DFDB4",
-      "address": "179.253.95.106",
-      "port": 2053,
-      "link": "vless://786a8581-f9a3-4511-826f-8de315de4e52@179.253.95.106:2053?type=xhttp&security=tls&fp=chrome&sni=streamlive.portal-guard.com&path=/assets/stream-7e92c4/&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | 4DFDB4",
-      "sources": [
-        "radikal-iran",
-        "radikal-verified"
-      ],
-      "ping_ms": 623,
-      "sites": {
-        "google": {
-          "ok": true,
-          "code": 204,
-          "ms": 623
-        },
-        "youtube": {
-          "ok": true,
-          "code": 204,
-          "ms": 762
-        },
-        "telegram": {
-          "ok": true,
-          "code": 200,
-          "ms": 755
-        },
-        "gemini": {
-          "ok": true,
-          "code": 302,
-          "ms": 727
-        },
-        "tiktok": {
-          "ok": true,
-          "code": 200,
-          "ms": 1221
         },
         "instagram": {
           "ok": true,
           "code": 200,
-          "ms": 1056
+          "ms": 1374
         }
       }
     },
     {
       "protocol": "vless",
-      "name": "PL 🇵🇱 | @Raydikalx | 8F7B1B",
-      "address": "179.253.95.154",
-      "port": 2053,
-      "link": "vless://786a8581-f9a3-4511-826f-8de315de4e52@179.253.95.154:2053?security=tls&type=xhttp&path=%2Fassets%2Fstream-7e92c4%2F&host=streamlive.portal-guard.com&packetEncoding=xudp&alpn=h2&sni=streamlive.portal-guard.com&fp=chrome&mode=auto&encryption=none#PL 🇵🇱 | @Raydikalx | 8F7B1B",
+      "name": "US 🇺🇸 | @Raydikalx | E80411",
+      "address": "barbered-mattocks.video-streams.org",
+      "port": 443,
+      "link": "vless://d2285863-72f2-4ba5-8046-21f5066877ab@barbered-mattocks.video-streams.org:443?path=/ws&security=tls&encryption=none&host=barbered-mattocks.video-streams.org&fp=chrome&type=ws&allowInsecure=0&sni=barbered-mattocks.video-streams.org#US 🇺🇸 | @Raydikalx | E80411",
       "sources": [
         "radikal-iran",
+        "radikal-fast",
         "radikal-verified"
       ],
-      "ping_ms": 630,
+      "ping_ms": 550,
       "sites": {
         "google": {
           "ok": true,
           "code": 204,
-          "ms": 630
+          "ms": 550
         },
         "youtube": {
           "ok": true,
           "code": 204,
-          "ms": 807
+          "ms": 504
         },
         "telegram": {
           "ok": true,
           "code": 200,
-          "ms": 747
-        },
-        "gemini": {
-          "ok": true,
-          "code": 302,
-          "ms": 959
-        },
-        "tiktok": {
-          "ok": true,
-          "code": 200,
-          "ms": 1254
-        },
-        "instagram": {
-          "ok": true,
-          "code": 200,
-          "ms": 1028
-        }
-      }
-    },
-    {
-      "protocol": "vless",
-      "name": "PL 🇵🇱 | @Raydikalx | 66D0EE",
-      "address": "179.253.95.137",
-      "port": 2053,
-      "link": "vless://786a8581-f9a3-4511-826f-8de315de4e52@179.253.95.137:2053?type=xhttp&security=tls&fp=chrome&sni=streamlive.portal-guard.com&path=/assets/stream-7e92c4/&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | 66D0EE",
-      "sources": [
-        "radikal-iran",
-        "radikal-verified"
-      ],
-      "ping_ms": 655,
-      "sites": {
-        "google": {
-          "ok": true,
-          "code": 204,
-          "ms": 655
-        },
-        "youtube": {
-          "ok": true,
-          "code": 204,
-          "ms": 1385
-        },
-        "telegram": {
-          "ok": true,
-          "code": 200,
-          "ms": 860
+          "ms": 1142
         },
         "gemini": {
           "ok": true,
           "code": 200,
-          "ms": 1578
+          "ms": 1214
         },
         "tiktok": {
           "ok": true,
@@ -360,227 +820,97 @@
         "instagram": {
           "ok": true,
           "code": 200,
-          "ms": 1119
+          "ms": 1877
         }
       }
     },
     {
       "protocol": "vless",
-      "name": "PL 🇵🇱 | @Raydikalx | 9DA51A",
-      "address": "179.253.95.160",
-      "port": 2053,
-      "link": "vless://803f82ac-82e6-46e1-9eec-845324aa63c6@179.253.95.160:2053?type=xhttp&security=tls&fp=chrome&sni=streamlive.portal-guard.com&path=/assets/stream-7e92c4/&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | 9DA51A",
+      "name": "US 🇺🇸 | @Raydikalx | 7162F3",
+      "address": "sparkling-gadabout.quick-cdn.net",
+      "port": 443,
+      "link": "vless://d2285863-72f2-4ba5-8046-21f5066877ab@sparkling-gadabout.quick-cdn.net:443?type=ws&security=tls&path=/ws&sni=sparkling-gadabout.quick-cdn.net&fp=chrome#US 🇺🇸 | @Raydikalx | 7162F3",
       "sources": [
         "radikal-iran",
+        "radikal-fast",
         "radikal-verified"
       ],
-      "ping_ms": 682,
+      "ping_ms": 557,
       "sites": {
         "google": {
           "ok": true,
           "code": 204,
-          "ms": 682
+          "ms": 557
         },
         "youtube": {
           "ok": true,
           "code": 204,
-          "ms": 776
+          "ms": 506
         },
         "telegram": {
           "ok": true,
           "code": 200,
-          "ms": 793
+          "ms": 895
         },
         "gemini": {
           "ok": true,
-          "code": 302,
-          "ms": 912
+          "code": 200,
+          "ms": 1076
         },
         "tiktok": {
           "ok": true,
           "code": 200,
-          "ms": 1478
+          "ms": 1687
         },
         "instagram": {
           "ok": true,
           "code": 200,
-          "ms": 876
+          "ms": 1326
         }
       }
     },
     {
       "protocol": "vless",
-      "name": "PL 🇵🇱 | @Raydikalx | 4D84BE",
-      "address": "179.253.95.183",
-      "port": 2053,
-      "link": "vless://d78cfeb8-5286-4d0e-8fa8-96c0bd173a24@179.253.95.183:2053?encryption=none&type=xhttp&security=tls&sni=streamlive.portal-guard.com&fp=chrome&alpn=h2&path=%2Fassets%2Fstream-7e92c4%2F&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | 4D84BE",
+      "name": "US 🇺🇸 | @Raydikalx | CD8C0C",
+      "address": "joyfuller-altruists.quick-cdn.net",
+      "port": 443,
+      "link": "vless://d2285863-72f2-4ba5-8046-21f5066877ab@joyfuller-altruists.quick-cdn.net:443?type=ws&security=tls&path=/ws&sni=joyfuller-altruists.quick-cdn.net&fp=chrome#US 🇺🇸 | @Raydikalx | CD8C0C",
       "sources": [
         "radikal-iran",
+        "radikal-fast",
         "radikal-verified"
       ],
-      "ping_ms": 691,
+      "ping_ms": 593,
       "sites": {
         "google": {
           "ok": true,
           "code": 204,
-          "ms": 691
+          "ms": 593
         },
         "youtube": {
           "ok": true,
           "code": 204,
-          "ms": 780
+          "ms": 525
         },
         "telegram": {
           "ok": true,
           "code": 200,
-          "ms": 828
-        },
-        "gemini": {
-          "ok": true,
-          "code": 302,
-          "ms": 888
-        },
-        "tiktok": {
-          "ok": true,
-          "code": 200,
-          "ms": 1365
-        },
-        "instagram": {
-          "ok": true,
-          "code": 200,
-          "ms": 858
-        }
-      }
-    },
-    {
-      "protocol": "vless",
-      "name": "PL 🇵🇱 | @Raydikalx | 1035D3",
-      "address": "179.253.95.172",
-      "port": 2053,
-      "link": "vless://f1e1ac72-7611-4438-acd3-e33454773620@179.253.95.172:2053?security=tls&sni=streamlive.portal-guard.com&fp=firefox&type=xhttp&path=/assets/stream-7e92c4/&host=streamlive.portal-guard.com&mode=auto&packetEncoding=xudp&encryption=none#PL 🇵🇱 | @Raydikalx | 1035D3",
-      "sources": [
-        "radikal-iran",
-        "radikal-verified"
-      ],
-      "ping_ms": 696,
-      "sites": {
-        "google": {
-          "ok": true,
-          "code": 204,
-          "ms": 696
-        },
-        "youtube": {
-          "ok": true,
-          "code": 204,
-          "ms": 1032
-        },
-        "telegram": {
-          "ok": true,
-          "code": 200,
-          "ms": 967
-        },
-        "gemini": {
-          "ok": true,
-          "code": 302,
-          "ms": 822
-        },
-        "tiktok": {
-          "ok": true,
-          "code": 200,
-          "ms": 1502
-        },
-        "instagram": {
-          "ok": true,
-          "code": 200,
-          "ms": 1274
-        }
-      }
-    },
-    {
-      "protocol": "vless",
-      "name": "PL 🇵🇱 | @Raydikalx | E95791",
-      "address": "179.253.95.179",
-      "port": 2053,
-      "link": "vless://d78cfeb8-5286-4d0e-8fa8-96c0bd173a24@179.253.95.179:2053?encryption=none&type=xhttp&security=tls&sni=streamlive.portal-guard.com&fp=chrome&alpn=h2&path=%2Fassets%2Fstream-7e92c4%2F&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | E95791",
-      "sources": [
-        "radikal-iran",
-        "radikal-verified"
-      ],
-      "ping_ms": 701,
-      "sites": {
-        "google": {
-          "ok": true,
-          "code": 204,
-          "ms": 701
-        },
-        "youtube": {
-          "ok": true,
-          "code": 204,
-          "ms": 815
-        },
-        "telegram": {
-          "ok": true,
-          "code": 200,
-          "ms": 800
+          "ms": 881
         },
         "gemini": {
           "ok": true,
           "code": 200,
-          "ms": 1361
+          "ms": 1631
         },
         "tiktok": {
           "ok": true,
           "code": 200,
-          "ms": 1467
+          "ms": 1155
         },
         "instagram": {
           "ok": true,
           "code": 200,
-          "ms": 797
-        }
-      }
-    },
-    {
-      "protocol": "vless",
-      "name": "DE 🇩🇪 | @Raydikalx | A7B1BD",
-      "address": "85.192.31.110",
-      "port": 11443,
-      "link": "vless://05522c21-2c05-47eb-824c-75aaa8f2b718@85.192.31.110:11443?flow=xtls-rprx-vision&security=reality&sni=library.noralvio.com&fp=chrome&pbk=7DOi-_7P7m5erGRiVxongHUSDAUh8cV5xTRJEzWMSX0&sid=c51cb1633e08f229#DE 🇩🇪 | @Raydikalx | A7B1BD",
-      "sources": [
-        "radikal-iran",
-        "radikal-verified"
-      ],
-      "ping_ms": 744,
-      "sites": {
-        "google": {
-          "ok": true,
-          "code": 204,
-          "ms": 744
-        },
-        "youtube": {
-          "ok": true,
-          "code": 204,
-          "ms": 1565
-        },
-        "telegram": {
-          "ok": true,
-          "code": 200,
-          "ms": 714
-        },
-        "gemini": {
-          "ok": true,
-          "code": 200,
-          "ms": 1618
-        },
-        "tiktok": {
-          "ok": true,
-          "code": 200,
-          "ms": 1741
-        },
-        "instagram": {
-          "ok": true,
-          "code": 200,
-          "ms": 2454
+          "ms": 1301
         }
       }
     },
@@ -592,40 +922,757 @@
       "link": "vmess://eyJhZGQiOiIxMDMuMjI1LjIyLjU0IiwiYWlkIjoiMCIsImFscG4iOiIiLCJmcCI6IiIsImhvc3QiOiJ3d3cuYmluZy5jb20iLCJpZCI6IjE3ZTQyYTUwLWRlYmUtNDYxZC05MWVhLTBmY2EzYjk5ZmI5ZiIsIm5hbWUiOiJISyDwn4et8J+HsCB8IEBSYXlkaWthbHggfCA0MUY2MzEiLCJuZXQiOiJ3cyIsInBhdGgiOiIvMTdlNDJhNTAtZGViZS00NjFkLTkxZWEtMGZjYTNiOTlmYjlmLXZtIiwicG9ydCI6NTY3ODAsInBzIjoiSEsg8J+HrfCfh7AgfCBAUmF5ZGlrYWx4IHwgNDFGNjMxIiwic2N5IjoiYXV0byIsInNuaSI6IiIsInRscyI6Im5vbmUiLCJ0eXBlIjoibm9uZSIsInYiOiIyIn0=",
       "sources": [
         "radikal-iran",
-        "caa-iran",
+        "radikal-fast",
         "radikal-verified"
       ],
-      "ping_ms": 849,
+      "ping_ms": 606,
       "sites": {
         "google": {
           "ok": true,
           "code": 204,
-          "ms": 849
+          "ms": 606
         },
         "youtube": {
           "ok": true,
           "code": 204,
-          "ms": 863
+          "ms": 616
         },
         "telegram": {
           "ok": true,
           "code": 200,
-          "ms": 1603
+          "ms": 1363
         },
         "gemini": {
           "ok": true,
           "code": 200,
-          "ms": 2652
+          "ms": 1485
         },
         "tiktok": {
           "ok": true,
           "code": 302,
-          "ms": 933
+          "ms": 715
         },
         "instagram": {
           "ok": true,
           "code": 200,
-          "ms": 2479
+          "ms": 1574
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | 23B49D",
+      "address": "hostelers-vocatives.freevideochats.org",
+      "port": 443,
+      "link": "vless://0b7e579e-663f-4b8e-bd02-3307d0dec382@hostelers-vocatives.freevideochats.org:443?security=reality&encryption=none&pbk=6dc3iKXilOQpA_JFrKlk5-CsFjSmOm_5p0kSQcO9qi4&headerType=&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=play.google.com#US 🇺🇸 | @Raydikalx | 23B49D",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 651,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 651
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 581
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 720
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 951
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1058
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1129
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "PL 🇵🇱 | @Raydikalx | 4DFDB4",
+      "address": "179.253.95.106",
+      "port": 2053,
+      "link": "vless://786a8581-f9a3-4511-826f-8de315de4e52@179.253.95.106:2053?type=xhttp&security=tls&fp=chrome&sni=streamlive.portal-guard.com&path=/assets/stream-7e92c4/&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | 4DFDB4",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 699,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 699
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 977
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 845
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 745
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1359
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1141
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "PL 🇵🇱 | @Raydikalx | 8F7B1B",
+      "address": "179.253.95.154",
+      "port": 2053,
+      "link": "vless://786a8581-f9a3-4511-826f-8de315de4e52@179.253.95.154:2053?security=tls&type=xhttp&path=%2Fassets%2Fstream-7e92c4%2F&host=streamlive.portal-guard.com&packetEncoding=xudp&alpn=h2&sni=streamlive.portal-guard.com&fp=chrome&mode=auto&encryption=none#PL 🇵🇱 | @Raydikalx | 8F7B1B",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 706,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 706
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 881
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 868
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 721
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1299
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 695
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "PL 🇵🇱 | @Raydikalx | 77775A",
+      "address": "179.253.95.181",
+      "port": 2053,
+      "link": "vless://932fc3dd-5fb7-439b-8a2f-22280fdcea86@179.253.95.181:2053?encryption=none&type=xhttp&security=tls&sni=streamlive.portal-guard.com&fp=chrome&alpn=h2&path=%2Fassets%2Fstream-7e92c4%2F&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | 77775A",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 707,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 707
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 855
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 862
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 921
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1437
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1295
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "PL 🇵🇱 | @Raydikalx | 2DB46C",
+      "address": "179.253.95.188",
+      "port": 2053,
+      "link": "vless://932fc3dd-5fb7-439b-8a2f-22280fdcea86@179.253.95.188:2053?type=xhttp&security=tls&fp=chrome&sni=streamlive.portal-guard.com&path=/assets/stream-7e92c4/&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | 2DB46C",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 707,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 707
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 845
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 845
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 909
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1399
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1326
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "PL 🇵🇱 | @Raydikalx | 8FAC60",
+      "address": "eu.cosmograff.com",
+      "port": 443,
+      "link": "vless://2863984f-8c52-4ed9-a9a0-e718386b2047@eu.cosmograff.com:443?encryption=none&flow=xtls-rprx-vision&type=tcp&security=reality&sni=m.lyard.ru&pbk=x56un-2RMDIwXT8_D2qiMCyV-IZ7s-nFAf7sinOL2ko&sid=49ba45948553221f&fp=chrome#PL 🇵🇱 | @Raydikalx | 8FAC60",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 716,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 716
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 710
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 923
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1533
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1831
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1772
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "PL 🇵🇱 | @Raydikalx | 66D0EE",
+      "address": "179.253.95.137",
+      "port": 2053,
+      "link": "vless://786a8581-f9a3-4511-826f-8de315de4e52@179.253.95.137:2053?type=xhttp&security=tls&fp=chrome&sni=streamlive.portal-guard.com&path=/assets/stream-7e92c4/&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | 66D0EE",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 726,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 726
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 891
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 903
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1403
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1473
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1499
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "PL 🇵🇱 | @Raydikalx | 4D84BE",
+      "address": "179.253.95.183",
+      "port": 2053,
+      "link": "vless://d78cfeb8-5286-4d0e-8fa8-96c0bd173a24@179.253.95.183:2053?encryption=none&type=xhttp&security=tls&sni=streamlive.portal-guard.com&fp=chrome&alpn=h2&path=%2Fassets%2Fstream-7e92c4%2F&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | 4D84BE",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 756,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 756
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 818
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 893
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 891
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1565
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1255
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "PL 🇵🇱 | @Raydikalx | 1035D3",
+      "address": "179.253.95.172",
+      "port": 2053,
+      "link": "vless://f1e1ac72-7611-4438-acd3-e33454773620@179.253.95.172:2053?security=tls&sni=streamlive.portal-guard.com&fp=firefox&type=xhttp&path=/assets/stream-7e92c4/&host=streamlive.portal-guard.com&mode=auto&packetEncoding=xudp&encryption=none#PL 🇵🇱 | @Raydikalx | 1035D3",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 758,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 758
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 925
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 893
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 691
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1325
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1394
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "PL 🇵🇱 | @Raydikalx | E95791",
+      "address": "179.253.95.179",
+      "port": 2053,
+      "link": "vless://d78cfeb8-5286-4d0e-8fa8-96c0bd173a24@179.253.95.179:2053?encryption=none&type=xhttp&security=tls&sni=streamlive.portal-guard.com&fp=chrome&alpn=h2&path=%2Fassets%2Fstream-7e92c4%2F&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | E95791",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 785,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 785
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 855
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 942
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1579
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1581
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1716
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "AT 🇦🇹 | @Raydikalx | 973939",
+      "address": "154.47.19.45",
+      "port": 52014,
+      "link": "vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@154.47.19.45:52014?flow=xtls-rprx-vision&fp=random&pbk=JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s&security=reality&sid=d4b7e8c1a9f2b3e5&sni=cloudflare.com&type=tcp#AT 🇦🇹 | @Raydikalx | 973939",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 828,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 828
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 854
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1115
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1804
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 2163
+        },
+        "instagram": {
+          "ok": true,
+          "code": 302,
+          "ms": 888
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "NL 🇳🇱 | @Raydikalx | BBF3C1",
+      "address": "157.90.163.56",
+      "port": 443,
+      "link": "vless://fc66f21f-419c-41ff-8753-2c4c96a29dfd@157.90.163.56:443?path=%2F&security=tls&encryption=none&insecure=0&host=nam.node-37.ir&fp=chrome&type=ws&allowInsecure=0&sni=nam.node-37.ir#NL 🇳🇱 | @Raydikalx | BBF3C1",
+      "sources": [
+        "radikal-iran",
+        "radikal-verified"
+      ],
+      "ping_ms": 847,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 847
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 846
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 999
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1743
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 2062
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1882
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "CH 🇨🇭 | @Raydikalx | 193B34",
+      "address": "149.50.214.5",
+      "port": 52014,
+      "link": "vless://652c1a22-1b2a-42f0-8b01-16de5ca99da3@149.50.214.5:52014?security=reality&type=tcp&packetEncoding=xudp&sni=cloudflare.com&fp=chrome&flow=xtls-rprx-vision&sid=d4b7e8c1a9f2b3e5&pbk=JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s&encryption=none#CH 🇨🇭 | @Raydikalx | 193B34",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 847,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 847
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 739
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 824
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1641
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1650
+        },
+        "instagram": {
+          "ok": true,
+          "code": 302,
+          "ms": 848
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "PL 🇵🇱 | @Raydikalx | 9DA51A",
+      "address": "179.253.95.160",
+      "port": 2053,
+      "link": "vless://803f82ac-82e6-46e1-9eec-845324aa63c6@179.253.95.160:2053?type=xhttp&security=tls&fp=chrome&sni=streamlive.portal-guard.com&path=/assets/stream-7e92c4/&host=streamlive.portal-guard.com&mode=auto#PL 🇵🇱 | @Raydikalx | 9DA51A",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 882,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 882
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 890
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 957
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 767
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1608
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1577
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "NG 🇳🇬 | @Raydikalx | 5430EB",
+      "address": "b99f90x.es2.hopnode.icu",
+      "port": 443,
+      "link": "vless://55bd4521-3f45-4749-9855-6f37d0140984@b99f90x.es2.hopnode.icu:443?security=reality&sni=b99f90x.es2.hopnode.icu&fp=chrome&pbk=tr6X8GNw07O9IWZDjEMbpAtZADdxINCV4R_cQe2BlGQ&sid=dcbb9788acdda38b&type=xhttp&path=/1ea3c31d6df9&mode=auto&packetEncoding=xudp&encryption=none#NG 🇳🇬 | @Raydikalx | 5430EB",
+      "sources": [
+        "radikal-iran",
+        "radikal-verified"
+      ],
+      "ping_ms": 1247,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 1247
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 1241
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1546
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1676
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 728
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1612
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "DE 🇩🇪 | @Raydikalx | 377AB9",
+      "address": "188.114.99.137",
+      "port": 2083,
+      "link": "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.99.137:2083?host=site.check-looks.space&security=tls&sni=site.check-looks.space&type=ws&fp=chrome#DE 🇩🇪 | @Raydikalx | 377AB9",
+      "sources": [
+        "radikal-iran",
+        "radikal-verified"
+      ],
+      "ping_ms": 1254,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 1254
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 2071
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 3992
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 2924
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 2724
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 3269
         }
       }
     },
@@ -639,37 +1686,126 @@
         "radikal-iran",
         "radikal-verified"
       ],
-      "ping_ms": 1362,
+      "ping_ms": 1554,
       "sites": {
         "google": {
           "ok": true,
           "code": 204,
-          "ms": 1362
+          "ms": 1554
         },
         "youtube": {
           "ok": true,
           "code": 204,
-          "ms": 1256
+          "ms": 1468
         },
         "telegram": {
           "ok": true,
           "code": 200,
-          "ms": 1753
+          "ms": 1838
         },
         "gemini": {
           "ok": true,
           "code": 200,
-          "ms": 3027
+          "ms": 2432
         },
         "tiktok": {
           "ok": true,
           "code": 200,
-          "ms": 2193
+          "ms": 3354
         },
         "instagram": {
           "ok": true,
           "code": 200,
-          "ms": 2535
+          "ms": 2557
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "DE 🇩🇪 | @Raydikalx | A7B1BD",
+      "address": "85.192.31.110",
+      "port": 11443,
+      "link": "vless://05522c21-2c05-47eb-824c-75aaa8f2b718@85.192.31.110:11443?flow=xtls-rprx-vision&security=reality&sni=library.noralvio.com&fp=chrome&pbk=7DOi-_7P7m5erGRiVxongHUSDAUh8cV5xTRJEzWMSX0&sid=c51cb1633e08f229#DE 🇩🇪 | @Raydikalx | A7B1BD",
+      "sources": [
+        "radikal-iran",
+        "radikal-verified"
+      ],
+      "ping_ms": 2250,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 2250
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 1588
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1276
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1985
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1972
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1858
+        }
+      }
+    },
+    {
+      "protocol": "vless",
+      "name": "NL 🇳🇱 | @Raydikalx | 185766",
+      "address": "82.41.188.205",
+      "port": 443,
+      "link": "vless://3bdb9b1b-7d0f-4ec0-a9b5-e141ea66ce2d@82.41.188.205:443?flow=xtls-rprx-vision&security=reality&sni=11a3aet.al1.safetunn.shop&fp=firefox&pbk=7hfcirs6-nnlG8lUlMjxMjAkDYYqcTQ68QtZXFy6SWI&sid=8a554f2a5bffb13f#NL 🇳🇱 | @Raydikalx | 185766",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 4655,
+      "sites": {
+        "google": {
+          "ok": true,
+          "code": 204,
+          "ms": 4655
+        },
+        "youtube": {
+          "ok": true,
+          "code": 204,
+          "ms": 609
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 699
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 5001
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 3381
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1619
         }
       }
     }
