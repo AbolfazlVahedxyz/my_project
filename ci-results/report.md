@@ -1,6 +1,6 @@
 # کانفیگ‌های V2Ray — گزارش ایجنت
 
-- زمان گزارش: `2026-12-28T21:12:22.817943+00:00`
+- زمان گزارش: `2026-12-28T21:14:59.075040+00:00`
 - تعداد کل: **30**
 - تست‌شده و سالم: **0**
 - موتور تست: `xray-core`
@@ -8,8 +8,14 @@
 
 | # | نام | پروتکل | آدرس | پینگ | وضعیت | منبع |
 |---|-----|--------|------|------|-------|------|
-| 1 | PenVPN9714385 | ss | `185.212.49.141:443` | نامشخص | fail: socks inbound never opened | penvpn-top (PenVPN — تست‌شده از داخل ایران، مرتب‌شده بر اساس پینگ) |
-| 2 | PenVPN9713784 | ss | `music-i.arvinmoradi.click:443` | نامشخص | fail: socks inbound never opened | penvpn-top (PenVPN — تست‌شده از داخل ایران، مرتب‌شده بر اساس پینگ) |
+| 1 | PenVPN9714385 | ss | `185.212.49.141:443` | نامشخص | fail: socks inbound never opened :: Xray 26.12.22 (Xray, Penetrates Everything.) cb0b20e (go1.27.5 linux/amd64)
+A unified platform for anti-censorship.
+2026/12/28 21:14:43.043861 [Info] infra/conf/serial: Reading config: &{Name:/tmp/xraytest-8rr2ai_a/config.json Format:json}
+Failed to start: main: failed to load config files: [/tmp/xraytest-8rr2ai_a/config.json] > infra/conf: failed to build outbound config with tag proxy > infra/co | penvpn-top (PenVPN — تست‌شده از داخل ایران، مرتب‌شده بر اساس پینگ) |
+| 2 | PenVPN9713784 | ss | `music-i.arvinmoradi.click:443` | نامشخص | fail: socks inbound never opened :: Xray 26.12.22 (Xray, Penetrates Everything.) cb0b20e (go1.27.5 linux/amd64)
+A unified platform for anti-censorship.
+2026/12/28 21:14:51.065375 [Info] infra/conf/serial: Reading config: &{Name:/tmp/xraytest-7vs3liyp/config.json Format:json}
+Failed to start: main: failed to load config files: [/tmp/xraytest-7vs3liyp/config.json] > infra/conf: failed to build outbound config with tag proxy > infra/co | penvpn-top (PenVPN — تست‌شده از داخل ایران، مرتب‌شده بر اساس پینگ) |
 | 3 | PenVPN9712250 | vmess | `speed.jahancompany.sbs:443` | — | untested | penvpn-top (PenVPN — تست‌شده از داخل ایران، مرتب‌شده بر اساس پینگ) |
 | 4 | PenVPN9711564 | vmess | `irc.jahanrocket.sbs:443` | — | untested | penvpn-top (PenVPN — تست‌شده از داخل ایران، مرتب‌شده بر اساس پینگ) |
 | 5 | PenVPN9712235 | vmess | `Snapp.ir:8080` | — | untested | penvpn-top (PenVPN — تست‌شده از داخل ایران، مرتب‌شده بر اساس پینگ) |
