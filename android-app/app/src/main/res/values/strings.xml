@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ASCII label: some OEM installers/launchers mishandle non-ASCII or
+         emoji app labels at install time. The in-app UI stays Persian. -->
+    <string name="app_name">Brawl DNS</string>
+</resources>

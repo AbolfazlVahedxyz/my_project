@@ -1,0 +1,113 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Locate preinstalled Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          ls "$SDK" || true
+          which sdkmanager || ls "$SDK/cmdline-tools/latest/bin" || true
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Download Gradle 8.7
+        run: |
+          curl -sL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+
+      - name: Build signed release APK
+        working-directory: android-app
+        run: |
+          set -o pipefail
+          /tmp/gradle-8.7/bin/gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/build-log.txt"
+
+      - name: Verify APK (signature / alignment / badging)
+        run: |
+          APK=android-app/app/build/outputs/apk/release/app-release.apk
+          BT="$ANDROID_HOME/build-tools/34.0.0"
+          "$BT/zipalign" -c -v 4 "$APK"
+          "$BT/apksigner" verify --verbose --print-certs "$APK" | tee /tmp/apksigner.txt
+          # Fail the release (don't publish a broken APK) unless the strong
+          # schemes Android 14+ requires actually verify.
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/apksigner.txt
+          grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" /tmp/apksigner.txt
+          "$BT/aapt2" dump badging "$APK" | tee /tmp/badging.txt | head -20
+          grep -q "sdkVersion:'26'" /tmp/badging.txt
+          grep -q "targetSdkVersion:'34'" /tmp/badging.txt
+          grep -q "versionCode='8'" /tmp/badging.txt
+          sha256sum "$APK"
+
+      - name: Commit build log back
+        if: always()
+        run: |
+          mkdir -p build-results
+          cp build-log.txt build-results/log.txt 2>/dev/null || echo "no build log captured" > build-results/log.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add build-results
+          if git diff --cached --quiet; then
+            echo "build log unchanged"
+          else
+            git commit -m "Build log [skip ci]"
+            for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" >/dev/null 2>&1 || true; git push origin "HEAD:${GITHUB_REF_NAME}" && break || sleep 10; done
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BrawlDNS-apk
+          path: android-app/app/build/outputs/apk/release/app-release.apk
+          retention-days: 90
+
+      - name: Commit APK back to repo
+        run: |
+          cp android-app/app/build/outputs/apk/release/app-release.apk BrawlDNS.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add BrawlDNS.apk
+          if git diff --cached --quiet; then
+            echo "APK unchanged"
+          else
+            git commit -m "Add built BrawlDNS.apk [skip ci]"
+            for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" >/dev/null 2>&1 || true; git push origin "HEAD:${GITHUB_REF_NAME}" && break || sleep 5; done
+          fi
+
+      - name: Publish APK as GitHub Release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK=android-app/app/build/outputs/apk/release/app-release.apk
+          cp "$APK" BrawlDNS.apk
+          if gh release view v8.0 >/dev/null 2>&1; then
+            gh release upload v8.0 BrawlDNS.apk --clobber
+          else
+            gh release create v8.0 BrawlDNS.apk --title "Brawl DNS v8.0" --notes "Android app: one-tap gaming DNS (12 gaming DNS profiles: Null's Proxy, Electro, XoDNS, 403, Radar, Shecan, Begzar, Cloudflare, Google, Quad9, OpenDNS, AdGuard — with in-app speed test). Install BrawlDNS.apk, open, pick DNS, tap Connect, allow VPN, open Brawl Stars. IMPORTANT: if Brawl DNS v1-v5 is already installed on your phone, uninstall it first — those versions were signed with a different key and Android will refuse the update ('app not installed'). v6/v7/v8 share the same signing key and update directly."
+          fi
