@@ -142,7 +142,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm || true
           ls -l /dev/kvm || true
 
-      - name: Xiaomi-spec emulator (1080x2400, 8GB RAM) install test connect Supercell
+      - name: Xiaomi-spec emulator (1080x2400, 6GB RAM) install test connect Supercell
         uses: reactivecircus/android-emulator-runner@v2
         timeout-minutes: 45
         with:
@@ -150,7 +150,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          emulator-options: -memory 6144 -cores 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 6144 -cores 4
           emulator-boot-timeout: 900
           script: |
             API_LEVEL=33 RESULT_SUBDIR=xiaomi bash .github/scripts/emu_test.sh
