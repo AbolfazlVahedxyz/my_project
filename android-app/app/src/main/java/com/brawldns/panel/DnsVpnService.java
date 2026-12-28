@@ -271,7 +271,7 @@ public class DnsVpnService extends VpnService {
             }
             String name = sb.toString();
             if (name.endsWith(".")) name = name.substring(0, name.length() - 1);
-            return name.toLowerCase();
+            return name.toLowerCase(java.util.Locale.ROOT);
         } catch (Exception e) {
             return null;
         }
