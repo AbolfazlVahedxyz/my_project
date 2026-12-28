@@ -111,6 +111,7 @@ def main() -> int:
     max_test = int(os.environ.get("MAX_TEST", "120"))
     want = int(os.environ.get("WANT", "15"))
     timeout = int(os.environ.get("TIMEOUT", "6"))
+    max_ping = int(os.environ.get("MAX_PING_MS", "9999"))
 
     bin_path = find_xray() or download_xray(logger=print)
     if not bin_path:

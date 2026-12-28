@@ -4,9 +4,10 @@ set -u
 cd "$(dirname "$0")"
 
 mkdir -p out
-echo "=== checking ALL 6 sites (google, youtube, telegram, gemini, tiktok, instagram) ==="
-SOURCES="${SOURCES:-radikal-iran,caa-iran,mahsafree-mtn,mahsafree-mci,radikal-verified}" \
-MAX_TEST="${MAX_TEST:-180}" \
-WANT="${WANT:-15}" \
-TIMEOUT="${TIMEOUT:-6}" \
+echo "=== checking ALL 6 sites (google, youtube, telegram, gemini, tiktok, instagram) — FAST configs only ==="
+SOURCES="${SOURCES:-radikal-fast,radikal-verified,radikal-iran,caa-iran,mahsafree-mtn,mahsafree-mci}" \
+MAX_TEST="${MAX_TEST:-250}" \
+WANT="${WANT:-40}" \
+MAX_PING_MS="${MAX_PING_MS:-450}" \
+TIMEOUT="${TIMEOUT:-5}" \
 python3 check_sites.py
