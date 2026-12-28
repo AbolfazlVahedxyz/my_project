@@ -1,0 +1,48 @@
+=== zipalign -c ===
+   24458 META-INF/CERT.SF (OK - compressed)
+   25461 META-INF/CERT.RSA (OK - compressed)
+   26611 META-INF/MANIFEST.MF (OK - compressed)
+Verification succesful
+=== apksigner verify ===
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: C=NL, O=BrawlDNS, CN=BrawlDNS
+Signer #1 certificate SHA-256 digest: 4b662639a65fc7d8b73178fab94e0e9d76d0d348855c2add0e0ab7f7dfcddbd3
+Signer #1 certificate SHA-1 digest: 1820a06662e10dd46e1d01f69aed8238242e7f4c
+Signer #1 certificate MD5 digest: 2346091e47e5951b6d28e30b2fbdf3b2
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 51cda2b9684220b038d5ac3f732540a0b075d7f52cc8d162fdf74b34f72bba96
+Signer #1 public key SHA-1 digest: 7b4a9a23c181a599a4d2692356f5859f0a627f42
+Signer #1 public key MD5 digest: 887a36b5d800651b6e177c0a70d1d102
+=== aapt2 dump badging ===
+package: name='com.brawldns.panel' versionCode='6' versionName='6.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+sdkVersion:'24'
+targetSdkVersion:'33'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+application-label:'DNS براول ⭐'
+application-icon-160:'res/BW.xml'
+application-icon-240:'res/BW.xml'
+application-icon-320:'res/BW.xml'
+application-icon-480:'res/BW.xml'
+application-icon-640:'res/BW.xml'
+application-icon-65534:'res/BW.xml'
+application: label='DNS براول ⭐' icon='res/BW.xml'
+launchable-activity: name='com.brawldns.panel.MainActivity'  label='' icon=''
+feature-group: label=''
+  uses-feature: name='android.hardware.faketouch'
+  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
+main
+other-services
+supports-screens: 'small' 'normal' 'large' 'xlarge'
+supports-any-density: 'true'
+locales: '--_--'
+densities: '160' '240' '320' '480' '640' '65534'
