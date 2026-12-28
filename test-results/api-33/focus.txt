@@ -1,30 +1,34 @@
-  * Task{e97b96d #9 type=standard A=10174:com.brawldns.panel U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
-    mLastPausedActivity: ActivityRecord{69cb633 u0 com.brawldns.panel/.MainActivity} t9}
-    mLastNonFullscreenBounds=Rect(284, 660 - 796, 1740)
+  * Task{1fa47ca #9 type=standard A=10174:com.brawldns.panel U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+    mLastPausedActivity: ActivityRecord{c5d1696 u0 com.brawldns.panel/.MainActivity} t9}
+    mLastNonFullscreenBounds=Rect(276, 692 - 804, 1772)
     isSleeping=false
-    * Hist  #0: ActivityRecord{69cb633 u0 com.brawldns.panel/.MainActivity} t9}
+    * Hist  #0: ActivityRecord{c5d1696 u0 com.brawldns.panel/.MainActivity} t9}
       packageName=com.brawldns.panel processName=com.brawldns.panel
       launchedFromUid=2000 launchedFromPackage=com.android.shell launchedFromFeature=null userId=0
-      app=ProcessRecord{1f3a95e 2546:com.brawldns.panel/u0a174}
+      app=ProcessRecord{7d94632 3528:com.brawldns.panel/u0a174}
       Intent { flg=0x10000000 cmp=com.brawldns.panel/.MainActivity }
-      rootOfTask=true task=Task{e97b96d #9 type=standard A=10174:com.brawldns.panel}
+      rootOfTask=true task=Task{1fa47ca #9 type=standard A=10174:com.brawldns.panel}
       taskAffinity=10174:com.brawldns.panel
       mActivityComponent=com.brawldns.panel/.MainActivity
-      baseDir=/data/app/~~41Oa_JMQzHkKQnX6XTMfGA==/com.brawldns.panel-ntijYQ55BEOZWLBsMqeibw==/base.apk
+      baseDir=/data/app/~~hckNZDSXEPzDyMh_gDAgPw==/com.brawldns.panel-62c8sPCwGmmu0YJV1A1pww==/base.apk
       dataDir=/data/user/0/com.brawldns.panel
       stateNotNeeded=false componentSpecified=false mActivityType=standard
       compat={420dpi} labelRes=0x0 icon=0x7f030001 theme=0x7f040000
 --
-      windows=[Window{42a61ba u0 com.brawldns.panel/com.brawldns.panel.MainActivity}]
+      windows=[Window{5576ad0 u0 com.brawldns.panel/com.brawldns.panel.MainActivity}]
       windowType=2
       mOccludesParent=true
 --
-      * Task{e97b96d #9 type=standard A=10174:com.brawldns.panel U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+  mLastWakeLockObscuringWindow=Window{5576ad0 u0 com.brawldns.panel/com.brawldns.panel.MainActivity}
+
+  displayId=0
+--
+      * Task{1fa47ca #9 type=standard A=10174:com.brawldns.panel U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
         bounds=[0,0][1080,2400]
-        * ActivityRecord{69cb633 u0 com.brawldns.panel/.MainActivity} t9}
-      * Task{dc43db4 #2 type=undefined U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=2}
+        * ActivityRecord{c5d1696 u0 com.brawldns.panel/.MainActivity} t9}
+      * Task{5f4724f #2 type=undefined U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=2}
         bounds=[0,0][1080,2400]
 --
-        (fullscreen) Task{e97b96d #9 type=standard A=10174:com.brawldns.panel}
-        (fullscreen) Task{1b31df0 #10 type=standard A=10126:com.android.chrome}
+        (fullscreen) Task{1fa47ca #9 type=standard A=10174:com.brawldns.panel}
+        (fullscreen) Task{b5ad3e4 #11 type=standard A=10125:com.android.chrome}
 
