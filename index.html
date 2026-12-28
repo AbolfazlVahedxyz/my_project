@@ -182,6 +182,42 @@
     </div>
   </section>
 
+  <!-- PERSONAL PANEL -->
+  <section id="panel">
+    <h2 class="title">🎮 پنل شخصی من</h2>
+    <p class="sub">کد شخصی خودت رو بساز و ذخیره کن — بعداً با همون کد وارد پنلت می‌شی و DNSهای مخصوصت همیشه جلو دستته. ایمیلت فقط روی مرورگر خودت ذخیره می‌شه، روی اینترنت/گیت‌هاب منتشر نمی‌شه.</p>
+    <div class="testbox">
+      <div id="panelLogin">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center">
+          <input id="panelEmail" type="email" dir="ltr" placeholder="your@gmail.com" style="padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:#050a1c;color:#fff;font-family:inherit;font-size:15px;min-width:240px">
+          <button class="btn" onclick="createPanel()">🎮 ساخت پنل شخصی من</button>
+        </div>
+        <div style="text-align:center;color:var(--muted);margin:18px 0 10px">— کد شخصی داری؟ —</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center">
+          <input id="panelCodeInput" dir="ltr" placeholder="BS-XXXXXX-X" style="padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:#050a1c;color:var(--yellow);font-family:Consolas,monospace;font-size:16px;letter-spacing:1px;min-width:200px;text-align:center">
+          <button class="btn secondary" onclick="enterPanelCode()">ورود با کد من</button>
+        </div>
+      </div>
+      <div id="panelDash" hidden>
+        <div style="text-align:center">
+          <div style="color:var(--green);font-weight:bold">✅ پنل شخصی تو فعاله</div>
+          <div style="color:var(--muted);font-size:13px;margin-top:6px">کد اتصال سریع پنل تو — اینو نگه دار، با همین وارد پنلت می‌شی:</div>
+          <div class="dnsline" style="max-width:420px;margin:10px auto"><span id="myCode">—</span></div>
+          <button class="btn small" onclick="copyText(document.getElementById('myCode').textContent)">📋 کپی کد پنل من</button>
+          <div class="hint" id="myEmailLine"></div>
+        </div>
+        <h3 style="margin:22px 0 4px">⚡ ترتیب DNSهای تو (به همین ترتیب تست کن)</h3>
+        <p class="hint" style="margin-bottom:12px">اندروید: اولین Private DNS رو بزن؛ اگه بازی باز نشد برو بعدی. آیفون/وای‌فای: عددها رو دستی وارد کن.</p>
+        <div id="myDnsList"></div>
+        <div class="btnrow">
+          <button class="btn ghost" onclick="downloadPanel()">⬇️ دانلود فایل تنظیمات من</button>
+          <button class="btn ghost" onclick="resetPanel()">پاک کردن پنل از این مرورگر</button>
+        </div>
+      </div>
+      <div class="hint" id="panelMsg" style="text-align:center;margin-top:14px"></div>
+    </div>
+  </section>
+
   <!-- STEPS -->
   <section id="android">
     <h2 class="title">📱 آموزش تنظیم قدم‌به‌قدم</h2>
@@ -385,6 +421,83 @@ async function runSpeedTest(){
   }
   btn.disabled=false; btn.textContent='🚀 تست دوباره';
 }
+
+/* ---- Personal panel ---- */
+const PANEL_ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function panelChecksum(payload){
+  let sum = 0;
+  for(let i=0;i<payload.length;i++) sum += (i+1) * PANEL_ALPHA.indexOf(payload[i]);
+  return PANEL_ALPHA[sum % PANEL_ALPHA.length];
+}
+function validPanelCode(code){
+  const m = /^BS-([A-Z2-9]{6})-([A-Z2-9])$/.exec((code||'').trim().toUpperCase());
+  return !!m && panelChecksum(m[1]) === m[2];
+}
+function genPanelCode(){
+  const buf = new Uint8Array(6); crypto.getRandomValues(buf);
+  const payload = Array.from(buf, b => PANEL_ALPHA[b % PANEL_ALPHA.length]).join('');
+  return `BS-${payload}-${panelChecksum(payload)}`;
+}
+function myDnsOrder(){ // Electro -> 403 -> Radar -> Shecan
+  return [SERVERS[0], SERVERS[2], SERVERS[1], SERVERS[3]];
+}
+function showDash(data){
+  document.getElementById('panelLogin').hidden = true;
+  document.getElementById('panelDash').hidden = false;
+  document.getElementById('myCode').textContent = data.code;
+  document.getElementById('myEmailLine').textContent =
+    (data.email && data.email !== '—' ? '📧 ' + data.email + '  •  ' : '') + 'ساخته‌شده: ' + (data.created || '');
+  document.getElementById('myDnsList').innerHTML = myDnsOrder().map((s,i)=>`
+    <div class="iprow" style="direction:rtl;text-align:right">
+      <span style="flex:1"><b>${i+1}. ${s.name}</b>${s.priv ? `<br><span class="mono">${s.priv}</span> <button class="mini" onclick="copyText('${s.priv}')">کپی Private DNS</button>` : ''}
+      <br><span dir="ltr" style="font-family:Consolas,monospace;color:var(--yellow)">${s.p} / ${s.s}</span>
+      <button class="mini" onclick="copyText('${s.p}\\n${s.s}')">کپی عددی</button></span>
+    </div>`).join('');
+  document.getElementById('panelDash').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function panelMsg(t){ document.getElementById('panelMsg').textContent = t; }
+function createPanel(){
+  const email = document.getElementById('panelEmail').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ panelMsg('❌ یه ایمیل درست بنویس، مثلاً you@gmail.com'); return; }
+  const data = {email, code: genPanelCode(), created: new Date().toLocaleString('fa-IR')};
+  localStorage.setItem('brawlPanel', JSON.stringify(data));
+  showDash(data);
+  panelMsg('✅ پنل ساخته شد! کدت رو کپی کن و نگه دار — با همون کد هر وقت برگردی وارد پنلت می‌شی.');
+  toast('🎮 پنل شخصی ساخته شد: ' + data.code);
+}
+function enterPanelCode(){
+  const code = document.getElementById('panelCodeInput').value.trim().toUpperCase();
+  let stored = null;
+  try{ stored = JSON.parse(localStorage.getItem('brawlPanel')); }catch(e){}
+  if(stored && stored.code === code){ showDash(stored); panelMsg('خوش برگشتی! 🎮'); return; }
+  if(validPanelCode(code)){
+    showDash({email: document.getElementById('panelEmail').value.trim() || '—', code, created:'کد شخصی ارسالی'});
+    localStorage.setItem('brawlPanel', JSON.stringify({email:'—', code, created:'کد شخصی ارسالی'}));
+    panelMsg('✅ کدت درسته — پنل شخصی‌ت باز شد.');
+    return;
+  }
+  panelMsg('❌ این کد معتبر نیست. کد باید شبیه BS-XXXXXX-X باشه. اگه کد نداری اول پنلت رو بساز.');
+}
+function downloadPanel(){
+  let stored = null;
+  try{ stored = JSON.parse(localStorage.getItem('brawlPanel')); }catch(e){}
+  if(!stored){ panelMsg('اول پنلت رو بساز یا با کدت وارد شو.'); return; }
+  const lines = myDnsOrder().map((s,i)=>`${i+1}. ${s.name}\n   Private DNS (Android): ${s.priv || '—'}\n   DNS عددی: ${s.p} / ${s.s}`).join('\n\n');
+  const txt = `BRAWL DNS - پنل شخصی من\nکد پنل: ${stored.code}\nایمیل: ${stored.email}\n\nترتیب تست DNS:\n${lines}\n\nاندروید: تنظیمات ← شبکه و اینترنت ← Private DNS ← نام میزبان خصوصی ← اولین کد کارکرده\nآیفون: تنظیمات ← Wi-Fi ← (i) ← Configure DNS ← Manual ← عددهای بالا`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], {type:'text/plain;charset=utf-8'}));
+  a.download = 'my-brawl-dns-panel.txt'; a.click(); URL.revokeObjectURL(a.href);
+}
+function resetPanel(){
+  localStorage.removeItem('brawlPanel');
+  document.getElementById('panelDash').hidden = true;
+  document.getElementById('panelLogin').hidden = false;
+  panelMsg('پنل از این مرورگر پاک شد.');
+}
+try{
+  const stored = JSON.parse(localStorage.getItem('brawlPanel'));
+  if(stored && stored.code) showDash(stored);
+}catch(e){}
 </script>
 </body>
 </html>
