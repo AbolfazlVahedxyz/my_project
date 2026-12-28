@@ -234,24 +234,25 @@ def _outbound(cfg: Config) -> dict:
             alter_id = int(cfg.aid or 0)
         except ValueError:
             alter_id = 0
-        user = {"id": cfg.uuid, "alterId": alter_id,
-                "security": cfg.scy if cfg.scy and cfg.scy != "auto" else "auto"}
         return {"tag": "proxy", "protocol": "vmess",
-                "settings": {"vnext": [{"address": address, "port": port, "users": [user]}]},
+                "settings": {"address": address, "port": port,
+                             "id": cfg.uuid, "alterId": alter_id,
+                             "security": cfg.scy if cfg.scy and cfg.scy != "auto" else "auto"},
                 "streamSettings": stream}
 
     if cfg.protocol == "vless":
-        user = {"id": cfg.uuid, "encryption": "none"}
+        settings: dict = {"address": address, "port": port,
+                          "id": cfg.uuid, "encryption": "none"}
         if cfg.flow:
-            user["flow"] = cfg.flow
+            settings["flow"] = cfg.flow
         return {"tag": "proxy", "protocol": "vless",
-                "settings": {"vnext": [{"address": address, "port": port, "users": [user]}]},
+                "settings": settings,
                 "streamSettings": stream}
 
     if cfg.protocol == "trojan":
         return {"tag": "proxy", "protocol": "trojan",
-                "settings": {"servers": [{"address": address, "port": port,
-                                          "password": cfg.uuid}]},
+                "settings": {"address": address, "port": port,
+                             "password": cfg.uuid},
                 "streamSettings": stream}
 
     if cfg.protocol == "ss":
