@@ -1,11 +1,1 @@
-Performing Streamed Install
-Success
-package:com.brawldns.panel
-Starting: Intent { cmp=com.brawldns.panel/.MainActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.brawldns.panel/.MainActivity
-TotalTime: 4356
-WaitTime: 4380
-Complete
-TestAll tap coords:  
+SCRIPT-STARTED
