@@ -1,40 +1,40 @@
-  * Task{15da194 #8 type=standard A=10192:com.brawldns.panel U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
-    mLastNonFullscreenBounds=Rect(276, 692 - 804, 1772)
+  * Task{26378a1 #8 type=standard A=10192:com.brawldns.panel U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    mLastNonFullscreenBounds=Rect(284, 660 - 796, 1740)
     isSleeping=false
-    topResumedActivity=ActivityRecord{d44c5d0 u0 com.brawldns.panel/.MainActivity t8}
-    * Hist  #0: ActivityRecord{d44c5d0 u0 com.brawldns.panel/.MainActivity t8}
+    topResumedActivity=ActivityRecord{2ede8fa u0 com.brawldns.panel/.MainActivity t8}
+    * Hist  #0: ActivityRecord{2ede8fa u0 com.brawldns.panel/.MainActivity t8}
       packageName=com.brawldns.panel processName=com.brawldns.panel
       launchedFromUid=2000 launchedFromPackage=com.android.shell launchedFromFeature=null userId=0
-      app=ProcessRecord{c795c80 3798:com.brawldns.panel/u0a192}
+      app=ProcessRecord{c230028 3016:com.brawldns.panel/u0a192}
       Intent { flg=0x10000000 cmp=com.brawldns.panel/.MainActivity }
-      rootOfTask=true task=Task{15da194 #8 type=standard A=10192:com.brawldns.panel}
+      rootOfTask=true task=Task{26378a1 #8 type=standard A=10192:com.brawldns.panel}
       taskAffinity=10192:com.brawldns.panel
       mActivityComponent=com.brawldns.panel/.MainActivity
-      baseDir=/data/app/~~ccsxfsXAMvTcEd9dXjVsnA==/com.brawldns.panel-tRllH3nVt-i-Nf7-RilF9g==/base.apk
+      baseDir=/data/app/~~bh2CaErEwTgUeGwJ7yGFmA==/com.brawldns.panel-FQGzS438EtpeCSyY3RzSBA==/base.apk
       dataDir=/data/user/0/com.brawldns.panel
       stateNotNeeded=false componentSpecified=false mActivityType=standard
       compat={420dpi} labelRes=0x0 icon=0x7f030001 theme=0x1030238
 --
-      windows=[Window{9fa7d15 u0 com.brawldns.panel/com.brawldns.panel.MainActivity}]
+      windows=[Window{1e27865 u0 com.brawldns.panel/com.brawldns.panel.MainActivity}]
       windowType=2 waitingToShow=true
       mOccludesParent=true
 --
-    Resumed: ActivityRecord{d44c5d0 u0 com.brawldns.panel/.MainActivity t8}
+    Resumed: ActivityRecord{2ede8fa u0 com.brawldns.panel/.MainActivity t8}
 
-  ResumedActivity: ActivityRecord{d44c5d0 u0 com.brawldns.panel/.MainActivity t8}
+  ResumedActivity: ActivityRecord{2ede8fa u0 com.brawldns.panel/.MainActivity t8}
 
 ActivityTaskSupervisor state:
-  topDisplayFocusedRootTask=Task{15da194 #8 type=standard A=10192:com.brawldns.panel}
+  topDisplayFocusedRootTask=Task{26378a1 #8 type=standard A=10192:com.brawldns.panel}
   Display: mDisplayId=0 (organized)
     init=1080x2400 420dpi mMinSizeOfResizeableTaskDp=220 cur=1080x2400 app=1080x2209 rng=1080x954-2272x2209
 --
-  deepestLastOrientationSource=ActivityRecord{d44c5d0 u0 com.brawldns.panel/.MainActivity t8}
-  overrideConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.144 fontWeightAdjustment=0}
-  mLayoutSeq=143
---
-  mFocusedApp=ActivityRecord{d44c5d0 u0 com.brawldns.panel/.MainActivity t8}
+  deepestLastOrientationSource=ActivityRecord{2ede8fa u0 com.brawldns.panel/.MainActivity t8}
+  overrideConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.146 fontWeightAdjustment=0}
+  mLayoutSeq=134
+  mCurrentFocus=Window{1e27865 u0 com.brawldns.panel/com.brawldns.panel.MainActivity}
+  mFocusedApp=ActivityRecord{2ede8fa u0 com.brawldns.panel/.MainActivity t8}
 
   mHoldScreenWindow=null
-  mObscuringWindow=Window{9fa7d15 u0 com.brawldns.panel/com.brawldns.panel.MainActivity}
+  mObscuringWindow=Window{1e27865 u0 com.brawldns.panel/com.brawldns.panel.MainActivity}
   mLastWakeLockHoldingWindow=null
   mLastWakeLockObscuringWindow=null
