@@ -73,8 +73,8 @@ jobs:
         run: |
           APK=android-app/app/build/outputs/apk/release/app-release.apk
           cp "$APK" BrawlDNS.apk
-          if gh release view v3.0 >/dev/null 2>&1; then
-            gh release upload v3.0 BrawlDNS.apk --clobber
+          if gh release view v4.0 >/dev/null 2>&1; then
+            gh release upload v4.0 BrawlDNS.apk --clobber
           else
-            gh release create v3.0 BrawlDNS.apk --title "Brawl DNS v3.0" --notes "Android app: one-tap gaming DNS (12 gaming DNS profiles: Null's Proxy, Electro, XoDNS, 403, Radar, Shecan, Begzar, Cloudflare, Google, Quad9, OpenDNS, AdGuard — with in-app speed test). Install BrawlDNS.apk, open, pick DNS, tap Connect, allow VPN, open Brawl Stars."
+            gh release create v4.0 BrawlDNS.apk --title "Brawl DNS v4.0" --notes "Android app: one-tap gaming DNS (12 gaming DNS profiles: Null's Proxy, Electro, XoDNS, 403, Radar, Shecan, Begzar, Cloudflare, Google, Quad9, OpenDNS, AdGuard — with in-app speed test). Install BrawlDNS.apk, open, pick DNS, tap Connect, allow VPN, open Brawl Stars."
           fi

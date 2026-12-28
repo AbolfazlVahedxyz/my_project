@@ -4,7 +4,6 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Intent;
-import android.content.pm.ServiceInfo;
 import android.net.VpnService;
 import android.os.Build;
 import android.os.ParcelFileDescriptor;
@@ -136,11 +135,8 @@ public class DnsVpnService extends VpnService {
                         .setSmallIcon(android.R.drawable.ic_menu_compass)
                         .build();
             }
-            if (Build.VERSION.SDK_INT >= 29) {
-                startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-            } else {
-                startForeground(NOTIF_ID, n);
-            }
+            // targetSdk 33: the 2-arg startForeground is valid on every Android version.
+            startForeground(NOTIF_ID, n);
         } catch (Exception ignored) {
             // foreground notification is best-effort; the VPN works without it
         }
