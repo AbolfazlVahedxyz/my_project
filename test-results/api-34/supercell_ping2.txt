@@ -1,6 +1,7 @@
-PING supercell.com (3.161.225.109) 56(84) bytes of data.
-From 10.0.2.2: icmp_seq=1 Destination Host Unreachable
+PING supercell.com (18.161.6.112) 56(84) bytes of data.
+64 bytes from server-18-161-6-112.hio52.r.cloudfront.net (18.161.6.112): icmp_seq=1 ttl=255 time=10.1 ms
+64 bytes from server-18-161-6-112.hio52.r.cloudfront.net (18.161.6.112): icmp_seq=2 ttl=255 time=10.3 ms
 
 --- supercell.com ping statistics ---
-2 packets transmitted, 0 received, +1 errors, 100% packet loss, time 1001ms
-pipe 2
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 10.176/10.249/10.322/0.073 ms
