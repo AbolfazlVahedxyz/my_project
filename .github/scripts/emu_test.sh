@@ -76,6 +76,10 @@ for i in 1 2; do
   sleep 3
 done
 
+adb shell input swipe 540 600 540 1900 250
+sleep 1
+adb shell input swipe 540 600 540 1900 250
+sleep 1
 dump_now
 if python3 .github/scripts/ui_tap.py dump.xml connected >/dev/null 2>&1; then
   echo "vpn-connected" >> "$MARK"
@@ -91,6 +95,11 @@ echo "stage connected screenshot" >> "$MARK"
 
 timeout 40 adb shell ping -c 4 supercell.com > "$RES/supercell_ping.txt" 2>&1
 echo "stage supercell-ping done" >> "$MARK"
+adb logcat -d -s BrawlDNS > "$RES/vpn_debug_log.txt" 2>/dev/null
+timeout 40 adb shell ping -c 2 supercell.com > "$RES/supercell_ping2.txt" 2>&1
+adb logcat -d -s BrawlDNS >> "$RES/vpn_debug_log.txt" 2>/dev/null
+echo "net.dns1:" >> "$MARK"
+adb shell getprop net.dns1 >> "$MARK" 2>&1
 
 adb shell am start -a android.intent.action.VIEW -d "https://supercell.com/en/games/brawlstars"
 echo "stage opened-browser" >> "$MARK"
@@ -104,7 +113,7 @@ for r in 1 2 3 4 5 6 7 8; do
   fi
   dump_now
   HIT=""
-  for L in "Accept & continue" "Use without account" "Not now" "Continue" "No thanks" "Skip" "Got it" "Next" "OK" "Chrome"; do
+  for L in "Accept & continue" "Use without an account" "Use without account" "Not now" "Continue" "No thanks" "Skip" "Got it" "Next" "OK" "Chrome"; do
     C4=$(python3 .github/scripts/ui_tap.py dump.xml "exact:$L" 2>>"$MARK")
     if [ -n "$C4" ]; then adb shell input tap $C4; HIT="$L"; break; fi
   done
@@ -121,7 +130,7 @@ adb pull /sdcard/dump.xml "$RES/supercell_dump.xml"
 adb shell dumpsys activity activities 2>/dev/null | grep -i -E "topResumedActivity|mResumedActivity" | head -5 > "$RES/supercell_focus.txt"
 adb shell dumpsys window windows 2>/dev/null | grep -i -E "mCurrentFocus|mFocusedApp" | head -5 >> "$RES/supercell_focus.txt"
 adb shell dumpsys activity activities 2>/dev/null | grep -A2 -i brawldns | head -40 > "$RES/focus.txt"
-adb logcat -d -t 300 2>/dev/null | grep -i -E "brawldns|FATAL|AndroidRuntime" > "$RES/logcat.txt"
+adb logcat -d -t 2000 2>/dev/null | grep -i -E "brawldns|FATAL|AndroidRuntime" > "$RES/logcat.txt"
 rm -f dump.xml
 echo "stage done" >> "$MARK"
 ls -lh "$RES/"

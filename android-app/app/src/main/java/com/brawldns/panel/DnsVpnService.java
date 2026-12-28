@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.net.VpnService;
 import android.os.Build;
 import android.os.ParcelFileDescriptor;
+import android.util.Log;
 
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -37,6 +38,9 @@ public class DnsVpnService extends VpnService {
 
     private static final String CHANNEL_ID = "brawl_dns";
     private static final int NOTIF_ID = 1;
+    private static final String TAG = "BrawlDNS";
+    private int dbgPackets = 0;
+    private int dbgQueries = 0;
 
     private ParcelFileDescriptor tun;
     private FileOutputStream tunOut;
@@ -58,6 +62,7 @@ public class DnsVpnService extends VpnService {
         }
         profile = DnsProfiles.find(key);
         PROFILE_LABEL = profile.name;
+        Log.d(TAG, "onStart profile=" + key);
 
         try {
             if ("NULLS".equals(profile.mode)) {
@@ -75,9 +80,11 @@ public class DnsVpnService extends VpnService {
                 upstream2 = InetAddress.getByName(profile.secondary);
             }
         } catch (Exception e) {
+            Log.e(TAG, "setup failed", e);
             stopSelf();
             return START_NOT_STICKY;
         }
+        Log.d(TAG, "setup dns=" + dnsServerIp + " up1=" + upstream1 + " up2=" + upstream2 + " nulls=" + nullsIp + " mode=" + profile.mode);
 
         workers = Executors.newCachedThreadPool();
         running = true;
@@ -98,9 +105,11 @@ public class DnsVpnService extends VpnService {
             stopSelf();
             return START_NOT_STICKY;
         }
+        Log.d(TAG, "tun established");
         try {
             tunOut = new FileOutputStream(tun.getFileDescriptor());
         } catch (Exception e) {
+            Log.e(TAG, "tunOut open failed", e);
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -143,34 +152,57 @@ public class DnsVpnService extends VpnService {
     }
 
     private void readLoop() {
+        FileInputStream in;
         try {
-            FileInputStream in = new FileInputStream(tun.getFileDescriptor());
-            byte[] buffer = new byte[32767];
-            while (running) {
-                int len = in.read(buffer);
-                if (len <= 0) break;
-                byte[] packet = Arrays.copyOf(buffer, len);
-                workers.submit(() -> handlePacket(packet));
-            }
-        } catch (Exception ignored) {
+            in = new FileInputStream(tun.getFileDescriptor());
+        } catch (Exception e) {
+            Log.e(TAG, "readLoop: cannot open TUN input", e);
+            return;
         }
+        Log.d(TAG, "readLoop started");
+        boolean eagainLogged = false;
+        byte[] buffer = new byte[32767];
+        while (running) {
+            int len;
+            try {
+                len = in.read(buffer);
+            } catch (java.io.InterruptedIOException e) {
+                // Non-blocking TUN fd surfaces EAGAIN as InterruptedIOException: retry.
+                if (!eagainLogged) { Log.d(TAG, "readLoop: EAGAIN (non-blocking fd), retrying"); eagainLogged = true; }
+                try { Thread.sleep(5); } catch (Exception ignored) {}
+                continue;
+            } catch (Exception e) {
+                Log.e(TAG, "readLoop: read failed, thread exits", e);
+                break;
+            }
+            if (len < 0) { Log.e(TAG, "readLoop: EOF from TUN"); break; }
+            if (len == 0) continue;
+            byte[] packet = Arrays.copyOf(buffer, len);
+            try {
+                workers.submit(() -> handlePacket(packet));
+            } catch (Exception e) {
+                Log.e(TAG, "readLoop: submit failed", e);
+            }
+        }
+        Log.d(TAG, "readLoop ended");
     }
-
     private void handlePacket(byte[] pkt) {
+        int myPkt = dbgPackets++;
+        boolean dbg = myPkt < 60;
         try {
-            if (pkt.length < 28) return;
+            if (pkt.length < 28) { if (dbg) Log.d(TAG, "drop short pkt len=" + pkt.length); return; }
             int version = (pkt[0] >> 4) & 0xF;
-            if (version != 4) return;
+            if (version != 4) { if (dbg) Log.d(TAG, "drop non-ipv4 v=" + version + " len=" + pkt.length); return; }
             int ihl = (pkt[0] & 0x0F) * 4;
-            if (pkt[9] != 17) return;                    // UDP only
+            if (pkt[9] != 17) { if (dbg) Log.d(TAG, "drop non-udp proto=" + pkt[9]); return; }
             int udpOff = ihl;
             int srcPort = u16(pkt, udpOff);
             int dstPort = u16(pkt, udpOff + 2);
-            if (dstPort != 53) return;                   // DNS only
+            if (dstPort != 53) { if (dbg) Log.d(TAG, "drop dstPort=" + dstPort); return; }
             int udpLen = u16(pkt, udpOff + 4);
             int payloadOff = udpOff + 8;
             int payloadLen = Math.min(udpLen - 8, pkt.length - payloadOff);
-            if (payloadLen <= 12) return;
+            if (payloadLen <= 12) { if (dbg) Log.d(TAG, "drop payloadLen=" + payloadLen + " udpLen=" + udpLen); return; }
             byte[] query = Arrays.copyOfRange(pkt, payloadOff, payloadOff + payloadLen);
             byte[] srcIp = Arrays.copyOfRange(pkt, 12, 16);
             byte[] dstIp = Arrays.copyOfRange(pkt, 16, 20);
@@ -190,41 +222,51 @@ public class DnsVpnService extends VpnService {
                 response = queryUdp(upstream1, query);
                 if (response == null && upstream2 != null) response = queryUdp(upstream2, query);
             }
+            if (dbg) Log.d(TAG, "pkt#" + myPkt + " qname=" + qname + " resp=" + (response == null ? "null" : response.length + "B"));
             if (response == null) return;
 
             byte[] out = buildUdpPacket(dstIp, srcIp, dstPort, srcPort, response);
-            synchronized (tunOut) {
-                tunOut.write(out);
-                tunOut.flush();
+            try {
+                synchronized (tunOut) {
+                    tunOut.write(out);
+                    tunOut.flush();
+                }
+                if (dbg) Log.d(TAG, "pkt#" + myPkt + " wrote response " + out.length + "B to clientPort=" + srcPort);
+            } catch (Exception e) {
+                Log.e(TAG, "tun write failed", e);
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            Log.e(TAG, "handlePacket failed", e);
         }
     }
-
     private byte[] queryUdp(InetAddress server, byte[] query) {
         DatagramSocket sock = null;
+        long t0 = System.currentTimeMillis();
         try {
             sock = new DatagramSocket();
-            if (!protect(sock)) return null;              // bypass our own TUN
+            if (!protect(sock)) { Log.e(TAG, "queryUdp protect=false server=" + server); return null; }
             sock.setSoTimeout(4000);
             sock.connect(server, 53);
             sock.send(new DatagramPacket(query, query.length));
             byte[] buf = new byte[4096];
             DatagramPacket resp = new DatagramPacket(buf, buf.length);
             sock.receive(resp);
-            return Arrays.copyOf(resp.getData(), resp.getLength());
+            byte[] out = Arrays.copyOf(resp.getData(), resp.getLength());
+            if (dbgQueries++ < 20) Log.d(TAG, "queryUdp ok server=" + server + " bytes=" + out.length + " ms=" + (System.currentTimeMillis() - t0));
+            return out;
         } catch (Exception e) {
+            Log.e(TAG, "queryUdp fail server=" + server + " ms=" + (System.currentTimeMillis() - t0) + " err=" + e);
             return null;
         } finally {
             if (sock != null) sock.close();
         }
     }
-
     private byte[] queryTcp(InetAddress server, byte[] query) {
         Socket sock = null;
+        long t0 = System.currentTimeMillis();
         try {
             sock = new Socket();
-            if (!protect(sock)) return null;
+            if (!protect(sock)) { Log.e(TAG, "queryTcp protect=false server=" + server); return null; }
             sock.connect(new InetSocketAddress(server, 53), 4000);
             sock.setSoTimeout(4000);
             OutputStream out = sock.getOutputStream();
@@ -234,7 +276,7 @@ public class DnsVpnService extends VpnService {
             out.flush();
             InputStream in = sock.getInputStream();
             int hi = in.read(), lo = in.read();
-            if (hi < 0 || lo < 0) return null;
+            if (hi < 0 || lo < 0) { Log.e(TAG, "queryTcp EOF server=" + server); return null; }
             int len = (hi << 8) | lo;
             byte[] resp = new byte[len];
             int read = 0;
@@ -243,8 +285,11 @@ public class DnsVpnService extends VpnService {
                 if (n < 0) break;
                 read += n;
             }
-            return read == len ? resp : null;
+            if (read != len) { Log.e(TAG, "queryTcp short server=" + server + " read=" + read + "/" + len); return null; }
+            if (dbgQueries++ < 20) Log.d(TAG, "queryTcp ok server=" + server + " bytes=" + len + " ms=" + (System.currentTimeMillis() - t0));
+            return resp;
         } catch (Exception e) {
+            Log.e(TAG, "queryTcp fail server=" + server + " ms=" + (System.currentTimeMillis() - t0) + " err=" + e);
             return null;
         } finally {
             if (sock != null) {
@@ -252,7 +297,6 @@ public class DnsVpnService extends VpnService {
             }
         }
     }
-
     private static String parseQName(byte[] dns) {
         try {
             StringBuilder sb = new StringBuilder();
