@@ -1,1 +1,1 @@
-    mResumedActivity: ActivityRecord{f9928e6 u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity t16}
+    mResumedActivity: ActivityRecord{5c0bcd1 u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity t16}
