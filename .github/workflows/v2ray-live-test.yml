@@ -5,30 +5,21 @@ name: V2Ray live test
 # place where xray-core can actually connect to the proxy servers and measure
 # real ping.  Results (including the agent log) are committed back to the
 # branch with [skip ci] so they can be read through the GitHub API.
+#
+# Push a change to v2ray_agent/live_test.sh to re-run with different settings.
 
 on:
   push:
     branches:
       - arena/b9cc6881-my-project
-  workflow_dispatch:
-    inputs:
-      sources:
-        description: "comma separated source ids"
-        default: "penvpn-top,radikal-iran,radikal-fast,caa-iran,mahsafree-mtn,mahsafree-mci,radikal-verified"
-      max_test:
-        description: "max configs to live test"
-        default: "250"
-      ping_max:
-        description: "max acceptable ping (ms)"
-        default: "1200"
-      attempts:
-        description: "requests per config"
-        default: "2"
+      - main
 
 jobs:
   live-test:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -46,22 +37,14 @@ jobs:
           mkdir -p out ../ci-results
           {
             echo "### python: $(python3 --version 2>&1)"
-            echo "### pip: $(pip --version 2>&1)"
-            python3 -c "import requests; print('### requests', requests.__version__)" 2>&1
+            echo "### requests: $(python3 -c 'import requests;print(requests.__version__)' 2>&1)"
             echo "### curl: $(curl --version 2>&1 | head -1)"
-            echo "### uname: $(uname -a)"
           } > ../ci-results/debug.txt 2>&1
           set +e
-          python3 agent.py --once --download-xray \
-            --sources "${{ github.event.inputs.sources || 'penvpn-top,radikal-iran,radikal-fast,caa-iran,mahsafree-mtn,mahsafree-mci,radikal-verified' }}" \
-            --max-test "${{ github.event.inputs.max_test || '250' }}" \
-            --ping-max "${{ github.event.inputs.ping_max || '1200' }}" \
-            --attempts "${{ github.event.inputs.attempts || '2' }}" \
-            --tested-from "GitHub Actions runner (ubuntu-latest)" \
-            --out out --email-file out/email.json > out/agent.log 2>&1
+          bash live_test.sh > out/agent.log 2>&1
           code=$?
           echo "===== agent exit code: $code ====="
-          tail -25 out/agent.log
+          tail -30 out/agent.log
           set -e
           cp -f out/agent.log ../ci-results/agent.log 2>/dev/null || true
           cp -f out/report.md ../ci-results/report.md 2>/dev/null || true
