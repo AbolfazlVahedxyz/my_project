@@ -5,14 +5,14 @@ Starting: Intent { cmp=com.brawldns.panel/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.brawldns.panel/.MainActivity
-TotalTime: 2312
-WaitTime: 2319
+TotalTime: 3219
+WaitTime: 3225
 Complete
 stage launched
-11588 dump.xml
-testbtn coords=[540 556]
+wc: dump.xml: No such file or directory
+testbtn coords=[]
 stage tapped-test-all
-testing-started iter=2
+testing-started iter=4
 test-winner-found iter=3
 stage after-test screenshot
 connect coords=[540 1436]
