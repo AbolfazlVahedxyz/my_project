@@ -1,14 +1,12 @@
-→ collecting from 7 source(s) ...
+params: sources=penvpn-top max_test=2 ping_max=800 attempts=1 timeout=6
+→ collecting from 1 source(s) ...
   + penvpn-top: 30 new configs
-  + radikal-iran: 145 new configs
-  + radikal-fast: 3476 new configs
-  + caa-iran: 236 new configs
-  + mahsafree-mtn: 7 new configs
-  + mahsafree-mci: 13 new configs
-  + radikal-verified: 302 new configs
-  total unique configs: 4209
-  ! could not read xray release info: 403 Client Error: rate limit exceeded for url: https://api.github.com/repos/XTLS/Xray-core/releases/latest
-  ! xray-core not available — skipping live tests (use --download-xray or install xray-core)
-  ✓ wrote 4209 config(s) to out
+  total unique configs: 30
+  ↓ downloading Xray-linux-64.zip (~17 MB)
+  ✓ xray-core installed at /home/runner/work/my_project/my_project/v2ray_agent/bin/xray
+→ live testing 2 candidate(s) with xray-core ...
+  [1/2] ✗ ss        185.212.49.141:443 ping=- socks inbound never opened
+  [2/2] ✗ ss        music-i.arvinmoradi.click:443 ping=- socks inbound never opened
+  ✓ wrote 30 config(s) to out
   ✓ email payload written to out/email.json
-✓ done in 1.6s — 0 healthy config(s)
+✓ done in 17.2s — 0 healthy config(s)
