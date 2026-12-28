@@ -256,8 +256,8 @@ def _outbound(cfg: Config) -> dict:
 
     if cfg.protocol == "ss":
         return {"tag": "proxy", "protocol": "shadowsocks",
-                "settings": {"servers": [{"address": address, "port": port,
-                                          "method": cfg.method, "password": cfg.uuid}]},
+                "settings": {"address": address, "port": port,
+                             "method": cfg.method, "password": cfg.uuid},
                 "streamSettings": stream}
 
     if cfg.protocol == "hysteria2":

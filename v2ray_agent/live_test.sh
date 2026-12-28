@@ -5,7 +5,7 @@ set -u
 cd "$(dirname "$0")"
 
 SOURCES="${SOURCES:-penvpn-top}"
-MAX_TEST="${MAX_TEST:-2}"
+MAX_TEST="${MAX_TEST:-6}"
 PING_MAX="${PING_MAX:-800}"
 ATTEMPTS="${ATTEMPTS:-1}"
 TIMEOUT="${TIMEOUT:-6}"
