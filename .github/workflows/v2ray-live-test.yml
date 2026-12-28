@@ -43,13 +43,14 @@ jobs:
       - name: run agent with live xray test
         run: |
           cd v2ray_agent
+          mkdir -p out
           python3 agent.py --once --download-xray \
-            --sources "${{ github.event.inputs.sources }}" \
-            --max-test "${{ github.event.inputs.max_test }}" \
-            --ping-max "${{ github.event.inputs.ping_max }}" \
-            --attempts "${{ github.event.inputs.attempts }}" \
+            --sources "${{ github.event.inputs.sources || 'penvpn-top,radikal-iran,radikal-fast,caa-iran,mahsafree-mtn,mahsafree-mci,radikal-verified' }}" \
+            --max-test "${{ github.event.inputs.max_test || '250' }}" \
+            --ping-max "${{ github.event.inputs.ping_max || '1200' }}" \
+            --attempts "${{ github.event.inputs.attempts || '2' }}" \
             --tested-from "GitHub Actions runner (ubuntu-latest)" \
-            --out out --email-file out/email.json
+            --out out --email-file out/email.json 2>&1 | tee out/agent.log
 
       - name: summary
         if: always()
