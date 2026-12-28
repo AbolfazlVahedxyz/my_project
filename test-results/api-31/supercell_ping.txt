@@ -1,8 +1,0 @@
-PING supercell.com (3.161.225.36) 56(84) bytes of data.
-From 10.0.2.2: icmp_seq=1 Destination Host Unreachable
-From 10.0.2.2: icmp_seq=2 Destination Host Unreachable
-From 10.0.2.2: icmp_seq=3 Destination Host Unreachable
-
---- supercell.com ping statistics ---
-4 packets transmitted, 0 received, +3 errors, 100% packet loss, time 3052ms
-pipe 4
