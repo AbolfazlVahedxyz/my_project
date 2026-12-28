@@ -1,0 +1,40 @@
+    mResumedActivity: ActivityRecord{e96c6bf u0 com.brawldns.panel/.MainActivity t12}
+    mLastPausedActivity: ActivityRecord{e96c6bf u0 com.brawldns.panel/.MainActivity t12}
+    * Task{a07e5ab #12 type=standard A=10145:com.brawldns.panel U=0 visible=true mode=fullscreen translucent=false sz=1}
+      mBounds=Rect(0, 0 - 0, 0)
+      mMinWidth=-1 mMinHeight=-1
+--
+      affinity=10145:com.brawldns.panel
+      intent={flg=0x10000000 cmp=com.brawldns.panel/.MainActivity}
+      mActivityComponent=com.brawldns.panel/.MainActivity
+      autoRemoveRecents=false isPersistable=true activityType=1
+      rootWasReset=false mNeverRelinquishIdentity=true mReuseTask=false mLockTaskAuth=LOCK_TASK_AUTH_PINNABLE
+      Activities=[ActivityRecord{e96c6bf u0 com.brawldns.panel/.MainActivity t12}]
+      askedCompatMode=false inRecents=true isAvailable=true
+      mRootProcess=ProcessRecord{6d90343 2640:com.brawldns.panel/u0a145}
+      taskId=12 rootTaskId=12
+      hasChildPipActivity=false
+--
+      * Hist #0: ActivityRecord{e96c6bf u0 com.brawldns.panel/.MainActivity t12}
+          packageName=com.brawldns.panel processName=com.brawldns.panel
+          launchedFromUid=2000 launchedFromPackage=com.android.shell launchedFromFeature=null userId=0
+          app=ProcessRecord{6d90343 2640:com.brawldns.panel/u0a145}
+          Intent { flg=0x10000000 cmp=com.brawldns.panel/.MainActivity }
+          rootOfTask=true task=Task{a07e5ab #12 type=standard A=10145:com.brawldns.panel U=0 visible=true mode=fullscreen translucent=false sz=1}
+          taskAffinity=10145:com.brawldns.panel
+          mActivityComponent=com.brawldns.panel/.MainActivity
+          baseDir=/data/app/~~o3WBwi_1BjllSy3USpbqcw==/com.brawldns.panel-PEkWg3KNwXb2bXnfHevkCA==/base.apk
+          dataDir=/data/user/0/com.brawldns.panel
+          stateNotNeeded=false componentSpecified=false mActivityType=standard
+          compat={420dpi} labelRes=0x0 icon=0x7f030001 theme=0x7f040000
+--
+          windows=[Window{de10260 u0 com.brawldns.panel/com.brawldns.panel.MainActivity}]
+          windowType=2 hasVisible=true
+          mOccludesParent=true
+--
+    Resumed: ActivityRecord{e96c6bf u0 com.brawldns.panel/.MainActivity t12}
+
+  ResumedActivity: ActivityRecord{e96c6bf u0 com.brawldns.panel/.MainActivity t12}
+
+ActivityTaskSupervisor state:
+  topDisplayFocusedRootTask=Task{a07e5ab #12 type=standard A=10145:com.brawldns.panel U=0 visible=true mode=fullscreen translucent=false sz=1}
