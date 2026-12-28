@@ -1,14 +1,15 @@
 name: V2Ray live test
 
-# Temporary live-testing harness for the v2ray_agent.
-# Runs the agent on a GitHub-hosted runner (full internet), which is the only
-# place where xray-core can actually connect to the proxy servers and measure
-# real ping.  Results (including the agent log) are committed back to the
-# branch with [skip ci] so they can be read through the GitHub API.
-#
-# Push a change to v2ray_agent/live_test.sh to re-run with different settings.
+# Hourly live-testing & subscription updater for v2ray_agent.
+# Runs every hour on the hour (:05 UTC), tests configs with xray-core against
+# Google, YouTube, Telegram, Gemini, TikTok, and Instagram, updates
+# v2ray_agent/sub.txt, and emails the updated link if Gmail secrets are set:
+#   GMAIL_USER, GMAIL_APP_PASSWORD, EMAIL_TO
 
 on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
   push:
     branches:
       - arena/b9cc6881-my-project
@@ -17,9 +18,12 @@ on:
 jobs:
   live-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 25
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GMAIL_USER: ${{ secrets.GMAIL_USER }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      EMAIL_TO: ${{ secrets.EMAIL_TO }}
     steps:
       - uses: actions/checkout@v4
 
@@ -35,28 +39,22 @@ jobs:
         run: |
           cd v2ray_agent
           mkdir -p out ../ci-results
-          {
-            echo "### python: $(python3 --version 2>&1)"
-            echo "### requests: $(python3 -c 'import requests;print(requests.__version__)' 2>&1)"
-            echo "### curl: $(curl --version 2>&1 | head -1)"
-          } > ../ci-results/debug.txt 2>&1
-          python3 diag.py > ../ci-results/diag.txt 2>&1 || true
           set +e
           bash live_test.sh > out/agent.log 2>&1
           code=$?
           echo "===== agent exit code: $code ====="
           tail -30 out/agent.log
+          python3 send_hourly_email.py >> out/agent.log 2>&1
+          email_code=$?
+          echo "===== hourly email exit code: $email_code ====="
           set -e
           cp -f out/agent.log ../ci-results/agent.log 2>/dev/null || true
           cp -f out/site_winners.json ../ci-results/site_winners.json 2>/dev/null || true
-          cp -f out/report.md ../ci-results/report.md 2>/dev/null || true
-          cp -f out/configs.txt ../ci-results/configs.txt 2>/dev/null || true
-          cp -f out/email.json ../ci-results/email.json 2>/dev/null || true
           cd "$GITHUB_WORKSPACE"
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
-          git add -f ci-results/
-          git commit -m "ci: v2ray live-test results [skip ci]" || true
+          git add -f ci-results/ v2ray_agent/sub.txt
+          git commit -m "ci: hourly v2ray sub.txt update [skip ci]" || true
           git push origin "HEAD:arena/b9cc6881-my-project" || true
 
       - name: upload results
