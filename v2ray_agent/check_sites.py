@@ -17,9 +17,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from collector import collect_all
+from collector import collect
 from parser import Config
-from sources import get_sources
+from sources import SOURCES
 from tester import _free_port, _wait_port, build_xray_config, download_xray, find_xray
 
 SITES = [
@@ -117,8 +117,9 @@ def main() -> int:
         print("xray-core unavailable", file=sys.stderr)
         return 1
 
-    sources = get_sources(source_ids)
-    configs, _ = collect_all(sources, cache_dir=Path("cache"), logger=print)
+    by_id = {s.id: s for s in SOURCES}
+    sources = [by_id[i] for i in source_ids if i in by_id]
+    configs, _ = collect(sources, cache_dir=Path("cache"), logger=print)
     # Skip obviously broken/mislabeled shadowsocks configs
     candidates = [
         c for c in configs
