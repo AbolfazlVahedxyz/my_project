@@ -364,19 +364,30 @@ class XrayTester:
         with tempfile.TemporaryDirectory(prefix="xraytest-") as tmp:
             conf_path = Path(tmp) / "config.json"
             conf_path.write_text(json.dumps(xray_cfg), encoding="utf-8")
+            err_path = Path(tmp) / "xray.err"
             try:
-                proc = subprocess.Popen(
-                    [self.xray_bin, "run", "-c", str(conf_path)],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                )
+                with open(err_path, "wb") as err_file:
+                    proc = subprocess.Popen(
+                        [self.xray_bin, "run", "-c", str(conf_path)],
+                        stdout=subprocess.DEVNULL, stderr=err_file,
+                    )
             except Exception as exc:
                 return TestResult(ok=False, error=f"xray start failed: {exc}",
                                   method="xray")
 
+            def _xray_error() -> str:
+                try:
+                    return err_path.read_text(encoding="utf-8", errors="ignore").strip()[:400]
+                except OSError:
+                    return ""
+
             try:
                 if not _wait_port(port, timeout=8):
-                    return TestResult(ok=False, error="socks inbound never opened",
-                                      method="xray")
+                    detail = _xray_error()
+                    msg = "socks inbound never opened"
+                    if detail:
+                        msg += f" :: {detail}"
+                    return TestResult(ok=False, error=msg, method="xray")
                 samples: list[float] = []
                 last_err = ""
                 for _ in range(self.attempts):
@@ -390,7 +401,11 @@ class XrayTester:
                         last_err = str(exc)
                     time.sleep(0.15)
                 if not samples:
-                    return TestResult(ok=False, error=last_err or "no successful request",
+                    detail = _xray_error()
+                    msg = last_err or "no successful request"
+                    if detail:
+                        msg += f" :: {detail}"
+                    return TestResult(ok=False, error=msg,
                                       method="xray", attempts=self.attempts,
                                       url=self.test_url)
                 samples.sort()
