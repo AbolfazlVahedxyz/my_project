@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B1226">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="⭐ Brawl DNS"
+            android:textColor="#FFD93B"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="DNS مخصوص براول استارز — روش خارجی‌ها (Null's Proxy) + DNSهای گیمینگ ایرانی"
+            android:textColor="#A9B4D8"
+            android:textSize="15sp"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="کدوم DNS وصل بشه؟"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/profile_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp">
+
+            <RadioButton
+                android:id="@+id/rb_nulls"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Null's Proxy — روش خارجی‌ها (dns.nullsproxy.com)"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:checked="true" />
+
+            <RadioButton
+                android:id="@+id/rb_electro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="الکترو — 78.157.42.100"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+
+            <RadioButton
+                android:id="@+id/rb_403"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="۴۰۳ آنلاین — 10.202.10.202"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+
+            <RadioButton
+                android:id="@+id/rb_shecan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="شکن — 178.22.122.100"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+
+            <RadioButton
+                android:id="@+id/rb_cloudflare"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Cloudflare — 1.1.1.1 (جهانی)"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+        </RadioGroup>
+
+        <Button
+            android:id="@+id/connect_btn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="🚀 وصل شو"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/disconnect_btn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="قطع شو"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/status_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:textColor="#3DDC84"
+            android:textSize="16sp"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="📱 روش کار: دکمه وصل شو رو بزن ← اجازه VPN رو بده ← براول استارز رو باز کن.&#10;&#10;⚠️ این اپ فقط DNS بازی رو درست می‌کنه (لودینگ/ورود/پیدا کردن مچ). لگ وسط فایت از مسیر اینترنته و با DNS حل نمی‌شه — مثل خود سرویس‌های خارجی."
+            android:textColor="#A9B4D8"
+            android:textSize="14sp" />
+    </LinearLayout>
+</ScrollView>
