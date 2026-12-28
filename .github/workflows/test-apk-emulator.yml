@@ -71,6 +71,12 @@ jobs:
             adb shell pm list packages | grep brawldns >> test-results/install.txt || true
             adb shell am start -W -n com.brawldns.panel/.MainActivity 2>&1 | tee -a test-results/install.txt
             sleep 5
+            # Dismiss the emulator's "Pixel Launcher isn't responding" ANR dialog if present (not our app):
+            adb shell uiautomator dump /sdcard/dump_pre.xml || true
+            adb pull /sdcard/dump_pre.xml /tmp/dump_pre.xml || true
+            python3 -c "import xml.etree.ElementTree as ET,re; ns=[n for n in ET.parse('/tmp/dump_pre.xml').iter() if n.get('text')=='Wait']; b=ns[0].get('bounds') if ns else ''; v=list(map(int,re.findall(r'\d+',b))); print((v[0]+v[2])//2,(v[1]+v[3])//2) if len(v)==4 else None" > /tmp/tap.txt || true
+            read TX TY < /tmp/tap.txt || true
+            if [ -n "$TX" ]; then adb shell input tap $TX $TY; sleep 3; fi
             adb shell screencap -p /sdcard/screen.png
             adb pull /sdcard/screen.png test-results/screen.png
             adb shell uiautomator dump /sdcard/dump.xml || true
