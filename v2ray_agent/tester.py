@@ -369,7 +369,7 @@ class XrayTester:
                 with open(err_path, "wb") as err_file:
                     proc = subprocess.Popen(
                         [self.xray_bin, "run", "-c", str(conf_path)],
-                        stdout=subprocess.DEVNULL, stderr=err_file,
+                        stdout=err_file, stderr=err_file,
                     )
             except Exception as exc:
                 return TestResult(ok=False, error=f"xray start failed: {exc}",

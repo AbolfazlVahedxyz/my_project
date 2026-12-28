@@ -40,6 +40,7 @@ jobs:
             echo "### requests: $(python3 -c 'import requests;print(requests.__version__)' 2>&1)"
             echo "### curl: $(curl --version 2>&1 | head -1)"
           } > ../ci-results/debug.txt 2>&1
+          python3 diag.py > ../ci-results/diag.txt 2>&1 || true
           set +e
           bash live_test.sh > out/agent.log 2>&1
           code=$?
