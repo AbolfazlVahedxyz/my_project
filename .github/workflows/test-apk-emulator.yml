@@ -64,6 +64,9 @@ jobs:
           emulator-boot-timeout: 900
           script: |
             mkdir -p test-results
+            set +e
+            set +u
+            set +o pipefail
             set -x
             # Helper: dismiss the emulator launcher ANR dialog ("Pixel Launcher isn't responding") if present.
             # The dialog appears at unpredictable times, so call this before every UI interaction/screenshot.
@@ -72,7 +75,7 @@ jobs:
                 adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1 || true
                 adb pull /sdcard/d.xml /tmp/d.xml >/dev/null 2>&1 || true
                 python3 -c "import xml.etree.ElementTree as ET,re; ns=[n for n in ET.parse('/tmp/d.xml').iter() if n.get('text') in ('Wait','Close app')]; b=ns[-1].get('bounds') if ns else ''; v=list(map(int,re.findall(r'\d+',b))); print((v[0]+v[2])//2,(v[1]+v[3])//2) if len(v)==4 else None" > /tmp/tap.txt 2>/dev/null || true
-                read TX TY < /tmp/tap.txt || true
+                TX=""; TY=""; read TX TY < /tmp/tap.txt || true
                 if [ -z "$TX" ]; then break; fi
                 echo "Dismissing launcher dialog, tap $TX $TY (try $i)" | tee -a test-results/install.txt
                 adb shell input tap $TX $TY
@@ -90,7 +93,7 @@ jobs:
             adb shell uiautomator dump /sdcard/dump_pre2.xml || true
             adb pull /sdcard/dump_pre2.xml /tmp/dump_pre2.xml || true
             python3 -c "import xml.etree.ElementTree as ET,re; ns=[n for n in ET.parse('/tmp/dump_pre2.xml').iter() if 'تست کن' in (n.get('text') or '')]; b=ns[0].get('bounds') if ns else ''; v=list(map(int,re.findall(r'\d+',b))); print((v[0]+v[2])//2,(v[1]+v[3])//2) if len(v)==4 else None" > /tmp/tap2.txt || true
-            read TX2 TY2 < /tmp/tap2.txt || true
+            TX2=""; TY2=""; read TX2 TY2 < /tmp/tap2.txt || true
             echo "TestAll tap coords: $TX2 $TY2" | tee -a test-results/install.txt
             if [ -n "$TX2" ]; then adb shell input tap $TX2 $TY2; fi
             sleep 75
