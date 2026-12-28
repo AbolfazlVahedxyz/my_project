@@ -5,7 +5,7 @@ Starting: Intent { cmp=com.brawldns.panel/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.brawldns.panel/.MainActivity
-TotalTime: 2864
-WaitTime: 3043
+TotalTime: 2419
+WaitTime: 2449
 Complete
 tapped-test-all
