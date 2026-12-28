@@ -68,15 +68,12 @@ jobs:
             sleep 5
             adb install -r android-app/app/build/outputs/apk/release/app-release.apk 2>&1 | tee test-results/install.txt
             adb shell pm list packages | grep brawldns >> test-results/install.txt || true
+            adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
             adb shell am start -W -n com.brawldns.panel/.MainActivity 2>&1 | tee -a test-results/install.txt
             sleep 6
-            adb shell input keyevent 4
-            sleep 3
             adb shell input tap 540 340
             echo tapped-test-all >> test-results/install.txt
             sleep 75
-            adb shell input keyevent 4
-            sleep 2
             adb shell screencap -p /sdcard/screen.png
             adb pull /sdcard/screen.png test-results/screen.png
             adb shell uiautomator dump /sdcard/dump.xml || true
