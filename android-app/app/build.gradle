@@ -11,13 +11,13 @@ android {
 
     defaultConfig {
         applicationId "com.brawldns.panel"
-        // minSdk 26: AGP/D8 emits dex 037+ which Android 7 (API 24/25) cannot
-        // install ("problem parsing the package"). API 26+ covers virtually
-        // every phone in use and makes adaptive icons native.
-        minSdk 26
+        // minSdk 28: AGP/D8 emits dex 038, which Android 7/8.0/8.1
+        // (API 24-27) refuse at install time ("problem parsing the
+        // package"). API 28+ (Android 9+) is effectively universal now.
+        minSdk 28
         targetSdk 34
-        versionCode 8
-        versionName "8.0"
+        versionCode 9
+        versionName "8.1"
     }
 
     signingConfigs {

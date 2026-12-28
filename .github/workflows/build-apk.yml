@@ -60,9 +60,9 @@ jobs:
           grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/apksigner.txt
           grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" /tmp/apksigner.txt
           "$BT/aapt2" dump badging "$APK" | tee /tmp/badging.txt | head -20
-          grep -q "sdkVersion:'26'" /tmp/badging.txt
+          grep -q "sdkVersion:'28'" /tmp/badging.txt
           grep -q "targetSdkVersion:'34'" /tmp/badging.txt
-          grep -q "versionCode='8'" /tmp/badging.txt
+          grep -q "versionCode='9'" /tmp/badging.txt
           sha256sum "$APK"
 
       - name: Commit build log back
@@ -106,8 +106,8 @@ jobs:
         run: |
           APK=android-app/app/build/outputs/apk/release/app-release.apk
           cp "$APK" BrawlDNS.apk
-          if gh release view v8.0 >/dev/null 2>&1; then
-            gh release upload v8.0 BrawlDNS.apk --clobber
+          if gh release view v8.1 >/dev/null 2>&1; then
+            gh release upload v8.1 BrawlDNS.apk --clobber
           else
-            gh release create v8.0 BrawlDNS.apk --title "Brawl DNS v8.0" --notes "Android app: one-tap gaming DNS (12 gaming DNS profiles: Null's Proxy, Electro, XoDNS, 403, Radar, Shecan, Begzar, Cloudflare, Google, Quad9, OpenDNS, AdGuard — with in-app speed test). Install BrawlDNS.apk, open, pick DNS, tap Connect, allow VPN, open Brawl Stars. IMPORTANT: if Brawl DNS v1-v5 is already installed on your phone, uninstall it first — those versions were signed with a different key and Android will refuse the update ('app not installed'). v6/v7/v8 share the same signing key and update directly."
+            gh release create v8.1 BrawlDNS.apk --title "Brawl DNS v8.1" --notes "Android app: one-tap gaming DNS (12 gaming DNS profiles: Null's Proxy, Electro, XoDNS, 403, Radar, Shecan, Begzar, Cloudflare, Google, Quad9, OpenDNS, AdGuard — with in-app speed test). Install BrawlDNS.apk, open, pick DNS, tap Connect, allow VPN, open Brawl Stars. IMPORTANT: if Brawl DNS v1-v5 is already installed on your phone, uninstall it first — those versions were signed with a different key and Android will refuse the update ('app not installed'). v6/v7/v8 share the same signing key and update directly."
           fi
