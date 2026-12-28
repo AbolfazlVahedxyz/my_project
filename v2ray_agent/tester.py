@@ -377,9 +377,14 @@ class XrayTester:
 
             def _xray_error() -> str:
                 try:
-                    return err_path.read_text(encoding="utf-8", errors="ignore").strip()[:400]
+                    raw = err_path.read_text(encoding="utf-8", errors="ignore").strip()
                 except OSError:
                     return ""
+                lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+                for ln in reversed(lines):
+                    if "failed to start" in ln.lower() or "error" in ln.lower():
+                        return ln[:500]
+                return (lines[-1] if lines else "")[:500]
 
             try:
                 if not _wait_port(port, timeout=8):
