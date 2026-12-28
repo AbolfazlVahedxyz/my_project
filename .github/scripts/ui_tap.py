@@ -1,26 +1,42 @@
 #!/usr/bin/env python3
 """Find the center of a UI node by its text in a uiautomator dump.
 
-Usage: ui_tap.py <dump.xml> <needle>
-  needle modes (prefix):
-    exact:<text>     node text equals <text>
-    endswith:<text>  node text ends with <text>
-    <text>           node text contains <text>
+Usage: ui_tap.py <dump.xml> <mode>
+Modes (Persian needles are hardcoded here so they never pass through
+the YAML/shell layers, which mangle non-ASCII arguments):
+  testbtn    node containing the Test-All button text
+  connect    node whose text ends with " وصل شو" (the Connect button)
+  testing    node containing the "testing in progress" text
+  winner     node containing the "fastest on your internet" status
+  connected  node containing the "VPN connected" status
+  exact:<t>  node text equals <t>   (ASCII labels, e.g. exact:OK)
+  <text>     node text contains <text>
 Prints "<x> <y>" (tap coordinates) and exits 0, or exits 1 if not found.
 """
 import re
 import sys
+
+MODES = {
+    "testbtn": ("contains", "رو تست کن و"),
+    "connect": ("endswith", " وصل شو"),
+    "testing": ("contains", "در حال تست"),
+    "winner": ("contains", "روی اینترنت تو"),
+    "connected": ("contains", "وصل است"),
+}
 
 
 def main():
     if len(sys.argv) < 3:
         return 2
     path, needle = sys.argv[1], sys.argv[2]
-    mode = "contains"
-    if needle.startswith("exact:"):
+    if needle in MODES:
+        mode, needle = MODES[needle]
+    elif needle.startswith("exact:"):
         mode, needle = "exact", needle[len("exact:"):]
     elif needle.startswith("endswith:"):
         mode, needle = "endswith", needle[len("endswith:"):]
+    else:
+        mode = "contains"
     try:
         data = open(path, encoding="utf-8", errors="replace").read()
     except OSError:
