@@ -7,6 +7,7 @@ on:
     paths:
       - "android-app/**"
       - ".github/workflows/test-apk-emulator.yml"
+      - ".github/scripts/ui_tap.py"
 
 permissions:
   contents: write
@@ -58,8 +59,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm || true
           ls -l /dev/kvm || true
 
-      - name: Install and launch on emulator
+      - name: Install, test, connect VPN, open Supercell on emulator
         uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 45
         with:
           api-level: ${{ matrix.api-level }}
           target: google_apis
@@ -75,15 +77,75 @@ jobs:
             adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
             adb shell am start -W -n com.brawldns.panel/.MainActivity 2>&1 | tee -a test-results/api-${{ matrix.api-level }}/install.txt
             sleep 6
-            adb shell input tap 540 556
-            echo tapped-test-all >> test-results/api-${{ matrix.api-level }}/install.txt
-            sleep 75
-            adb shell screencap -p /sdcard/screen.png
-            adb pull /sdcard/screen.png test-results/api-${{ matrix.api-level }}/screen.png
             adb shell uiautomator dump /sdcard/dump.xml || true
-            adb pull /sdcard/dump.xml test-results/api-${{ matrix.api-level }}/window_dump.xml || true
+            adb pull /sdcard/dump.xml dump.xml || true
+            COORDS=$(python3 .github/scripts/ui_tap.py dump.xml "رو تست کن و" || true)
+            if [ -n "$COORDS" ]; then adb shell input tap $COORDS; else adb shell input tap 540 556; fi
+            echo "tapped-test-all coords=$COORDS" >> test-results/api-${{ matrix.api-level }}/install.txt
+            sleep 4
+            for i in 1 2 3 4 5 6 7 8; do
+              adb shell uiautomator dump /sdcard/dump.xml || true
+              adb pull /sdcard/dump.xml dump.xml || true
+              if grep -q "در حال تست" dump.xml; then echo "testing-started" >> test-results/api-${{ matrix.api-level }}/install.txt; break; fi
+              if [ -n "$COORDS" ]; then adb shell input tap $COORDS; else adb shell input tap 540 556; fi
+              sleep 3
+            done
+            for i in $(seq 1 24); do
+              adb shell uiautomator dump /sdcard/dump.xml || true
+              adb pull /sdcard/dump.xml dump.xml || true
+              if grep -q "روی اینترنت تو" dump.xml; then echo "test-winner-found" >> test-results/api-${{ matrix.api-level }}/install.txt; break; fi
+              sleep 5
+            done
+            adb shell screencap -p /sdcard/screen.png
+            adb pull /sdcard/screen.png test-results/api-${{ matrix.api-level }}/screen.png || true
+            cp dump.xml test-results/api-${{ matrix.api-level }}/window_dump.xml || true
+            C2=""
+            for i in 1 2 3 4 5; do
+              adb shell uiautomator dump /sdcard/dump.xml || true
+              adb pull /sdcard/dump.xml dump.xml || true
+              C2=$(python3 .github/scripts/ui_tap.py dump.xml "endswith: وصل شو" || true)
+              if [ -n "$C2" ]; then break; fi
+              adb shell input swipe 540 1900 540 600 250
+              sleep 2
+            done
+            if [ -n "$C2" ]; then adb shell input tap $C2; echo "tapped-connect coords=$C2" >> test-results/api-${{ matrix.api-level }}/install.txt; fi
+            sleep 3
+            adb shell uiautomator dump /sdcard/dump.xml || true
+            adb pull /sdcard/dump.xml dump.xml || true
+            C3=$(python3 .github/scripts/ui_tap.py dump.xml "exact:OK" || true)
+            if [ -n "$C3" ]; then adb shell input tap $C3; echo "tapped-vpn-ok coords=$C3" >> test-results/api-${{ matrix.api-level }}/install.txt; fi
+            sleep 6
+            adb shell uiautomator dump /sdcard/dump.xml || true
+            adb pull /sdcard/dump.xml dump.xml || true
+            if grep -q "وصل است" dump.xml; then echo "vpn-connected" >> test-results/api-${{ matrix.api-level }}/install.txt; else echo "vpn-status-not-confirmed-in-ui" >> test-results/api-${{ matrix.api-level }}/install.txt; fi
+            adb shell screencap -p /sdcard/connected.png
+            adb pull /sdcard/connected.png test-results/api-${{ matrix.api-level }}/screen_connected.png || true
+            cp dump.xml test-results/api-${{ matrix.api-level }}/connected_dump.xml || true
+            adb shell dumpsys connectivity 2>/dev/null | grep -i -B2 -A6 "vpn" > test-results/api-${{ matrix.api-level }}/vpn.txt || true
+            adb shell dumpsys activity services com.brawldns.panel 2>/dev/null >> test-results/api-${{ matrix.api-level }}/vpn.txt || true
+            timeout 40 adb shell ping -c 4 supercell.com > test-results/api-${{ matrix.api-level }}/supercell_ping.txt 2>&1 || true
+            adb shell am start -a android.intent.action.VIEW -d "https://supercell.com/en/games/brawlstars" || true
+            sleep 10
+            for r in 1 2 3 4 5 6; do
+              adb shell uiautomator dump /sdcard/dump.xml || true
+              adb pull /sdcard/dump.xml dump.xml || true
+              HIT=""
+              for L in "Use without account" "Continue" "No thanks" "Skip" "Got it" "Next" "OK" "Chrome"; do
+                C4=$(python3 .github/scripts/ui_tap.py dump.xml "exact:$L" || true)
+                if [ -n "$C4" ]; then adb shell input tap $C4; HIT="$L"; break; fi
+              done
+              echo "chrome-first-run-tap=$HIT" >> test-results/api-${{ matrix.api-level }}/install.txt
+              sleep 4
+            done
+            sleep 8
+            adb shell screencap -p /sdcard/supercell.png
+            adb pull /sdcard/supercell.png test-results/api-${{ matrix.api-level }}/screen_supercell.png || true
+            adb shell uiautomator dump /sdcard/dump.xml || true
+            adb pull /sdcard/dump.xml test-results/api-${{ matrix.api-level }}/supercell_dump.xml || true
+            adb shell dumpsys activity activities 2>/dev/null | grep -i -E "topResumedActivity|mResumedActivity" | head -5 > test-results/api-${{ matrix.api-level }}/supercell_focus.txt || true
             adb shell dumpsys activity activities | grep -A2 -i brawldns | head -40 > test-results/api-${{ matrix.api-level }}/focus.txt || true
             adb logcat -d -t 300 2>/dev/null | grep -i -E "brawldns|FATAL|AndroidRuntime" > test-results/api-${{ matrix.api-level }}/logcat.txt || true
+            rm -f dump.xml
             ls -lh test-results/api-${{ matrix.api-level }}/
 
       - name: Commit test results back to repo
