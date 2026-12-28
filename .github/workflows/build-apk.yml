@@ -43,20 +43,20 @@ jobs:
           curl -sL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
 
-      - name: Build debug APK
+      - name: Build signed release APK
         working-directory: android-app
-        run: /tmp/gradle-8.7/bin/gradle assembleDebug --no-daemon --stacktrace
+        run: /tmp/gradle-8.7/bin/gradle assembleRelease --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: BrawlDNS-apk
-          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          path: android-app/app/build/outputs/apk/release/app-release.apk
           retention-days: 90
 
       - name: Commit APK back to repo
         run: |
-          cp android-app/app/build/outputs/apk/debug/app-debug.apk BrawlDNS.apk
+          cp android-app/app/build/outputs/apk/release/app-release.apk BrawlDNS.apk
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add BrawlDNS.apk
@@ -64,17 +64,17 @@ jobs:
             echo "APK unchanged"
           else
             git commit -m "Add built BrawlDNS.apk [skip ci]"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" >/dev/null 2>&1 || true; git push origin "HEAD:${GITHUB_REF_NAME}" && break || sleep 5; done
           fi
 
       - name: Publish APK as GitHub Release asset
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          APK=android-app/app/build/outputs/apk/debug/app-debug.apk
+          APK=android-app/app/build/outputs/apk/release/app-release.apk
           cp "$APK" BrawlDNS.apk
-          if gh release view v2.0 >/dev/null 2>&1; then
-            gh release upload v2.0 BrawlDNS.apk --clobber
+          if gh release view v3.0 >/dev/null 2>&1; then
+            gh release upload v3.0 BrawlDNS.apk --clobber
           else
-            gh release create v2.0 BrawlDNS.apk --title "Brawl DNS v2.0" --notes "Android app: one-tap gaming DNS (12 gaming DNS profiles: Null's Proxy, Electro, XoDNS, 403, Radar, Shecan, Begzar, Cloudflare, Google, Quad9, OpenDNS, AdGuard — with in-app speed test). Install BrawlDNS.apk, open, pick DNS, tap Connect, allow VPN, open Brawl Stars."
+            gh release create v3.0 BrawlDNS.apk --title "Brawl DNS v3.0" --notes "Android app: one-tap gaming DNS (12 gaming DNS profiles: Null's Proxy, Electro, XoDNS, 403, Radar, Shecan, Begzar, Cloudflare, Google, Quad9, OpenDNS, AdGuard — with in-app speed test). Install BrawlDNS.apk, open, pick DNS, tap Connect, allow VPN, open Brawl Stars."
           fi

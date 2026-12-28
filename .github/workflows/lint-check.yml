@@ -1,0 +1,62 @@
+name: Lint Check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/lint-check.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Locate preinstalled Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          ls "$SDK" || true
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Download Gradle 8.7
+        run: |
+          curl -sL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+
+      - name: Run Android Lint (release)
+        working-directory: android-app
+        run: /tmp/gradle-8.7/bin/gradle lintRelease --no-daemon || true
+
+      - name: Commit lint summary back to repo
+        if: always()
+        run: |
+          mkdir -p lint-results
+          SRC=$(find android-app/app/build/reports -name 'lint-results-release.txt' | head -1)
+          if [ -n "$SRC" ]; then head -120 "$SRC" > lint-results/summary.txt; else echo "no lint txt report found" > lint-results/summary.txt; find android-app/app/build/reports -type f >> lint-results/summary.txt || true; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add lint-results || true
+          if git diff --cached --quiet; then
+            echo "no lint changes"
+          else
+            git commit -m "Lint results [skip ci]"
+            for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" >/dev/null 2>&1 || true; git push origin "HEAD:${GITHUB_REF_NAME}" && break || sleep 5; done
+          fi

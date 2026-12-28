@@ -1,6 +1,9 @@
 package com.brawldns.panel;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -116,6 +119,16 @@ public class MainActivity extends Activity {
             profileGroup.addView(badge);
             profileGroup.addView(detail);
             badges.put(p.key, badge);
+            long savedMs = getSharedPreferences(PREFS, MODE_PRIVATE).getLong("test_" + p.key, -999);
+            if (savedMs != -999) {
+                if (savedMs >= 0) {
+                    badge.setText("✅ جواب داد: " + savedMs + "ms (تست قبلی)");
+                    badge.setTextColor(savedMs < 80 ? GREEN : YELLOW);
+                } else {
+                    badge.setText("❌ جواب نداد (تست قبلی)");
+                    badge.setTextColor(RED);
+                }
+            }
         }
         if (profileGroup.getCheckedRadioButtonId() == View.NO_ID && profileGroup.getChildCount() > 0) {
             ((RadioButton) profileGroup.getChildAt(0)).setChecked(true);
@@ -150,6 +163,19 @@ public class MainActivity extends Activity {
             refreshStatus();
         });
         root.addView(disconnectBtn);
+
+        Button copyBtn = new Button(this);
+        copyBtn.setText("📋 کپی DNS انتخاب‌شده — برای تنظیم دستی (بدون اپ)");
+        copyBtn.setTextSize(14);
+        copyBtn.setOnClickListener(v -> {
+            DnsProfiles.Profile prof = DnsProfiles.find(selectedKey());
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("dns", manualCopyText(prof)));
+                Toast.makeText(this, "کپی شد: " + manualCopyText(prof).split("\n")[0], Toast.LENGTH_LONG).show();
+            }
+        });
+        root.addView(copyBtn);
 
         TextView note = new TextView(this);
         note.setText("📱 روش کار: DNS رو انتخاب کن ← تست بگیر ← «وصل شو» ← اجازه VPN رو بده ← براول رو باز کن.\n\n"
@@ -201,6 +227,7 @@ public class MainActivity extends Activity {
             long bestMs = Long.MAX_VALUE;
             for (DnsProfiles.Profile p : DnsProfiles.all()) {
                 long ms = DnsTester.testProfile(p);
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putLong("test_" + p.key, ms).apply();
                 final String key = p.key;
                 final long result = ms;
                 runOnUiThread(() -> {
@@ -232,6 +259,16 @@ public class MainActivity extends Activity {
                 }
             });
         }).start();
+    }
+
+    private String manualCopyText(DnsProfiles.Profile p) {
+        switch (p.key) {
+            case "NULLS": return "dns.nullsproxy.com";
+            case "ELECTRO": return "dns.elteam.ir\n78.157.42.100 / 78.157.42.101";
+            case "DNS403": return "dns.403.online\n10.202.10.202 / 10.202.10.102";
+            case "SHECAN": return "free.shecan.ir\n178.22.122.100 / 185.51.200.2";
+            default: return p.ipLine();
+        }
     }
 
     private void connect() {
