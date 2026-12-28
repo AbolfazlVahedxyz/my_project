@@ -4,14 +4,14 @@ plugins {
 
 android {
     namespace 'com.brawldns.panel'
-    compileSdk 34
+    compileSdk 33
 
     defaultConfig {
         applicationId "com.brawldns.panel"
         minSdk 24
         targetSdk 33
-        versionCode 6
-        versionName "6.0"
+        versionCode 7
+        versionName "7.0"
     }
 
     signingConfigs {
@@ -35,6 +35,11 @@ android {
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    packaging {
+        resources {
+            excludes += ['META-INF/com/android/build/gradle/app-metadata.properties', 'META-INF/version-control-info.textproto']
         }
     }
     compileOptions {
