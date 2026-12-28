@@ -1,5 +1,23 @@
 === checking ALL 6 sites (google, youtube, telegram, gemini, tiktok, instagram) ===
-Traceback (most recent call last):
-  File "/home/runner/work/my_project/my_project/v2ray_agent/check_sites.py", line 20, in <module>
-    from collector import collect_all
-ImportError: cannot import name 'collect_all' from 'collector' (/home/runner/work/my_project/my_project/v2ray_agent/collector.py)
+  + radikal-iran: 147 new configs
+  + caa-iran: 435 new configs
+  + mahsafree-mtn: 15 new configs
+  + mahsafree-mci: 12 new configs
+  + radikal-verified: 3604 new configs
+checking up to 180 candidates for ALL 6 sites (target 15) ...
+  [1/180] PASS #1 ss     149.40.57.134:19999 google:204/60ms youtube:204/96ms telegram:200/480ms gemini:200/575ms tiktok:200/631ms instagram:302/172ms
+  [2/180] PASS #2 vless  38.65.92.161:22707 google:204/270ms youtube:204/273ms telegram:200/878ms gemini:200/3401ms tiktok:200/3409ms instagram:200/1732ms
+  [3/180] PASS #3 vless  82.41.188.205:443 google:204/573ms youtube:204/461ms telegram:200/487ms gemini:200/5219ms tiktok:200/5234ms instagram:200/1136ms
+  [4/180] PASS #4 vless  179.253.95.181:2053 google:204/612ms youtube:204/745ms telegram:200/771ms gemini:302/769ms tiktok:200/1306ms instagram:200/607ms
+  [5/180] PASS #5 vless  179.253.95.106:2053 google:204/623ms youtube:204/762ms telegram:200/755ms gemini:302/727ms tiktok:200/1221ms instagram:200/1056ms
+  [6/180] PASS #6 vless  179.253.95.183:2053 google:204/691ms youtube:204/780ms telegram:200/828ms gemini:302/888ms tiktok:200/1365ms instagram:200/858ms
+  [7/180] PASS #7 vless  179.253.95.137:2053 google:204/655ms youtube:204/1385ms telegram:200/860ms gemini:200/1578ms tiktok:200/1459ms instagram:200/1119ms
+  [8/180] PASS #8 vless  sawyers-debrief.sports-streams.org:443 google:204/1362ms youtube:204/1256ms telegram:200/1753ms gemini:200/3027ms tiktok:200/2193ms instagram:200/2535ms
+  [9/180] PASS #9 vmess  103.225.22.54:56780 google:204/849ms youtube:204/863ms telegram:200/1603ms gemini:200/2652ms tiktok:302/933ms instagram:200/2479ms
+  [10/180] PASS #10 vless  85.192.31.110:11443 google:204/744ms youtube:204/1565ms telegram:200/714ms gemini:200/1618ms tiktok:200/1741ms instagram:200/2454ms
+  [12/180] PASS #11 vless  179.253.95.188:2053 google:204/614ms youtube:204/703ms telegram:200/757ms gemini:302/770ms tiktok:200/1225ms instagram:200/1148ms
+  [13/180] PASS #12 vless  179.253.95.154:2053 google:204/630ms youtube:204/807ms telegram:200/747ms gemini:302/959ms tiktok:200/1254ms instagram:200/1028ms
+  [15/180] PASS #13 vless  179.253.95.179:2053 google:204/701ms youtube:204/815ms telegram:200/800ms gemini:200/1361ms tiktok:200/1467ms instagram:200/797ms
+  [16/180] PASS #14 vless  179.253.95.160:2053 google:204/682ms youtube:204/776ms telegram:200/793ms gemini:302/912ms tiktok:200/1478ms instagram:200/876ms
+  [17/180] PASS #15 vless  179.253.95.172:2053 google:204/696ms youtube:204/1032ms telegram:200/967ms gemini:302/822ms tiktok:200/1502ms instagram:200/1274ms
+DONE in 109.4s — 15 config(s) passed ALL 6 sites
