@@ -8,8 +8,9 @@
 
     <application
         android:allowBackup="true"
-        android:icon="@android:drawable/ic_menu_compass"
-        android:label="Brawl DNS"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="DNS براول ⭐"
         android:theme="@android:style/Theme.Material.Light.DarkActionBar">
 
         <activity
