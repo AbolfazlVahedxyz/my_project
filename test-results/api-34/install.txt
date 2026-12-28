@@ -5,7 +5,27 @@ Starting: Intent { cmp=com.brawldns.panel/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.brawldns.panel/.MainActivity
-TotalTime: 2181
-WaitTime: 2440
+TotalTime: 2556
+WaitTime: 2581
 Complete
-tapped-test-all coords=
+stage launched
+11588 dump.xml
+testbtn coords=[540 556]
+stage tapped-test-all
+testing-started iter=2
+test-winner-found iter=3
+stage after-test screenshot
+connect coords=[540 305]
+stage tapped-connect
+vpn-status-not-confirmed-in-ui
+stage connected screenshot
+stage supercell-ping done
+stage opened-browser
+chrome-first-run-tap=[] round=1
+chrome-first-run-tap=[] round=2
+chrome-first-run-tap=[] round=3
+chrome-first-run-tap=[] round=4
+chrome-first-run-tap=[] round=5
+chrome-first-run-tap=[] round=6
+stage supercell screenshot
+stage done
