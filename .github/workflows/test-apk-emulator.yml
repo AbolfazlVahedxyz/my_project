@@ -64,6 +64,7 @@ jobs:
           emulator-boot-timeout: 900
           script: |
             mkdir -p test-results
+            echo SCRIPT-STARTED > test-results/install.txt
             set +e
             set +u
             set -x
@@ -81,13 +82,16 @@ jobs:
                 sleep 2
               done
             }
+            echo STAGE wait-device >> test-results/install.txt
             adb wait-for-device
             sleep 5
             adb install -r android-app/app/build/outputs/apk/release/app-release.apk 2>&1 | tee test-results/install.txt
             adb shell pm list packages | grep brawldns >> test-results/install.txt || true
             adb shell am start -W -n com.brawldns.panel/.MainActivity 2>&1 | tee -a test-results/install.txt
             sleep 5
+            echo STAGE dismiss1 >> test-results/install.txt
             dismiss_dialog
+            echo STAGE after-dismiss1 >> test-results/install.txt
             # Tap "Test all DNS" (find bounds by its Persian label), then wait for the real network tests
             adb shell uiautomator dump /sdcard/dump_pre2.xml || true
             adb pull /sdcard/dump_pre2.xml /tmp/dump_pre2.xml || true
@@ -95,15 +99,20 @@ jobs:
             TX2=""; TY2=""; read TX2 TY2 < /tmp/tap2.txt || true
             echo "TestAll tap coords: $TX2 $TY2" | tee -a test-results/install.txt
             if [ -n "$TX2" ]; then adb shell input tap $TX2 $TY2; fi
+            echo STAGE wait-tests >> test-results/install.txt
             sleep 75
+            echo STAGE dismiss2 >> test-results/install.txt
             dismiss_dialog
+            echo STAGE shots >> test-results/install.txt
             adb shell screencap -p /sdcard/screen.png
             adb pull /sdcard/screen.png test-results/screen.png
             adb shell uiautomator dump /sdcard/dump.xml || true
             adb pull /sdcard/dump.xml test-results/window_dump.xml || true
             adb shell dumpsys activity activities | grep -A2 -i brawldns | head -40 > test-results/focus.txt || true
             adb logcat -d -t 300 2>/dev/null | grep -i -E "brawldns|FATAL|AndroidRuntime" > test-results/logcat.txt || true
-            ls -lh test-results/
+            ls -lh test-results/ || true
+            echo SCRIPT-FINISHED >> test-results/install.txt
+            exit 0
 
       - name: Commit test results back to repo
         if: always()
