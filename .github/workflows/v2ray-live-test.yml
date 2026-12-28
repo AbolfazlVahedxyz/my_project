@@ -48,6 +48,7 @@ jobs:
           tail -30 out/agent.log
           set -e
           cp -f out/agent.log ../ci-results/agent.log 2>/dev/null || true
+          cp -f out/site_winners.json ../ci-results/site_winners.json 2>/dev/null || true
           cp -f out/report.md ../ci-results/report.md 2>/dev/null || true
           cp -f out/configs.txt ../ci-results/configs.txt 2>/dev/null || true
           cp -f out/email.json ../ci-results/email.json 2>/dev/null || true
