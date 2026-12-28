@@ -7,7 +7,7 @@
 set +e
 
 API="${API_LEVEL:-33}"
-RES="test-results/api-$API"
+RES="test-results/${RESULT_SUBDIR:-api-$API}"
 MARK="$RES/install.txt"
 mkdir -p "$RES"
 

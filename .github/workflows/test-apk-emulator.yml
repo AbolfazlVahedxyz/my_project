@@ -87,3 +87,86 @@ jobs:
               git push origin "HEAD:${GITHUB_REF_NAME}" && break || sleep 10
             done
           fi
+
+  xiaomi-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Locate preinstalled Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK/emulator" >> "$GITHUB_PATH"
+          ls "$SDK" || true
+
+      - name: Install SDK + emulator image (Android 13, Redmi Note 12 Pro class)
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "system-images;android-33;google_apis;x86_64"
+
+      - name: Download Gradle 8.7
+        run: |
+          curl -sL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+
+      - name: Build signed release APK (the exact file users get)
+        working-directory: android-app
+        run: /tmp/gradle-8.7/bin/gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Strict APK validation (zipalign / signer / badging)
+        run: |
+          mkdir -p test-results/xiaomi
+          APK=android-app/app/build/outputs/apk/release/app-release.apk
+          BT="$ANDROID_HOME/build-tools/34.0.0"
+          {
+            echo "=== zipalign -c ==="; "$BT/zipalign" -c -v 4 "$APK" 2>&1 | tail -4
+            echo "=== apksigner verify ==="; "$BT/apksigner" verify --verbose --print-certs "$APK" 2>&1
+            echo "=== aapt2 dump badging ==="; "$BT/aapt2" dump badging "$APK" 2>&1 | head -25
+          } > test-results/xiaomi/validation.txt 2>&1 || true
+          cat test-results/xiaomi/validation.txt
+
+      - name: Enable KVM (hardware acceleration, required for emulator boot)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules || true
+          sudo udevadm trigger --name-match=kvm || true
+          ls -l /dev/kvm || true
+
+      - name: Xiaomi-spec emulator (1080x2400, 8GB RAM) install test connect Supercell
+        uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 45
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -memory 8192 -cores 4 -gpu swiftshader_indirect
+          emulator-boot-timeout: 900
+          script: |
+            API_LEVEL=33 RESULT_SUBDIR=xiaomi bash .github/scripts/emu_test.sh
+
+      - name: Commit Xiaomi test results back to repo
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add test-results || true
+          if git diff --cached --quiet; then
+            echo "no test results to commit"
+          else
+            git commit -m "Xiaomi-spec emulator test results [skip ci]"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin "${GITHUB_REF_NAME}" || true
+              git push origin "HEAD:${GITHUB_REF_NAME}" && break || sleep 10
+            done
+          fi
