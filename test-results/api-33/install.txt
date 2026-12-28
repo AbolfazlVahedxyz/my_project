@@ -5,8 +5,8 @@ Starting: Intent { cmp=com.brawldns.panel/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.brawldns.panel/.MainActivity
-TotalTime: 2830
-WaitTime: 2969
+TotalTime: 6273
+WaitTime: 6290
 Complete
 stage launched
 11931 dump.xml
@@ -25,10 +25,10 @@ net.dns1:
 
 stage opened-browser
 chrome-first-run-tap=[Accept & continue] round=1
-chrome-first-run-tap=[No thanks] round=2
-chrome-first-run-tap=[Continue] round=3
+chrome-first-run-tap=[] round=2
+chrome-first-run-tap=[] round=3
 stage re-opened-browser
-chrome-first-run-tap=[] round=4
+chrome-first-run-tap=[Accept & continue] round=4
 chrome-first-run-tap=[] round=5
 chrome-first-run-tap=[] round=6
 chrome-first-run-tap=[] round=7

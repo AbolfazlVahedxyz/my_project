@@ -1,66 +1,103 @@
-12-28 23:28:13.129  3398  7158 D BrawlDNS: drop non-udp proto=6
-12-28 23:28:14.084  7324  7324 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 23:28:14.107  7324  7324 I AndroidRuntime: Using default boot image
-12-28 23:28:14.108  7324  7324 I AndroidRuntime: Leaving lock profiling enabled
-12-28 23:28:14.285  7324  7324 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 23:28:14.594  3398  3406 I .brawldns.panel: Background young concurrent copying GC freed 28724(2383KB) AllocSpace objects, 0(0B) LOS objects, 46% free, 2622KB/4859KB, paused 31.301ms,6us total 72.415ms
-12-28 23:28:15.426  7324  7324 D AndroidRuntime: Shutting down VM
-12-28 23:28:16.144  3398  7158 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=135 ms=12
-12-28 23:28:16.144  3398  7158 D BrawlDNS: pkt#48 qname=update.googleapis.com resp=135B
-12-28 23:28:16.144  3398  7158 D BrawlDNS: pkt#48 wrote response 163B to clientPort=24633
-12-28 23:28:16.694  3398  3406 I .brawldns.panel: Background young concurrent copying GC freed 34724(2879KB) AllocSpace objects, 0(0B) LOS objects, 48% free, 2702KB/5275KB, paused 15.828ms,6us total 92.793ms
-12-28 23:28:18.220  3398  3406 I .brawldns.panel: Background young concurrent copying GC freed 37192(3071KB) AllocSpace objects, 0(0B) LOS objects, 24% free, 3790KB/5051KB, paused 27.401ms,6us total 510.904ms
-12-28 23:28:19.621  3398  3406 I .brawldns.panel: Background young concurrent copying GC freed 32500(2687KB) AllocSpace objects, 0(0B) LOS objects, 0% free, 7550KB/7550KB, paused 26us,7us total 173.956ms
-12-28 23:28:19.739  3398  3406 W .brawldns.panel: Suspending all threads took: 84.946ms
-12-28 23:28:19.757  3398  3406 I .brawldns.panel: Background concurrent copying GC freed 64074(5280KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2909KB/5819KB, paused 35us,85.021ms total 133.504ms
-12-28 23:28:20.557  3398  3406 I .brawldns.panel: Background young concurrent copying GC freed 43591(3599KB) AllocSpace objects, 0(0B) LOS objects, 27% free, 4190KB/5819KB, paused 32us,18us total 157.339ms
-12-28 23:28:21.443  3398  3406 I .brawldns.panel: Background concurrent copying GC freed 34729(2880KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 5437KB/10MB, paused 19us,438us total 547.889ms
-12-28 23:28:24.003  3398  7158 D BrawlDNS: drop non-udp proto=6
-12-28 23:28:24.857  3398  3406 I .brawldns.panel: Background young concurrent copying GC freed 101300(8335KB) AllocSpace objects, 0(0B) LOS objects, 63% free, 3935KB/10MB, paused 31us,13us total 134.318ms
-12-28 23:28:26.341  3398  3406 I .brawldns.panel: Background young concurrent copying GC freed 32420(2687KB) AllocSpace objects, 0(0B) LOS objects, 43% free, 3102KB/5531KB, paused 30us,9us total 106.142ms
-12-28 23:28:26.701  3398  7158 D BrawlDNS: drop non-udp proto=6
-12-28 23:28:27.065  7462  7462 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 23:28:27.073  7462  7462 I AndroidRuntime: Using default boot image
-12-28 23:28:27.073  7462  7462 I AndroidRuntime: Leaving lock profiling enabled
-12-28 23:28:27.455  7462  7462 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 23:28:28.241  3398  7158 D BrawlDNS: drop non-ipv4 v=6 len=48
-12-28 23:28:28.339  3398  3406 I .brawldns.panel: Background young concurrent copying GC freed 25306(2111KB) AllocSpace objects, 0(0B) LOS objects, 29% free, 3437KB/4859KB, paused 15.662ms,10us total 68.270ms
-12-28 23:28:29.409  7462  7462 D AndroidRuntime: Shutting down VM
-12-28 23:28:30.085  3398  3406 I .brawldns.panel: Background concurrent copying GC freed 44494(3680KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2797KB/5595KB, paused 17us,19us total 166.627ms
-12-28 23:28:31.982  3398  7158 D BrawlDNS: pkt#52 qname=www.gstatic.com resp=161B
-12-28 23:28:31.982  3398  7158 D BrawlDNS: pkt#52 wrote response 189B to clientPort=44690
-12-28 23:28:34.731  7490  7490 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 23:28:34.738  7490  7490 I AndroidRuntime: Using default boot image
-12-28 23:28:34.738  7490  7490 I AndroidRuntime: Leaving lock profiling enabled
-12-28 23:28:34.884  7490  7490 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 23:28:36.024  7490  7490 D AndroidRuntime: Shutting down VM
-12-28 23:28:36.898  3398  7158 D BrawlDNS: drop non-udp proto=6
-12-28 23:28:41.094  7506  7506 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 23:28:41.097  7506  7506 I AndroidRuntime: Using default boot image
-12-28 23:28:41.098  7506  7506 I AndroidRuntime: Leaving lock profiling enabled
-12-28 23:28:41.177  7506  7506 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 23:28:42.290  7506  7506 D AndroidRuntime: Shutting down VM
-12-28 23:28:47.367  7527  7527 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 23:28:47.370  7527  7527 I AndroidRuntime: Using default boot image
-12-28 23:28:47.370  7527  7527 I AndroidRuntime: Leaving lock profiling enabled
-12-28 23:28:47.448  7527  7527 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 23:28:48.586  7527  7527 D AndroidRuntime: Shutting down VM
-12-28 23:28:49.258  3398  7158 D BrawlDNS: drop non-udp proto=6
-12-28 23:28:50.558  3398  7158 D BrawlDNS: pkt#55 qname=geller-pa.googleapis.com resp=170B
-12-28 23:28:50.558  3398  7158 D BrawlDNS: pkt#55 wrote response 198B to clientPort=2228
-12-28 23:28:52.861  3398  7158 D BrawlDNS: pkt#56 qname=dl.google.com resp=159B
-12-28 23:28:52.861  3398  7158 D BrawlDNS: pkt#56 wrote response 187B to clientPort=25689
-12-28 23:28:53.660  7589  7589 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 23:28:53.663  7589  7589 I AndroidRuntime: Using default boot image
-12-28 23:28:53.663  7589  7589 I AndroidRuntime: Leaving lock profiling enabled
-12-28 23:28:53.759  7589  7589 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 23:28:54.857  3398  7158 D BrawlDNS: drop non-udp proto=6
-12-28 23:28:54.881  7589  7589 D AndroidRuntime: Shutting down VM
-12-28 23:29:04.249  3398  7158 D BrawlDNS: drop non-udp proto=6
-12-28 23:29:04.757  3398  7158 D BrawlDNS: pkt#59 qname=play.googleapis.com resp=165B
-12-28 23:29:04.757  3398  7158 D BrawlDNS: pkt#59 wrote response 193B to clientPort=63119
-12-28 23:29:08.603  7859  7859 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 23:29:08.607  7859  7859 I AndroidRuntime: Using default boot image
-12-28 23:29:08.608  7859  7859 I AndroidRuntime: Leaving lock profiling enabled
-12-28 23:29:08.690  7859  7859 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 23:29:09.813  7859  7859 D AndroidRuntime: Shutting down VM
+12-28 23:56:25.902  2427  5219 D BrawlDNS: drop non-udp proto=6
+12-28 23:56:27.470  2427  5219 D BrawlDNS: drop non-udp proto=6
+12-28 23:56:29.916  5443  5443 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 23:56:29.935  5443  5443 I AndroidRuntime: Using default boot image
+12-28 23:56:29.936  5443  5443 I AndroidRuntime: Leaving lock profiling enabled
+12-28 23:56:30.030  2427  5219 D BrawlDNS: drop non-udp proto=6
+12-28 23:56:30.241  5443  5443 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 23:56:31.317  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@e900; boundsInParent: Rect(0, 0 - 590, 115); boundsInScreen: Rect(52, 2356 - 642, 2337); packageName: com.brawldns.panel; className: android.widget.TextView; text: گزینه مکمل رفع تحریم بازی‌ها
+12-28 23:56:31.317  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ecc1; boundsInParent: Rect(0, 0 - 439, 84); boundsInScreen: Rect(52, 2471 - 491, 2337); packageName: com.brawldns.panel; className: android.widget.RadioButton; text: Cloudflare — جهانی; error: null; maxTextLength: -1; stateDescription: selected; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: true; checked: true; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 23:56:31.317  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f082; boundsInParent: Rect(0, 0 - 393, 47); boundsInScreen: Rect(52, 2555 - 445, 2337); packageName: com.brawldns.panel; className: android.widget.TextView; text: ✅ جواب داد: 15ms; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 23:56:31.317  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f443; boundsInParent: Rect(0, 0 - 616, 115); boundsInScreen: Rect(52, 2602 - 668, 2337); packageName: com.brawldns.panel; className: android.widget.TextView; text: سریع‌ترین DNS عمومی در بیشتر تست‌ها
+12-28 23:56:31.318  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f804; boundsInParent: Rect(0, 0 - 377, 84); boundsInScreen: Rect(52, 2717 - 429, 2337); packageName: com.brawldns.panel; className: android.widget.RadioButton; text: Google — جهانی; error: null; maxTextLength: -1; stateDescription: not selected; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: true; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 23:56:31.318  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@fbc5; boundsInParent: Rect(0, 0 - 393, 47); boundsInScreen: Rect(52, 2801 - 445, 2337); packageName: com.brawldns.panel; className: android.widget.TextView; text: ✅ جواب داد: 23ms; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 23:56:31.318  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ff86; boundsInParent: Rect(0, 0 - 554, 115); boundsInScreen: Rect(52, 2848 - 606, 2337); packageName: com.brawldns.panel; className: android.widget.TextView; text: پایدارترین برای دانلود و آپدیت بازی
+12-28 23:56:31.318  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@10347; boundsInParent: Rect(0, 0 - 457, 84); boundsInScreen: Rect(52, 2963 - 509, 2337); packageName: com.brawldns.panel; className: android.widget.RadioButton; text: Quad9 — جهانی/اروپا; error: null; maxTextLength: -1; stateDescription: not selected; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: true; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 23:56:31.318  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@10708; boundsInParent: Rect(0, 0 - 393, 47); boundsInScreen: Rect(52, 3047 - 445, 2337); packageName: com.brawldns.panel; className: android.widget.TextView; text: ✅ جواب داد: 22ms; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 23:56:31.318  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@10ac9; boundsInParent: Rect(0, 0 - 597, 115); boundsInScreen: Rect(52, 3094 - 649, 2337); packageName: com.brawldns.panel; className: android.widget.TextView; text: در اروپا معمولاً سریع‌ترین پاسخ رو داره
+12-28 23:56:31.318  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@10e8a; boundsInParent: Rect(0, 0 - 426, 84); boundsInScreen: Rect(52, 3209 - 478, 2337); packageName: com.brawldns.panel; className: android.widget.RadioButton; text: OpenDNS — جهانی; error: null; maxTextLength: -1; stateDescription: not selected; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: true; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 23:56:31.318  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1124b; boundsInParent: Rect(0, 0 - 393, 47); boundsInScreen: Rect(52, 3293 - 445, 2337); packageName: com.brawldns.panel; className: android.widget.TextView; text: ✅ جواب داد: 54ms; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 23:56:31.318  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1160c; boundsInParent: Rect(0, 0 - 628, 115); boundsInScreen: Rect(52, 3340 - 680, 2337); packageName: com.brawldns.panel; className: android.widget.TextView; text: Cisco؛ پایدار و قدیمی
+12-28 23:56:31.318  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@119cd; boundsInParent: Rect(0, 0 - 410, 84); boundsInScreen: Rect(52, 3455 - 462, 2337); packageName: com.brawldns.panel; className: android.widget.RadioButton; text: AdGuard — جهانی; error: null; maxTextLength: -1; stateDescription: not selected; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: true; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 23:56:31.322  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@11d8e; boundsInParent: Rect(0, 0 - 393, 47); boundsInScreen: Rect(52, 3539 - 445, 2337); packageName: com.brawldns.panel; className: android.widget.TextView; text: ✅ جواب داد: 18ms; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 23:56:31.322  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1214f; boundsInParent: Rect(0, 0 - 552, 115); boundsInScreen: Rect(52, 3586 - 604, 2337); packageName: com.brawldns.panel; className: android.widget.TextView; text: بلاک تبلیغات روی کل گوشی
+12-28 23:56:31.322  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@12510; boundsInParent: Rect(0, 0 - 976, 126); boundsInScreen: Rect(52, 3753 - 1028, 2337); packageName: com.brawldns.panel; className: android.widget.Button; text: 🚀 وصل شو; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 23:56:31.322  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@128d1; boundsInParent: Rect(0, 0 - 976, 126); boundsInScreen: Rect(52, 3879 - 1028, 2337); packageName: com.brawldns.panel; className: android.widget.Button; text: قطع شو; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 23:56:31.322  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@12c92; boundsInParent: Rect(0, 0 - 976, 126); boundsInScreen: Rect(52, 4005 - 1028, 2337); packageName: com.brawldns.panel; className: android.widget.Button; text: 📋 کپی DNS انتخاب‌شده — برای تنظیم دستی (بدون اپ); error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 23:56:31.323  5443  5443 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@13053; boundsInParent: Rect(0, 0 - 976, 534); boundsInScreen: Rect(52, 4131 - 1028, 2337); packageName: com.brawldns.panel; className: android.widget.TextView; text: 📱 روش کار: DNS رو انتخاب کن ← تست بگیر ← «وصل شو» ← اجازه VPN رو بده ← براول رو باز کن.
+12-28 23:56:31.335  5443  5443 D AndroidRuntime: Shutting down VM
+12-28 23:56:32.078  2427  5219 D BrawlDNS: drop non-ipv4 v=6 len=48
+12-28 23:56:35.662  2427  5219 D BrawlDNS: drop non-udp proto=6
+12-28 23:56:38.222  2427  5219 D BrawlDNS: drop non-udp proto=6
+12-28 23:56:43.226  2427  2439 I .brawldns.panel: Background young concurrent copying GC freed 34124(2831KB) AllocSpace objects, 0(0B) LOS objects, 50% free, 2668KB/5442KB, paused 8.227ms,10us total 17.281ms
+12-28 23:56:50.510  2427  5219 D BrawlDNS: drop non-ipv4 v=6 len=48
+12-28 23:56:51.790  2427  5219 D BrawlDNS: drop non-udp proto=6
+12-28 23:56:54.350  2427  5219 D BrawlDNS: drop non-udp proto=6
+12-28 23:57:25.326  2427  5219 D BrawlDNS: drop non-udp proto=6
+12-28 23:57:27.374  2427  5219 D BrawlDNS: drop non-udp proto=6
+12-28 23:57:27.374  2427  5642 D BrawlDNS: drop non-ipv4 v=6 len=48
+12-28 23:57:54.938  2427  2439 I .brawldns.panel: Background young concurrent copying GC freed 40276(3371KB) AllocSpace objects, 0(0B) LOS objects, 44% free, 2693KB/4832KB, paused 1.392ms,11us total 109.353ms
+12-28 23:58:03.871  5740  5740 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 23:58:03.894  5740  5740 I AndroidRuntime: Using default boot image
+12-28 23:58:03.894  5740  5740 I AndroidRuntime: Leaving lock profiling enabled
+12-28 23:58:04.235  5740  5740 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 23:58:05.295  5740  5740 D AndroidRuntime: Shutting down VM
+12-28 23:58:10.363  5770  5770 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 23:58:10.371  5770  5770 I AndroidRuntime: Using default boot image
+12-28 23:58:10.372  5770  5770 I AndroidRuntime: Leaving lock profiling enabled
+12-28 23:58:10.504  5770  5770 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 23:58:11.557  5770  5770 D AndroidRuntime: Shutting down VM
+12-28 23:58:16.804  5786  5786 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 23:58:16.808  5786  5786 I AndroidRuntime: Using default boot image
+12-28 23:58:16.808  5786  5786 I AndroidRuntime: Leaving lock profiling enabled
+12-28 23:58:16.919  5786  5786 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 23:58:17.969  5786  5786 D AndroidRuntime: Shutting down VM
+12-28 23:58:27.408  2427  5815 D BrawlDNS: drop non-udp proto=6
+12-28 23:58:27.423  2427  5814 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=184 ms=16
+12-28 23:58:27.424  2427  5814 D BrawlDNS: pkt#23 qname=voilatile-pa.googleapis.com resp=184B
+12-28 23:58:27.424  2427  5814 D BrawlDNS: pkt#23 wrote response 212B to clientPort=10894
+12-28 23:58:28.430  2427  5814 D BrawlDNS: drop non-udp proto=6
+12-28 23:58:29.210  5822  5822 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 23:58:29.214  5822  5822 I AndroidRuntime: Using default boot image
+12-28 23:58:29.215  5822  5822 I AndroidRuntime: Leaving lock profiling enabled
+12-28 23:58:29.316  5822  5822 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 23:58:29.892  2427  5815 D BrawlDNS: drop non-udp proto=6
+12-28 23:58:29.905  2427  5814 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=172 ms=13
+12-28 23:58:29.905  2427  5814 D BrawlDNS: pkt#26 qname=www.gstatic.com resp=172B
+12-28 23:58:29.906  2427  5814 D BrawlDNS: pkt#26 wrote response 200B to clientPort=46778
+12-28 23:58:30.367  5822  5822 D AndroidRuntime: Shutting down VM
+12-28 23:58:30.448  2427  5814 D BrawlDNS: drop non-udp proto=6
+12-28 23:58:30.894  2427  5814 D BrawlDNS: drop non-udp proto=6
+12-28 23:58:32.910  2427  5814 D BrawlDNS: drop non-udp proto=6
+12-28 23:58:34.702  2427  5814 D BrawlDNS: drop non-udp proto=6
+12-28 23:58:35.389  5856  5856 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 23:58:35.393  5856  5856 I AndroidRuntime: Using default boot image
+12-28 23:58:35.393  5856  5856 I AndroidRuntime: Leaving lock profiling enabled
+12-28 23:58:35.557  5856  5856 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 23:58:36.586  5856  5856 D AndroidRuntime: Shutting down VM
+12-28 23:58:37.006  2427  5814 D BrawlDNS: drop non-udp proto=6
+12-28 23:58:41.102  2427  5814 D BrawlDNS: drop non-ipv4 v=6 len=48
+12-28 23:58:41.792  5877  5877 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 23:58:41.797  5877  5877 I AndroidRuntime: Using default boot image
+12-28 23:58:41.797  5877  5877 I AndroidRuntime: Leaving lock profiling enabled
+12-28 23:58:41.904  5877  5877 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 23:58:42.894  2427  5814 D BrawlDNS: drop non-udp proto=6
+12-28 23:58:42.930  5877  5877 D AndroidRuntime: Shutting down VM
+12-28 23:58:45.198  2427  5814 D BrawlDNS: drop non-udp proto=6
+12-28 23:58:48.112  5898  5898 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 23:58:48.117  5898  5898 I AndroidRuntime: Using default boot image
+12-28 23:58:48.118  5898  5898 I AndroidRuntime: Leaving lock profiling enabled
+12-28 23:58:48.223  5898  5898 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 23:58:49.271  5898  5898 D AndroidRuntime: Shutting down VM
+12-28 23:58:54.468  5917  5917 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 23:58:54.472  5917  5917 I AndroidRuntime: Using default boot image
+12-28 23:58:54.472  5917  5917 I AndroidRuntime: Leaving lock profiling enabled
+12-28 23:58:54.576  5917  5917 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 23:58:55.631  5917  5917 D AndroidRuntime: Shutting down VM
+12-28 23:58:59.022  2427  5814 D BrawlDNS: drop non-udp proto=6
+12-28 23:59:01.326  2427  5814 D BrawlDNS: drop non-udp proto=6
+12-28 23:59:09.262  5950  5950 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 23:59:09.268  5950  5950 I AndroidRuntime: Using default boot image
+12-28 23:59:09.268  5950  5950 I AndroidRuntime: Leaving lock profiling enabled
+12-28 23:59:09.384  5950  5950 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 23:59:10.427  5950  5950 D AndroidRuntime: Shutting down VM

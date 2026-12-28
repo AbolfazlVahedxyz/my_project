@@ -1,7 +1,0 @@
-PING supercell.com (18.161.6.10) 56(84) bytes of data.
-64 bytes from server-18-161-6-10.hio52.r.cloudfront.net (18.161.6.10): icmp_seq=1 ttl=255 time=8.82 ms
-64 bytes from server-18-161-6-10.hio52.r.cloudfront.net (18.161.6.10): icmp_seq=2 ttl=255 time=9.79 ms
-
---- supercell.com ping statistics ---
-2 packets transmitted, 2 received, 0% packet loss, time 1001ms
-rtt min/avg/max/mdev = 8.822/9.307/9.792/0.485 ms
