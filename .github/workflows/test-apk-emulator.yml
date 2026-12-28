@@ -71,7 +71,7 @@ jobs:
             adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
             adb shell am start -W -n com.brawldns.panel/.MainActivity 2>&1 | tee -a test-results/install.txt
             sleep 6
-            adb shell input tap 540 340
+            adb shell input tap 540 556
             echo tapped-test-all >> test-results/install.txt
             sleep 75
             adb shell screencap -p /sdcard/screen.png
