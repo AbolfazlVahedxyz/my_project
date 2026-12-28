@@ -150,7 +150,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          emulator-options: -memory 8192 -cores 4 -gpu swiftshader_indirect
+          emulator-options: -memory 6144 -cores 4
           emulator-boot-timeout: 900
           script: |
             API_LEVEL=33 RESULT_SUBDIR=xiaomi bash .github/scripts/emu_test.sh
