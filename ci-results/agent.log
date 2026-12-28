@@ -3,14 +3,8 @@ params: sources=penvpn-top max_test=2 ping_max=800 attempts=1 timeout=6
   + penvpn-top: 30 new configs
   total unique configs: 30
 → live testing 2 candidate(s) with xray-core ...
-  [1/2] ✗ ss        185.212.49.141:443 ping=- socks inbound never opened :: Xray 26.12.22 (Xray, Penetrates Everything.) cb0b20e (go1.27.5 linux/amd64)
-A unified platform for anti-censorship.
-2026/12/28 21:14:43.043861 [Info] infra/conf/serial: Reading config: &{Name:/tmp/xraytest-8rr2ai_a/config.json Format:json}
-Failed to start: main: failed to load config files: [/tmp/xraytest-8rr2ai_a/config.json] > infra/conf: failed to build outbound config with tag proxy > infra/co
-  [2/2] ✗ ss        music-i.arvinmoradi.click:443 ping=- socks inbound never opened :: Xray 26.12.22 (Xray, Penetrates Everything.) cb0b20e (go1.27.5 linux/amd64)
-A unified platform for anti-censorship.
-2026/12/28 21:14:51.065375 [Info] infra/conf/serial: Reading config: &{Name:/tmp/xraytest-7vs3liyp/config.json Format:json}
-Failed to start: main: failed to load config files: [/tmp/xraytest-7vs3liyp/config.json] > infra/conf: failed to build outbound config with tag proxy > infra/co
+  [1/2] ✗ ss        185.212.49.141:443 ping=- socks inbound never opened :: Failed to start: main: failed to load config files: [/tmp/xraytest-zup9qtkr/config.json] > infra/conf: failed to build outbound config with tag proxy > infra/conf: failed to build outbound handler for protocol shadowsocks > common/errors: The feature Shadowsocks outbound "settings.servers" has been removed and migrated to flat "settings" ("address", "port", ... directly in "settings"). Please update your config(s) according to release note and documentation.
+  [2/2] ✗ ss        music-i.arvinmoradi.click:443 ping=- socks inbound never opened :: Failed to start: main: failed to load config files: [/tmp/xraytest-orx7skqf/config.json] > infra/conf: failed to build outbound config with tag proxy > infra/conf: failed to build outbound handler for protocol shadowsocks > common/errors: The feature Shadowsocks outbound "settings.servers" has been removed and migrated to flat "settings" ("address", "port", ... directly in "settings"). Please update your config(s) according to release note and documentation.
   ✓ wrote 30 config(s) to out
   ✓ email payload written to out/email.json
-✓ done in 16.3s — 0 healthy config(s)
+✓ done in 16.2s — 0 healthy config(s)
