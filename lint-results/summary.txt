@@ -20,6 +20,17 @@
 
    https://developer.android.com/distribute/best-practices/develop/target-sdk.html
 
+/home/runner/work/my_project/my_project/android-app/app/build.gradle:7: Warning: A newer version of compileSdkVersion than 33 is available: 34 [GradleDependency]
+    compileSdk 33
+    ~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
 /home/runner/work/my_project/my_project/android-app/app/src/main/AndroidManifest.xml:9: Warning: The attribute android:allowBackup is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute android:dataExtractionRules specifying an @xml resource which configures cloud backups and device transfers on Android 12 and higher. [DataExtractionRules]
         android:allowBackup="false"
                              ~~~~~
@@ -107,14 +118,3 @@
                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 /home/runner/work/my_project/my_project/android-app/app/src/main/java/com/brawldns/panel/MainActivity.java:112: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
             detail.setText(p.desc + "\n" + p.ipLine());
-                           ~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/my_project/my_project/android-app/app/src/main/java/com/brawldns/panel/MainActivity.java:125: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
-                    badge.setText("✅ جواب داد: " + savedMs + "ms (تست قبلی)");
-                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/my_project/my_project/android-app/app/src/main/java/com/brawldns/panel/MainActivity.java:125: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
-                    badge.setText("✅ جواب داد: " + savedMs + "ms (تست قبلی)");
-                                                             ~~~~~~~~~~~~~~~
-/home/runner/work/my_project/my_project/android-app/app/src/main/java/com/brawldns/panel/MainActivity.java:168: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
-        copyBtn.setText("📋 کپی DNS انتخاب‌شده — برای تنظیم دستی (بدون اپ)");
-                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/my_project/my_project/android-app/app/src/main/java/com/brawldns/panel/MainActivity.java:181: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
