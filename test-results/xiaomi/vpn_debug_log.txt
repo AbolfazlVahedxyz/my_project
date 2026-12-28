@@ -1,90 +1,115 @@
 --------- beginning of main
-12-28 23:25:44.389  3812  3812 D BrawlDNS: onStart profile=QUAD9
-12-28 23:25:44.389  3812  3812 D BrawlDNS: setup dns=/9.9.9.9 up1=/9.9.9.9 up2=/149.112.112.112 nulls=null mode=UDP
-12-28 23:25:44.409  3812  3812 D BrawlDNS: tun established
-12-28 23:25:44.417  3812  7202 D BrawlDNS: readLoop started
-12-28 23:25:44.439  3812  7203 D BrawlDNS: drop non-ipv4 v=6 len=76
-12-28 23:25:44.439  3812  7204 D BrawlDNS: drop non-ipv4 v=6 len=48
-12-28 23:25:44.439  3812  7205 D BrawlDNS: drop non-ipv4 v=6 len=76
-12-28 23:25:44.584  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:25:44.584  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:25:44.838  3812  7205 D BrawlDNS: drop non-ipv4 v=6 len=76
-12-28 23:25:45.363  3812  7205 D BrawlDNS: drop non-ipv4 v=6 len=76
-12-28 23:25:46.275  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:25:48.738  3812  7205 D BrawlDNS: drop non-ipv4 v=6 len=48
-12-28 23:25:49.347  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:25:51.809  3812  7205 D BrawlDNS: queryUdp ok server=/9.9.9.9 bytes=160 ms=23
-12-28 23:25:51.810  3812  7205 D BrawlDNS: pkt#10 qname=www.google.com resp=160B
-12-28 23:25:51.810  3812  7205 D BrawlDNS: pkt#10 wrote response 188B to clientPort=64322
-12-28 23:25:56.777  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:25:57.165  3812  7205 D BrawlDNS: queryUdp ok server=/9.9.9.9 bytes=95 ms=16
-12-28 23:25:57.165  3812  7205 D BrawlDNS: pkt#12 qname=supercell.com resp=95B
-12-28 23:25:57.165  3812  7205 D BrawlDNS: pkt#12 wrote response 123B to clientPort=4809
-12-28 23:25:57.442  3812  7205 D BrawlDNS: drop non-ipv4 v=6 len=48
-12-28 23:25:59.746  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:02.818  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:05.890  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:07.190  3812  7205 D BrawlDNS: queryUdp ok server=/9.9.9.9 bytes=39 ms=21
-12-28 23:26:07.190  3812  7205 D BrawlDNS: pkt#17 qname=2.2.0.10.in-addr.arpa resp=39B
-12-28 23:26:07.190  3812  7205 D BrawlDNS: pkt#17 wrote response 67B to clientPort=54828
-12-28 23:26:08.205  3812  7205 D BrawlDNS: queryUdp ok server=/9.9.9.9 bytes=39 ms=23
-12-28 23:26:08.206  3812  7205 D BrawlDNS: pkt#18 qname=2.2.0.10.in-addr.arpa resp=39B
-12-28 23:26:08.206  3812  7205 D BrawlDNS: pkt#18 wrote response 67B to clientPort=34301
-12-28 23:26:08.962  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:09.220  3812  7205 D BrawlDNS: queryUdp ok server=/9.9.9.9 bytes=39 ms=15
-12-28 23:26:09.220  3812  7205 D BrawlDNS: pkt#20 qname=2.2.0.10.in-addr.arpa resp=39B
-12-28 23:26:09.220  3812  7205 D BrawlDNS: pkt#20 wrote response 67B to clientPort=41735
-12-28 23:26:09.719  3812  7205 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:42.544  3852  3852 D BrawlDNS: onStart profile=CLOUDFLARE
+12-28 23:54:42.544  3852  3852 D BrawlDNS: setup dns=/1.1.1.1 up1=/1.1.1.1 up2=/1.0.0.1 nulls=null mode=UDP
+12-28 23:54:42.580  3852  3852 D BrawlDNS: tun established
+12-28 23:54:42.589  3852  7233 D BrawlDNS: readLoop started
+12-28 23:54:42.592  3852  7234 D BrawlDNS: drop non-ipv4 v=6 len=76
+12-28 23:54:42.607  3852  7234 D BrawlDNS: drop non-ipv4 v=6 len=76
+12-28 23:54:42.620  3852  7236 D BrawlDNS: drop non-ipv4 v=6 len=76
+12-28 23:54:42.661  3852  7235 D BrawlDNS: drop non-ipv4 v=6 len=48
+12-28 23:54:42.761  3852  7235 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:42.818  3852  7235 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=173 ms=8
+12-28 23:54:42.821  3852  7235 D BrawlDNS: pkt#5 qname=voilatile-pa.googleapis.com resp=173B
+12-28 23:54:42.827  3852  7236 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=90 ms=15
+12-28 23:54:42.827  3852  7236 D BrawlDNS: pkt#6 qname=alt4-mtalk.google.com resp=90B
+12-28 23:54:42.830  3852  7235 D BrawlDNS: pkt#5 wrote response 201B to clientPort=55691
+12-28 23:54:42.830  3852  7236 D BrawlDNS: pkt#6 wrote response 118B to clientPort=48479
+12-28 23:54:42.970  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:43.330  3852  7236 D BrawlDNS: drop non-ipv4 v=6 len=76
+12-28 23:54:43.395  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:44.259  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:45.827  3852  7236 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=161 ms=6
+12-28 23:54:45.827  3852  7236 D BrawlDNS: pkt#11 qname=www.gstatic.com resp=161B
+12-28 23:54:45.827  3852  7236 D BrawlDNS: pkt#11 wrote response 189B to clientPort=43779
+12-28 23:54:45.954  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:46.560  3852  7236 D BrawlDNS: drop non-ipv4 v=6 len=48
+12-28 23:54:49.376  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:52.736  3852  7235 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:52.737  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:53.760  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:54.240  3852  7236 D BrawlDNS: drop non-ipv4 v=6 len=48
+12-28 23:54:54.242  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:55.780  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:56.288  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:57.706  3852  7236 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=160 ms=6
+12-28 23:54:57.706  3852  7236 D BrawlDNS: pkt#22 qname=www.google.com resp=160B
+12-28 23:54:57.706  3852  7236 D BrawlDNS: pkt#22 wrote response 188B to clientPort=58418
+12-28 23:54:57.971  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:59.872  3852  7235 D BrawlDNS: drop non-udp proto=6
+12-28 23:55:03.148  3852  7236 E BrawlDNS: queryUdp fail server=/1.1.1.1 ms=4007 err=java.net.SocketTimeoutException: Poll timed out
+12-28 23:55:03.158  3852  7236 D BrawlDNS: queryUdp ok server=/1.0.0.1 bytes=95 ms=9
+12-28 23:55:03.158  3852  7236 D BrawlDNS: pkt#24 qname=supercell.com resp=95B
+12-28 23:55:03.158  3852  7236 D BrawlDNS: pkt#24 wrote response 123B to clientPort=43002
+12-28 23:55:04.745  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:55:08.064  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:55:09.600  3852  7236 D BrawlDNS: drop non-ipv4 v=6 len=48
+12-28 23:55:09.856  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:55:13.169  3852  7236 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=39 ms=5
+12-28 23:55:13.169  3852  7236 D BrawlDNS: pkt#30 qname=2.2.0.10.in-addr.arpa resp=39B
+12-28 23:55:13.169  3852  7236 D BrawlDNS: pkt#30 wrote response 67B to clientPort=15099
+12-28 23:55:14.168  3852  7236 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=39 ms=4
+12-28 23:55:14.168  3852  7236 D BrawlDNS: pkt#31 qname=2.2.0.10.in-addr.arpa resp=39B
+12-28 23:55:14.168  3852  7236 D BrawlDNS: pkt#31 wrote response 67B to clientPort=31439
+12-28 23:55:15.197  3852  7236 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=39 ms=5
+12-28 23:55:15.197  3852  7236 D BrawlDNS: pkt#32 qname=2.2.0.10.in-addr.arpa resp=39B
+12-28 23:55:15.197  3852  7236 D BrawlDNS: pkt#32 wrote response 67B to clientPort=6814
 --------- beginning of main
-12-28 23:25:44.389  3812  3812 D BrawlDNS: onStart profile=QUAD9
-12-28 23:25:44.389  3812  3812 D BrawlDNS: setup dns=/9.9.9.9 up1=/9.9.9.9 up2=/149.112.112.112 nulls=null mode=UDP
-12-28 23:25:44.409  3812  3812 D BrawlDNS: tun established
-12-28 23:25:44.417  3812  7202 D BrawlDNS: readLoop started
-12-28 23:25:44.439  3812  7203 D BrawlDNS: drop non-ipv4 v=6 len=76
-12-28 23:25:44.439  3812  7204 D BrawlDNS: drop non-ipv4 v=6 len=48
-12-28 23:25:44.439  3812  7205 D BrawlDNS: drop non-ipv4 v=6 len=76
-12-28 23:25:44.584  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:25:44.584  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:25:44.838  3812  7205 D BrawlDNS: drop non-ipv4 v=6 len=76
-12-28 23:25:45.363  3812  7205 D BrawlDNS: drop non-ipv4 v=6 len=76
-12-28 23:25:46.275  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:25:48.738  3812  7205 D BrawlDNS: drop non-ipv4 v=6 len=48
-12-28 23:25:49.347  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:25:51.809  3812  7205 D BrawlDNS: queryUdp ok server=/9.9.9.9 bytes=160 ms=23
-12-28 23:25:51.810  3812  7205 D BrawlDNS: pkt#10 qname=www.google.com resp=160B
-12-28 23:25:51.810  3812  7205 D BrawlDNS: pkt#10 wrote response 188B to clientPort=64322
-12-28 23:25:56.777  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:25:57.165  3812  7205 D BrawlDNS: queryUdp ok server=/9.9.9.9 bytes=95 ms=16
-12-28 23:25:57.165  3812  7205 D BrawlDNS: pkt#12 qname=supercell.com resp=95B
-12-28 23:25:57.165  3812  7205 D BrawlDNS: pkt#12 wrote response 123B to clientPort=4809
-12-28 23:25:57.442  3812  7205 D BrawlDNS: drop non-ipv4 v=6 len=48
-12-28 23:25:59.746  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:02.818  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:05.890  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:07.190  3812  7205 D BrawlDNS: queryUdp ok server=/9.9.9.9 bytes=39 ms=21
-12-28 23:26:07.190  3812  7205 D BrawlDNS: pkt#17 qname=2.2.0.10.in-addr.arpa resp=39B
-12-28 23:26:07.190  3812  7205 D BrawlDNS: pkt#17 wrote response 67B to clientPort=54828
-12-28 23:26:08.205  3812  7205 D BrawlDNS: queryUdp ok server=/9.9.9.9 bytes=39 ms=23
-12-28 23:26:08.206  3812  7205 D BrawlDNS: pkt#18 qname=2.2.0.10.in-addr.arpa resp=39B
-12-28 23:26:08.206  3812  7205 D BrawlDNS: pkt#18 wrote response 67B to clientPort=34301
-12-28 23:26:08.962  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:09.220  3812  7205 D BrawlDNS: queryUdp ok server=/9.9.9.9 bytes=39 ms=15
-12-28 23:26:09.220  3812  7205 D BrawlDNS: pkt#20 qname=2.2.0.10.in-addr.arpa resp=39B
-12-28 23:26:09.220  3812  7205 D BrawlDNS: pkt#20 wrote response 67B to clientPort=41735
-12-28 23:26:09.719  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:12.034  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:14.082  3812  7205 D BrawlDNS: drop non-ipv4 v=6 len=48
-12-28 23:26:14.614  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:14.846  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:15.330  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:16.258  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:18.114  3812  7205 D BrawlDNS: drop non-udp proto=6
-12-28 23:26:19.402  3812  7205 D BrawlDNS: queryUdp ok server=/9.9.9.9 bytes=164 ms=20
-12-28 23:26:19.402  3812  7205 D BrawlDNS: pkt#29 qname=www.googleapis.com resp=164B
-12-28 23:26:19.402  3812  7205 D BrawlDNS: pkt#29 wrote response 192B to clientPort=52865
-12-28 23:26:19.889  3812  7205 D BrawlDNS: queryUdp ok server=/9.9.9.9 bytes=165 ms=26
-12-28 23:26:19.889  3812  7205 D BrawlDNS: pkt#30 qname=play.googleapis.com resp=165B
-12-28 23:26:19.889  3812  7205 D BrawlDNS: pkt#30 wrote response 193B to clientPort=43504
-12-28 23:26:20.318  3812  7205 D BrawlDNS: queryUdp ok server=/9.9.9.9 bytes=39 ms=19
-12-28 23:26:20.318  3812  7205 D BrawlDNS: pkt#31 qname=2.2.0.10.in-addr.arpa resp=39B
-12-28 23:26:20.318  3812  7205 D BrawlDNS: pkt#31 wrote response 67B to clientPort=43350
+12-28 23:54:42.544  3852  3852 D BrawlDNS: onStart profile=CLOUDFLARE
+12-28 23:54:42.544  3852  3852 D BrawlDNS: setup dns=/1.1.1.1 up1=/1.1.1.1 up2=/1.0.0.1 nulls=null mode=UDP
+12-28 23:54:42.580  3852  3852 D BrawlDNS: tun established
+12-28 23:54:42.589  3852  7233 D BrawlDNS: readLoop started
+12-28 23:54:42.592  3852  7234 D BrawlDNS: drop non-ipv4 v=6 len=76
+12-28 23:54:42.607  3852  7234 D BrawlDNS: drop non-ipv4 v=6 len=76
+12-28 23:54:42.620  3852  7236 D BrawlDNS: drop non-ipv4 v=6 len=76
+12-28 23:54:42.661  3852  7235 D BrawlDNS: drop non-ipv4 v=6 len=48
+12-28 23:54:42.761  3852  7235 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:42.818  3852  7235 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=173 ms=8
+12-28 23:54:42.821  3852  7235 D BrawlDNS: pkt#5 qname=voilatile-pa.googleapis.com resp=173B
+12-28 23:54:42.827  3852  7236 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=90 ms=15
+12-28 23:54:42.827  3852  7236 D BrawlDNS: pkt#6 qname=alt4-mtalk.google.com resp=90B
+12-28 23:54:42.830  3852  7235 D BrawlDNS: pkt#5 wrote response 201B to clientPort=55691
+12-28 23:54:42.830  3852  7236 D BrawlDNS: pkt#6 wrote response 118B to clientPort=48479
+12-28 23:54:42.970  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:43.330  3852  7236 D BrawlDNS: drop non-ipv4 v=6 len=76
+12-28 23:54:43.395  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:44.259  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:45.827  3852  7236 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=161 ms=6
+12-28 23:54:45.827  3852  7236 D BrawlDNS: pkt#11 qname=www.gstatic.com resp=161B
+12-28 23:54:45.827  3852  7236 D BrawlDNS: pkt#11 wrote response 189B to clientPort=43779
+12-28 23:54:45.954  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:46.560  3852  7236 D BrawlDNS: drop non-ipv4 v=6 len=48
+12-28 23:54:49.376  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:52.736  3852  7235 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:52.737  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:53.760  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:54.240  3852  7236 D BrawlDNS: drop non-ipv4 v=6 len=48
+12-28 23:54:54.242  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:55.780  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:56.288  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:57.706  3852  7236 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=160 ms=6
+12-28 23:54:57.706  3852  7236 D BrawlDNS: pkt#22 qname=www.google.com resp=160B
+12-28 23:54:57.706  3852  7236 D BrawlDNS: pkt#22 wrote response 188B to clientPort=58418
+12-28 23:54:57.971  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:54:59.872  3852  7235 D BrawlDNS: drop non-udp proto=6
+12-28 23:55:03.148  3852  7236 E BrawlDNS: queryUdp fail server=/1.1.1.1 ms=4007 err=java.net.SocketTimeoutException: Poll timed out
+12-28 23:55:03.158  3852  7236 D BrawlDNS: queryUdp ok server=/1.0.0.1 bytes=95 ms=9
+12-28 23:55:03.158  3852  7236 D BrawlDNS: pkt#24 qname=supercell.com resp=95B
+12-28 23:55:03.158  3852  7236 D BrawlDNS: pkt#24 wrote response 123B to clientPort=43002
+12-28 23:55:04.745  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:55:08.064  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:55:09.600  3852  7236 D BrawlDNS: drop non-ipv4 v=6 len=48
+12-28 23:55:09.856  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:55:13.169  3852  7236 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=39 ms=5
+12-28 23:55:13.169  3852  7236 D BrawlDNS: pkt#30 qname=2.2.0.10.in-addr.arpa resp=39B
+12-28 23:55:13.169  3852  7236 D BrawlDNS: pkt#30 wrote response 67B to clientPort=15099
+12-28 23:55:14.168  3852  7236 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=39 ms=4
+12-28 23:55:14.168  3852  7236 D BrawlDNS: pkt#31 qname=2.2.0.10.in-addr.arpa resp=39B
+12-28 23:55:14.168  3852  7236 D BrawlDNS: pkt#31 wrote response 67B to clientPort=31439
+12-28 23:55:15.197  3852  7236 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=39 ms=5
+12-28 23:55:15.197  3852  7236 D BrawlDNS: pkt#32 qname=2.2.0.10.in-addr.arpa resp=39B
+12-28 23:55:15.197  3852  7236 D BrawlDNS: pkt#32 wrote response 67B to clientPort=6814
+12-28 23:55:17.317  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:55:22.724  3852  7236 D BrawlDNS: drop non-udp proto=6
+12-28 23:55:26.325  3852  7236 D BrawlDNS: queryUdp ok server=/1.1.1.1 bytes=39 ms=5
+12-28 23:55:26.325  3852  7236 D BrawlDNS: pkt#35 qname=2.2.0.10.in-addr.arpa resp=39B
+12-28 23:55:26.325  3852  7236 D BrawlDNS: pkt#35 wrote response 67B to clientPort=62150

@@ -1,1 +1,1 @@
-    topResumedActivity=ActivityRecord{e51cc66 u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} t13}
+    topResumedActivity=ActivityRecord{c25a08f u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} t12}
