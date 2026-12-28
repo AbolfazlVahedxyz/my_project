@@ -51,19 +51,27 @@ jobs:
 
       - name: Verify APK (signature / alignment / badging)
         run: |
+          mkdir -p build-results
           APK=android-app/app/build/outputs/apk/release/app-release.apk
           BT="$ANDROID_HOME/build-tools/34.0.0"
-          "$BT/zipalign" -c -v 4 "$APK"
-          "$BT/apksigner" verify --verbose --print-certs "$APK" | tee /tmp/apksigner.txt
+          {
+            echo "=== zipalign -c ==="
+            "$BT/zipalign" -c -v 4 "$APK"
+            echo "=== apksigner verify ==="
+            "$BT/apksigner" verify --verbose --print-certs "$APK" | tee /tmp/apksigner.txt
+            echo "=== aapt2 dump badging ==="
+            "$BT/aapt2" dump badging "$APK" > /tmp/badging.txt
+            head -20 /tmp/badging.txt
+            sha256sum "$APK"
+          } 2>&1 | tee build-results/verify.txt
           # Fail the release (don't publish a broken APK) unless the strong
-          # schemes Android 14+ requires actually verify.
-          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/apksigner.txt
+          # signing scheme verifies. NOTE: with minSdk 28 apksigner only
+          # verifies/reports v3 (v2 is not needed on API 28+ and is reported
+          # false), so v2 is intentionally not asserted here.
           grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" /tmp/apksigner.txt
-          "$BT/aapt2" dump badging "$APK" | tee /tmp/badging.txt | head -20
           grep -q "sdkVersion:'28'" /tmp/badging.txt
           grep -q "targetSdkVersion:'34'" /tmp/badging.txt
           grep -q "versionCode='9'" /tmp/badging.txt
-          sha256sum "$APK"
 
       - name: Commit build log back
         if: always()
