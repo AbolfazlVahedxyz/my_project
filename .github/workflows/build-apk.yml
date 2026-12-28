@@ -45,7 +45,24 @@ jobs:
 
       - name: Build signed release APK
         working-directory: android-app
-        run: /tmp/gradle-8.7/bin/gradle assembleRelease --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          /tmp/gradle-8.7/bin/gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/build-log.txt"
+
+      - name: Commit build log back
+        if: always()
+        run: |
+          mkdir -p build-results
+          cp build-log.txt build-results/log.txt 2>/dev/null || echo "no build log captured" > build-results/log.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add build-results
+          if git diff --cached --quiet; then
+            echo "build log unchanged"
+          else
+            git commit -m "Build log [skip ci]"
+            for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" >/dev/null 2>&1 || true; git push origin "HEAD:${GITHUB_REF_NAME}" && break || sleep 10; done
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
