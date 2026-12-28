@@ -4,11 +4,11 @@
 set -u
 cd "$(dirname "$0")"
 
-SOURCES="${SOURCES:-radikal-verified,penvpn-top}"
-MAX_TEST="${MAX_TEST:-15}"
+SOURCES="${SOURCES:-radikal-verified}"
+MAX_TEST="${MAX_TEST:-150}"
 PING_MAX="${PING_MAX:-1200}"
 ATTEMPTS="${ATTEMPTS:-1}"
-TIMEOUT="${TIMEOUT:-5}"
+TIMEOUT="${TIMEOUT:-4}"
 
 mkdir -p out
 echo "params: sources=$SOURCES max_test=$MAX_TEST ping_max=$PING_MAX attempts=$ATTEMPTS timeout=$TIMEOUT"
