@@ -1,23 +1,58 @@
-12-28 22:19:24.386  7254  7254 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:19:24.405  7254  7254 I AndroidRuntime: Using default boot image
-12-28 22:19:24.405  7254  7254 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:19:24.629  7254  7254 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:19:25.848  7254  7254 D AndroidRuntime: Shutting down VM
-12-28 22:19:30.120  2660  6441 D BrawlDNS: pkt#44 qname=play.googleapis.com resp=165B
-12-28 22:19:30.121  2660  6441 D BrawlDNS: pkt#44 wrote response 193B to clientPort=54825
-12-28 22:19:30.945  7293  7293 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:19:30.948  7293  7293 I AndroidRuntime: Using default boot image
-12-28 22:19:30.948  7293  7293 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:19:31.034  7293  7293 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:19:32.141  7293  7293 D AndroidRuntime: Shutting down VM
-12-28 22:19:37.203  7363  7363 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:19:37.206  7363  7363 I AndroidRuntime: Using default boot image
-12-28 22:19:37.206  7363  7363 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:19:37.281  7363  7363 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:19:38.360  7363  7363 D AndroidRuntime: Shutting down VM
-12-28 22:19:52.096  7593  7593 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 22:19:52.101  7593  7593 I AndroidRuntime: Using default boot image
-12-28 22:19:52.101  7593  7593 I AndroidRuntime: Leaving lock profiling enabled
-12-28 22:19:52.220  7593  7593 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-28 22:19:52.409  2660  2668 I .brawldns.panel: Background young concurrent copying GC freed 28592(2367KB) AllocSpace objects, 0(0B) LOS objects, 37% free, 2958KB/4756KB, paused 5.750ms,5us total 34.697ms
-12-28 22:19:53.303  7593  7593 D AndroidRuntime: Shutting down VM
+12-28 22:27:39.552  3449  7441 D BrawlDNS: pkt#52 qname=safebrowsing.googleapis.com resp=61B
+12-28 22:27:39.552  3449  7441 D BrawlDNS: pkt#52 wrote response 89B to clientPort=9057
+12-28 22:27:40.579  3449  3459 I .brawldns.panel: Background concurrent copying GC freed 35614(2944KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2689KB/5378KB, paused 315us,9us total 170.982ms
+12-28 22:27:41.177  3449  3459 I .brawldns.panel: Background young concurrent copying GC freed 30640(2543KB) AllocSpace objects, 0(0B) LOS objects, 31% free, 3665KB/5378KB, paused 62us,8us total 185.852ms
+12-28 22:27:41.580  3449  3459 I .brawldns.panel: Background concurrent copying GC freed 33918(2799KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2881KB/5763KB, paused 55us,24us total 165.999ms
+12-28 22:27:41.873  3449  3459 W .brawldns.panel: Suspending all threads took: 31.386ms
+12-28 22:27:41.874  3449  3459 I .brawldns.panel: Background young concurrent copying GC freed 38604(3183KB) AllocSpace objects, 0(0B) LOS objects, 50% free, 2833KB/5763KB, paused 119us,31.698ms total 58.419ms
+12-28 22:27:42.292  7590  7590 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:27:42.311  7590  7590 I AndroidRuntime: Using default boot image
+12-28 22:27:42.311  7590  7590 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:27:42.647  7590  7590 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:27:43.346  3449  3459 I .brawldns.panel: Background concurrent copying GC freed 35594(2944KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 3281KB/6563KB, paused 8.759ms,9us total 91.993ms
+12-28 22:27:43.724  7590  7590 D AndroidRuntime: Shutting down VM
+12-28 22:27:44.848  3449  7441 D BrawlDNS: pkt#53 qname=update.googleapis.com resp=55B
+12-28 22:27:44.849  3449  7441 D BrawlDNS: pkt#53 wrote response 83B to clientPort=1703
+12-28 22:27:45.608  3449  3459 I .brawldns.panel: Background young concurrent copying GC freed 36691(3039KB) AllocSpace objects, 0(0B) LOS objects, 48% free, 2498KB/4835KB, paused 55us,16us total 202.737ms
+12-28 22:27:46.053  3449  3459 I .brawldns.panel: Background concurrent copying GC freed 27187(2256KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 4369KB/8739KB, paused 552us,8us total 263.663ms
+12-28 22:27:46.983  3449  7441 D BrawlDNS: pkt#54 qname=geller-pa.googleapis.com resp=170B
+12-28 22:27:46.983  3449  7441 D BrawlDNS: pkt#54 wrote response 198B to clientPort=25947
+12-28 22:27:48.163  3449  7441 D BrawlDNS: pkt#55 qname=dl.google.com resp=159B
+12-28 22:27:48.165  3449  7441 D BrawlDNS: pkt#55 wrote response 187B to clientPort=5831
+12-28 22:27:53.038  3449  7441 D BrawlDNS: drop non-udp proto=6
+12-28 22:27:55.498  7731  7731 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:27:55.518  7731  7731 I AndroidRuntime: Using default boot image
+12-28 22:27:55.518  7731  7731 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:27:55.900  7731  7731 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:27:56.081  3449  3459 I .brawldns.panel: Background young concurrent copying GC freed 44801(3711KB) AllocSpace objects, 0(0B) LOS objects, 8% free, 5649KB/6146KB, paused 25us,9us total 132.838ms
+12-28 22:27:56.412  3449  3459 I .brawldns.panel: Background young concurrent copying GC freed 28815(2415KB) AllocSpace objects, 0(0B) LOS objects, 45% free, 2625KB/4834KB, paused 7.999ms,9us total 27.025ms
+12-28 22:27:57.122  7731  7731 D AndroidRuntime: Shutting down VM
+12-28 22:27:58.773  3449  3459 I .brawldns.panel: Background concurrent copying GC freed 27456(2276KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2993KB/5986KB, paused 22us,18us total 201.124ms
+12-28 22:27:59.541  3449  7441 D BrawlDNS: drop non-udp proto=6
+12-28 22:28:02.784  7761  7761 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:28:02.786  7761  7761 I AndroidRuntime: Using default boot image
+12-28 22:28:02.786  7761  7761 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:28:02.858  7761  7761 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:28:04.037  7761  7761 D AndroidRuntime: Shutting down VM
+12-28 22:28:06.024  3449  7441 D BrawlDNS: drop non-udp proto=6
+12-28 22:28:09.223  7778  7778 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:28:09.228  7778  7778 I AndroidRuntime: Using default boot image
+12-28 22:28:09.228  7778  7778 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:28:09.324  7778  7778 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:28:10.442  7778  7778 D AndroidRuntime: Shutting down VM
+12-28 22:28:15.644  7804  7804 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:28:15.649  7804  7804 I AndroidRuntime: Using default boot image
+12-28 22:28:15.649  7804  7804 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:28:15.772  7804  7804 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:28:16.900  7804  7804 D AndroidRuntime: Shutting down VM
+12-28 22:28:18.694  3449  7441 D BrawlDNS: drop non-udp proto=6
+12-28 22:28:22.046  7830  7830 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:28:22.049  7830  7830 I AndroidRuntime: Using default boot image
+12-28 22:28:22.049  7830  7830 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:28:22.127  7830  7830 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:28:23.528  7830  7830 D AndroidRuntime: Shutting down VM
+12-28 22:28:37.457  8114  8114 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 22:28:37.460  8114  8114 I AndroidRuntime: Using default boot image
+12-28 22:28:37.460  8114  8114 I AndroidRuntime: Leaving lock profiling enabled
+12-28 22:28:37.546  8114  8114 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 22:28:38.685  8114  8114 D AndroidRuntime: Shutting down VM
