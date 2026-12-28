@@ -5,8 +5,8 @@ Starting: Intent { cmp=com.brawldns.panel/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.brawldns.panel/.MainActivity
-TotalTime: 3433
-WaitTime: 3883
+TotalTime: 3182
+WaitTime: 3237
 Complete
 stage launched
 11931 dump.xml
@@ -24,9 +24,9 @@ stage supercell-ping done
 net.dns1:
 
 stage opened-browser
-chrome-first-run-tap=[Accept & continue] round=1
-chrome-first-run-tap=[No thanks] round=2
-chrome-first-run-tap=[Continue] round=3
+chrome-first-run-tap=[Use without an account] round=1
+chrome-first-run-tap=[Continue] round=2
+chrome-first-run-tap=[] round=3
 stage re-opened-browser
 chrome-first-run-tap=[] round=4
 chrome-first-run-tap=[] round=5
