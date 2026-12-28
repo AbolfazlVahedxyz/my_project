@@ -5,8 +5,8 @@ Starting: Intent { cmp=com.brawldns.panel/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.brawldns.panel/.MainActivity
-TotalTime: 3956
-WaitTime: 4192
+TotalTime: 1617
+WaitTime: 1662
 Complete
 stage launched
 11931 dump.xml
@@ -18,13 +18,15 @@ stage after-test screenshot
 connect coords=[540 1436]
 stage tapped-connect
 stage tapped-vpn-ok iter=1 coords=894 1521
-vpn-status-not-confirmed-in-ui
+vpn-connected
 stage connected screenshot
 stage supercell-ping done
+net.dns1:
+
 stage opened-browser
-chrome-first-run-tap=[] round=1
-chrome-first-run-tap=[] round=2
-chrome-first-run-tap=[] round=3
+chrome-first-run-tap=[Accept & continue] round=1
+chrome-first-run-tap=[No thanks] round=2
+chrome-first-run-tap=[Continue] round=3
 stage re-opened-browser
 chrome-first-run-tap=[] round=4
 chrome-first-run-tap=[] round=5
