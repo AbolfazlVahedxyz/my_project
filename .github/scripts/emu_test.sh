@@ -96,10 +96,15 @@ adb shell am start -a android.intent.action.VIEW -d "https://supercell.com/en/ga
 echo "stage opened-browser" >> "$MARK"
 sleep 10
 
-for r in 1 2 3 4 5 6; do
+for r in 1 2 3 4 5 6 7 8; do
+  if [ "$r" = "4" ]; then
+    adb shell am start -a android.intent.action.VIEW -d "https://supercell.com/en/games/brawlstars"
+    echo "stage re-opened-browser" >> "$MARK"
+    sleep 6
+  fi
   dump_now
   HIT=""
-  for L in "Use without account" "Continue" "No thanks" "Skip" "Got it" "Next" "OK" "Chrome"; do
+  for L in "Accept & continue" "Use without account" "Not now" "Continue" "No thanks" "Skip" "Got it" "Next" "OK" "Chrome"; do
     C4=$(python3 .github/scripts/ui_tap.py dump.xml "exact:$L" 2>>"$MARK")
     if [ -n "$C4" ]; then adb shell input tap $C4; HIT="$L"; break; fi
   done

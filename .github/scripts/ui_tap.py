@@ -5,7 +5,7 @@ Usage: ui_tap.py <dump.xml> <mode>
 Modes (Persian needles are hardcoded here so they never pass through
 the YAML/shell layers, which mangle non-ASCII arguments):
   testbtn    node containing the Test-All button text
-  connect    node whose text ends with " وصل شو" (the Connect button)
+  connect    node whose text is exactly the Connect button label
   testing    node containing the "testing in progress" text
   winner     node containing the "fastest on your internet" status
   connected  node containing the "VPN connected" status
@@ -13,12 +13,13 @@ the YAML/shell layers, which mangle non-ASCII arguments):
   <text>     node text contains <text>
 Prints "<x> <y>" (tap coordinates) and exits 0, or exits 1 if not found.
 """
+import html
 import re
 import sys
 
 MODES = {
     "testbtn": ("contains", "رو تست کن و"),
-    "connect": ("endswith", " وصل شو"),
+    "connect": ("exact", "🚀 وصل شو"),
     "testing": ("contains", "در حال تست"),
     "winner": ("contains", "روی اینترنت تو"),
     "connected": ("contains", "وصل است"),
@@ -45,7 +46,7 @@ def main():
         m = re.search(r'text="([^"]*)"', node)
         if not m:
             continue
-        text = m.group(1)
+        text = html.unescape(m.group(1))
         if mode == "exact":
             matched = text == needle
         elif mode == "endswith":
