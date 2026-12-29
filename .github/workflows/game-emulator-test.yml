@@ -21,7 +21,7 @@ on:
       - 'scripts/ui_tap.py'
 
 permissions:
-  contents: read
+  contents: write  # needed to commit the test report back to the repo
 
 jobs:
   download-game:
@@ -186,6 +186,29 @@ jobs:
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash scripts/game_emulator_test.sh
+
+      - name: Commit game test report to repo (docs/GAME_TEST_REPORT.md)
+        if: always()
+        run: |
+          if [ ! -f game-test-artifacts/report.txt ]; then
+            echo "no report to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          {
+            echo ""
+            echo "---"
+            echo "## Run ${{ github.run_id }} — $(date -u +%FT%TZ) — sha ${GITHUB_SHA:0:7}"
+            cat game-test-artifacts/report.txt
+          } >> docs/GAME_TEST_REPORT.md
+          git add docs/GAME_TEST_REPORT.md
+          if git diff --cached --quiet; then
+            echo "no report changes"
+            exit 0
+          fi
+          git commit -m "Game test report (run ${{ github.run_id }})"
+          git push origin "HEAD:${{ github.ref_name }}"
 
       - name: Upload game test artifacts (screenshots, report, logcat)
         if: always()

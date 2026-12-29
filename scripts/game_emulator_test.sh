@@ -184,6 +184,12 @@ if [ "$USED_SET" = "none" ]; then
   fail_summary "game install failed for both arm64-v8a and x86_64 sets (see report)"
 fi
 raw "game version: $(adb shell dumpsys package $GAME 2>/dev/null | grep -m1 versionName)"
+raw "game paths: $(adb shell pm path "$GAME" 2>/dev/null | tr '\n' ' ')"
+for obb in $(find "$GAME_DIR_ARM64" "$GAME_DIR_X64" -name '*.obb' 2>/dev/null); do
+  note "pushing OBB $obb"
+  adb shell mkdir -p "/sdcard/Android/obb/$GAME" >/dev/null 2>&1 || true
+  adb push "$obb" "/sdcard/Android/obb/$GAME/$(basename "$obb")" >> "$REPORT" 2>&1 || true
+done
 
 # ---- turn OFF auto-best so each preset is tested as-is --------------------------
 open_app
@@ -249,7 +255,7 @@ measure_network() { # $1 = label
   local label="$1" host out s e ms first
   for host in one.one.one.one supercell.com id.supercell.com; do
     s=$(now_ns)
-    out=$(adb shell ping -c 3 -W 4 "$host" 2>&1 || true)
+    out=$(adb shell ping -c 1 -W 2 "$host" 2>&1 || true)  # resolver evidence; emulator NAT drops ICMP replies
     e=$(now_ns)
     ms=$(( (e - s) / 1000000 ))
     first=$(printf '%s' "$out" | grep -oE 'time=[0-9.]+ ?ms' | head -1)
@@ -291,6 +297,16 @@ launch_game_observe() { # $1 = label, $2 = max seconds to observe
   dnsa=$(adb logcat -d 2>/dev/null | grep -c "DNS answer" || true)
   fatal=$(adb logcat -d 2>/dev/null | grep -c "FATAL EXCEPTION" || true)
   adb logcat -d > "$ART/logcat_${label}.txt" 2>/dev/null || true
+  {
+    echo "--- exit-info ($label) ---"
+    adb shell dumpsys activity exit-info "$GAME" 2>/dev/null | head -30
+    echo "--- AndroidRuntime tail ($label) ---"
+    adb logcat -d 2>/dev/null | grep -A 18 "FATAL EXCEPTION" | head -40
+    echo "--- brawlstars log tail ($label) ---"
+    adb logcat -d 2>/dev/null | grep -iE "brawlstars|supercell" | tail -12
+    echo "--- package abis ($label) ---"
+    adb shell dumpsys package "$GAME" 2>/dev/null | grep -E "primaryCpuAbi|secondaryCpuAbi|codePath" | head -5
+  } >> "$REPORT"
   adb logcat -d 2>/dev/null | grep -A 14 "FATAL EXCEPTION" | head -16 | while IFS= read -r line; do
     echo "::warning::FATAL_CTX label=$label $(printf '%s' "$line" | cut -c1-200)"
   done
