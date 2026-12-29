@@ -56,7 +56,7 @@ jobs:
   game-test:
     name: Brawl Stars on emulator per-preset test
     needs: download-game
-    runs-on: macos-14
+    runs-on: macos-15  # ARM64 (Apple Silicon) — macos-14 arm64 pool retired
     timeout-minutes: 120
     steps:
       - name: Checkout
