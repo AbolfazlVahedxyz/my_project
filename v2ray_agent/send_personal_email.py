@@ -30,7 +30,7 @@ RESULT_PATH = ROOT / "out" / "personal_winners.json"
 
 DEFAULT_PERSONAL_URL = (
     "https://raw.githubusercontent.com/AbolfazlVahedxyz/my_project/"
-    "arena/b9cc6881-my-project/v2ray_agent/sub_personal.txt"
+    "main/v2ray_agent/sub_personal.txt"
 )
 
 
