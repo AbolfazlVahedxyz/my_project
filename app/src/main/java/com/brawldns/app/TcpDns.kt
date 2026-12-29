@@ -3,7 +3,7 @@ package com.brawldns.app
 import java.io.InputStream
 import java.net.InetSocketAddress
 import java.net.Socket
-import javax.net.ssl.SNIServerName
+import javax.net.ssl.SNIHostName
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
 
@@ -59,7 +59,7 @@ object TcpDns {
             protect(socket)
             try {
                 val params = socket.sslParameters
-                params.serverNames = listOf(SNIServerName(host))
+                params.serverNames = listOf(SNIHostName(host))
                 socket.sslParameters = params
             } catch (_: Exception) {
                 // SNI is best-effort on some Android builds; the plain TLS
