@@ -101,9 +101,16 @@ jobs:
           cp -f out/report.md ../ci-results/report.md 2>/dev/null || true
           cd "$GITHUB_WORKSPACE"
           if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
-            echo "::notice::run on ${GITHUB_REF} — artifacts only, no push to main"
+            # اجرای آزمایشی روی یک برنچ: نتیجه به همان برنچ برگردانده می‌شود
+            # (main دست‌نخورده می‌ماند تا فقط انتشار رسمی روی آن بنشیند)
+            echo "::notice::run on ${GITHUB_REF} — results are pushed back to ${GITHUB_REF_NAME}"
             cp -f v2ray_agent/sub.txt ../ci-results/sub.txt 2>/dev/null || true
             cp -f v2ray_agent/sub_personal.txt ../ci-results/sub_personal.txt 2>/dev/null || true
+            git config user.email "agent@arena.local"
+            git config user.name "Arena Agent"
+            git add -f ci-results/ v2ray_agent/sub.txt v2ray_agent/sub_personal.txt v2ray_agent/cache/iran_reach.json
+            git commit -m "ci: live-test results on ${GITHUB_REF_NAME} [skip ci]" || true
+            git push origin "HEAD:${GITHUB_REF_NAME}" || true
             exit 0
           fi
           git config user.email "agent@arena.local"
