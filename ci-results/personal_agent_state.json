@@ -1,16 +1,19 @@
 [
   {
-    "checked_at": "2026-12-29 15:28:18 UTC",
+    "checked_at": "2026-12-29 15:38:15 UTC",
     "mode_local": false,
-    "checked": 250,
-    "iran_ok_count": 70,
-    "count": 13,
+    "checked": 255,
+    "iran_ok_count": 74,
+    "count": 14,
     "rejects": {
-      "iran:unreachable": 176,
+      "iran:unreachable": 177,
       "iran:unknown": 4,
-      "site:instagram": 37,
-      "no_latency": 17,
-      "xray_start": 3
+      "site:instagram": 35,
+      "no_latency": 16,
+      "xray_start": 4,
+      "iran:too_slow": 1,
+      "tunnel:too_slow": 2,
+      "duplicate:server": 2
     }
   }
 ]
