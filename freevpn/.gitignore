@@ -1,0 +1,9 @@
+# local working directories (published files live in public/ and are committed)
+build/
+out/
+cache/
+bin/
+run/
+__pycache__/
+*.pyc
+.freevpn/

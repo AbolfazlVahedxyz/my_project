@@ -1,0 +1,23 @@
+# FreeVPN edge relay — راهنمای ۲ دقیقه‌ای
+#
+# این یک سرور *اختصاصی* و *رایگان* است که خودتان روی Cloudflare Workers
+# بالا می‌آورید: بدون VPS، بدون کارت بانکی، بدون نصب چیزی روی سیستم.
+#
+#   npx wrangler login
+#   npx wrangler deploy
+#   npx wrangler secret put UUID      # یک UUID بسازید
+#   node -e "console.log(crypto.randomUUID())"
+#
+# سپس:
+#   https://<worker-name>.<your-subdomain>.workers.dev/sub
+# را در v2rayNG / Hiddify / NekoBox با «Import from URL» اضافه کنید.
+
+name = "freevpn-edge"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# UUID را اینجا کامیت نکنید — از `wrangler secret put UUID` استفاده کنید.
+# برای اجرای محلی با `wrangler dev` می‌توانید موقتاً از [vars] استفاده کنید.
+
+[observability]
+enabled = true

@@ -30,7 +30,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-import requests
+try:  # imported lazily-friendly: FreeVPN re-uses the config builder without
+    import requests  # type: ignore  # noqa: F401
+except Exception:  # pragma: no cover - only needed for downloads
+    requests = None  # type: ignore
 
 from parser import Config
 
@@ -95,6 +98,14 @@ def _asset_pattern() -> str:
 def download_xray(dest_dir: Optional[str] = None,
                   logger=print) -> Optional[str]:
     """Download and unpack the official xray-core binary. Returns its path."""
+    global requests
+    if requests is None:  # pragma: no cover
+        try:
+            import requests as _requests
+            requests = _requests
+        except Exception as exc:
+            logger(f"  ! the 'requests' package is required for downloads: {exc}")
+            return None
     dest = Path(dest_dir) if dest_dir else Path(__file__).resolve().parent / "bin"
     dest.mkdir(parents=True, exist_ok=True)
     target = dest / ("xray.exe" if platform.system().lower() == "windows" else "xray")

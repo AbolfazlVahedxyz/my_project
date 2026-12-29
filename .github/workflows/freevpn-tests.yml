@@ -1,0 +1,59 @@
+name: FreeVPN tests
+
+on:
+  push:
+    paths:
+      - "freevpn/**"
+      - ".github/workflows/freevpn-tests.yml"
+  pull_request:
+    paths:
+      - "freevpn/**"
+  workflow_dispatch:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: install xray-core (for the integration tests)
+        run: |
+          mkdir -p "$HOME/.freevpn/bin"
+          for tag in v26.12.22 v26.11.9 v26.10.31; do
+            url="https://github.com/XTLS/Xray-core/releases/download/${tag}/Xray-linux-64.zip"
+            if curl -sSL --retry 2 --max-time 240 -o /tmp/xray.zip "$url"; then
+              if unzip -o -j /tmp/xray.zip xray -d "$HOME/.freevpn/bin" >/dev/null 2>&1; then
+                chmod +x "$HOME/.freevpn/bin/xray"
+                "$HOME/.freevpn/bin/xray" version | head -1
+                break
+              fi
+            fi
+          done
+
+      - name: unit + integration tests
+        env:
+          FREEVPN_PLAIN: "1"
+        run: python3 -m unittest discover -s freevpn/tests -v 2>&1 | tail -45
+
+      - name: CLI smoke test
+        env:
+          FREEVPN_PLAIN: "1"
+        run: |
+          python3 freevpn/freevpn.py version
+          python3 freevpn/freevpn.py sources | tail -3
+          python3 freevpn/freevpn.py selftest
+
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: relay helper tests
+        run: node freevpn/relay/tests.mjs
