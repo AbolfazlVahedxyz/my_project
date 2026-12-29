@@ -1,27 +1,19 @@
 name: FreeVPN subscription refresh
 
-# Rebuilds freevpn/public/* (the subscription URLs users import).
+# Rebuilds freevpn/public/* — the files behind the subscription URLs.
 #
-# Scheduling note: GitHub only runs `schedule` for the workflow file on the
-# **default branch**. On a feature branch this workflow runs when you dispatch
-# it manually or push to the branch — after the merge to `main` it refreshes
-# itself every 20 minutes, for free.
+# Runs every 20 minutes on the default branch, and whenever the kit itself
+# changes (the bot's own commits carry [skip ci] and only touch
+# freevpn/public/, so this cannot loop).
 
 on:
   schedule:
     - cron: "*/20 * * * *"
-  # rebuild as soon as the kit itself changes (the bot's own commits carry
-  # [skip ci] and only touch freevpn/public/, so this cannot loop)
   push:
     paths:
       - "freevpn/**"
       - "!freevpn/public/**"
   workflow_dispatch:
-    inputs:
-      max_test:
-        description: "how many configs to live-test"
-        required: false
-        default: "80"
 
 concurrency:
   group: freevpn-refresh
@@ -41,21 +33,16 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: unit tests (fast, no network)
+      - name: unit tests
         run: python3 -m unittest discover -s freevpn/tests 2>&1 | tail -5
 
-      - name: collect + live test + publish
+      - name: collect, live test, publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FREEVPN_PLAIN: "1"
         run: |
           set -o pipefail
-          python3 freevpn/freevpn.py refresh \
-            --download-xray \
-            --max-test "${{ github.event.inputs.max_test || 80 }}" \
-            --timeout 8 \
-            --attempts 2 \
-            --out freevpn/build 2>&1 | tee /tmp/refresh.log | tail -40
+          python3 freevpn/freevpn.py refresh --download-xray --max-test 80 --timeout 8 --out freevpn/build 2>&1 | tail -40
           mkdir -p freevpn/public
           for f in sub.txt clash.yaml singbox.json telegram_proxies.txt report.md; do
             if [ -s "freevpn/build/$f" ]; then cp -f "freevpn/build/$f" "freevpn/public/$f"; fi
@@ -63,7 +50,7 @@ jobs:
           cp -f freevpn/build/meta.json freevpn/public/status.json || true
           ls -l freevpn/public
 
-      - name: commit the new subscription
+      - name: commit
         run: |
           git config user.email "freevpn@arena.local"
           git config user.name "FreeVPN bot"
@@ -76,13 +63,3 @@ jobs:
             git rebase "origin/${GITHUB_REF_NAME}" || true
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
-
-      - name: upload artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: freevpn-build
-          path: |
-            freevpn/build/
-            /tmp/refresh.log
-          if-no-files-found: warn
