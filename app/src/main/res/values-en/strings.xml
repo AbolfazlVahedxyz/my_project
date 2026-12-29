@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">BrawlDNS</string>
     <string name="desc">Professional DNS changer for gaming &amp; web — no root, encrypted DoH supported</string>
-    <string name="info">This app uses Android&apos;s VPN API to route only DNS queries through your chosen resolver (your IP and other traffic are unchanged). Approve the VPN prompt on first run.</string>
+    <string name="info">This app uses the Android VPN API to route only DNS queries through your chosen resolver (your IP and other traffic are unchanged). Approve the VPN prompt on first run.</string>
     <string name="status_off">● OFF</string>
     <string name="status_on">● ON</string>
     <string name="turn_on">Turn DNS ON</string>
