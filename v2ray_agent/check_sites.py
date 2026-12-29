@@ -56,6 +56,9 @@ BROWSER_HEADERS = [
 
 OK_CODES = {200, 204, 206, 301, 302, 303, 307, 308}
 
+#: filled with one line per failed throughput probe (diagnostics)
+SPEED_LOG: list[str] = []
+
 #: (name, url, body markers — any of them proves it is the real site, min bytes)
 SITES = [
     ("google",    "https://www.google.com/",     ["google", "consent", "gstatic"], 4000),
@@ -148,6 +151,30 @@ def _latency(port: int, samples: int = 2, timeout: int = 6) -> tuple[int, int]:
     return int(statistics.median(times)), max(times) - min(times)
 
 
+def _speed_raw(port: int, url: str, timeout: int = 15,
+               range_bytes: str = "", via_proxy: bool = True) -> tuple[int, float, int, str]:
+    """Run one throughput probe.  Returns (code, Mbps, bytes, curl stderr)."""
+    cmd = ["curl", "-sS", "-L", "-o", "/dev/null",
+           "-w", "%{http_code} %{speed_download} %{size_download}",
+           "-m", str(timeout), "-H", f"User-Agent: {UA}"]
+    if via_proxy:
+        cmd += ["-x", f"socks5h://127.0.0.1:{port}"]
+    if range_bytes:
+        cmd += ["-r", range_bytes]
+    cmd += [url]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 5)
+    except Exception as exc:
+        return 0, 0.0, 0, str(exc)[:120]
+    parts = (r.stdout or "").strip().split()
+    if len(parts) < 3:
+        return 0, 0.0, 0, ((r.stderr or r.stdout or "")[:120])
+    try:
+        return int(parts[0]), float(parts[1]) * 8 / 1_000_000, int(float(parts[2])), ""
+    except ValueError:
+        return 0, 0.0, 0, (r.stdout or "")[:120]
+
+
 def _speed(port: int, timeout: int = 15, range_bytes: str = "",
            telegram: bool = False, via_proxy: bool = True) -> float:
     """Measure download throughput (Mbps) through the tunnel.
@@ -158,28 +185,13 @@ def _speed(port: int, timeout: int = 15, range_bytes: str = "",
     """
     urls = (TELEGRAM_SPEED_URL,) if telegram else tuple(SPEED_URLS)
     for url in urls:
-        cmd = ["curl", "-sS", "-L", "-o", "/dev/null",
-               "-w", "%{http_code} %{speed_download} %{size_download}",
-               "-m", str(timeout), "-H", f"User-Agent: {UA}"]
-        if via_proxy:
-            cmd += ["-x", f"socks5h://127.0.0.1:{port}"]
-        if range_bytes:
-            cmd += ["-r", range_bytes, "--max-filesize", "20000000"]
-        cmd += [url]
-        try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 5)
-        except Exception:
-            continue
-        parts = (r.stdout or "").strip().split()
-        if len(parts) < 3 or parts[0] not in OK_CODES:
-            continue
-        try:
-            mbps = float(parts[1]) * 8 / 1_000_000
-            size = int(float(parts[2]))
-        except ValueError:
-            continue
-        if mbps > 0 and size > 0:
+        code, mbps, size, err = _speed_raw(port, url, timeout=timeout,
+                                          range_bytes=range_bytes,
+                                          via_proxy=via_proxy)
+        if code in OK_CODES and mbps > 0 and size >= 100_000:
             return round(mbps, 2)
+        SPEED_LOG.append(f"{url.split('/')[2]}: code={code} mbps={mbps:.2f} "
+                         f"bytes={size} err={err or '-'}")
     return 0.0
 
 
@@ -280,7 +292,21 @@ def test_config_sites(bin_path: str, cfg: Config, timeout: int = 8,
 
 
 # ---------------------------------------------------------------------- #
+def speedtest_mode() -> int:
+    """Diagnostic mode: show what every throughput endpoint answers."""
+    print("== direct probes (no proxy) ==", flush=True)
+    for url in SPEED_URLS + [TELEGRAM_SPEED_URL]:
+        for rng in ("0-8000000", ""):
+            code, mbps, size, err = _speed_raw(0, url, timeout=20, range_bytes=rng,
+                                              via_proxy=False)
+            print(f"  {url.split('/')[2]:<40} range={rng or '-':<12} code={code} "
+                  f"mbps={mbps:.2f} bytes={size} err={err or '-'}", flush=True)
+    return 0
+
+
 def main() -> int:
+    if os.environ.get("MODE", "").lower() in ("speedtest", "probe"):
+        return speedtest_mode()
     source_ids = [s.strip() for s in os.environ.get(
         "SOURCES",
         "penvpn-top,radikal-iran,caa-iran,mahsafree-mtn,mahsafree-mci,"
@@ -411,6 +437,10 @@ def main() -> int:
               f"min={speeds[0]:.2f} median={statistics.median(speeds):.2f} "
               f"max={speeds[-1]:.2f} Mbps (runner ceiling {runner_mbps} Mbps)",
               flush=True)
+    if SPEED_LOG:
+        print("throughput probe diagnostics (last 12 failures):", flush=True)
+        for line in SPEED_LOG[-12:]:
+            print(f"  {line}", flush=True)
     print(f"phase 2 done in {time.monotonic()-t0:.0f}s — {len(survivors)} survivor(s). "
           f"rejects: {dict(reasons.most_common())}", flush=True)
 

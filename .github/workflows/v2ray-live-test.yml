@@ -20,6 +20,11 @@ on:
   schedule:
     - cron: "5 * * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "full = normal run, speedtest = only probe the throughput endpoints"
+        required: false
+        default: "full"
   push:
     branches:
       - arena/b9cc6881-my-project
@@ -34,6 +39,7 @@ jobs:
       GMAIL_USER: ${{ secrets.GMAIL_USER }}
       GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
       EMAIL_TO: ${{ secrets.EMAIL_TO }}
+      MODE: ${{ github.event.inputs.mode || 'full' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -68,7 +74,11 @@ jobs:
           cd v2ray_agent
           mkdir -p out ../ci-results
           set +e
-          bash live_test.sh > out/agent.log 2>&1
+          if [ "$MODE" = "speedtest" ]; then
+            MODE=speedtest python3 check_sites.py > out/agent.log 2>&1
+          else
+            bash live_test.sh > out/agent.log 2>&1
+          fi
           code=$?
           echo "===== agent exit code: $code ====="
           tail -40 out/agent.log
