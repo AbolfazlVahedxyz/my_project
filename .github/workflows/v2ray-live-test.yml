@@ -34,7 +34,9 @@ on:
       - "arena/**"
 
 concurrency:
-  group: v2ray-deep-run
+  # Per-ref group so a scheduled main run cannot queue-block/cancel a
+  # feature-branch run (and vice versa).
+  group: v2ray-deep-run-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:

@@ -17,7 +17,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: v2ray-quick-refresh
+  # Per-ref group: runs on main (still the old cancel-in-progress chain
+  # until this change merges) must not cancel runs on this branch.
+  group: v2ray-quick-refresh-${{ github.ref }}
   # NEVER cancel a running refresh: the previous self-dispatch chain +
   # cancel-in-progress killed every run at ~6 minutes, so the personal
   # list was permanently stuck on whatever stale file was committed.
