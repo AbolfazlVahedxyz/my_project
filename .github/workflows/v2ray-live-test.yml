@@ -36,6 +36,10 @@ concurrency:
   group: v2ray-deep-run
   cancel-in-progress: false
 
+permissions:
+  contents: write
+  actions: write
+
 jobs:
   live-test:
     runs-on: ubuntu-latest
