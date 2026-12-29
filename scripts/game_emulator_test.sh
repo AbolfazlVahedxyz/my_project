@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BrawlDNS — REAL GAME emulator test v2 (Agent D3 extension).
+# BrawlDNS — REAL GAME emulator test v4 (Agent D3 extension).
 #
 # Goal (user demand): actually RUN Brawl Stars, reach the menu / enter a
 # match, and measure smoothness (FPS via gfxinfo) under an Iran-like network
@@ -44,6 +44,7 @@ raw() { echo "$@" >> "$REPORT"; }
 screenshot() {
   adb exec-out screencap -p > "$ART/$1" 2>/dev/null && raw "screenshot: $ART/$1" || true
 }
+raw "GAME_TEST_SCRIPT v4 (build.prop identity spoof + real pm set-installer + translation/abort evidence) host_date=$(date -u +%FT%TZ 2>/dev/null)"
 fail_summary() {
   echo "::error::GAME_TEST_FAILED $1"
   echo "GAME_TEST_FAILED $1" >> "$REPORT"
@@ -105,32 +106,90 @@ adb install -r "$APK_PATH" | tail -2
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 raw "brawldns version: $(adb shell dumpsys package $PKG 2>/dev/null | grep -m1 versionName)"
 
-# ---- spoof emulator-indicator props (anti-tamper probes) -----------------------
+# ---- spoof emulator identity (anti-tamper probes) ----------------------------
+# Runtime `setprop` CANNOT override ro.* after boot (init sets them once from
+# build.prop / kernel cmdline) — v3 proved every setprop failed. The reliable
+# emulator method: boot with -writable-system, adb root + remount, rewrite the
+# identity lines in every partition build.prop, reboot so init re-reads them.
+# (The workflow also passes -prop flags as a harmless fallback.)
+dump_indicator_props() { # $1 = label
+  raw "--- indicator props ($1) ---"
+  adb shell getprop 2>/dev/null | grep -iE '\[(ro\.kernel\.qemu|qemu\.|vendor\.qemu|ro\.[a-z._]*build\.fingerprint|ro\.build\.(id|type|tags)|ro\.product\.(model|name|device|manufacturer|brand|cpu\.abi|vendor\.model|system\.model)|ro\.hardware|ro\.boot\.(hardware|serialno|verifiedbootstate|vbmeta\.device_state|flash\.locked|veritymode|selinux|qemu)|ro\.serialno|ro\.debuggable|ro\.secure|ro\.dalvik\.vm\.native\.bridge|ro\.sf\.lcd_density)' >> "$REPORT" 2>/dev/null || true
+  raw "selinux_enforce=$(adb shell getenforce 2>/dev/null | tr -d '\r') uname_m=$(adb shell uname -m 2>/dev/null | tr -d '\r')"
+  raw "cpuinfo_head: $(adb shell 'head -5 /proc/cpuinfo' 2>/dev/null | tr '\n' ' ' | cut -c1-300 | tr -d '\r')"
+}
+wait_boot_completed() { # $1 = max seconds
+  local max="${1:-240}" waited=0
+  adb wait-for-device >/dev/null 2>&1 || true
+  while [ "$waited" -lt "$max" ]; do
+    if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
+      raw "boot_completed after ${waited}s"
+      return 0
+    fi
+    sleep 5; waited=$((waited + 5))
+  done
+  raw "boot_completed TIMEOUT after ${max}s"
+  return 1
+}
 spoof_props() {
+  dump_indicator_props before
   adb root >/dev/null 2>&1 || true
   sleep 2
   adb wait-for-device >/dev/null 2>&1 || true
-  local kv k v out
-  for kv in \
-    "ro.kernel.qemu=0" \
-    "qemu.hw.mainkeys=0" \
-    "vendor.qemu.sf.fake_camera=0" \
-    "ro.build.fingerprint=google/pixel_6/pixel_6:12/SQ3A.220705.003.A1/9052599:user/release-keys" \
-    "ro.bootimage.build.fingerprint=google/pixel_6/pixel_6:12/SQ3A.220705.003.A1/9052599:user/release-keys" \
-    "ro.build.id=SQ3A.220705.003.A1" \
-    "ro.build.tags=release-keys" \
-    "ro.build.type=user" \
-    "ro.debuggable=0" \
-    "ro.secure=1" \
-  ; do
-    k=${kv%%=*}; v=${kv#*=}
-    out=$(adb shell setprop "$k" "$v" 2>&1 | head -1 | tr -d '\r')
-    raw "setprop $k -> now=$(adb shell getprop $k 2>/dev/null | tr -d '\r') err=$out"
+  raw "adb root check uid=$(adb shell id -u 2>/dev/null | tr -d '\r') remount_out=$(adb remount 2>&1 | tr '\n' ' ' | cut -c1-240)"
+  local bp edited=0
+  for bp in /system/build.prop /vendor/build.prop /product/build.prop /system_ext/build.prop /odm/build.prop; do
+    if adb shell "[ -f $bp ]" >/dev/null 2>&1; then
+      adb shell "sed -i \
+        -e 's|^\([a-z._]*\.build\.fingerprint\)=.*|\1=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys|' \
+        -e 's|^ro\.build\.id=.*|ro.build.id=TQ3A.230805.001|' \
+        -e 's|^ro\.build\.display\.id=.*|ro.build.display.id=TQ3A.230805.001|' \
+        -e 's|^ro\.build\.description=.*|ro.build.description=pixel_6-user 13 TQ3A.230805.001 10316587 release-keys|' \
+        -e 's|^ro\.product\.model=.*|ro.product.model=Pixel 6|' \
+        -e 's|^ro\.product\.system\.model=.*|ro.product.system.model=Pixel 6|' \
+        -e 's|^ro\.product\.vendor\.model=.*|ro.product.vendor.model=Pixel 6|' \
+        -e 's|^ro\.product\.product\.model=.*|ro.product.product.model=Pixel 6|' \
+        -e 's|^ro\.vendor\.product\.model=.*|ro.vendor.product.model=Pixel 6|' \
+        -e 's|^ro\.product\.name=.*|ro.product.name=pixel_6|' \
+        -e 's|^ro\.product\.system\.name=.*|ro.product.system.name=pixel_6|' \
+        -e 's|^ro\.product\.vendor\.name=.*|ro.product.vendor.name=pixel_6|' \
+        -e 's|^ro\.product\.device=.*|ro.product.device=oriole|' \
+        -e 's|^ro\.product\.system\.device=.*|ro.product.system.device=oriole|' \
+        -e 's|^ro\.product\.vendor\.device=.*|ro.product.vendor.device=oriole|' \
+        -e 's|^ro\.product\.manufacturer=.*|ro.product.manufacturer=Google|' \
+        -e 's|^ro\.product\.vendor\.manufacturer=.*|ro.product.vendor.manufacturer=Google|' \
+        -e 's|^ro\.product\.brand=.*|ro.product.brand=google|' \
+        -e 's|^ro\.product\.vendor\.brand=.*|ro.product.vendor.brand=google|' \
+        -e 's|^ro\.build\.product=.*|ro.build.product=pixel_6|' \
+        -e 's|^ro\.kernel\.qemu=.*|ro.kernel.qemu=0|' \
+        -e 's|^qemu\.hw\.mainkeys=.*|qemu.hw.mainkeys=0|' \
+        -e 's|^ro\.sf\.lcd_density=.*|ro.sf.lcd_density=440|' \
+        -e '/^vendor\.qemu\.sf\.fake_camera=/d' \
+        -e '/^vendor\.qemu\.timezone=/d' \
+        -e '/^vendor\.qemu\.sf\.lcd_density=/d' \
+        -e 's|^ro\.debuggable=.*|ro.debuggable=0|' \
+        -e 's|^ro\.build\.type=.*|ro.build.type=user|' \
+        -e 's|^ro\.build\.tags=.*|ro.build.tags=release-keys|' \
+        $bp" >> "$REPORT" 2>&1 || true
+      edited=$((edited + 1))
+      raw "edited $bp"
+    fi
   done
-  raw "fingerprint now: $(adb shell getprop ro.build.fingerprint 2>/dev/null | tr -d '\r')"
-  raw "selinux: $(adb shell getenforce 2>/dev/null | tr -d '\r') (note: apex/enforce prop ro.boot.selinux=ignore visible=$(adb shell getprop ro.boot.selinux 2>/dev/null | tr -d '\r'))"
+  raw "build.prop files edited: $edited"
+  adb shell sync >/dev/null 2>&1 || true
+  if [ "$edited" -gt 0 ]; then
+    raw "rebooting to apply spoofed identity..."
+    adb reboot >/dev/null 2>&1 || true
+    wait_boot_completed 300 || true
+    adb root >/dev/null 2>&1 || true
+    sleep 2
+    adb wait-for-device >/dev/null 2>&1 || true
+    screen_wh
+    raw "post-reboot screen=${SCREEN_W}x${SCREEN_H}"
+  fi
+  dump_indicator_props after
 }
-note "spoofing emulator-indicator props"
+note "spoofing emulator identity via build.prop rewrite + reboot"
 spoof_props
 
 # ---- locate game bundles, zip-scan for arm64 libs ------------------------------
@@ -217,6 +276,10 @@ capture_crash_context() { # $1 = label
     adb logcat -d 2>/dev/null | grep -A 18 "FATAL EXCEPTION" | head -40
     echo "--- brawlstars log tail ($label) ---"
     adb logcat -d 2>/dev/null | grep -iE "brawlstars|supercell|tlb\.|integrity|asset" | tail -16
+    echo "--- translation/abort lines ($label) ---"
+    adb logcat -d 2>/dev/null | grep -iE "Entry not found|ndk_translation|Fatal signal|tlb\.|Exiting:|qemu|goldfish|ranchu" | tail -24
+    echo "--- tombstones ($label) ---"
+    adb shell ls -lt /data/tombstones 2>/dev/null | head -5
   } >> "$REPORT" 2>/dev/null || true
   cpid=$(adb shell dumpsys activity exit-info "$GAME" 2>/dev/null | grep -m1 "pid=" | grep -oE '[0-9]+' | head -1 | tr -d '\r')
   if [ -n "$cpid" ]; then
@@ -260,15 +323,15 @@ try_strategy() { # $1=dir $2=mode $3=setinstaller(0/1)
   # shellcheck disable=SC2086 -- intentional word splitting of newline list
   install_files $files || { raw "strategy $2 install FAILED"; return 1; }
   if [ "$3" = "1" ]; then
-    adb shell cmd package set-installer-packagename "$GAME" com.android.vending >> "$REPORT" 2>&1 || true
-    raw "installer now: $(adb shell dumpsys package $GAME 2>/dev/null | grep -m1 installerPackageName | tr -d '\r')"
+    adb shell pm set-installer "$GAME" com.android.vending >> "$REPORT" 2>&1 || true
   fi
+  raw "installerPackageName: $(adb shell dumpsys package $GAME 2>/dev/null | grep -m1 installerPackageName | tr -d '\r')"
   probe_launch 25
 }
 USED_SET="none"
 STRATEGY_USED=""
 if [ -n "$CHOSEN_DIR" ]; then
-  for strat in "nopack 0" "nopack 1" "filtered 0" "filtered 1" "full 1"; do
+  for strat in "filtered 1" "filtered 0" "nopack 1" "nopack 0" "full 1"; do
     set -- $strat
     if try_strategy "$CHOSEN_DIR" "$1" "$2"; then
       USED_SET="arm64:$CHOSEN_DIR:$1:installer$2"

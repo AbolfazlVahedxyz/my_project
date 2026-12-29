@@ -220,7 +220,7 @@ jobs:
           disk-size: 8G
           sdcard-path-or-size: 1G
           emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -prop ro.kernel.qemu=0 -prop qemu.hw.mainkeys=0 -prop ro.debuggable=0 -prop ro.secure=1 -prop ro.build.type=user -prop ro.build.tags=release-keys -prop ro.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.bootimage.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.product.model=Pixel6 -prop ro.product.name=pixel_6 -prop ro.product.device=oriole -prop ro.product.manufacturer=Google -prop ro.product.brand=google
           script: bash scripts/game_emulator_test.sh
 
       - name: Commit game test report to repo
@@ -372,15 +372,15 @@ jobs:
       - name: Boot ARM64 emulator (native), install BrawlDNS + Brawl Stars, full test
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 33  # google_apis_playstore arm64-v8a (known-good native ARM64 image)
           target: google_apis_playstore
           arch: arm64-v8a
           cores: 4
           ram-size: 3072M
           disk-size: 6G
           sdcard-path-or-size: 1G
-          emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -prop ro.kernel.qemu=0 -prop qemu.hw.mainkeys=0 -prop ro.debuggable=0 -prop ro.secure=1 -prop ro.build.type=user -prop ro.build.tags=release-keys -prop ro.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.bootimage.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.product.model=Pixel6 -prop ro.product.name=pixel_6 -prop ro.product.device=oriole -prop ro.product.manufacturer=Google -prop ro.product.brand=google
           script: bash scripts/game_emulator_test.sh
 
       - name: Commit game test report to repo
