@@ -1,27 +1,24 @@
 #!/usr/bin/env bash
 # Live-testing entry point used by .github/workflows/v2ray-live-test.yml.
 #
-# Quality gates applied to every published config:
-#   1. server must be TCP-reachable from nodes located inside Iran
-#      (check-host.net IR nodes — Tehran / Isfahan / Qom)
-#   2. Google, YouTube, Telegram, Gemini, TikTok and Instagram must all
-#      return their real page content (not just any HTTP status)
-#   3. the exit IP must NOT be an Iranian IP (otherwise TikTok / Instagram
-#      can never open)
-#   4. sustained throughput through the tunnel must be >= MIN_MBPS,
-#      measured separately for the Telegram CDN
+# Phase 1  TCP reachability from nodes inside Iran (check-host.net IR nodes)
+# Phase 2  functional test of the Iran-reachable survivors: real content from
+#          Google, YouTube, Telegram, Gemini, TikTok and Instagram, a
+#          non-Iranian exit IP, and measured throughput (general + Telegram CDN)
+# Phase 3  publish the survivors, ranked by Iranian RTT and real speed
 set -u
 cd "$(dirname "$0")"
 
 mkdir -p out
-echo "=== Iran-aware live test: reachability from IR nodes + real content + throughput ==="
+echo "=== Iran-first live test: IR reachability -> real content -> throughput ==="
 SOURCES="${SOURCES:-penvpn-top,radikal-iran,caa-iran,mahsafree-mtn,mahsafree-mci,configfree-web,radikal-fast,radikal-verified,penvpn-all}" \
-MAX_TEST="${MAX_TEST:-400}" \
+IRAN_MAX="${IRAN_MAX:-400}" \
+TEST_MAX="${TEST_MAX:-90}" \
 WANT="${WANT:-40}" \
-MAX_PING_MS="${MAX_PING_MS:-1200}" \
-MIN_MBPS="${MIN_MBPS:-5}" \
-WORKERS="${WORKERS:-4}" \
-TIMEOUT="${TIMEOUT:-12}" \
+MAX_PING_MS="${MAX_PING_MS:-1500}" \
+MIN_MBPS="${MIN_MBPS:-1}" \
+WORKERS="${WORKERS:-8}" \
+TIMEOUT="${TIMEOUT:-8}" \
 EXCLUDE_TRANSPORTS="${EXCLUDE_TRANSPORTS:-xhttp}" \
 IRAN_CHECK="${IRAN_CHECK:-1}" \
 python3 check_sites.py

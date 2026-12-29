@@ -55,9 +55,9 @@ class IranChecker:
     """Batch TCP-connect checks executed from nodes inside Iran."""
 
     def __init__(self, nodes: Optional[list[str]] = None, logger=print,
-                 timeout: int = 20, min_interval: float = 1.3,
+                 timeout: int = 20, min_interval: float = 1.5,
                  poll_timeout: int = 60, cache_path: Optional[Path] = None,
-                 cache_ttl: int = 6 * 3600):
+                 cache_ttl: int = 6 * 3600, max_failures: int = 10):
         self.nodes = list(nodes or IR_NODES)
         self.logger = logger
         self.timeout = timeout
@@ -67,6 +67,8 @@ class IranChecker:
         self.cache_ttl = cache_ttl
         self._last_submit = 0.0
         self.available = True
+        self.max_failures = max_failures
+        self._failures = 0
 
     # ------------------------------------------------------------------ #
     # cache
@@ -102,6 +104,11 @@ class IranChecker:
             params.append(("node", node))
         delay = 5.0
         for attempt in range(4):
+            if self._failures >= self.max_failures:
+                self.logger("  ! too many check-host failures — stopping the "
+                            "Iran phase (results stay 'unknown')")
+                self.available = False
+                return None
             gap = time.time() - self._last_submit
             if gap < self.min_interval:
                 time.sleep(self.min_interval - gap)
@@ -110,6 +117,7 @@ class IranChecker:
                 r = requests.get(f"{API}/check-tcp", params=params, headers=HEADERS,
                                  timeout=self.timeout)
                 if r.status_code == 429:
+                    self._failures += 1
                     self.logger(f"  ! check-host throttled (429), backing off "
                                 f"{delay:.0f}s for {host}")
                     time.sleep(delay)
@@ -117,7 +125,9 @@ class IranChecker:
                     continue
                 r.raise_for_status()
                 data = r.json()
+                self._failures = 0
             except Exception as exc:
+                self._failures += 1
                 self.logger(f"  ! check-host submit failed for {host}: {exc}")
                 time.sleep(delay)
                 delay *= 2

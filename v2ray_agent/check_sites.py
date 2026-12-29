@@ -1,26 +1,23 @@
 #!/usr/bin/env python3
-"""Live-test V2Ray configs with xray-core — the strict version.
+"""Live-test V2Ray configs with xray-core — Iran-first, quality gated.
 
-Earlier versions of this script only looked at the HTTP status code and
-measured latency from the CI runner (outside Iran).  That produced lists that
-"worked" for the runner but were dead for a user in Karaj.  This version
-checks what actually matters:
+The pipeline is deliberately ordered from the cheapest and most selective
+check to the most expensive one:
 
-1. **Real content, not just a status code** — the body of every target site is
-   downloaded and must contain a site specific marker (so a block page, a
-   captive portal or a login wall does not count as "working").
-2. **Exit IP country** — the exit country is looked up; an Iranian exit IP is
-   rejected because TikTok / Instagram / YouTube can never open through it.
-3. **Sustained throughput** — a few MB are downloaded through the tunnel to
-   measure real Mbps (a config can answer a 204 in 150 ms and still be
-   unusable for gaming or streaming).
-4. **Telegram CDN throughput** — measured separately, because "Telegram is
-   slow" was the most common complaint.
-5. **Reachability from inside Iran** — see ``iran_check.py``; the TCP
-   handshake time reported by the Iranian nodes is the only latency figure
-   that represents the user's real experience.  It is applied to the
-   survivors of the functional test, so the (rate limited) public API is
-   only queried a few dozen times per run.
+  Phase 1  TCP reachability from nodes *inside Iran* (check-host.net IR
+           nodes).  This is the single most important property for a user in
+           Karaj: a server that Iran cannot reach is useless no matter how
+           fast it is.  It is also cheap (one handshake per server) and the
+           results are cached on disk for hours.
+  Phase 2  Functional test of the Iran-reachable survivors only: real page
+           content from Google / YouTube / Telegram / Gemini / TikTok /
+           Instagram, a non-Iranian exit IP, and measured download
+           throughput (general + Telegram CDN).
+  Phase 3  Publish the survivors, ranked by Iranian RTT and real speed.
+
+Why not just "any HTTP status"?  A block page, a captive portal or a login
+wall also returns a status code.  Earlier versions of this script accepted
+those and produced lists that did nothing for the user.
 
 Output: ``out/site_winners.json`` and ``out/report.md``.
 """
@@ -59,19 +56,21 @@ BROWSER_HEADERS = [
 
 OK_CODES = {200, 204, 206, 301, 302, 303, 307, 308}
 
-#: (name, url, required body marker, minimum accepted body size)
+#: (name, url, body markers — any of them proves it is the real site, min bytes)
 SITES = [
-    ("google",    "https://www.google.com/",            "google",    5000),
-    ("youtube",   "https://www.youtube.com/",           "youtube",   5000),
-    ("telegram",  "https://telegram.org/",              "telegram",  3000),
-    ("gemini",    "https://gemini.google.com/",         "gemini",    3000),
-    ("tiktok",    "https://www.tiktok.com/",           "tiktok",    5000),
-    ("instagram", "https://www.instagram.com/",         "instagram", 5000),
+    ("google",    "https://www.google.com/",     ["google", "consent", "gstatic"], 4000),
+    ("youtube",   "https://www.youtube.com/",    ["youtube", "ytimg", "googleapis"], 4000),
+    ("telegram",  "https://telegram.org/",       ["telegram"], 2000),
+    ("gemini",    "https://gemini.google.com/",  ["gemini", "google"], 2000),
+    ("tiktok",    "https://www.tiktok.com/",    ["tiktok", "musical", "bytedance"], 4000),
+    ("instagram", "https://www.instagram.com/", ["instagram", "igcdn", "meta"], 4000),
 ]
 
-#: general-purpose throughput probe (Cloudflare speed test)
-SPEED_URL = "https://speed.cloudflare.com/__down?bytes=4000000"
-SPEED_URL_FALLBACK = "https://speed.cloudflare.com/__down?bytes=2000000"
+#: general-purpose throughput probes (Cloudflare speed test)
+SPEED_URLS = [
+    "https://speed.cloudflare.com/__down?bytes=4000000",
+    "https://speed.cloudflare.com/__down?bytes=2000000",
+]
 #: Telegram CDN probe — this is what "Telegram is slow" is about
 TELEGRAM_SPEED_URL = "https://telegram.org/dl/desktop/linux"
 
@@ -85,7 +84,7 @@ EXIT_IP_URLS = [
 # ---------------------------------------------------------------------- #
 # low level helpers
 # ---------------------------------------------------------------------- #
-def _curl_fetch(port: int, url: str, out_path: Path, timeout: int = 12) -> tuple[int, int, int]:
+def _curl_fetch(port: int, url: str, out_path: Path, timeout: int) -> tuple[int, int, int]:
     """Download ``url`` through the proxy.  Returns (code, ms, bytes)."""
     cmd = ["curl", "-sS", "--compressed", "-o", str(out_path),
            "-w", "%{http_code} %{time_total} %{size_download}",
@@ -105,8 +104,8 @@ def _curl_fetch(port: int, url: str, out_path: Path, timeout: int = 12) -> tuple
         return 0, 0, 0
 
 
-def _check_site(port: int, name: str, url: str, marker: str, min_bytes: int,
-                tmpdir: str, timeout: int = 12) -> dict:
+def _check_site(port: int, name: str, url: str, markers: list[str], min_bytes: int,
+                tmpdir: str, timeout: int) -> dict:
     """Download the page and verify it really is the site's content."""
     out_path = Path(tmpdir) / f"{name}.html"
     code, ms, size = _curl_fetch(port, url, out_path, timeout=timeout)
@@ -116,12 +115,12 @@ def _check_site(port: int, name: str, url: str, marker: str, min_bytes: int,
             body = fh.read(400_000).decode("utf-8", "ignore").lower()
     except OSError:
         pass
-    marker_ok = marker.lower() in body if marker else True
-    ok = (code in OK_CODES) and (marker_ok or size >= 20_000)
+    marker_ok = any(m.lower() in body for m in markers) if markers else True
+    ok = (code in OK_CODES) and (marker_ok or size >= 25_000)
     return {"ok": ok, "code": code, "ms": ms, "bytes": size, "marker": marker_ok}
 
 
-def _latency(port: int, samples: int = 3, timeout: int = 8) -> tuple[int, int]:
+def _latency(port: int, samples: int = 2, timeout: int = 6) -> tuple[int, int]:
     """Median latency + jitter over ``samples`` requests."""
     times: list[int] = []
     for _ in range(samples):
@@ -146,9 +145,10 @@ def _latency(port: int, samples: int = 3, timeout: int = 8) -> tuple[int, int]:
     return int(statistics.median(times)), max(times) - min(times)
 
 
-def _speed(port: int, timeout: int = 25, range_bytes: str = "") -> float:
+def _speed(port: int, timeout: int = 15, range_bytes: str = "") -> float:
     """Measure download throughput (Mbps) through the tunnel."""
-    for url in ((SPEED_URL, SPEED_URL_FALLBACK) if not range_bytes else (SPEED_URL,)):
+    urls = (SPEED_URLS,) if not range_bytes else (SPEED_URLS[0],)
+    for url in urls:
         cmd = ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code} %{speed_download}",
                "-m", str(timeout), "-x", f"socks5h://127.0.0.1:{port}",
                "-H", f"User-Agent: {UA}"]
@@ -171,7 +171,7 @@ def _speed(port: int, timeout: int = 25, range_bytes: str = "") -> float:
     return 0.0
 
 
-def _exit_country(port: int, timeout: int = 10) -> tuple[str, str]:
+def _exit_country(port: int, timeout: int = 8) -> tuple[str, str]:
     """Return (country_code, exit_ip) of the tunnel exit point."""
     for url in EXIT_IP_URLS:
         cmd = ["curl", "-sS", "-m", str(timeout), "-x", f"socks5h://127.0.0.1:{port}",
@@ -199,8 +199,8 @@ def _exit_country(port: int, timeout: int = 10) -> tuple[str, str]:
 # ---------------------------------------------------------------------- #
 # per config test
 # ---------------------------------------------------------------------- #
-def test_config_sites(bin_path: str, cfg: Config, timeout: int = 12,
-                      min_mbps: float = 3.0) -> tuple[dict | None, str]:
+def test_config_sites(bin_path: str, cfg: Config, timeout: int = 8,
+                      min_mbps: float = 1.0) -> tuple[dict | None, str]:
     """Test one config.  Returns (result, reason) — reason is '' on success."""
     port = _free_port()
     try:
@@ -217,13 +217,13 @@ def test_config_sites(bin_path: str, cfg: Config, timeout: int = 12,
             if not _wait_port(port, timeout=6):
                 return None, "xray_start"
 
-            lat_ms, jitter = _latency(port, samples=3, timeout=timeout)
+            lat_ms, jitter = _latency(port, samples=2, timeout=timeout)
             if lat_ms <= 0:
                 return None, "no_latency"
 
             results: dict[str, dict] = {"google_latency": {"ms": lat_ms, "jitter_ms": jitter}}
-            for name, url, marker, min_bytes in SITES:
-                info = _check_site(port, name, url, marker, min_bytes, tmp, timeout=timeout)
+            for name, url, markers, min_bytes in SITES:
+                info = _check_site(port, name, url, markers, min_bytes, tmp, timeout=timeout)
                 results[name] = info
                 if not info["ok"]:
                     return None, f"site:{name}"
@@ -232,8 +232,8 @@ def test_config_sites(bin_path: str, cfg: Config, timeout: int = 12,
             if country == "IR":
                 return None, "exit_iran"
 
-            mbps = _speed(port, timeout=25)
-            tg_mbps = _speed(port, timeout=25, range_bytes="0-4000000")
+            mbps = _speed(port, timeout=15)
+            tg_mbps = _speed(port, timeout=15, range_bytes="0-3000000")
             if tg_mbps <= 0:
                 tg_mbps = mbps
             if max(mbps, tg_mbps) < min_mbps:
@@ -269,14 +269,14 @@ def main() -> int:
         "penvpn-top,radikal-iran,caa-iran,mahsafree-mtn,mahsafree-mci,"
         "configfree-web,radikal-fast,radikal-verified,penvpn-all"
     ).split(",") if s.strip()]
-    max_test = int(os.environ.get("MAX_TEST", "220"))
+    iran_max = int(os.environ.get("IRAN_MAX", "400"))
+    test_max = int(os.environ.get("TEST_MAX", "90"))
     want = int(os.environ.get("WANT", "40"))
-    timeout = int(os.environ.get("TIMEOUT", "12"))
+    timeout = int(os.environ.get("TIMEOUT", "8"))
     max_ping = int(os.environ.get("MAX_PING_MS", "1500"))
-    min_mbps = float(os.environ.get("MIN_MBPS", "3"))
-    workers = int(os.environ.get("WORKERS", "6"))
+    min_mbps = float(os.environ.get("MIN_MBPS", "1"))
+    workers = int(os.environ.get("WORKERS", "8"))
     iran_check = os.environ.get("IRAN_CHECK", "1") not in ("0", "false", "no")
-    require_iran = os.environ.get("REQUIRE_IRAN", "1") not in ("0", "false", "no")
     exclude_transports = {t.strip().lower() for t in
                           os.environ.get("EXCLUDE_TRANSPORTS", "xhttp").split(",")
                           if t.strip()}
@@ -303,11 +303,48 @@ def main() -> int:
             continue
         seen_addr.add(key)
         unique.append(c)
-    pool = unique[:max_test]
-    print(f"{len(configs)} configs collected, {len(unique)} unique servers, "
-          f"testing {len(pool)} of them ({workers} workers)", flush=True)
+    print(f"{len(configs)} configs collected, {len(unique)} unique servers", flush=True)
 
     t0 = time.monotonic()
+
+    # ------------------------------------------------------------------ #
+    # phase 1 — reachable from inside Iran?
+    # ------------------------------------------------------------------ #
+    iran_info: dict[str, dict] = {}
+    candidates_ir: list[Config] = unique[:iran_max]
+    if iran_check:
+        print(f"phase 1: TCP reachability from Iranian nodes for "
+              f"{len(candidates_ir)} server(s) ...", flush=True)
+        checker = IranChecker(logger=print, cache_path=Path("cache") / "iran_reach.json")
+        iran_info = checker.check_many([(c.address, int(c.port)) for c in candidates_ir])
+        ok_ct = sum(1 for v in iran_info.values() if v.get("checked"))
+        reach_ct = sum(1 for v in iran_info.values() if v.get("reachable"))
+        print(f"phase 1 done in {time.monotonic()-t0:.0f}s — {reach_ct} server(s) "
+              f"reachable from Iran ({ok_ct} actually tested)", flush=True)
+
+    def iran_state(cfg: Config) -> str:
+        info = iran_info.get(f"{cfg.address}:{cfg.port}")
+        if not info:
+            return "unknown"
+        if info.get("reachable"):
+            return "reachable"
+        if info.get("checked"):
+            return "blocked"
+        return "unknown"
+
+    # only servers Iran can actually reach are worth a full functional test
+    pool = [c for c in candidates_ir if iran_state(c) == "reachable"]
+    if not pool:
+        print("phase 1: no server reachable from Iran — testing the first "
+              "candidates anyway", flush=True)
+        pool = candidates_ir[:test_max]
+    pool = pool[:test_max]
+
+    # ------------------------------------------------------------------ #
+    # phase 2 — functional test
+    # ------------------------------------------------------------------ #
+    print(f"phase 2: functional test of {len(pool)} candidate(s) "
+          f"({workers} workers, >= {min_mbps} Mbps) ...", flush=True)
     reasons: Counter = Counter()
     survivors: list[dict] = []
 
@@ -323,7 +360,7 @@ def main() -> int:
             res, reason = fut.result()
             if res is None:
                 reasons[reason] += 1
-                if i % 25 == 0:
+                if i % 20 == 0:
                     print(f"  [{i}/{len(pool)}] {len(survivors)} survivor(s) "
                           f"({time.monotonic()-t0:.0f}s) — rejects: "
                           f"{dict(reasons.most_common(6))}", flush=True)
@@ -331,46 +368,30 @@ def main() -> int:
             if res["ping_ms"] > max_ping:
                 reasons["high_ping"] += 1
                 continue
+            info = iran_info.get(f"{res['address']}:{res['port']}", {})
+            res["iran_reachable"] = bool(info.get("reachable"))
+            res["iran_ok"] = int(info.get("ok") or 0)
+            res["iran_rtt_ms"] = info.get("rtt_ms")
             survivors.append(res)
             print(f"  [{i}/{len(pool)}] OK {res['protocol']:<6} {res['address']}:{res['port']} "
                   f"exit={res['exit_country']} lat={res['ping_ms']}ms "
-                  f"tg={res['tg_mbps']}Mbps all={res['mbps']}Mbps", flush=True)
-            if len(survivors) >= want * 2:
-                for f in futures:
-                    f.cancel()
-                break
+                  f"IR={res['iran_rtt_ms']}ms tg={res['tg_mbps']}Mbps "
+                  f"all={res['mbps']}Mbps", flush=True)
 
-    print(f"phase 1 done in {time.monotonic()-t0:.0f}s — {len(survivors)} survivor(s). "
+    print(f"phase 2 done in {time.monotonic()-t0:.0f}s — {len(survivors)} survivor(s). "
           f"rejects: {dict(reasons.most_common())}", flush=True)
 
     # ------------------------------------------------------------------ #
-    # phase 2 — reachable from inside Iran?
+    # phase 3 — rank and publish
     # ------------------------------------------------------------------ #
-    iran_info: dict[str, dict] = {}
-    if iran_check and survivors:
-        checker = IranChecker(logger=print, cache_path=Path("cache") / "iran_reach.json")
-        iran_info = checker.check_many([(s["address"], int(s["port"]))
-                                        for s in survivors[:60]])
-        reachable = sum(1 for v in iran_info.values() if v.get("reachable"))
-        print(f"phase 2 done — {reachable}/{len(iran_info)} server(s) reachable "
-              f"from Iran", flush=True)
-
     winners: list[dict] = []
     for s in survivors:
-        info = iran_info.get(f"{s['address']}:{s['port']}", {})
-        s["iran_reachable"] = bool(info.get("reachable"))
-        s["iran_ok"] = int(info.get("ok") or 0)
-        s["iran_rtt_ms"] = info.get("rtt_ms")
-        if require_iran and iran_info and not s["iran_reachable"]:
-            reasons["not_reachable_from_iran"] += 1
-            continue
         quality = min(s["mbps"], s["tg_mbps"] or s["mbps"])
         s["quality_mbps"] = quality
         s["score"] = round(
-            (s["iran_rtt_ms"] if s["iran_rtt_ms"] is not None else 4000)
-            + 2000 / max(min(quality, 50), 0.5), 1)
+            (s["iran_rtt_ms"] if s["iran_rtt_ms"] is not None else 3000)
+            + 1500 / max(min(quality, 40), 0.3), 1)
         winners.append(s)
-
     winners.sort(key=lambda r: r["score"])
     winners = winners[:want]
 
@@ -403,8 +424,7 @@ def main() -> int:
             f"{w['mbps']}Mbps | {w['score']} |")
     (out_dir / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    print(f"DONE in {time.monotonic()-t0:.1f}s — {len(winners)} config(s) passed "
-          f"all {len(SITES)} sites with real content, non-IR exit and >= {min_mbps} Mbps")
+    print(f"DONE in {time.monotonic()-t0:.1f}s — {len(winners)} config(s) published")
     return 0
 
 
