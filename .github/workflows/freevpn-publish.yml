@@ -1,4 +1,4 @@
-name: FreeVPN subscription refresh
+name: FreeVPN publish
 
 # Rebuilds freevpn/public/* — the files behind the subscription URLs.
 #
