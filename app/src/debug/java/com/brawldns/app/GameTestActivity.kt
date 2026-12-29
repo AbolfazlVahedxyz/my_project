@@ -35,7 +35,8 @@ class GameTestActivity : Activity() {
         Prefs.setMode(this, mode)
         Prefs.setAutoBestEnabled(this, false)
         Prefs.setFailoverEnabled(this, false)
-        Prefs.setBoostEnabled(this, false)
+        val boost = intent?.getBooleanExtra("boost", false) == true
+        Prefs.setBoostEnabled(this, boost)
         val consent = VpnService.prepare(this)
         if (consent != null) {
             startActivityForResult(consent, REQUEST_CONSENT)
@@ -57,6 +58,10 @@ class GameTestActivity : Activity() {
         val intent = Intent(this, DnsVpnService::class.java).apply {
             putExtra(DnsVpnService.EXTRA_PRESET_ID, presetId)
             putExtra(DnsVpnService.EXTRA_MODE, mode.name)
+            if (Prefs.isBoostEnabled(this@GameTestActivity)) {
+                putExtra(DnsVpnService.EXTRA_BOOST, true)
+                putExtra(DnsVpnService.EXTRA_BOOST_GAME, Prefs.getBoostGameId(this@GameTestActivity))
+            }
         }
         ContextCompat.startForegroundService(this, intent)
     }

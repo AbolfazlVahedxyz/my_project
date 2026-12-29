@@ -98,6 +98,8 @@ jobs:
     needs: download-game
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      REPORT_FILE: docs/GAME_TEST_REPORT.md
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -118,7 +120,12 @@ jobs:
 
       - name: Install Android SDK packages (34)
         run: |
-          SDKMANAGER="$(command -v sdkmanager || echo "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager")"
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            for c in "${ANDROID_HOME:-}/cmdline-tools/latest/bin/sdkmanager" "${ANDROID_SDK_ROOT:-}/cmdline-tools/latest/bin/sdkmanager" "$HOME/Library/Android/sdk/cmdline-tools/latest/bin/sdkmanager"; do
+              if [ -x "$c" ]; then SDKMANAGER="$c"; break; fi
+            done
+          fi
           echo "sdkmanager: $SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"
@@ -207,6 +214,7 @@ jobs:
           api-level: 31  # google_apis x86_64 API<=31 ships native-bridge ARM translation (needed for arm64 game libs); API33 image has none
           target: google_apis_playstore  # full GMS/Play Core (asset packs); bridge presence visible in report abis line
           arch: x86_64
+          profile: Nexus 5X
           cores: 4
           ram-size: 4096M
           disk-size: 8G
@@ -215,7 +223,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash scripts/game_emulator_test.sh
 
-      - name: Commit game test report to repo (docs/GAME_TEST_REPORT.md)
+      - name: Commit game test report to repo
         if: always()
         run: |
           if [ ! -f game-test-artifacts/report.txt ]; then
@@ -224,25 +232,193 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          mkdir -p "$(dirname "$REPORT_FILE")"
           {
             echo ""
             echo "---"
-            echo "## Run ${{ github.run_id }} — $(date -u +%FT%TZ) — sha ${GITHUB_SHA:0:7}"
+            echo "## Run ${{ github.run_id }} (${{ runner.os }}/${{ runner.arch }}) — $(date -u +%FT%TZ) — sha ${GITHUB_SHA:0:7}"
             cat game-test-artifacts/report.txt
-          } >> docs/GAME_TEST_REPORT.md
-          git add docs/GAME_TEST_REPORT.md
+          } >> "$REPORT_FILE"
+          git add "$REPORT_FILE"
           if git diff --cached --quiet; then
             echo "no report changes"
             exit 0
           fi
-          git commit -m "Game test report (run ${{ github.run_id }})"
-          git push origin "HEAD:${{ github.ref_name }}"
+          git commit -m "Game test report (run ${{ github.run_id }}, ${{ runner.os }})"
+          for attempt in 1 2 3; do
+            if git fetch origin "${{ github.ref_name }}" && git rebase FETCH_HEAD && git push origin "HEAD:${{ github.ref_name }}"; then
+              echo "report pushed on attempt $attempt"
+              break
+            fi
+            echo "push attempt $attempt failed; retrying"
+            sleep 5
+          done
 
       - name: Upload game test artifacts (screenshots, report, logcat)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: game-emulator-test
+          path: game-test-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  game-test-arm:
+    name: Brawl Stars on ARM64 emulator (native)
+    needs: download-game
+    runs-on: macos-15
+    timeout-minutes: 180
+    env:
+      REPORT_FILE: docs/GAME_TEST_REPORT_ARM.md
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.2'
+
+      - name: Install Android SDK packages (34)
+        run: |
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            for c in "${ANDROID_HOME:-}/cmdline-tools/latest/bin/sdkmanager" "${ANDROID_SDK_ROOT:-}/cmdline-tools/latest/bin/sdkmanager" "$HOME/Library/Android/sdk/cmdline-tools/latest/bin/sdkmanager"; do
+              if [ -x "$c" ]; then SDKMANAGER="$c"; break; fi
+            done
+          fi
+          echo "sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+
+      - name: Build BrawlDNS debug APK (debug build keeps diagnostic logs)
+        run: |
+          if ! ./gradlew testDebugUnitTest assembleDebug --no-daemon > build.log 2>&1; then
+            grep -E "^e: |error:|FAILED" build.log | head -3 | while IFS= read -r line; do echo "::error::$line"; done
+            tail -60 build.log
+            exit 1
+          fi
+          mkdir -p release
+          cp app/build/outputs/apk/debug/app-debug.apk release/BrawlDNS.apk
+          ls -lh release/
+
+      - name: Download arm64 game artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: game-apks-arm64
+          path: game-download-arm64
+
+      - name: Download x86_64 fallback artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: game-apks-x64
+          path: game-download-x64
+
+      - name: Download universal artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: game-apks-uni
+          path: game-download-uni
+
+      - name: Flatten game splits (handle .xapk/.apks bundles) into per-arch dirs
+        run: |
+          python3 - <<'PY'
+          import os, zipfile, shutil
+
+          def flatten(src, dst):
+              os.makedirs(dst, exist_ok=True)
+              if not os.path.isdir(src):
+                  print(f"missing dir {src} (skipped)")
+                  return
+              for root, _dirs, files in os.walk(src):
+                  for f in files:
+                      p = os.path.join(root, f)
+                      print("found:", p, os.path.getsize(p))
+                      if f.lower().endswith((".xapk", ".apks", ".zip")):
+                          with zipfile.ZipFile(p) as z:
+                              z.extractall(dst)
+                      elif f.lower().endswith(".apk"):
+                          shutil.copy(p, os.path.join(dst, f))
+              # Bundles sometimes nest another zip layer inside; unpack once more.
+              for root, _dirs, files in os.walk(dst):
+                  for f in list(files):
+                      if f.lower().endswith((".xapk", ".apks")):
+                          p = os.path.join(root, f)
+                          print("nested bundle:", p)
+                          with zipfile.ZipFile(p) as z:
+                              z.extractall(dst)
+                          os.remove(p)
+              for root, _dirs, files in os.walk(dst):
+                  for f in files:
+                      if f.lower().endswith(".apk"):
+                          print("game apk:", os.path.join(root, f))
+
+          flatten("game-download-arm64", "game-apks-arm64")
+          flatten("game-download-x64", "game-apks-x64")
+          flatten("game-download-uni", "game-apks-uni")
+          PY
+          echo "arm64 apks: $(find game-apks-arm64 -name '*.apk' 2>/dev/null | wc -l)"
+          echo "x64 apks:   $(find game-apks-x64 -name '*.apk' 2>/dev/null | wc -l)"
+          echo "uni apks:   $(find game-apks-uni -name '*.apk' 2>/dev/null | wc -l)"
+
+      - name: Boot ARM64 emulator (native), install BrawlDNS + Brawl Stars, full test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: arm64-v8a
+          cores: 4
+          ram-size: 3072M
+          disk-size: 6G
+          sdcard-path-or-size: 1G
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash scripts/game_emulator_test.sh
+
+      - name: Commit game test report to repo
+        if: always()
+        run: |
+          if [ ! -f game-test-artifacts/report.txt ]; then
+            echo "no report to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          mkdir -p "$(dirname "$REPORT_FILE")"
+          {
+            echo ""
+            echo "---"
+            echo "## Run ${{ github.run_id }} (${{ runner.os }}/${{ runner.arch }}) — $(date -u +%FT%TZ) — sha ${GITHUB_SHA:0:7}"
+            cat game-test-artifacts/report.txt
+          } >> "$REPORT_FILE"
+          git add "$REPORT_FILE"
+          if git diff --cached --quiet; then
+            echo "no report changes"
+            exit 0
+          fi
+          git commit -m "Game test report (run ${{ github.run_id }}, ${{ runner.os }})"
+          for attempt in 1 2 3; do
+            if git fetch origin "${{ github.ref_name }}" && git rebase FETCH_HEAD && git push origin "HEAD:${{ github.ref_name }}"; then
+              echo "report pushed on attempt $attempt"
+              break
+            fi
+            echo "push attempt $attempt failed; retrying"
+            sleep 5
+          done
+
+      - name: Upload game test artifacts (ARM)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-emulator-test-arm
           path: game-test-artifacts/
           retention-days: 7
           if-no-files-found: ignore
