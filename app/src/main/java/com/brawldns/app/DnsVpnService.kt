@@ -22,12 +22,14 @@ import java.net.InetSocketAddress
  * How it works:
  *  - We create a VPN (VpnService) but we do NOT add a default route, so no
  *    regular traffic is captured.
- *  - We set the device's DNS server to the VPN's local address (10.0.0.1).
+ *  - We set the device's DNS server to the VPN's local address (10.0.0.1) and
+ *    add a /32 route for it, so DNS queries are routed into our tunnel.
  *  - Android therefore sends every DNS query (UDP/53) into our tunnel.
  *  - We read each query from the tun, forward it over a protected UDP socket
  *    to the selected upstream DNS server, and write the answer back.
  *
  * This is the same "DNS-only VPN" technique used by apps like Intra / Nebulo.
+ * Packet parsing/building lives in [DnsPacket] (unit-tested on the JVM).
  */
 class DnsVpnService : VpnService() {
 
@@ -64,6 +66,7 @@ class DnsVpnService : VpnService() {
         val builder = Builder()
             .setSession("BrawlDNS")
             .addAddress(VPN_ADDR, 24)
+            .addRoute(VPN_ADDR, 32) // route DNS queries (destined to our local DNS) into the tun
             .addDnsServer(VPN_ADDR)
             .setMtu(MTU)
             .allowFamily(OsConstants.AF_INET)
@@ -75,6 +78,7 @@ class DnsVpnService : VpnService() {
             return
         }
         running = true
+        Log.i(TAG, "VPN established, upstream DNS = $dns")
         worker = Thread(VpnWorker(vpnInterface!!.fileDescriptor, dns)).also { it.start() }
     }
 
@@ -135,16 +139,10 @@ class DnsVpnService : VpnService() {
                 }
                 if (len < 28) continue
                 val packet = buffer.copyOf(len)
-                if (!isDnsUdp(packet)) continue
+                if (!DnsPacket.isDnsUdpQuery(packet)) continue
+                Log.d(TAG, "DNS query in tun ($len bytes), forwarding to $upstreamDns")
                 Thread { handleQuery(packet, output, upstreamDns) }.start()
             }
-        }
-
-        private fun isDnsUdp(p: ByteArray): Boolean {
-            if (p[0].toInt() ushr 4 != 4) return false          // IPv4 only
-            if (p[9].toInt() and 0xff != 17) return false        // protocol = UDP
-            val destPort = ((p[22].toInt() and 0xff) shl 8) or (p[23].toInt() and 0xff)
-            return destPort == 53
         }
     }
 
@@ -154,25 +152,21 @@ class DnsVpnService : VpnService() {
             protect(socket) // route via underlying network, avoid a routing loop
             socket.soTimeout = 5000 // give up if the upstream DNS never answers
 
-            val clientIp = packet.copyOfRange(12, 16)
-            val clientPort =
-                ((packet[20].toInt() and 0xff) shl 8) or (packet[21].toInt() and 0xff)
-            val udpLen = ((packet[24].toInt() and 0xff) shl 8) or (packet[25].toInt() and 0xff)
-            var payloadLen = udpLen - 8
-            if (payloadLen < 0 || 28 + payloadLen > packet.size) payloadLen = packet.size - 28
-            if (payloadLen <= 0) return
-            val payload = packet.copyOfRange(28, 28 + payloadLen)
+            val parsed = DnsPacket.parseQuery(packet) ?: return
 
             val server = InetSocketAddress(Inet4Address.getByName(upstreamDns), 53)
-            socket.send(DatagramPacket(payload, payload.size, server))
+            socket.send(DatagramPacket(parsed.payload, parsed.payload.size, server))
 
             val respBuf = ByteArray(8192)
             val resp = DatagramPacket(respBuf, respBuf.size)
             socket.receive(resp)
             val respData = respBuf.copyOf(resp.length)
+            Log.d(TAG, "DNS answer ${respData.size} bytes via $upstreamDns")
 
             val vpnAddr = Inet4Address.getByName(VPN_ADDR).address
-            val outPacket = buildUdp(vpnAddr, clientIp, 53, clientPort, respData)
+            val outPacket = DnsPacket.buildUdpPacket(
+                vpnAddr, parsed.clientIp, 53, parsed.clientPort, respData
+            )
             synchronized(output) {
                 output.write(outPacket)
                 output.flush()
@@ -182,57 +176,5 @@ class DnsVpnService : VpnService() {
         } finally {
             socket.close()
         }
-    }
-
-    /** Build a minimal IPv4/UDP packet carrying [payload] from src->dst. */
-    private fun buildUdp(
-        srcIp: ByteArray,
-        dstIp: ByteArray,
-        srcPort: Int,
-        dstPort: Int,
-        payload: ByteArray
-    ): ByteArray {
-        val udpLen = 8 + payload.size
-        val total = 20 + udpLen
-        val buf = ByteArray(total)
-        // IPv4 header
-        buf[0] = 0x45.toByte()
-        buf[1] = 0x00
-        buf[2] = (total ushr 8).toByte()
-        buf[3] = (total and 0xff).toByte()
-        buf[4] = 0; buf[5] = 0
-        buf[6] = 0x40.toByte(); buf[7] = 0
-        buf[8] = 64
-        buf[9] = 17
-        buf[10] = 0; buf[11] = 0 // checksum (filled later)
-        System.arraycopy(srcIp, 0, buf, 12, 4)
-        System.arraycopy(dstIp, 0, buf, 16, 4)
-        // UDP header
-        buf[20] = (srcPort ushr 8).toByte()
-        buf[21] = (srcPort and 0xff).toByte()
-        buf[22] = (dstPort ushr 8).toByte()
-        buf[23] = (dstPort and 0xff).toByte()
-        buf[24] = (udpLen ushr 8).toByte()
-        buf[25] = (udpLen and 0xff).toByte()
-        buf[26] = 0; buf[27] = 0 // UDP checksum = 0 (valid for IPv4)
-        System.arraycopy(payload, 0, buf, 28, payload.size)
-        // IP header checksum
-        val cs = ipChecksum(buf)
-        buf[10] = (cs ushr 8).toByte()
-        buf[11] = (cs and 0xff).toByte()
-        return buf
-    }
-
-    private fun ipChecksum(buf: ByteArray): Int {
-        var sum = 0
-        var i = 0
-        while (i < 20) {
-            sum += ((buf[i].toInt() and 0xff) shl 8) or (buf[i + 1].toInt() and 0xff)
-            i += 2
-        }
-        while (sum ushr 16 != 0) {
-            sum = (sum and 0xffff) + (sum ushr 16)
-        }
-        return sum.inv() and 0xffff
     }
 }

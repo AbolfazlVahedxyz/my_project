@@ -1,0 +1,91 @@
+package com.brawldns.app
+
+/**
+ * Pure IPv4/UDP/DNS packet helpers used by [DnsVpnService].
+ *
+ * Deliberately free of Android dependencies so the logic can be covered by
+ * fast JVM unit tests (app/src/test/java/com/brawldns/app/DnsPacketTest.kt)
+ * and run in CI without an emulator.
+ */
+object DnsPacket {
+
+    data class ParsedQuery(
+        val clientIp: ByteArray,
+        val clientPort: Int,
+        val payload: ByteArray
+    )
+
+    /** True if [p] is an IPv4/UDP packet addressed to port 53 (DNS). */
+    fun isDnsUdpQuery(p: ByteArray): Boolean {
+        if (p.size < 28) return false
+        if ((p[0].toInt() ushr 4) != 4) return false                  // IPv4 only
+        if ((p[9].toInt() and 0xff) != 17) return false                // protocol = UDP
+        val destPort = ((p[22].toInt() and 0xff) shl 8) or (p[23].toInt() and 0xff)
+        return destPort == 53
+    }
+
+    /** Extract client address/port and DNS payload, or null if not a DNS query. */
+    fun parseQuery(p: ByteArray): ParsedQuery? {
+        if (!isDnsUdpQuery(p)) return null
+        val clientIp = p.copyOfRange(12, 16)
+        val clientPort = ((p[20].toInt() and 0xff) shl 8) or (p[21].toInt() and 0xff)
+        val udpLen = ((p[24].toInt() and 0xff) shl 8) or (p[25].toInt() and 0xff)
+        var payloadLen = udpLen - 8
+        if (payloadLen < 0 || 28 + payloadLen > p.size) payloadLen = p.size - 28
+        if (payloadLen <= 0) return null
+        return ParsedQuery(clientIp, clientPort, p.copyOfRange(28, 28 + payloadLen))
+    }
+
+    /** Build a minimal IPv4/UDP packet carrying [payload] from src -> dst. */
+    fun buildUdpPacket(
+        srcIp: ByteArray,
+        dstIp: ByteArray,
+        srcPort: Int,
+        dstPort: Int,
+        payload: ByteArray
+    ): ByteArray {
+        val udpLen = 8 + payload.size
+        val total = 20 + udpLen
+        val buf = ByteArray(total)
+        // IPv4 header
+        buf[0] = 0x45.toByte()
+        buf[1] = 0x00
+        buf[2] = (total ushr 8).toByte()
+        buf[3] = (total and 0xff).toByte()
+        buf[4] = 0; buf[5] = 0
+        buf[6] = 0x40.toByte(); buf[7] = 0
+        buf[8] = 64
+        buf[9] = 17
+        buf[10] = 0; buf[11] = 0 // checksum (filled in below)
+        System.arraycopy(srcIp, 0, buf, 12, 4)
+        System.arraycopy(dstIp, 0, buf, 16, 4)
+        // UDP header
+        buf[20] = (srcPort ushr 8).toByte()
+        buf[21] = (srcPort and 0xff).toByte()
+        buf[22] = (dstPort ushr 8).toByte()
+        buf[23] = (dstPort and 0xff).toByte()
+        buf[24] = (udpLen ushr 8).toByte()
+        buf[25] = (udpLen and 0xff).toByte()
+        buf[26] = 0; buf[27] = 0 // UDP checksum = 0 (valid for IPv4)
+        System.arraycopy(payload, 0, buf, 28, payload.size)
+        // IP header checksum
+        val cs = ipv4HeaderChecksum(buf)
+        buf[10] = (cs ushr 8).toByte()
+        buf[11] = (cs and 0xff).toByte()
+        return buf
+    }
+
+    /** IPv4 header checksum over the first 20 bytes of [header]. */
+    fun ipv4HeaderChecksum(header: ByteArray): Int {
+        var sum = 0
+        var i = 0
+        while (i < 20) {
+            sum += ((header[i].toInt() and 0xff) shl 8) or (header[i + 1].toInt() and 0xff)
+            i += 2
+        }
+        while (sum ushr 16 != 0) {
+            sum = (sum and 0xffff) + (sum ushr 16)
+        }
+        return sum.inv() and 0xffff
+    }
+}

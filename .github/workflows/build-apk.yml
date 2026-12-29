@@ -48,15 +48,38 @@ jobs:
           fi
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
 
-      - name: Build debug APK
+      - name: Unit tests + Build debug APK
         run: |
-          if ! ./gradlew assembleDebug --no-daemon --stacktrace > build.log 2>&1; then
-            echo "=== build log (errors) ==="
-            grep -nE "^e: |error:|FAILED|Exception|Caused by|What went wrong" build.log | head -60
-            grep -nE "^e: |error:|FAILED|Exception|Caused by|What went wrong" build.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+          if ! ./gradlew testDebugUnitTest assembleDebug --no-daemon --stacktrace > build.log 2>&1; then
+            echo "=== build/test log (errors) ==="
+            grep -nE "^e: |error:|FAILED|Exception|Caused by|What went wrong|tests completed" build.log | head -60
+            grep -nE "^e: |error:|FAILED|Exception|Caused by|What went wrong|tests completed" build.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+            for f in app/build/test-results/testDebugUnitTest/*.xml; do
+              if [ -f "$f" ]; then grep -h "<failure" "$f" | head -2; fi
+            done
             exit 1
           fi
           tail -20 build.log
+
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/
+          if-no-files-found: ignore
+
+      - name: Android Lint
+        continue-on-error: true
+        run: ./gradlew lintDebug --no-daemon
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: app/build/reports/
+          if-no-files-found: ignore
 
       - name: Verify APK and stage release file
         run: |
@@ -97,3 +120,41 @@ jobs:
             git commit -m "Add built BrawlDNS.apk v9.0 + gradle wrapper [skip ci]"
             git push origin HEAD:"$GITHUB_REF_NAME"
           fi
+
+  emulator-smoke:
+    name: Emulator functional test
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: BrawlDNS-apk
+          path: release
+
+      - name: Enable KVM (hardware acceleration for the emulator)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm || true
+
+      - name: Boot emulator, install APK, drive UI, test VPN + DNS flow
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: Nexus 6
+          script: bash scripts/emulator_test.sh
+
+      - name: Upload emulator artifacts (screenshots + UI dumps)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-test
+          path: emulator-artifacts/
+          if-no-files-found: ignore

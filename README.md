@@ -68,6 +68,18 @@ Brawl Stars (و بقیه برنامه‌ها) از طریق VPN سیستم تغ�
 
 این همان تکنیکی است که برنامه‌های معروف DNS Changer (مثل Intra / Nebulo) استفاده می‌کنند.
 
+## تست خودکار (CI)
+
+هر پوش روی برنچ، GitHub Actions به‌صورت خودکار این مراحل را اجرا می‌کند:
+
+1. یونیت تست‌های منطق پکت (`DnsPacketTest`) روی JVM — `testDebugUnitTest`
+2. ساخت APK و صحت‌سنجی امضا و مشخصات با `apksigner` و `aapt2` + لینت اندروید
+3. تست عملکردی روی شبیه‌ساز اندروید (API 33، با `reactivecircus/android-emulator-runner`):
+   نصب APK، اجرای برنامه، انتخاب سرور Cloudflare، طی‌کردن جریان اجازه VPN،
+   بررسی فعال بودن `DnsVpnService` و Resolve واقعی DNS از داخل تونل — همراه با
+   اسکرین‌شات (`scripts/emulator_test.sh`)
+4. انتشار فایل نهایی به‌صورت Release نسخه `v9.0` و کامیت APK روی برنچ
+
 ## ساختار پروژه
 
 ```
