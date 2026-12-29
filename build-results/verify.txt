@@ -19,7 +19,7 @@ Verifying alignment of android-app/app/build/outputs/apk/release/app-release.apk
    38084 res/zR.png (OK)
    38412 resources.arsc (OK)
    40646 META-INF/CERT.SF (OK - compressed)
-   41651 META-INF/CERT.RSA (OK - compressed)
+   41650 META-INF/CERT.RSA (OK - compressed)
    42801 META-INF/MANIFEST.MF (OK - compressed)
 Verification succesful
 === apksigner verify ===
@@ -41,8 +41,8 @@ Signer #1 public key SHA-256 digest: 51cda2b9684220b038d5ac3f732540a0b075d7f52cc
 Signer #1 public key SHA-1 digest: 7b4a9a23c181a599a4d2692356f5859f0a627f42
 Signer #1 public key MD5 digest: 887a36b5d800651b6e177c0a70d1d102
 === aapt2 dump badging ===
-package: name='com.brawldns.panel' versionCode='9' versionName='8.1' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-sdkVersion:'28'
+package: name='com.brawldns.panel' versionCode='10' versionName='8.2' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+sdkVersion:'29'
 targetSdkVersion:'34'
 uses-permission: name='android.permission.INTERNET'
 uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
@@ -61,4 +61,4 @@ property: name='android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE' value='VPN DNS tun
 feature-group: label=''
   uses-feature: name='android.hardware.faketouch'
   uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
-44dbf9d39e2eec628d5af35a176741d155df5f8cc0c9b6b6ba23303507de05db  android-app/app/build/outputs/apk/release/app-release.apk
+79b3a3a6669411cc983cb8a287996649d160c90d8c6d9519efa17f1da6153648  android-app/app/build/outputs/apk/release/app-release.apk
