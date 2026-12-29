@@ -43,7 +43,11 @@ def main(argv: list[str]) -> int:
             rows = json.loads(f.read_text(encoding="utf-8"))
         except Exception:
             continue
-        for row in rows if isinstance(rows, list) else rows.get("configs", []):
+        if isinstance(rows, list):
+            items = rows
+        else:
+            items = rows.get("winners") or rows.get("configs") or []
+        for row in items:
             link = row.get("link") or row.get("uri") or ""
             cfg = parse_uri(link)
             if cfg is None:
