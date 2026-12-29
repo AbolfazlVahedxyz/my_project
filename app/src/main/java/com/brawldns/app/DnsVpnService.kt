@@ -152,6 +152,7 @@ class DnsVpnService : VpnService() {
         val socket = DatagramSocket()
         try {
             protect(socket) // route via underlying network, avoid a routing loop
+            socket.soTimeout = 5000 // give up if the upstream DNS never answers
 
             val clientIp = packet.copyOfRange(12, 16)
             val clientPort =
