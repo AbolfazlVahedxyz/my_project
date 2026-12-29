@@ -1,10 +1,16 @@
 name: V2Ray live test
 
 # Hourly live-testing & subscription updater for v2ray_agent.
-# Runs every hour on the hour (:05 UTC), tests configs with xray-core against
-# Google, YouTube, Telegram, Gemini, TikTok, and Instagram, updates
-# v2ray_agent/sub.txt, and emails the updated link if Gmail secrets are set:
-#   GMAIL_USER, GMAIL_APP_PASSWORD, EMAIL_TO
+#
+# Quality gates (see v2ray_agent/check_sites.py):
+#   * server must be reachable from nodes inside Iran (check-host.net IR nodes)
+#   * Google / YouTube / Telegram / Gemini / TikTok / Instagram must return
+#     their real page content
+#   * the exit IP must not be an Iranian IP
+#   * sustained throughput >= MIN_MBPS (Telegram CDN measured separately)
+#
+# The workflow updates v2ray_agent/sub.txt and, when the Gmail secrets exist,
+# mails the updated link once per hour (idempotent per UTC hour).
 
 on:
   schedule:
@@ -18,7 +24,7 @@ on:
 jobs:
   live-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GMAIL_USER: ${{ secrets.GMAIL_USER }}
@@ -43,13 +49,14 @@ jobs:
           bash live_test.sh > out/agent.log 2>&1
           code=$?
           echo "===== agent exit code: $code ====="
-          tail -30 out/agent.log
+          tail -40 out/agent.log
           python3 send_hourly_email.py >> out/agent.log 2>&1
           email_code=$?
           echo "===== hourly email exit code: $email_code ====="
           set -e
           cp -f out/agent.log ../ci-results/agent.log 2>/dev/null || true
           cp -f out/site_winners.json ../ci-results/site_winners.json 2>/dev/null || true
+          cp -f out/report.md ../ci-results/report.md 2>/dev/null || true
           cd "$GITHUB_WORKSPACE"
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
