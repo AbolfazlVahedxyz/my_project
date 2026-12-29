@@ -11,13 +11,13 @@ android {
 
     defaultConfig {
         applicationId "com.brawldns.panel"
-        // minSdk 28: AGP/D8 emits dex 038, which Android 7/8.0/8.1
-        // (API 24-27) refuse at install time ("problem parsing the
-        // package"). API 28+ (Android 9+) is effectively universal now.
-        minSdk 28
+        // minSdk 29: AGP/D8 emits dex 039, which needs Android 10
+        // (API 29)+ at install time. Declaring the matching floor keeps
+        // the package installable on every supported device.
+        minSdk 29
         targetSdk 34
-        versionCode 9
-        versionName "8.1"
+        versionCode 10
+        versionName "8.2"
     }
 
     signingConfigs {
