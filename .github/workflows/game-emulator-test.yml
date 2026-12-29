@@ -58,6 +58,17 @@ jobs:
           ls -lhR game-download-x64
           echo "::warning::GAME_DOWNLOAD_X64_OK files=$(find game-download-x64 -type f | wc -l | tr -d ' ') total_bytes=$(du -sb game-download-x64 | cut -f1)"
 
+      - name: Download Brawl Stars universal variant from APKPure (no arch filter)
+        continue-on-error: true
+        run: |
+          mkdir -p game-download-uni
+          if ! ./apkeep -a com.supercell.brawlstars -d apk-pure -o 'acknowledge_dangers=true' game-download-uni > apkeep-uni.log 2>&1; then
+            echo "::warning::APKEEP_UNI_UNAVAILABLE $(tail -3 apkeep-uni.log | tr '\n' ' ')"
+            exit 0
+          fi
+          ls -lhR game-download-uni
+          echo "::warning::GAME_DOWNLOAD_UNI_OK files=$(find game-download-uni -type f | wc -l | tr -d ' ') total_bytes=$(du -sb game-download-uni | cut -f1)"
+
       - name: Upload game files artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -65,6 +76,14 @@ jobs:
           path: game-download-arm64/
           retention-days: 1
           if-no-files-found: error
+
+      - name: Upload universal artifact (if downloaded)
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-apks-uni
+          path: game-download-uni/
+          retention-days: 1
+          if-no-files-found: warn
 
       - name: Upload x86_64 fallback artifact (if downloaded)
         uses: actions/upload-artifact@v4
@@ -121,6 +140,13 @@ jobs:
           name: game-apks-arm64
           path: game-download-arm64
 
+      - name: Download universal artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: game-apks-uni
+          path: game-download-uni
+
       - name: Download x86_64 fallback artifact
         uses: actions/download-artifact@v4
         continue-on-error: true
@@ -163,9 +189,11 @@ jobs:
 
           flatten("game-download-arm64", "game-apks-arm64")
           flatten("game-download-x64", "game-apks-x64")
+          flatten("game-download-uni", "game-apks-uni")
           PY
           echo "arm64 apks: $(find game-apks-arm64 -name '*.apk' 2>/dev/null | wc -l)"
           echo "x64 apks:   $(find game-apks-x64 -name '*.apk' 2>/dev/null | wc -l)"
+          echo "uni apks:   $(find game-apks-uni -name '*.apk' 2>/dev/null | wc -l)"
 
       - name: Enable KVM (hardware acceleration for the emulator)
         run: |

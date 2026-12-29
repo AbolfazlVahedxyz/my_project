@@ -25,6 +25,7 @@ GAME="com.supercell.brawlstars"
 APK_PATH="${APK_PATH:-release/BrawlDNS.apk}"
 GAME_DIR_ARM64="${GAME_DIR_ARM64:-game-apks-arm64}"
 GAME_DIR_X64="${GAME_DIR_X64:-game-apks-x64}"
+GAME_DIR_UNI="${GAME_DIR_UNI:-game-apks-uni}"
 ART="game-test-artifacts"
 mkdir -p "$ART"
 REPORT="$ART/report.txt"
@@ -163,6 +164,43 @@ print_signers() { # $1 = dir
   done
 }
 game_installed() { adb shell pm list packages 2>/dev/null | grep -q "$GAME"; }
+list_libs() { # $1 = dir — record which apk carries native libs per ABI
+  python3 - "$1" <<'PYEOF' >> "$REPORT" 2>/dev/null || true
+import glob, os, sys, zipfile
+d = sys.argv[1]
+for apk in sorted(glob.glob(os.path.join(d, "*.apk"))):
+    counts = {"arm64-v8a": 0, "armeabi-v7a": 0, "x86_64": 0, "x86": 0}
+    sample = ""
+    try:
+        with zipfile.ZipFile(apk) as z:
+            for n in z.namelist():
+                if n.startswith("lib/") and n.endswith(".so"):
+                    abi = n.split("/")[1] if "/" in n[4:] else "?"
+                    if abi in counts:
+                        counts[abi] += 1
+                        if "supercell" in n and not sample:
+                            sample = n
+    except Exception as e:
+        print(f"LIBS dir={d} file={os.path.basename(apk)} ERROR {e}")
+        continue
+    if any(counts.values()):
+        print(f"LIBS dir={d} file={os.path.basename(apk)} arm64={counts['arm64-v8a']} arm32={counts['armeabi-v7a']} x64={counts['x86_64']} x86={counts['x86']} sample={sample}")
+PYEOF
+}
+dir_has_arm64_libs() { # $1 = dir ; exit 0 if some apk contains lib/arm64-v8a/*.so
+  python3 - "$1" <<'PYEOF'
+import glob, os, sys, zipfile
+d = sys.argv[1]
+for apk in glob.glob(os.path.join(d, "*.apk")):
+    try:
+        with zipfile.ZipFile(apk) as z:
+            if any(n.startswith("lib/arm64-v8a/") and n.endswith(".so") for n in z.namelist()):
+                sys.exit(0)
+    except Exception:
+        pass
+sys.exit(1)
+PYEOF
+}
 install_set() { # $1 = dir, $2 = abi token (arm64|x64) ; returns 0 if installed
   local dir="$1" token="$2" n out
   n=$(find "$dir" -name '*.apk' 2>/dev/null | wc -l | tr -d ' ')
@@ -198,14 +236,31 @@ install_set() { # $1 = dir, $2 = abi token (arm64|x64) ; returns 0 if installed
 }
 raw "emulator storage: $(adb shell df -h /data 2>/dev/null | tail -1 | tr -s ' ')"
 echo "::warning::EMULATOR_DF $(adb shell df -h /data 2>/dev/null | tail -1 | tr -s ' ' | tr '\n' ' ')"
+for d in "$GAME_DIR_ARM64" "$GAME_DIR_UNI" "$GAME_DIR_X64"; do
+  list_libs "$d"
+done
 adb shell pm uninstall "$GAME" >/dev/null 2>&1 || true
-if install_set "$GAME_DIR_ARM64" arm64; then
-  USED_SET="arm64-v8a"
-elif install_set "$GAME_DIR_X64" x64; then
-  USED_SET="x86_64"
-else
-  USED_SET="none"
+USED_SET="none"
+CHOSEN_DIR=""
+for d in "$GAME_DIR_ARM64" "$GAME_DIR_UNI" "$GAME_DIR_X64"; do
+  if dir_has_arm64_libs "$d"; then CHOSEN_DIR="$d"; break; fi
+done
+if [ -n "$CHOSEN_DIR" ]; then
+  note "zip scan: $CHOSEN_DIR contains lib/arm64-v8a/*.so — installing that set"
+  if install_set "$CHOSEN_DIR" arm64; then USED_SET="arm64-v8a:$CHOSEN_DIR"; fi
 fi
+if [ "$USED_SET" = "none" ]; then
+  note "zip scan: no arm64 libs found — falling back to per-dir attempts"
+  adb shell pm uninstall "$GAME" >/dev/null 2>&1 || true
+  if install_set "$GAME_DIR_ARM64" arm64; then
+    USED_SET="arm64-v8a"
+  elif install_set "$GAME_DIR_UNI" arm64; then
+    USED_SET="arm64-v8a-uni"
+  elif install_set "$GAME_DIR_X64" x64; then
+    USED_SET="x86_64"
+  fi
+fi
+raw "primaryCpuAbi after install: $(adb shell dumpsys package $GAME 2>/dev/null | grep -m1 primaryCpuAbi | tr -d '\r')"
 note "game install set used: $USED_SET"
 if [ "$USED_SET" = "none" ]; then
   fail_summary "game install failed for both arm64-v8a and x86_64 sets (see report)"
