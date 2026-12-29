@@ -44,7 +44,7 @@ raw() { echo "$@" >> "$REPORT"; }
 screenshot() {
   adb exec-out screencap -p > "$ART/$1" 2>/dev/null && raw "screenshot: $ART/$1" || true
 }
-raw "GAME_TEST_SCRIPT v5 (manual ARM launch support; root/su/remount diagnostics; sed success tracking) host_date=$(date -u +%FT%TZ 2>/dev/null)"
+raw "GAME_TEST_SCRIPT v6 (bounded adb/boot waits only - no unbounded wait-for-device) host_date=$(date -u +%FT%TZ 2>/dev/null)"
 fail_summary() {
   echo "::error::GAME_TEST_FAILED $1"
   echo "GAME_TEST_FAILED $1" >> "$REPORT"
@@ -71,6 +71,14 @@ tap_rel() { # $1=x% $2=y%
 vpn_running() {
   adb shell dumpsys activity services "$PKG" 2>/dev/null | grep -q "DnsVpnService"
 }
+adb_wait() { # bounded: wait until adb shell answers (max ~180s)
+  local i
+  for i in $(seq 1 36); do
+    adb shell getprop >/dev/null 2>&1 && return 0
+    sleep 5
+  done
+  return 1
+}
 game_installed() { adb shell pm list packages 2>/dev/null | grep -q "$GAME"; }
 game_launcher() {
   adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN \
@@ -92,8 +100,7 @@ open_app() {
 }
 
 # ---- boot ---------------------------------------------------------------------
-adb wait-for-device
-note "waiting for boot_completed (up to 600s)..."
+note "waiting for boot_completed (up to 600s, bounded polling)..."
 for _ in $(seq 1 120); do
   [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
   sleep 5
@@ -122,7 +129,6 @@ dump_indicator_props() { # $1 = label
 }
 wait_boot_completed() { # $1 = max seconds
   local max="${1:-240}" waited=0
-  adb wait-for-device >/dev/null 2>&1 || true
   while [ "$waited" -lt "$max" ]; do
     if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
       raw "boot_completed after ${waited}s"
@@ -137,7 +143,7 @@ spoof_props() {
   dump_indicator_props before
   raw "adb_root_out=$(adb root 2>&1 | tr '\n' ' ' | cut -c1-200)"
   sleep 3
-  adb wait-for-device >/dev/null 2>&1 || true
+  adb_wait || true
   raw "uid_after_adb_root=$(adb shell id -u 2>/dev/null | tr -d '\r') su_probe=$(adb shell 'su -c id' 2>&1 | tr '\n' ' ' | cut -c1-160)"
   raw "adb_remount_out=$(adb remount 2>&1 | tr '\n' ' ' | cut -c1-240)"
   local bp edited=0
@@ -190,7 +196,7 @@ spoof_props() {
     wait_boot_completed 300 || true
     adb root >/dev/null 2>&1 || true
     sleep 2
-    adb wait-for-device >/dev/null 2>&1 || true
+    adb_wait || true
     screen_wh
     raw "post-reboot screen=${SCREEN_W}x${SCREEN_H}"
   fi
@@ -378,7 +384,7 @@ shape_network() { # $1 = delay ms (0 = clear)
   [ -n "$ifc" ] || ifc=eth0
   adb root >/dev/null 2>&1 || true
   sleep 1
-  adb wait-for-device >/dev/null 2>&1 || true
+  adb_wait || true
   if [ "$delay" = "0" ]; then
     adb shell tc qdisc del dev "$ifc" root >> "$REPORT" 2>&1 || true
     raw "netem cleared on $ifc"
