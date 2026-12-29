@@ -103,7 +103,7 @@ jobs:
           cp -f out/site_winners.json "../ci-results/history/$(date -u +%Y%m%dT%H%M).json" 2>/dev/null || true
           python3 survivors_history.py --history ../ci-results/history \
             --current ../ci-results/site_winners.json --out sub_stable.txt \
-            --min-runs "${MIN_RUNS:-2}" 2>&1 | tail -25 || true
+            --min-runs "${MIN_RUNS:-3}" 2>&1 | tail -25 || true
           echo "===== sub_stable.txt ====="
           wc -l sub_stable.txt 2>/dev/null || true
           cd "$GITHUB_WORKSPACE"
