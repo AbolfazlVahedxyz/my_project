@@ -18,7 +18,9 @@ name: V2Ray live test
 
 on:
   schedule:
-    - cron: "5 * * * *"
+    # deep discovery every 30 minutes (the measuring API is rate limited,
+    # so the full sweep cannot run every 5 minutes)
+    - cron: "5,35 * * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -29,6 +31,10 @@ on:
     branches:
       - arena/b9cc6881-my-project
       - main
+
+concurrency:
+  group: v2ray-deep-run
+  cancel-in-progress: false
 
 jobs:
   live-test:
