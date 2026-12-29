@@ -415,6 +415,9 @@ class DnsVpnService : VpnService() {
                     if (running) continue else break
                 }
                 val packet = buffer.copyOf(len)
+                if (DnsPacket.isDnsUdpQuery(packet) || DnsPacket.isDnsUdp6Query(packet)) {
+                    Log.d(TAG, "DNS query in tun ($len bytes), forwarding to ${cfg.dns}")
+                }
                 when {
                     len >= 28 && DnsPacket.isDnsUdpQuery(packet) -> {
                         val parsed = DnsPacket.parseQuery(packet) ?: continue
@@ -492,6 +495,7 @@ class DnsVpnService : VpnService() {
             val resp = upstreamQuery(payload, cfg)
             val ms = (System.nanoTime() - startNs) / 1_000_000
             if (resp != null) {
+                Log.d(TAG, "DNS answer ${resp.size} bytes via ${cfg.label}")
                 if (cfg.cacheEnabled && question != null) {
                     cache.put(domain, qtype, qclass, resp)
                 }

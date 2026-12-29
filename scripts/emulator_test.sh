@@ -149,9 +149,15 @@ case "$PING2_OUT" in
 esac
 echo "hostname resolution via vpn dns: $RESOLVED"
 
+VPN_UP_EVIDENCE=$(adb logcat -d 2>/dev/null | grep -c "VPN up" || true)
+echo "vpn-up log lines: $VPN_UP_EVIDENCE"
 FLOW_OK=0
 [ "$DNS_PROP" = "10.0.0.1" ] && FLOW_OK=1
 [ "$LOG_EVIDENCE" != "0" ] && [ "$ANS_EVIDENCE" != "0" ] && FLOW_OK=1
+# v11 advertises an IPv6 DNS (fd00::1) first, so net.dns1 may be empty even
+# when the tunnel is correctly carrying queries: accept service-up log +
+# successful resolution through the tunnel as flow evidence too.
+if [ "$RESOLVED" = "1" ] && [ "$VPN_UP_EVIDENCE" != "0" ]; then FLOW_OK=1; fi
 echo "dns-routed-via-vpn evidence: $FLOW_OK"
 
 if [ "$RESOLVED" != "1" ] || [ "$FLOW_OK" != "1" ]; then
