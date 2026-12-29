@@ -77,7 +77,7 @@ OUT_DIR = ROOT / "out"
 # ---------------------------------------------------------------------- #
 # link labelling: "[IR 85ms IG✓] original name" visible in the app
 # ---------------------------------------------------------------------- #
-_OLD_PREFIX_RE = re.compile(r"^\[IR [^\]]+\]\s*")
+_OLD_PREFIX_RE = re.compile(r"^(\[IR [^\]]+\]\s*)+")
 
 
 def labelled_link(cfg, iran_rtt_ms) -> str:

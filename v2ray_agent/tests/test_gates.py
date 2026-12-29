@@ -84,6 +84,18 @@ class LabelledLinkTest(unittest.TestCase):
         self.assertTrue(c2.name.startswith("[IR 120ms IG✓] old name"), c2.name)
         self.assertEqual(c2.address, "1.2.3.4")
 
+    def test_double_labelled_vmess_collapses_to_one_prefix(self):
+        body = base64.b64encode(json.dumps({
+            "v": "2", "ps": "[IR 162ms IG✓] [IR 167ms IG✓] CA test",
+            "add": "1.2.3.4", "port": "18000",
+            "id": "00000000-0000-0000-0000-000000000000", "aid": "0",
+            "scy": "auto", "net": "tcp", "type": "none", "host": "",
+            "path": "", "tls": "", "sni": "", "alpn": "", "fp": "",
+        }).encode()).decode()
+        c = parse_share_link(f"vmess://{body}")
+        out = labelled_link(c, 100)
+        self.assertEqual(parse_share_link(out).name, "[IR 100ms IG✓] CA test")
+
     def test_already_labelled_prefix_is_replaced_not_stacked(self):
         link = "vless://u@1.2.3.4:443#%5BIR%2085ms%20IG%E2%9C%93%5D%20x"
         c = parse_share_link(link)
