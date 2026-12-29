@@ -192,7 +192,7 @@ for needle, label in [
     ("apksigner", "D4 APK signature verification"),
     ("android-emulator-runner", "D3 emulator functional test"),
     ("agent_supervisor_checks.py", "supervisor gate before build"),
-    ("v11.0", "GitHub Release v11.0 published"),
+    ("Game Boost", "GitHub Release published (title uses $TAG from versionName)"),
 ]:
     check("D CI", label, needle in wf)
 
