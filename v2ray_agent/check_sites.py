@@ -69,6 +69,16 @@ SITES = [
     ("instagram", "https://www.instagram.com/", ["instagram", "igcdn", "meta"], 4000),
 ]
 
+#: پروب‌های سطح اپلیکیشن — «صفحهٔ سایت باز شد» با «اپ تیک‌تاک/اینستاگرام کار کرد»
+#: یکی نیست؛ اپ به API موبایل وصل می‌شود.  این‌ها به‌عنوان شاهدمع‌ثبت می‌شوند و با
+#: STRICT_APP=1 به گیت سخت تبدیل می‌شوند.
+APP_PROBES = [
+    ("app_instagram", "https://i.instagram.com/api/v1/si/fetch_headers/?challenge_type=signup&guid=0f8e1c2a-1b2c-4d5e-8f90-1a2b3c4d5e6f",
+     ["status", "instagram", "ok"]),
+    ("app_tiktok", "https://api16-normal-c-useast1a.tiktokv.com/aweme/v1/feed/?aweme_id=7250000000000000000",
+     ["aweme", "status_code", "tiktok"]),
+]
+
 #: general-purpose throughput probes.  The GitHub release CDN is tried first
 #: because a CI runner can always reach it, while the public speed-test hosts
 #: are frequently blocked or rate limited from cloud IP ranges.
@@ -257,6 +267,29 @@ def test_config_sites(bin_path: str, cfg: Config, timeout: int = 8,
                 if not info["ok"]:
                     return None, f"site:{name}"
 
+            # ---- ضدـفلیک: سایت‌های حیاتی را یک بار دیگر چک می‌کنیم ----
+            repeat = os.environ.get("REPEAT_CRITICAL", "1") not in ("0", "false", "no")
+            if repeat:
+                for name, url, markers, min_bytes in SITES:
+                    if name not in ("tiktok", "instagram"):
+                        continue
+                    again = _check_site(port, name + "_2", url, markers, min_bytes, tmp,
+                                        timeout=timeout)
+                    results[name + "_2"] = again
+                    if not again["ok"]:
+                        return None, f"flake:{name}"
+
+            # ---- سطح اپلیکیشن: API موبایل تیک‌تاک/اینستاگرام ----
+            app_hits = 0
+            for name, url, markers in APP_PROBES:
+                info = _check_site(port, name, url, markers, 30, tmp, timeout=timeout)
+                results[name] = info
+                if info.get("ok"):
+                    app_hits += 1
+            results["app_hits"] = {"ok": app_hits > 0, "hits": app_hits}
+            if os.environ.get("STRICT_APP", "0") not in ("0", "", "false", "no") and app_hits == 0:
+                return None, "app:none"
+
             country, exit_ip = _exit_country(port, timeout=timeout)
             if country == "IR":
                 return None, "exit_iran"
@@ -329,8 +362,11 @@ def main() -> int:
         print("xray-core unavailable", file=sys.stderr)
         return 1
 
-    by_id = {s.id: s for s in SOURCES}
-    sources = [by_id[i] for i in source_ids if i in by_id]
+    if source_ids == ["all"]:
+        sources = [s for s in SOURCES if s.enabled]
+    else:
+        by_id = {s.id: s for s in SOURCES}
+        sources = [by_id[i] for i in source_ids if i in by_id]
     configs, stats = collect(sources, cache_dir=Path("cache"), logger=print)
 
     candidates = [
