@@ -1,0 +1,89 @@
+{
+  "tested_from": "GitHub Actions runner (ubuntu-latest)",
+  "iran_vantage": "check-host.net IR nodes",
+  "sites": [
+    "google",
+    "youtube",
+    "telegram",
+    "gemini",
+    "tiktok",
+    "instagram"
+  ],
+  "min_mbps": 5.0,
+  "count": 0,
+  "collection_stats": [
+    {
+      "source": "penvpn-top",
+      "label": "PenVPN — تست‌شده از داخل ایران، مرتب‌شده بر اساس پینگ",
+      "added": 30,
+      "iran_verified": true,
+      "fast": false,
+      "priority": 1
+    },
+    {
+      "source": "radikal-iran",
+      "label": "Raydikal — IRAN READY (TCP reachable + 500KB transfer from Iran)",
+      "added": 159,
+      "iran_verified": true,
+      "fast": false,
+      "priority": 2
+    },
+    {
+      "source": "caa-iran",
+      "label": "CAA_V2ray — لیست تأییدشده برای ایران",
+      "added": 481,
+      "iran_verified": true,
+      "fast": false,
+      "priority": 3
+    },
+    {
+      "source": "radikal-fast",
+      "label": "Raydikal — FAST (median delay < 800ms در ۳ اجرا)",
+      "added": 3435,
+      "iran_verified": false,
+      "fast": true,
+      "priority": 3
+    },
+    {
+      "source": "mahsafree-mtn",
+      "label": "MahsaFreeConfig — کانفیگ رایگان ایران (MTN)",
+      "added": 8,
+      "iran_verified": true,
+      "fast": false,
+      "priority": 4
+    },
+    {
+      "source": "mahsafree-mci",
+      "label": "MahsaFreeConfig — کانفیگ رایگان ایران (همراه اول)",
+      "added": 12,
+      "iran_verified": true,
+      "fast": false,
+      "priority": 5
+    },
+    {
+      "source": "radikal-verified",
+      "label": "Raydikal — VERIFIED (real proxied request succeeded)",
+      "added": 361,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 6
+    },
+    {
+      "source": "penvpn-all",
+      "label": "PenVPN — همه کانفیگ‌های برتر",
+      "added": 84,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 7
+    },
+    {
+      "source": "configfree-web",
+      "label": "Configfree — کانفیگ رایگان (آپدیت هر ۲ ساعت)",
+      "added": 0,
+      "iran_verified": true,
+      "fast": false,
+      "priority": 11
+    }
+  ],
+  "winners": []
+}

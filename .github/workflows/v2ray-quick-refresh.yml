@@ -1,0 +1,90 @@
+name: V2Ray personal refresh
+
+# Fast, dedicated refresh of the personal subscription list.
+#
+# Every 5 minutes it re-tests the configs that are currently published and
+# rebuilds v2ray_agent/sub_personal.txt with only the configs that are alive
+# right now, ranked for one user: low latency from Iran (gaming), a fast
+# Telegram CDN, and a non-Iranian exit.  The Iranian RTT is taken from the
+# cache the hourly deep run maintains, so no request is made to the rate
+# limited public measuring API here.
+#
+# A mail is sent only when the personal list actually changed.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: v2ray-quick-refresh
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GMAIL_USER: ${{ secrets.GMAIL_USER }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      EMAIL_TO: ${{ secrets.EMAIL_TO }}
+      PERSONAL_SUB_URL: https://raw.githubusercontent.com/AbolfazlVahedxyz/my_project/arena/b9cc6881-my-project/v2ray_agent/sub_personal.txt
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: install python deps
+        run: pip install requests
+
+      - name: install xray-core
+        shell: bash
+        run: |
+          set -e
+          mkdir -p v2ray_agent/bin
+          for tag in v26.12.22 v25.9.11 v25.3.6; do
+            url="https://github.com/XTLS/Xray-core/releases/download/${tag}/Xray-linux-64.zip"
+            echo "trying ${url}"
+            if curl -sSL --retry 3 --retry-delay 3 --max-time 300 -o /tmp/xray.zip "$url"; then
+              if unzip -o -j /tmp/xray.zip xray -d v2ray_agent/bin/ >/dev/null 2>&1; then
+                chmod +x v2ray_agent/bin/xray
+                v2ray_agent/bin/xray version | head -1
+                exit 0
+              fi
+            fi
+          done
+          echo "::warning::curl download of xray failed, the python fallback is used"
+
+      - name: refresh the personal list
+        shell: bash
+        run: |
+          cd v2ray_agent
+          mkdir -p out ../ci-results
+          set +e
+          python3 refresh_personal.py > out/personal.log 2>&1
+          code=$?
+          echo "===== refresh exit code: $code ====="
+          tail -25 out/personal.log
+          python3 send_personal_email.py >> out/personal.log 2>&1
+          mail_code=$?
+          echo "===== personal mail exit code: $mail_code ====="
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          git config user.email "agent@arena.local"
+          git config user.name "Arena Agent"
+          git add -f v2ray_agent/sub_personal.txt
+          git commit -m "ci: refresh personal v2ray list [skip ci]" || true
+          git fetch -q origin arena/b9cc6881-my-project || true
+          git rebase FETCH_HEAD || true
+          git push origin "HEAD:arena/b9cc6881-my-project" || true
+
+      - name: upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2ray-personal
+          path: v2ray_agent/out/personal_winners.json
+          if-no-files-found: warn
