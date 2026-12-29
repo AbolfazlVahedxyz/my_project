@@ -16,8 +16,8 @@ android {
         // the package installable on every supported device.
         minSdk 29
         targetSdk 34
-        versionCode 10
-        versionName "8.2"
+        versionCode 11
+        versionName "8.3"
     }
 
     signingConfigs {
