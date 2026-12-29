@@ -427,3 +427,85 @@ NET label=baseline tcp443_supercell_wall=540ms trial=3
 screenshot: game-test-artifacts/connect_shecan_screen.png
 NOT_FOUND [desc_contains=preset_shecan] after top-down scan
 GAME_TEST_FAILED preset card preset_shecan not found
+
+---
+## Run 52550759994 — 2026-12-29T15:50:26Z — sha 70dccbb
+==> device: sdk_gphone64_x86_64 Android 12 abi=x86_64 abis=x86_64,arm64-v8a native_bridge=libndk_translation.so
+screen_size=320x640 SCREEN_H=640
+==> installing BrawlDNS from release/BrawlDNS.apk
+brawldns version:     versionName=11.0
+emulator storage: /dev/block/dm-5 7.7G 262M 7.3G 4% /storage/emulated/0/Android/obb
+==> installing game set from game-apks-arm64 (21 apk files)
+com.supercell.brawlstars.apk
+config.ar.apk
+config.armeabi_v7a.apk
+config.de.apk
+config.en.apk
+config.es.apk
+config.fr.apk
+config.hi.apk
+config.in.apk
+config.it.apk
+config.ja.apk
+config.ko.apk
+config.my.apk
+config.pt.apk
+config.ru.apk
+config.th.apk
+config.tr.apk
+config.tvdpi.apk
+config.vi.apk
+config.zh.apk
+icon.png
+install_time_asset_pack.apk
+manifest.json
+signer com.supercell.brawlstars.apk: 
+signer config.ar.apk: 
+signer config.armeabi_v7a.apk: 
+signer config.de.apk: 
+signer config.en.apk: 
+signer config.es.apk: 
+signer config.fr.apk: 
+signer config.hi.apk: 
+signer config.in.apk: 
+signer config.it.apk: 
+signer config.ja.apk: 
+signer config.ko.apk: 
+signer config.my.apk: 
+signer config.pt.apk: 
+signer config.ru.apk: 
+signer config.th.apk: 
+signer config.tr.apk: 
+signer config.tvdpi.apk: 
+signer config.vi.apk: 
+signer config.zh.apk: 
+signer install_time_asset_pack.apk: 
+install-multiple game-apks-arm64 -> adb: failed to finalize session
+Failure [INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]
+install-filtered game-apks-arm64 -> Success
+==> game install set used: arm64-v8a
+game version:     versionName=70.888
+game paths: package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/base.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.ar.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.de.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.en.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.es.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.fr.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.hi.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.in.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.it.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.ja.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.ko.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.my.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.pt.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.ru.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.th.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.tr.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.tvdpi.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.vi.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_config.zh.apk package:/data/app/~~svUUJWE7eUcuMXiSxXsM2Q==/com.supercell.brawlstars-QbEwqRld9XCJSNutOfnF6A==/split_install_time_asset_pack.apk 
+NOT_FOUND [rid=switchAutoBest] after top-down scan
+autoBest switch not found in scan (continuing)
+NET label=baseline host=one.one.one.one resolve+ping_wall=2028ms first_reply=
+PING one.one.one.one (1.0.0.1) 56(84) bytes of data.
+
+--- one.one.one.one ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=baseline host=supercell.com resolve+ping_wall=2064ms first_reply=
+PING supercell.com (3.170.185.64) 56(84) bytes of data.
+
+--- supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=baseline host=id.supercell.com resolve+ping_wall=2060ms first_reply=
+PING id.supercell.com (13.249.141.97) 56(84) bytes of data.
+
+--- id.supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=baseline tcp443_supercell_wall=6081ms trial=1
+NET label=baseline tcp443_supercell_wall=6242ms trial=2
+NET label=baseline tcp443_supercell_wall=8320ms trial=3
+screenshot: game-test-artifacts/connect_shecan_screen.png
+NOT_FOUND [desc_contains=preset_shecan] after top-down scan
+GAME_TEST_FAILED preset card preset_shecan not found
