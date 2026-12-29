@@ -99,6 +99,9 @@ class MainActivity : AppCompatActivity() {
             Prefs.setPrefetchEnabled(this, on)
         }
         binding.buttonExcluded.setOnClickListener { showExcludedAppsDialog() }
+        binding.buttonBoost.setOnClickListener {
+            startActivity(Intent(this, BoostActivity::class.java))
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
@@ -303,6 +306,7 @@ class MainActivity : AppCompatActivity() {
             startService(Intent(this, DnsVpnService::class.java).apply {
                 action = DnsVpnService.ACTION_STOP
             })
+            Prefs.setBoostEnabled(this, false)
             VpnState.onStopped()
             refreshToggleUi()
             refreshStats()

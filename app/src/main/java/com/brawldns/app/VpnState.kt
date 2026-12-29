@@ -1,5 +1,6 @@
 package com.brawldns.app
 
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
 /**
@@ -38,6 +39,33 @@ object VpnState {
     @Volatile
     var lastProbeOk: Boolean = false
 
+    /** v12 Game Boost: active boost session + best steered endpoint. */
+    @Volatile
+    var boostActive: Boolean = false
+        private set
+
+    @Volatile
+    var boostGameId: String = ""
+        private set
+
+    @Volatile
+    var boostEndpointIp: String = ""
+        private set
+
+    @Volatile
+    var boostEndpointMs: Long = -1L
+        private set
+
+    private val boostRouteMs = ConcurrentHashMap<String, Long>()
+
+    fun recordBoostEndpoint(host: String, ip: String, connectMs: Long) {
+        boostEndpointIp = ip
+        boostEndpointMs = connectMs
+        boostRouteMs[host] = connectMs
+    }
+
+    fun boostRouteStats(): Map<String, Long> = HashMap(boostRouteMs)
+
     val queryCount = AtomicLong(0)
     val blockedCount = AtomicLong(0)
 
@@ -45,7 +73,7 @@ object VpnState {
     private val logLock = Object()
     private val entries = ArrayDeque<QueryLogEntry>()
 
-    fun onStarted(serverLabel: String) {
+    fun onStarted(serverLabel: String, boost: Boolean = false, boostGame: String = "") {
         isRunning = true
         startedAtMs = System.currentTimeMillis()
         activeServerLabel = serverLabel
@@ -53,11 +81,20 @@ object VpnState {
         lastProbeOk = false
         queryCount.set(0)
         blockedCount.set(0)
+        boostActive = boost
+        boostGameId = boostGame
+        boostEndpointIp = ""
+        boostEndpointMs = -1L
+        boostRouteMs.clear()
     }
 
     fun onStopped() {
         isRunning = false
         activeServerLabel = ""
+        boostActive = false
+        boostGameId = ""
+        boostEndpointIp = ""
+        boostEndpointMs = -1L
     }
 
     fun uptimeMs(): Long =

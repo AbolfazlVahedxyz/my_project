@@ -71,8 +71,8 @@ for needle, label in [
     ("compileSdk 34", "compileSdk 34"),
     ("targetSdk 34", "targetSdk 34 (Android 14)"),
     ("minSdk 21", "minSdk 21 (wide Xiaomi compatibility)"),
-    ("versionCode 11", "versionCode 11"),
-    ('versionName "11.0"', 'versionName "11.0"'),
+    ("versionCode 12", "versionCode 12"),
+    ('versionName "12.0"', 'versionName "12.0"'),
     ("signingConfigs", "signing config present (A2)"),
     ("KEYSTORE_FILE", "release signing from CI secrets/env (A2)"),
     ("minifyEnabled true", "release minification on"),
@@ -202,6 +202,17 @@ check("D3 Game", "game workflow: apkeep download + arm64 emulator", "apkeep" in 
 check("D3 Game", "game script tests real package per preset", has(
     "scripts/game_emulator_test.sh", "com.supercell.brawlstars") and has(
     "scripts/game_emulator_test.sh", "launch_game_observe"))
+
+print("Agent C4 - Game Boost (v12)")
+check("C4 Boost", "game catalog + boost screen present", has(
+    "app/src/main/java/com/brawldns/app/GameCatalog.kt", "com.supercell.brawlstars") and has(
+    "app/src/main/java/com/brawldns/app/BoostActivity.kt", "buttonBoost"))
+check("C4 Boost", "service endpoint steering + boost prefs", has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "steerAnswer") and has(
+    "app/src/main/java/com/brawldns/app/Prefs.kt", "boost_game_id"))
+check("C4 Boost", "dns answer ip patching helpers", has(
+    "app/src/main/java/com/brawldns/app/DnsPacket.kt", "patchFirstAnswerIp") and has(
+    "app/src/main/java/com/brawldns/app/VpnState.kt", "recordBoostEndpoint"))
 
 # ---------------------------------------------------------------- Agent E
 print("Agent E - Research (clean-room)")

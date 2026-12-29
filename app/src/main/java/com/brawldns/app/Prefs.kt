@@ -15,6 +15,8 @@ object Prefs {
     private const val KEY_FAILOVER = "auto_failover_enabled"
     private const val KEY_PREFETCH = "prefetch_enabled"
     private const val KEY_EXCLUDED = "excluded_packages"
+    private const val KEY_BOOST = "boost_enabled"
+    private const val KEY_BOOST_GAME = "boost_game_id"
 
     private fun prefs(ctx: Context) =
         ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -74,6 +76,20 @@ object Prefs {
     fun isBootEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_BOOT, false)
     fun setBootEnabled(ctx: Context, v: Boolean) {
         prefs(ctx).edit().putBoolean(KEY_BOOT, v).apply()
+    }
+
+    /** v12 Game Boost: endpoint steering for the selected game's hosts. */
+    fun isBoostEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_BOOST, false)
+
+    fun setBoostEnabled(ctx: Context, v: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_BOOST, v).apply()
+    }
+
+    fun getBoostGameId(ctx: Context): String =
+        prefs(ctx).getString(KEY_BOOST_GAME, null) ?: "brawlstars"
+
+    fun setBoostGameId(ctx: Context, id: String) {
+        prefs(ctx).edit().putString(KEY_BOOST_GAME, id).apply()
     }
 
     /** Effective upstream for the service: custom IP wins over the preset. */

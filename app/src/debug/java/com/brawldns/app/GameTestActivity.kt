@@ -35,6 +35,7 @@ class GameTestActivity : Activity() {
         Prefs.setMode(this, mode)
         Prefs.setAutoBestEnabled(this, false)
         Prefs.setFailoverEnabled(this, false)
+        Prefs.setBoostEnabled(this, false)
         val consent = VpnService.prepare(this)
         if (consent != null) {
             startActivityForResult(consent, REQUEST_CONSENT)

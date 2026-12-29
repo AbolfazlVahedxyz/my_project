@@ -16,9 +16,11 @@ import java.io.FileOutputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.Inet4Address
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.Random
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
@@ -58,6 +60,8 @@ class DnsVpnService : VpnService() {
         const val EXTRA_PRESET_ID = "extra_preset_id"
         const val EXTRA_MODE = "extra_mode"
         const val EXTRA_FILTER = "extra_filter"
+        const val EXTRA_BOOST = "extra_boost"
+        const val EXTRA_BOOST_GAME = "extra_boost_game"
         const val ACTION_STOP = "com.brawldns.app.STOP"
         private const val TAG = "BrawlDNS"
         private const val TUN_ADDR = "10.0.0.2"
@@ -69,6 +73,8 @@ class DnsVpnService : VpnService() {
         private const val NOTIF_ID = 1
         private const val PROBE_INTERVAL_MS = 20_000L
         private const val PROBE_FAILURE_LIMIT = 2
+        private const val BOOST_PROBE_TIMEOUT_MS = 650
+        private const val BOOST_MAX_CANDIDATES = 4
 
         /** Domains resolved into the cache at connect so joins feel instant (B8 prefetch). */
         private val PREFETCH_DOMAINS = listOf(
@@ -95,7 +101,9 @@ class DnsVpnService : VpnService() {
         val filterEnabled: Boolean,
         val cacheEnabled: Boolean = true,
         val prefetchEnabled: Boolean = true,
-        val failoverEnabled: Boolean = true
+        val failoverEnabled: Boolean = true,
+        val boostEnabled: Boolean = false,
+        val boostGameId: String = ""
     )
 
     @Volatile
@@ -115,6 +123,9 @@ class DnsVpnService : VpnService() {
         }
         val presetById = intent?.getStringExtra(EXTRA_PRESET_ID)?.let { DnsPresets.byId(it) }
         val preset = presetById ?: Prefs.effectivePreset(this)
+        val boostEnabled = intent?.getBooleanExtra(EXTRA_BOOST, Prefs.isBoostEnabled(this))
+            ?: Prefs.isBoostEnabled(this)
+        val boostGameId = intent?.getStringExtra(EXTRA_BOOST_GAME) ?: Prefs.getBoostGameId(this)
         val cfg = Cfg(
             dns = intent?.getStringExtra(EXTRA_DNS) ?: preset?.ip ?: "178.22.122.100",
             label = intent?.getStringExtra(EXTRA_LABEL) ?: preset?.label ?: "DNS",
@@ -128,7 +139,9 @@ class DnsVpnService : VpnService() {
             ) ?: true,
             cacheEnabled = true,
             prefetchEnabled = Prefs.isPrefetchEnabled(this),
-            failoverEnabled = Prefs.isFailoverEnabled(this)
+            failoverEnabled = Prefs.isFailoverEnabled(this),
+            boostEnabled = boostEnabled,
+            boostGameId = boostGameId
         )
 
         if (running) stopVpn()
@@ -199,11 +212,12 @@ class DnsVpnService : VpnService() {
         }
         running = true
         val gen = generation.incrementAndGet()
-        VpnState.onStarted(cfg.label)
+        VpnState.onStarted(cfg.label, cfg.boostEnabled, cfg.boostGameId)
         pool = Executors.newFixedThreadPool(16)
         Log.i(TAG, "VPN up dns=${cfg.dns} mode=${cfg.mode} filter=${cfg.filterEnabled} gen=$gen")
         worker = Thread(VpnWorker(vpnInterface!!.fileDescriptor, cfg)).also { it.start() }
         if (cfg.prefetchEnabled) startPrefetch(cfg, gen)
+        if (cfg.boostEnabled) startBoostWarmup(cfg, gen)
         if (cfg.failoverEnabled) startWatchdog(cfg, gen)
     }
 
@@ -288,6 +302,72 @@ class DnsVpnService : VpnService() {
             return p
         }
         return null
+    }
+
+    /**
+     * v12 Game Boost steering: probe the upstream's candidate A endpoints
+     * for a game host and rewrite the answer to the fastest reachable one.
+     * Returns null when steering is not possible (caller keeps the original).
+     */
+    private fun steerAnswer(resp: ByteArray, host: String): ByteArray? {
+        val ips = DnsPacket.parseAnswerIpsA(resp)
+        if (ips.size < 2) return null
+        val candidates = ips.take(BOOST_MAX_CANDIDATES)
+        val results = ConcurrentHashMap<String, Long>()
+        val threads = candidates.map { ipBytes ->
+            Thread {
+                val ms = probeTcpConnect(ipBytes, 443, BOOST_PROBE_TIMEOUT_MS)
+                if (ms != null) {
+                    results[ipToString(ipBytes)] = ms
+                }
+            }.apply { isDaemon = true }
+        }
+        threads.forEach { it.start() }
+        threads.forEach { it.join(BOOST_PROBE_TIMEOUT_MS + 400L) }
+        val best = GameCatalog.pickBest(HashMap(results)) ?: return null
+        val bestMs = results[best] ?: return null
+        VpnState.recordBoostEndpoint(host, best, bestMs)
+        Log.d(TAG, "boost steer $host -> $best (${bestMs}ms, ${results.size}/${candidates.size} reachable)")
+        val bestBytes = best.split('.').map { it.toInt().toByte() }.toByteArray()
+        return DnsPacket.patchFirstAnswerIp(resp, bestBytes)
+    }
+
+    /** TCP connect timing to one candidate endpoint (protect()ed, bypasses tun). */
+    private fun probeTcpConnect(ip: ByteArray, port: Int, timeoutMs: Int): Long? {
+        val socket = Socket()
+        return try {
+            protectSocket(socket)
+            val t0 = System.nanoTime()
+            socket.connect(InetSocketAddress(InetAddress.getByAddress(ip), port), timeoutMs)
+            (System.nanoTime() - t0) / 1_000_000
+        } catch (e: Exception) {
+            null
+        } finally {
+            try {
+                socket.close()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun ipToString(ip: ByteArray): String =
+        ip.joinToString(".") { (it.toInt() and 0xff).toString() }
+
+    /** Warm game-host steering right after boost connect so the game opens instantly. */
+    private fun startBoostWarmup(cfg: Cfg, gen: Int) {
+        val game = GameCatalog.byId(cfg.boostGameId) ?: return
+        Thread {
+            for (host in game.warmHosts) {
+                if (!running || generation.get() != gen) break
+                try {
+                    val payload = DnsPacket.buildQuery(host, DnsPacket.TYPE_A, Random().nextInt(65536))
+                    val resp = upstreamQuery(payload, cfg) ?: continue
+                    val steered = steerAnswer(resp, host) ?: resp
+                    cache.put(host, DnsPacket.TYPE_A, DnsPacket.CLASS_IN, steered)
+                } catch (_: Exception) {
+                }
+            }
+        }.also { it.isDaemon = true; it.start() }
     }
 
     /** One-shot health probe in the configured mode. Returns RTT ms or null. */
@@ -481,8 +561,14 @@ class DnsVpnService : VpnService() {
                 }
             }
 
+            // v12 Game Boost: game hosts bypass the plain cache so answers
+            // can be steered to the fastest reachable endpoint IP.
+            val boostGame = if (cfg.boostEnabled) GameCatalog.byId(cfg.boostGameId) else null
+            val steer = boostGame != null && question != null &&
+                qtype == DnsPacket.TYPE_A && GameCatalog.matches(boostGame, domain)
+
             // 2) Cache (v11 B6).
-            if (cfg.cacheEnabled && question != null) {
+            if (cfg.cacheEnabled && question != null && !steer) {
                 val hit = cache.get(domain, qtype, qclass, DnsPacket.messageId(payload) ?: 0)
                 if (hit != null) {
                     respond(hit)
@@ -491,8 +577,9 @@ class DnsVpnService : VpnService() {
                 }
             }
 
-            // 3) Upstream with fallbacks.
-            val resp = upstreamQuery(payload, cfg)
+            // 3) Upstream with fallbacks (+ v12 steering for game hosts).
+            val resp0 = upstreamQuery(payload, cfg)
+            val resp = if (resp0 != null && steer) steerAnswer(resp0, domain) ?: resp0 else resp0
             val ms = (System.nanoTime() - startNs) / 1_000_000
             if (resp != null) {
                 Log.d(TAG, "DNS answer ${resp.size} bytes via ${cfg.label}")

@@ -42,4 +42,17 @@
     <string name="excluded_apps">Exclude apps from the DNS tunnel</string>
     <string name="diag_initial">Network status: —</string>
     <string name="always_on">Always-on VPN (system settings)</string>
+    <string name="boost_open">Game Boost mode</string>
+    <string name="boost_title">Game Boost</string>
+    <string name="boost_subtitle">Dedicated game connection: the fastest healthy server is picked live so the game opens fast</string>
+    <string name="boost_pick_game">Pick your game</string>
+    <string name="boost_route">Server / route</string>
+    <string name="boost_button">BOOST — turn on</string>
+    <string name="boost_button_stop">Stop boost</string>
+    <string name="boost_launch_game">Open game</string>
+    <string name="boost_not_installed">not installed</string>
+    <string name="boost_status_off">Boost is off. Pick a game and a server, then tap BOOST</string>
+    <string name="boost_status_on">Boost is on • best game server: %1$s (%2$dms)</string>
+    <string name="boost_status_on_wait">Boost is on • finding the best game server…</string>
+    <string name="boost_note">Boost means fast DNS plus automatic selection of the fastest reachable game server IP and a warmed-up connection before you enter the game. In-match ping depends on your ISP route to the game server and cannot be changed by DNS; this mode makes game loading and connecting fast and stable.</string>
 </resources>

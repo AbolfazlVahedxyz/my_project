@@ -53,6 +53,12 @@
             android:label="@string/help_title"
             android:screenOrientation="portrait" />
 
+        <activity
+            android:name=".BoostActivity"
+            android:exported="false"
+            android:label="@string/boost_title"
+            android:screenOrientation="portrait" />
+
         <!-- VPN service: local DNS-only tunnel (like Intra/Nebulo).
              foregroundServiceType="specialUse" is mandatory on Android 14+
              when targetSdk is 34+. -->

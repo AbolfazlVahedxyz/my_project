@@ -7,6 +7,7 @@ on:
       - main
     tags:
       - 'v11.*'
+      - 'v12.*'
   workflow_dispatch:
 
 permissions:

@@ -43,4 +43,17 @@
     <string name="excluded_apps">استثنای برنامه‌ها از تونل DNS</string>
     <string name="diag_initial">وضعیت شبکه: —</string>
     <string name="always_on">روشن‌بودن همیشگی VPN (تنظیمات سیستم)</string>
+    <string name="boost_open">حالت بوست بازی</string>
+    <string name="boost_title">Game Boost</string>
+    <string name="boost_subtitle">اتصال اختصاصی بازی: سریع‌ترین و سالم‌ترین سرور در لحظه انتخاب می‌شود و بازی سریع باز می‌شود</string>
+    <string name="boost_pick_game">بازی را انتخاب کن</string>
+    <string name="boost_route">سرور / مسیر اتصال</string>
+    <string name="boost_button">BOOST — روشن کردن بوست</string>
+    <string name="boost_button_stop">خاموش کردن بوست</string>
+    <string name="boost_launch_game">باز کردن بازی</string>
+    <string name="boost_not_installed">نصب نیست</string>
+    <string name="boost_status_off">بوست خاموش است؛ یک بازی و سرور انتخاب کن و BOOST را بزن</string>
+    <string name="boost_status_on">بوست روشن است • بهترین سرور بازی: %1$s (%2$dms)</string>
+    <string name="boost_status_on_wait">بوست روشن است • در حال یافتن بهترین سرور بازی…</string>
+    <string name="boost_note">بوست یعنی DNS سریع + انتخاب خودکار سریع‌ترین و در دسترس‌ترین IP سرور بازی و گرم‌کردن اتصال قبل از ورود به بازی. پینگ وسط مسابقه به مسیر اپراتور تا سرور بازی بستگی دارد و با DNS تغییر نمی‌کند؛ این حالت لود و اتصال بازی را سریع و پایدار می‌کند.</string>
 </resources>

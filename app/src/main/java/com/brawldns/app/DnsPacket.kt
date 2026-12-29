@@ -312,6 +312,94 @@ object DnsPacket {
         return data.copyOfRange(2, data.size)
     }
 
+    // ------------------------------------------------- answer steering (v12)
+
+    /** Offset just past the name at [start] (labels or a compression pointer), or null if malformed. */
+    private fun skipDnsName(p: ByteArray, start: Int): Int? {
+        var offset = start
+        var guard = 0
+        while (true) {
+            if (offset >= p.size || guard++ > 130) return null
+            val len = p[offset].toInt() and 0xff
+            if (len == 0) return offset + 1
+            if (len and 0xC0 == 0xC0) {
+                return if (offset + 1 < p.size) offset + 2 else null
+            }
+            if (len and 0xC0 != 0) return null
+            offset += 1 + len
+            if (offset > p.size) return null
+        }
+    }
+
+    private fun u16(p: ByteArray, off: Int): Int =
+        ((p[off].toInt() and 0xff) shl 8) or (p[off + 1].toInt() and 0xff)
+
+    /**
+     * All A-record IPs in the answer section (in order, max 16); empty when
+     * the message is malformed or has no A answers. Used by the v12 Game
+     * Boost steering to probe candidate endpoints.
+     */
+    fun parseAnswerIpsA(payload: ByteArray): List<ByteArray> {
+        if (payload.size < 12) return emptyList()
+        val qd = u16(payload, 4)
+        val an = u16(payload, 6)
+        var offset = 12
+        repeat(qd) {
+            offset = skipDnsName(payload, offset) ?: return emptyList()
+            offset += 4
+            if (offset > payload.size) return emptyList()
+        }
+        val out = ArrayList<ByteArray>()
+        var i = 0
+        while (i < an && out.size < 16) {
+            val nameEnd = skipDnsName(payload, offset) ?: return out
+            if (nameEnd + 10 > payload.size) return out
+            val type = u16(payload, nameEnd)
+            val rdlen = u16(payload, nameEnd + 8)
+            val rdata = nameEnd + 10
+            if (rdata + rdlen > payload.size) return out
+            if (type == TYPE_A && rdlen == 4) {
+                out.add(payload.copyOfRange(rdata, rdata + 4))
+            }
+            offset = rdata + rdlen
+            i++
+        }
+        return out
+    }
+
+    /**
+     * Copy of [payload] with the first A answer's address replaced by [ip]
+     * (must be 4 bytes). Null when there is no A answer or [ip] is malformed.
+     */
+    fun patchFirstAnswerIp(payload: ByteArray, ip: ByteArray): ByteArray? {
+        if (ip.size != 4 || payload.size < 12) return null
+        val qd = u16(payload, 4)
+        val an = u16(payload, 6)
+        var offset = 12
+        repeat(qd) {
+            offset = skipDnsName(payload, offset) ?: return null
+            offset += 4
+            if (offset > payload.size) return null
+        }
+        var i = 0
+        while (i < an) {
+            val nameEnd = skipDnsName(payload, offset) ?: return null
+            if (nameEnd + 10 > payload.size) return null
+            val type = u16(payload, nameEnd)
+            val rdlen = u16(payload, nameEnd + 8)
+            val rdata = nameEnd + 10
+            if (rdata + rdlen > payload.size) return null
+            if (type == TYPE_A && rdlen == 4) {
+                val copy = payload.copyOf()
+                System.arraycopy(ip, 0, copy, rdata, 4)
+                return copy
+            }
+            offset = rdata + rdlen
+            i++
+        }
+        return null
+    }
+
     /** IPv4 header checksum over the first 20 bytes of [header]. */
     fun ipv4HeaderChecksum(header: ByteArray): Int {
         var sum = 0
