@@ -176,7 +176,7 @@ jobs:
       - name: Boot x86_64 emulator, install BrawlDNS + Brawl Stars, test per preset
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33  # matches the proven emulator-smoke job config
+          api-level: 31  # google_apis x86_64 API<=31 ships native-bridge ARM translation (needed for arm64 game libs); API33 image has none
           target: google_apis
           arch: x86_64
           cores: 4

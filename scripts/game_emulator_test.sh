@@ -264,11 +264,14 @@ measure_network() { # $1 = label
     echo "::warning::PING_OUT label=$label host=$host out=$(printf '%s' "$out" | head -2 | tr '\n' ' ' | cut -c1-180)"
     printf '%s\n' "$out" | head -4 >> "$REPORT"
   done
-  # TCP connect timing to supercell.com:443 from inside the emulator.
-  s=$(now_ns)
-  timeout 10 adb shell "nc -w 5 supercell.com 443 </dev/null" >/dev/null 2>&1 || true
-  e=$(now_ns)
-  raw "NET label=$label tcp443_supercell_wall=$(( (e - s) / 1000000 ))ms"
+  # TCP connect timing to supercell.com:443 from inside the emulator (3 samples).
+  local trial
+  for trial in 1 2 3; do
+    s=$(now_ns)
+    timeout 12 adb shell "nc -w 6 supercell.com 443 </dev/null" >/dev/null 2>&1 || true
+    e=$(now_ns)
+    raw "NET label=$label tcp443_supercell_wall=$(( (e - s) / 1000000 ))ms trial=$trial"
+  done
   echo "::warning::NET label=$label tcp443_supercell_wall=$(( (e - s) / 1000000 ))ms"
 }
 
@@ -285,11 +288,13 @@ launch_game_observe() { # $1 = label, $2 = max seconds to observe
   echo "::warning::LAUNCH_INFO label=$label launcher=$LAUNCHER out=$START_OUT"
   elapsed=0
   pid=""
+  local FIRST_ALIVE=""
   while [ "$elapsed" -lt "$max" ]; do
     sleep 15
     elapsed=$((elapsed + 15))
     pid=$(adb shell pidof "$GAME" 2>/dev/null | tr -d '\r')
     screenshot "game_${label}_${elapsed}s.png"
+    if [ -n "$pid" ] && [ -z "$FIRST_ALIVE" ]; then FIRST_ALIVE="${elapsed}s"; fi
     [ -z "$pid" ] && break
   done
   top=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 "topResumedActivity" | tr -d '\r')
@@ -317,7 +322,7 @@ launch_game_observe() { # $1 = label, $2 = max seconds to observe
   open_app
   screenshot "stats_${label}.png"
   local alive="NO"; [ -n "$pid" ] && alive="YES"
-  local result="preset=$label game_pid_alive=$alive dns_queries_in_tun=$dnsq dns_answers=$dnsa fatal=$fatal top=$top"
+  local result="preset=$label game_pid_alive=$alive first_alive_at=$FIRST_ALIVE dns_queries_in_tun=$dnsq dns_answers=$dnsa fatal=$fatal top=$top"
   raw "GAME_RESULT $result"
   echo "::warning::GAME_RESULT $result"
   case "$label" in
