@@ -15,6 +15,15 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "refresh = re-test current list (default) | agent = full personal_agent build from sources (proof run, ~10 min)"
+        required: false
+        default: "refresh"
+        type: choice
+        options:
+          - refresh
+          - agent
 
 concurrency:
   # Per-ref group: runs on main (still the old cancel-in-progress chain
@@ -32,13 +41,14 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GMAIL_USER: ${{ secrets.GMAIL_USER }}
       GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
       EMAIL_TO: ${{ secrets.EMAIL_TO }}
       MIN_IRAN_NODES: "2"
+      MODE: ${{ inputs.mode || 'refresh' }}
       # Scheduled runs execute on main -> stable main URL (see live-test).
       PERSONAL_SUB_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/v2ray_agent/sub_personal.txt
     steps:
@@ -69,15 +79,23 @@ jobs:
           done
           echo "::warning::curl download of xray failed, the python fallback is used"
 
-      - name: refresh the personal list
+      - name: refresh the personal list (or full agent build)
         shell: bash
         run: |
           cd v2ray_agent
           mkdir -p out ../ci-results
           set +e
-          python3 refresh_personal.py > out/personal.log 2>&1
+          if [ "$MODE" = "agent" ]; then
+            echo "MODE=agent: full personal_agent build (collect -> Iran gate -> Instagram x2)"
+            python3 personal_agent.py --collect-max "${COLLECT_MAX:-250}" > out/personal.log 2>&1
+            cp -f out/personal_agent_report.md ../ci-results/personal_agent_report.md 2>/dev/null || true
+            cp -f out/personal_agent_state.json ../ci-results/personal_agent_state.json 2>/dev/null || true
+            cp -f out/personal.log ../ci-results/personal_agent.log 2>/dev/null || true
+          else
+            python3 refresh_personal.py > out/personal.log 2>&1
+          fi
           code=$?
-          echo "===== refresh exit code: $code ====="
+          echo "===== refresh exit code: $code (mode=$MODE) ====="
           tail -25 out/personal.log
           python3 send_personal_email.py >> out/personal.log 2>&1
           mail_code=$?
@@ -86,7 +104,8 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
-          git add -f v2ray_agent/sub_personal.txt
+          git add -f v2ray_agent/sub_personal.txt || true
+          git add -f ci-results/personal_agent_report.md ci-results/personal_agent.log ci-results/personal_agent_state.json 2>/dev/null || true
           git commit -m "ci: refresh personal v2ray list [skip ci]" || true
           git fetch -q origin "${{ github.ref_name }}" || true
           git rebase FETCH_HEAD || true
@@ -100,4 +119,6 @@ jobs:
           path: |
             v2ray_agent/out/personal_winners.json
             v2ray_agent/out/personal_report.md
+            v2ray_agent/out/personal_agent_report.md
+            v2ray_agent/out/personal.log
           if-no-files-found: warn
