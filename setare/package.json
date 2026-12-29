@@ -1,0 +1,16 @@
+{
+  "name": "setare-ng",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Setare NG — a Mahsa-NG-style V2Ray/Xray client with a Persian UI (zero dependencies)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["v2ray", "xray", "vless", "vmess", "proxy", "client", "persian", "rtl"],
+  "license": "MIT"
+}
