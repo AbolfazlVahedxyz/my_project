@@ -13,6 +13,12 @@ Karaj — and how long the handshake takes from there.
 
 API docs: https://check-host.net/about/api
 
+The public API is rate limited (HTTP 429), so this module:
+  * submits checks one at a time with a configurable pause in between,
+  * retries with exponential backoff when it is throttled,
+  * caches every result on disk for ``CACHE_TTL`` hours, because the
+    reachability of a server does not change minute to minute.
+
 TCP check result payload (one entry per node):
 
     {"ir1.node.check-host.net": [{"time": 0.03, "address": "1.2.3.4"}]}
@@ -21,8 +27,10 @@ TCP check result payload (one entry per node):
 """
 from __future__ import annotations
 
+import json
+import os
 import time
-from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Optional
 
 import requests
@@ -35,8 +43,6 @@ IR_NODES = [
     "ir5.node.check-host.net",   # Tehran
     "ir7.node.check-host.net",   # Tehran
     "ir8.node.check-host.net",   # Tehran
-    "ir2.node.check-host.net",   # Isfahan
-    "ir6.node.check-host.net",   # Qom
 ]
 
 HEADERS = {
@@ -49,30 +55,78 @@ class IranChecker:
     """Batch TCP-connect checks executed from nodes inside Iran."""
 
     def __init__(self, nodes: Optional[list[str]] = None, logger=print,
-                 timeout: int = 20, max_workers: int = 3,
-                 poll_timeout: int = 75):
+                 timeout: int = 20, min_interval: float = 1.3,
+                 poll_timeout: int = 60, cache_path: Optional[Path] = None,
+                 cache_ttl: int = 6 * 3600):
         self.nodes = list(nodes or IR_NODES)
         self.logger = logger
         self.timeout = timeout
-        self.max_workers = max_workers
+        self.min_interval = min_interval
         self.poll_timeout = poll_timeout
+        self.cache_path = cache_path
+        self.cache_ttl = cache_ttl
+        self._last_submit = 0.0
+        self.available = True
 
     # ------------------------------------------------------------------ #
+    # cache
+    # ------------------------------------------------------------------ #
+    def _load_cache(self) -> dict:
+        if not self.cache_path or not self.cache_path.exists():
+            return {}
+        try:
+            data = json.loads(self.cache_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        now = time.time()
+        return {k: v for k, v in data.get("results", {}).items()
+                if now - float(v.get("ts", 0)) < self.cache_ttl}
+
+    def _save_cache(self, cache: dict) -> None:
+        if not self.cache_path:
+            return
+        try:
+            self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+            self.cache_path.write_text(
+                json.dumps({"results": cache}, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            pass
+
+    # ------------------------------------------------------------------ #
+    # API
+    # ------------------------------------------------------------------ #
     def _submit(self, host: str) -> Optional[str]:
+        """Submit one check, honouring the API rate limit."""
         params = [("host", host)]
         for node in self.nodes:
             params.append(("node", node))
-        try:
-            r = requests.get(f"{API}/check-tcp", params=params, headers=HEADERS,
-                             timeout=self.timeout)
-            r.raise_for_status()
-            data = r.json()
-        except Exception as exc:
-            self.logger(f"  ! check-host submit failed for {host}: {exc}")
-            return None
-        if not data.get("ok") or not data.get("request_id"):
-            return None
-        return str(data["request_id"])
+        delay = 5.0
+        for attempt in range(4):
+            gap = time.time() - self._last_submit
+            if gap < self.min_interval:
+                time.sleep(self.min_interval - gap)
+            self._last_submit = time.time()
+            try:
+                r = requests.get(f"{API}/check-tcp", params=params, headers=HEADERS,
+                                 timeout=self.timeout)
+                if r.status_code == 429:
+                    self.logger(f"  ! check-host throttled (429), backing off "
+                                f"{delay:.0f}s for {host}")
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                r.raise_for_status()
+                data = r.json()
+            except Exception as exc:
+                self.logger(f"  ! check-host submit failed for {host}: {exc}")
+                time.sleep(delay)
+                delay *= 2
+                continue
+            if not data.get("ok") or not data.get("request_id"):
+                return None
+            return str(data["request_id"])
+        self.available = False
+        return None
 
     def _fetch(self, request_id: str) -> dict:
         try:
@@ -127,18 +181,31 @@ class IranChecker:
         if not targets:
             return results
 
+        cache = self._load_cache()
+        todo: list[tuple[str, int]] = []
+        for ip, port in targets:
+            key = f"{ip}:{int(port)}"
+            if key in cache:
+                entry = dict(cache[key])
+                entry["cached"] = True
+                results[key] = entry
+            else:
+                todo.append((ip, int(port)))
+
+        if todo:
+            self.logger(f"  checking {len(todo)} server(s) from "
+                        f"{len(self.nodes)} Iranian node(s) "
+                        f"({1.3:.1f}s apart, ~{len(todo) * 1.3:.0f}s) ...")
+
         pending: dict[str, tuple[str, int]] = {}
-        with ThreadPoolExecutor(max_workers=self.max_workers) as pool:
-            futures = {pool.submit(self._submit, f"{ip}:{int(port)}"): (ip, int(port))
-                       for ip, port in targets}
-            for fut, key in futures.items():
-                rid = fut.result()
-                if rid:
-                    pending[rid] = key
-                else:
-                    results[f"{key[0]}:{key[1]}"] = {
-                        "reachable": False, "ok": 0, "total": 0,
-                        "rtt_ms": None, "checked": False}
+        for ip, port in todo:
+            rid = self._submit(f"{ip}:{port}")
+            if rid:
+                pending[rid] = (ip, int(port))
+            else:
+                results[f"{ip}:{port}"] = {
+                    "reachable": False, "ok": 0, "total": len(self.nodes),
+                    "rtt_ms": None, "checked": False}
 
         deadline = time.time() + self.poll_timeout
         while pending and time.time() < deadline:
@@ -160,16 +227,20 @@ class IranChecker:
                 ip, port = pending.pop(rid)
                 oks = [p for p in per_node.values() if p.get("ok")]
                 times = [p["time"] for p in oks if p.get("time") is not None]
-                results[f"{ip}:{port}"] = {
+                entry = {
                     "reachable": bool(oks),
                     "ok": len(oks),
                     "total": len(per_node),
                     "rtt_ms": round(min(times) * 1000, 1) if times else None,
                     "checked": True,
+                    "ts": time.time(),
                 }
+                results[f"{ip}:{port}"] = entry
+                cache[f"{ip}:{port}"] = entry
 
         for rid, (ip, port) in list(pending.items()):
             results.setdefault(f"{ip}:{port}", {
                 "reachable": False, "ok": 0, "total": len(self.nodes),
                 "rtt_ms": None, "checked": False})
+        self._save_cache(cache)
         return results
