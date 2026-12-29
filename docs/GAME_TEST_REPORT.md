@@ -509,3 +509,197 @@ NET label=baseline tcp443_supercell_wall=8320ms trial=3
 screenshot: game-test-artifacts/connect_shecan_screen.png
 NOT_FOUND [desc_contains=preset_shecan] after top-down scan
 GAME_TEST_FAILED preset card preset_shecan not found
+
+---
+## Run 52556809703 — 2026-12-29T16:12:56Z — sha 17e53cc
+==> device: sdk_gphone64_x86_64 Android 12 abi=x86_64 abis=x86_64,arm64-v8a native_bridge=libndk_translation.so
+screen_size=320x640 SCREEN_H=640
+==> installing BrawlDNS from release/BrawlDNS.apk
+brawldns version:     versionName=11.0
+emulator storage: /dev/block/dm-5 7.7G 260M 7.3G 4% /storage/emulated/0/Android/obb
+==> installing game set from game-apks-arm64 (21 apk files)
+com.supercell.brawlstars.apk
+config.ar.apk
+config.armeabi_v7a.apk
+config.de.apk
+config.en.apk
+config.es.apk
+config.fr.apk
+config.hi.apk
+config.in.apk
+config.it.apk
+config.ja.apk
+config.ko.apk
+config.my.apk
+config.pt.apk
+config.ru.apk
+config.th.apk
+config.tr.apk
+config.tvdpi.apk
+config.vi.apk
+config.zh.apk
+icon.png
+install_time_asset_pack.apk
+manifest.json
+signer com.supercell.brawlstars.apk: 
+signer config.ar.apk: 
+signer config.armeabi_v7a.apk: 
+signer config.de.apk: 
+signer config.en.apk: 
+signer config.es.apk: 
+signer config.fr.apk: 
+signer config.hi.apk: 
+signer config.in.apk: 
+signer config.it.apk: 
+signer config.ja.apk: 
+signer config.ko.apk: 
+signer config.my.apk: 
+signer config.pt.apk: 
+signer config.ru.apk: 
+signer config.th.apk: 
+signer config.tr.apk: 
+signer config.tvdpi.apk: 
+signer config.vi.apk: 
+signer config.zh.apk: 
+signer install_time_asset_pack.apk: 
+install-multiple game-apks-arm64 -> adb: failed to finalize session
+Failure [INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]
+install-filtered game-apks-arm64 -> Success
+==> game install set used: arm64-v8a
+game version:     versionName=70.888
+game paths: package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/base.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.ar.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.de.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.en.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.es.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.fr.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.hi.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.in.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.it.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.ja.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.ko.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.my.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.pt.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.ru.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.th.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.tr.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.tvdpi.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.vi.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_config.zh.apk package:/data/app/~~oaUr0e0GICdcm0gfumiqXQ==/com.supercell.brawlstars-lBbR06GAfZzLe1WrVBIpfA==/split_install_time_asset_pack.apk 
+open_app visible=yes pidof=6226
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+NOT_FOUND [rid=switchAutoBest] after top-down scan
+--- scan failure diagnostics [rid=switchAutoBest] ---
+last dump file head:
+
+pidof app: 6226
+recent brawldns/fatal log lines:
+12-29 16:03:36.616  1846  2012 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:36.616  1846  2012 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:36.908  1846  2045 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:36.909  1846  2045 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:36.909  1846  2045 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:36.909  1846  2045 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:37.081  1846  2030 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:37.082  1846  2030 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:37.083  1846  2030 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:37.083  1846  2030 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:37.206  1846  2012 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:37.206  1846  2012 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:37.206  1846  2012 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:37.207  1846  2012 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:03:37.447  5594  6879 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-29 16:03:52.410  7306  7402 E AssistantConnector: java.lang.IllegalStateException: Failed to query to AGSA.
+12-29 16:03:52.769  1846  2092 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:04:20.831  1846  2092 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:05:01.911  1846  2093 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:05:27.951  1846  2093 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+autoBest switch not found in scan (continuing)
+NET label=baseline host=one.one.one.one resolve+ping_wall=2034ms first_reply=
+PING one.one.one.one (1.0.0.1) 56(84) bytes of data.
+
+--- one.one.one.one ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=baseline host=supercell.com resolve+ping_wall=2033ms first_reply=
+PING supercell.com (3.170.3.38) 56(84) bytes of data.
+
+--- supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=baseline host=id.supercell.com resolve+ping_wall=2051ms first_reply=
+PING id.supercell.com (13.226.238.95) 56(84) bytes of data.
+
+--- id.supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=baseline tcp443_supercell_wall=8962ms trial=1
+NET label=baseline tcp443_supercell_wall=7689ms trial=2
+NET label=baseline tcp443_supercell_wall=538ms trial=3
+open_app visible=yes pidof=6226
+screenshot: game-test-artifacts/connect_shecan_screen.png
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+ERROR: could not get idle state.
+NOT_FOUND [desc_contains=preset_shecan] after top-down scan
+--- scan failure diagnostics [desc_contains=preset_shecan] ---
+last dump file head:
+
+pidof app: 6226
+recent brawldns/fatal log lines:
+12-29 16:08:00.132  5594  6145 W GLSUser : [AppCertManager] Exception while requesting key: 
+12-29 16:08:00.132  5594  6145 W GLSUser : java.io.IOException: Invalid device key response.
+12-29 16:08:02.246   549  8004 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~9v2cXjCzmkqDfvm0v4P3yQ==/com.brawldns.app-3dYjSwPbxt8QtRmx_Sq2ug==/base.apk pkg=com.brawldns.app isa=x86_64 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=extract oatDir=/data/app/~~9v2cXjCzmkqDfvm0v4P3yQ==/com.brawldns.app-3dYjSwPbxt8QtRmx_Sq2ug==/oat classLoaderContext=PCL[]{}
+12-29 16:08:02.247   483   653 V installd: DexInv: --- BEGIN '/data/app/~~9v2cXjCzmkqDfvm0v4P3yQ==/com.brawldns.app-3dYjSwPbxt8QtRmx_Sq2ug==/base.apk' ---
+12-29 16:08:02.247   483   653 V installd: Running /apex/com.android.art/bin/dex2oat64 in=base.apk out=/data/app/~~9v2cXjCzmkqDfvm0v4P3yQ==/com.brawldns.app-3dYjSwPbxt8QtRmx_Sq2ug==/oat/x86_64/base.odex
+12-29 16:08:02.259  8041  8041 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=8 --zip-location=base.apk --oat-fd=9 --oat-location=/data/app/~~9v2cXjCzmkqDfvm0v4P3yQ==/com.brawldns.app-3dYjSwPbxt8QtRmx_Sq2ug==/oat/x86_64/base.odex --input-vdex-fd=-1 --output-vdex-fd=10 --swap-fd=11 --classpath-dir=/data/app/~~9v2cXjCzmkqDfvm0v4P3yQ==/com.brawldns.app-3dYjSwPbxt8QtRmx_Sq2ug== --class-loader-context=PCL[]{} --compact-dex-level=none --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=extract --compilation-reason=post-boot --max-image-block-size=524288 --resolve-startup-const-strings=true --debuggable --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:34 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m
+12-29 16:08:02.259  8041  8041 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --input-vdex-fd=-1 --output-vdex-fd=10 --classpath-dir=/data/app/~~9v2cXjCzmkqDfvm0v4P3yQ==/com.brawldns.app-3dYjSwPbxt8QtRmx_Sq2ug== --class-loader-context=PCL[]{} --compact-dex-level=none --compiler-filter=extract --compilation-reason=post-boot --max-image-block-size=524288 --resolve-startup-const-strings=true --debuggable --generate-mini-debug-info
+12-29 16:08:02.389   483   653 V installd: DexInv: --- END '/data/app/~~9v2cXjCzmkqDfvm0v4P3yQ==/com.brawldns.app-3dYjSwPbxt8QtRmx_Sq2ug==/base.apk' (success) ---
+12-29 16:08:03.083   549  8004 I BackgroundDexOptService: Pinning optimized code {android, com.brawldns.app}
+12-29 16:08:16.283  7911  7946 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:08:42.332  7911  7944 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:09:10.393  7911  7946 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:09:38.437  7911  7944 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:10:04.490  7911  7946 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:10:32.539  7911  7944 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:11:00.585  7911  7944 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:11:26.624  7911  7946 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:11:54.675  7911  7944 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:12:22.753  7911  7944 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 16:12:48.772  7911  7944 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+GAME_TEST_FAILED preset card preset_shecan not found
