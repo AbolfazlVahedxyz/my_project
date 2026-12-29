@@ -8,6 +8,15 @@ name: Game Emulator Test (Brawl Stars)
 
 on:
   workflow_dispatch:
+  # workflow_dispatch only works from the default branch, so on this
+  # arena branch the test also runs when its own files change.
+  push:
+    branches:
+      - 'arena/**'
+    paths:
+      - '.github/workflows/game-emulator-test.yml'
+      - 'scripts/game_emulator_test.sh'
+      - 'scripts/ui_tap.py'
 
 permissions:
   contents: read
