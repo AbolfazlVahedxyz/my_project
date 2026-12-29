@@ -43,7 +43,7 @@ fail_summary() {
 dump_ui() {
   local attempt
   for attempt in 1 2 3; do
-    adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1
+    adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>>"$REPORT"
     adb pull /sdcard/window_dump.xml "$1" >/dev/null 2>&1
     [ -s "$1" ] && return 0
     sleep 2
@@ -93,8 +93,9 @@ open_app() {
     fi
     sleep 2
   done
-  if [ -z "$visible" ]; then
-    raw "open_app: MainActivity not visible after wait; pidof=$(adb shell pidof $PKG 2>/dev/null | tr -d '\r')"
+  raw "open_app visible=$visible pidof=$(adb shell pidof $PKG 2>/dev/null | tr -d '\r')"
+  if [ -z "$visible" ] || [ -z "$(adb shell pidof $PKG 2>/dev/null)" ]; then
+    raw "open_app: MainActivity not visible and/or no process"
     {
       echo "--- brawldns crash check ---"
       adb shell pidof "$PKG" 2>/dev/null || echo "pidof: (no process)"
@@ -118,6 +119,15 @@ find_scan() { # $1=mode $2=value $3=tag — scroll to top, then scan down page b
     swipe_up; sleep 1
   done
   raw "NOT_FOUND [$mode=$value] after top-down scan"
+  {
+    echo "--- scan failure diagnostics [$mode=$value] ---"
+    echo "last dump file head:"
+    head -c 1200 "$ART/dump_${tag}_$i.xml" 2>/dev/null; echo
+    adb shell dumpsys window windows 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | head -4
+    echo "pidof app: $(adb shell pidof $PKG 2>/dev/null | tr -d '\r')"
+    echo "recent brawldns/fatal log lines:"
+    adb logcat -d 2>/dev/null | grep -iE "brawldns|fatal|exception" | tail -20
+  } >> "$REPORT"
   return 1
 }
 tap_scan() { # $1=mode $2=value $3=tag
