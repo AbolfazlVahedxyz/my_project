@@ -397,7 +397,9 @@ launch_game_observe() { # $1 = label, $2 = max seconds to observe
   open_app
   screenshot "stats_${label}.png"
   local alive="NO"; [ -n "$pid" ] && alive="YES"
-  local result="preset=$label game_pid_alive=$alive first_alive_at=$FIRST_ALIVE dns_queries_in_tun=$dnsq dns_answers=$dnsa fatal=$fatal top=$top"
+  local survived_clean="NO"
+  if [ -n "$pid" ] && [ "$fatal" = "0" ]; then survived_clean="YES"; fi
+  local result="preset=$label game_pid_alive=$alive survived_clean=$survived_clean first_alive_at=$FIRST_ALIVE dns_queries_in_tun=$dnsq dns_answers=$dnsa fatal=$fatal top=$top"
   raw "GAME_RESULT $result"
   echo "::warning::GAME_RESULT $result"
   case "$label" in
@@ -441,6 +443,7 @@ SUMMARY="GAME_TEST_RESULT abi_set=$USED_SET | $RESULT_BASELINE | $RESULT_SHECAN 
 note "$SUMMARY"
 echo "::warning::$SUMMARY"
 case "$RESULT_BASELINE$RESULT_SHECAN$RESULT_ELECTRO$RESULT_CF" in
-  *game_pid_alive=YES*) echo "GAME_TEST_PASSED (game stayed alive under at least one preset)"; exit 0 ;;
+  *survived_clean=YES*) echo "GAME_TEST_PASSED_CLEAN (game survived a full round with no crash)"; exit 0 ;;
+  *game_pid_alive=YES*) echo "GAME_TEST_PASSED (game process seen alive at final check in >=1 round; see survived_clean per preset)"; exit 0 ;;
   *) fail_summary "$SUMMARY" ;;
 esac

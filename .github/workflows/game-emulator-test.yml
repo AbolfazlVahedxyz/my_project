@@ -205,7 +205,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 31  # google_apis x86_64 API<=31 ships native-bridge ARM translation (needed for arm64 game libs); API33 image has none
-          target: google_apis
+          target: google_apis_playstore  # full GMS/Play Core (asset packs); bridge presence visible in report abis line
           arch: x86_64
           cores: 4
           ram-size: 4096M
