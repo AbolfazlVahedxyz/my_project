@@ -43,6 +43,11 @@ fail_summary() {
 dump_ui() {
   adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1
   adb pull /sdcard/window_dump.xml "$1" >/dev/null 2>&1
+  if [ ! -s "$1" ]; then
+    sleep 1
+    adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1
+    adb pull /sdcard/window_dump.xml "$1" >/dev/null 2>&1
+  fi
 }
 tap_by() { # mode(rid|text|text_contains|desc_contains) value tag
   local dumpf="$ART/dump_$3.xml"
@@ -82,6 +87,26 @@ open_app() {
   adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
   sleep 2
 }
+SCREEN_H=2400
+find_scan() { # $1=mode $2=value $3=tag — scroll to top, then scan down page by page
+  local mode="$1" value="$2" tag="$3" i coords
+  swipe_down; sleep 1; swipe_down; sleep 1; swipe_down; sleep 1; swipe_down; sleep 1
+  for i in 1 2 3 4 5 6 7 8; do
+    dump_ui "$ART/dump_${tag}_$i.xml"
+    coords=$(SCREEN_H="$SCREEN_H" UI_TAP_STRICT=1 python3 scripts/ui_tap.py "$ART/dump_${tag}_$i.xml" "$mode" "$value" 2>/dev/null || true)
+    if [ -n "$coords" ]; then
+      raw "found [$mode=$value] at $coords (scan try $i)"
+      return 0
+    fi
+    swipe_up; sleep 1
+  done
+  raw "NOT_FOUND [$mode=$value] after top-down scan"
+  return 1
+}
+tap_scan() { # $1=mode $2=value $3=tag
+  find_scan "$1" "$2" "$3" || return 1
+  tap_by "$1" "$2" "$3"
+}
 
 # ---- boot ---------------------------------------------------------------------
 adb wait-for-device
@@ -90,6 +115,9 @@ for _ in $(seq 1 60); do
   sleep 3
 done
 note "device: $(adb shell getprop ro.product.model | tr -d '\r') Android $(adb shell getprop ro.build.version.release | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') abis=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r') native_bridge=$(adb shell getprop ro.dalvik.vm.native.bridge | tr -d '\r')"
+_sz=$(screen_w); SCREEN_H=${_sz#*x}
+case "$SCREEN_H" in ''|*[!0-9]*) SCREEN_H=2400 ;; esac
+raw "screen_size=$_sz SCREEN_H=$SCREEN_H"
 
 # ---- install BrawlDNS ----------------------------------------------------------
 note "installing BrawlDNS from $APK_PATH"
@@ -159,9 +187,8 @@ raw "game version: $(adb shell dumpsys package $GAME 2>/dev/null | grep -m1 vers
 
 # ---- turn OFF auto-best so each preset is tested as-is --------------------------
 open_app
-for _ in 1 2 3 4; do
-  swipe_up; sleep 1
-  dump_ui "$ART/dump_autobest.xml"
+if find_scan rid "switchAutoBest" autobest_scan; then
+  dump_ui "$ART/dump_autobest_state.xml"
   CHECKED=$(python3 -c "
 import sys, xml.etree.ElementTree as ET
 try:
@@ -171,20 +198,20 @@ try:
             print(n.get('checked')); break
 except Exception:
     pass
-" "$ART/dump_autobest.xml" 2>/dev/null)
+" "$ART/dump_autobest_state.xml" 2>/dev/null)
   raw "autoBest checked=$CHECKED"
+  echo "::warning::AUTOBEST_STATE checked=$CHECKED"
   if [ "$CHECKED" = "true" ]; then
     tap_by rid "switchAutoBest" autobest_off && sleep 1 || true
-    break
   fi
-  [ "$CHECKED" = "false" ] && break
-done
-
+else
+  raw "autoBest switch not found in scan (continuing)"
+  echo "::warning::AUTOBEST_NOT_FOUND"
+fi
 disconnect_if_on() {
   if vpn_running; then
     open_app
-    swipe_down; sleep 1
-    tap_by rid "buttonToggle" toggle_off || true
+    tap_scan rid "buttonToggle" toggle_off || true
     sleep 2
   fi
 }
@@ -193,12 +220,11 @@ connect_preset() { # $1 = preset id
   local id="$1"
   disconnect_if_on
   open_app
-  swipe_up; sleep 1; swipe_up; sleep 1
-  screenshot "connect_${id}_cards.png"
-  tap_by desc_contains "preset_${id}" "pick_${id}" || fail_summary "preset card preset_${id} not found"
+  screenshot "connect_${id}_screen.png"
+  tap_scan desc_contains "preset_${id}" "pick_${id}" || fail_summary "preset card preset_${id} not found"
   sleep 1
-  swipe_down; sleep 1
-  tap_by rid "buttonToggle" "toggle_${id}" || fail_summary "toggle button not found for $id"
+  screenshot "picked_${id}.png"
+  tap_scan rid "buttonToggle" "toggle_${id}" || fail_summary "toggle button not found for $id"
   # VPN consent dialog (first connect only) — poll for it.
   local i
   for i in $(seq 1 25); do
