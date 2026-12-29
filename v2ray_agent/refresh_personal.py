@@ -273,16 +273,29 @@ def main() -> int:
                   f"tunnel={res['ping_ms']}ms ig={ig_ms}ms", flush=True)
 
     alive.sort(key=lambda r: r["score"])
-    # de-duplicate by config identity (same server can arrive from both
-    # sub.txt and the previous personal list with different labels)
+    # Quality ceilings + de-duplication (same rules as personal_agent):
+    # one entry per server, Iranian RTT and tunnel ping must be usable.
+    max_ir_rtt = int(os.environ.get("MAX_IR_RTT_MS", "800"))
+    max_tunnel = int(os.environ.get("MAX_TUNNEL_PING_MS", "2000"))
     uniq: list[dict] = []
     seen_w: set[str] = set()
+    seen_srv: set[tuple] = set()
     for w in alive:
+        if not skip_iran and w.get("iran_rtt_ms") is not None \
+                and w["iran_rtt_ms"] > max_ir_rtt:
+            reject("iran:too_slow")
+            continue
+        if (w.get("ping_ms") or 0) > max_tunnel:
+            reject("tunnel:too_slow")
+            continue
         c = parse_share_link(w["link"], source="personal")
         key = c.key if c is not None else w["link"]
-        if key in seen_w:
+        srv = (w["address"], w["port"])
+        if key in seen_w or srv in seen_srv:
+            reject("duplicate")
             continue
         seen_w.add(key)
+        seen_srv.add(srv)
         uniq.append(w)
     winners = uniq[:want]
 
@@ -290,7 +303,8 @@ def main() -> int:
         links = []
         for w in winners:
             cfg = parse_share_link(w["link"], source="personal")
-            links.append(labelled_link(cfg, w.get("iran_rtt_ms"))
+            links.append(labelled_link(cfg, w.get("iran_rtt_ms"),
+                                       ig_marks="✓✓")
                          if cfg is not None else w["link"].strip())
         tmp = PERSONAL_PATH.with_suffix(".txt.tmp")
         tmp.write_text("\n".join(links) + "\n", encoding="utf-8")
