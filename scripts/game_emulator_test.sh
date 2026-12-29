@@ -185,6 +185,13 @@ for apk in sorted(glob.glob(os.path.join(d, "*.apk"))):
         continue
     if any(counts.values()):
         print(f"LIBS dir={d} file={os.path.basename(apk)} arm64={counts['arm64-v8a']} arm32={counts['armeabi-v7a']} x64={counts['x86_64']} x86={counts['x86']} sample={sample}")
+    if "asset_pack" in apk:
+        try:
+            with zipfile.ZipFile(apk) as z:
+                names = z.namelist()
+            print(f"ASSETPACK file={os.path.basename(apk)} entries={len(names)} first={names[:12]}")
+        except Exception as e:
+            print(f"ASSETPACK file={os.path.basename(apk)} ERROR {e}")
 PYEOF
 }
 dir_has_arm64_libs() { # $1 = dir ; exit 0 if some apk contains lib/arm64-v8a/*.so
@@ -394,12 +401,14 @@ launch_game_observe() { # $1 = label, $2 = max seconds to observe
   raw "GAME_RESULT $result"
   echo "::warning::GAME_RESULT $result"
   case "$label" in
+    baseline) RESULT_BASELINE="$result" ;;
     shecan) RESULT_SHECAN="$result" ;;
     electro) RESULT_ELECTRO="$result" ;;
     cloudflare) RESULT_CF="$result" ;;
   esac
 }
 
+RESULT_BASELINE="preset=baseline game_pid_alive=NOT_TESTED"
 RESULT_SHECAN="preset=shecan game_pid_alive=NOT_TESTED"
 RESULT_ELECTRO="preset=electro game_pid_alive=NOT_TESTED"
 RESULT_CF="preset=cloudflare game_pid_alive=NOT_TESTED"
@@ -407,6 +416,8 @@ RESULT_CF="preset=cloudflare game_pid_alive=NOT_TESTED"
 # ---- per-preset rounds ---------------------------------------------------------
 disconnect_if_on
 measure_network baseline
+launch_game_observe baseline 90
+adb shell am force-stop "$GAME" >/dev/null 2>&1 || true
 connect_preset shecan
 measure_network shecan
 launch_game_observe shecan 240
@@ -426,10 +437,10 @@ adb shell am force-stop "$GAME" >/dev/null 2>&1 || true
 disconnect_if_on
 
 # ---- summary -------------------------------------------------------------------
-SUMMARY="GAME_TEST_RESULT abi_set=$USED_SET | $RESULT_SHECAN | $RESULT_ELECTRO | $RESULT_CF"
+SUMMARY="GAME_TEST_RESULT abi_set=$USED_SET | $RESULT_BASELINE | $RESULT_SHECAN | $RESULT_ELECTRO | $RESULT_CF"
 note "$SUMMARY"
 echo "::warning::$SUMMARY"
-case "$RESULT_SHECAN$RESULT_ELECTRO$RESULT_CF" in
+case "$RESULT_BASELINE$RESULT_SHECAN$RESULT_ELECTRO$RESULT_CF" in
   *game_pid_alive=YES*) echo "GAME_TEST_PASSED (game stayed alive under at least one preset)"; exit 0 ;;
   *) fail_summary "$SUMMARY" ;;
 esac
