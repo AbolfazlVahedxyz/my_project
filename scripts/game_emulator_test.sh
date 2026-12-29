@@ -33,7 +33,7 @@ GAME_DIR_UNI="${GAME_DIR_UNI:-game-apks-uni}"
 ART="game-test-artifacts"
 mkdir -p "$ART"
 REPORT="$ART/report.txt"
-: > "$REPORT"
+: >> "$REPORT"
 TIMEOUT_BIN="$(command -v timeout || command -v gtimeout || echo timeout)"
 SCREEN_H=2400
 SCREEN_W=1080
@@ -44,7 +44,7 @@ raw() { echo "$@" >> "$REPORT"; }
 screenshot() {
   adb exec-out screencap -p > "$ART/$1" 2>/dev/null && raw "screenshot: $ART/$1" || true
 }
-raw "GAME_TEST_SCRIPT v4 (build.prop identity spoof + real pm set-installer + translation/abort evidence) host_date=$(date -u +%FT%TZ 2>/dev/null)"
+raw "GAME_TEST_SCRIPT v5 (manual ARM launch support; root/su/remount diagnostics; sed success tracking) host_date=$(date -u +%FT%TZ 2>/dev/null)"
 fail_summary() {
   echo "::error::GAME_TEST_FAILED $1"
   echo "GAME_TEST_FAILED $1" >> "$REPORT"
@@ -93,10 +93,12 @@ open_app() {
 
 # ---- boot ---------------------------------------------------------------------
 adb wait-for-device
-for _ in $(seq 1 60); do
+note "waiting for boot_completed (up to 600s)..."
+for _ in $(seq 1 120); do
   [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
-  sleep 3
+  sleep 5
 done
+raw "sys.boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" 
 screen_wh
 note "device: $(adb shell getprop ro.product.model | tr -d '\r') Android $(adb shell getprop ro.build.version.release | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') abis=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r') native_bridge=$(adb shell getprop ro.dalvik.vm.native.bridge | tr -d '\r') screen=${SCREEN_W}x${SCREEN_H}"
 
@@ -133,14 +135,15 @@ wait_boot_completed() { # $1 = max seconds
 }
 spoof_props() {
   dump_indicator_props before
-  adb root >/dev/null 2>&1 || true
-  sleep 2
+  raw "adb_root_out=$(adb root 2>&1 | tr '\n' ' ' | cut -c1-200)"
+  sleep 3
   adb wait-for-device >/dev/null 2>&1 || true
-  raw "adb root check uid=$(adb shell id -u 2>/dev/null | tr -d '\r') remount_out=$(adb remount 2>&1 | tr '\n' ' ' | cut -c1-240)"
+  raw "uid_after_adb_root=$(adb shell id -u 2>/dev/null | tr -d '\r') su_probe=$(adb shell 'su -c id' 2>&1 | tr '\n' ' ' | cut -c1-160)"
+  raw "adb_remount_out=$(adb remount 2>&1 | tr '\n' ' ' | cut -c1-240)"
   local bp edited=0
   for bp in /system/build.prop /vendor/build.prop /product/build.prop /system_ext/build.prop /odm/build.prop; do
     if adb shell "[ -f $bp ]" >/dev/null 2>&1; then
-      adb shell "sed -i \
+      sed_out=$(adb shell "sed -i \
         -e 's|^\([a-z._]*\.build\.fingerprint\)=.*|\1=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys|' \
         -e 's|^ro\.build\.id=.*|ro.build.id=TQ3A.230805.001|' \
         -e 's|^ro\.build\.display\.id=.*|ro.build.display.id=TQ3A.230805.001|' \
@@ -170,9 +173,13 @@ spoof_props() {
         -e 's|^ro\.debuggable=.*|ro.debuggable=0|' \
         -e 's|^ro\.build\.type=.*|ro.build.type=user|' \
         -e 's|^ro\.build\.tags=.*|ro.build.tags=release-keys|' \
-        $bp" >> "$REPORT" 2>&1 || true
-      edited=$((edited + 1))
-      raw "edited $bp"
+        $bp" 2>&1 | head -3 | tr -d '\r')
+      if [ -z "$(printf '%s' "$sed_out" | tr -d ' ')" ]; then
+        edited=$((edited + 1))
+        raw "edited $bp OK"
+      else
+        raw "sed $bp output: $sed_out"
+      fi
     fi
   done
   raw "build.prop files edited: $edited"
