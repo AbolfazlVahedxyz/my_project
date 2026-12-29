@@ -58,7 +58,7 @@ class IranChecker:
                  timeout: int = 20, min_interval: float = 1.5,
                  poll_timeout: int = 75, cache_path: Optional[Path] = None,
                  cache_ttl: int = 24 * 3600, max_failures: int = 8,
-                 chunk_size: int = 25):
+                 chunk_size: int = 50):
         #: targets are submitted/polled in chunks of this size — see check_many
         self.chunk_size = max(1, int(chunk_size))
         self.nodes = list(nodes or IR_NODES)

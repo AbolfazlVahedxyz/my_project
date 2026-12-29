@@ -77,17 +77,17 @@ OUT_DIR = ROOT / "out"
 # ---------------------------------------------------------------------- #
 # link labelling: "[IR 85ms IG✓] original name" visible in the app
 # ---------------------------------------------------------------------- #
-_OLD_PREFIX_RE = re.compile(r"^(\[IR [^\]]+\]\s*)+")
+_OLD_PREFIX_RE = re.compile(r"^(\[(?:IR|LOCAL) [^\]]+\]\s*)+")
 
 
-def labelled_link(cfg, iran_rtt_ms) -> str:
+def labelled_link(cfg, iran_rtt_ms, ig_marks: str = "✓", tag: str = "IR") -> str:
     """Return the share link with a fresh IR-ping prefix in its name.
 
     Re-labelling a link from a previous refresh must *replace* the old
     prefix, not stack a second one (vmess links did exactly that).
     """
     rtt = f"{iran_rtt_ms:.0f}ms" if iran_rtt_ms is not None else "?ms"
-    prefix = f"[IR {rtt} IG✓] "
+    prefix = f"[{tag} {rtt} IG{ig_marks}] "
     raw = (cfg.raw or "").strip()
     if cfg.protocol == "vmess":
         # vmess links are base64(JSON) with no fragment — rewrite "ps".
@@ -247,7 +247,8 @@ def main() -> int:
 
     def work(cfg):
         try:
-            res, reason = test_config_instagram(bin_path, cfg, timeout=timeout)
+            res, reason = test_config_instagram(
+                bin_path, cfg, timeout=timeout, confirmations=2)
             return cfg, res, reason
         except Exception:
             return cfg, None, "exception"

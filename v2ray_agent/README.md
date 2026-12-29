@@ -107,6 +107,35 @@ reports/<date>/
 
 ---
 
+## 🤖 ایجنت کانفیگ اختصاصی‌ساز (`personal_agent.py`)
+
+لیستی می‌سازد که فقط مال شماست و **تازه** تست شده — نه کش ۲۴ ساعته، نه کانفیگ شانسی:
+
+| دستور | کار |
+|---|---|
+| `python3 personal_agent.py` | ساخت از منابع تست‌شده-داخل-ایران + گیت ایران (≥۲ نود تهران) + اینستاگرام ×۲ |
+| `python3 personal_agent.py --local` | **تست قطعی روی خط خودتان**: اینستاگرام ×۲ + یوتیوب + تلگرام، خروجی غیرایرانی معلوم |
+| `python3 personal_agent.py --check --local` | بازبینی لیست فعلی روی خط خودتان (مرده همان لحظه حذف می‌شود) |
+| `python3 personal_agent.py --loop --local --serve` | نگهبان دائمی + سرویس روی شبکه شما (`http://IP:8765/sub.txt` برای گوشی) |
+| `python3 verify_mine.py` | میان‌بُر همان `--local --check` |
+| `./make_my_config.sh` / `make_my_config.bat` | اجرای یک‌کلیکه حالت لوکال + سرویس |
+
+خروجی: `sub_personal.txt` با اسم `[IR 85ms IG✓✓]` (یا `[LOCAL ...]` در حالت لوکال)،
+گزارش کامل در `out/personal_agent_report.md` و تاریخچه در `out/personal_agent_state.json`.
+در هر اجرا، هر کانفیگ تازه برای ورود باید هر دو گیت را پاس کند؛ کانفیگ مرده همان دور حذف می‌شود.
+
+### سرور اختصاصی واقعی (کلید مال خودتان)
+`personal_server/setup.sh` روی VPS شما یک سرور Xray جدا می‌سازد (VLESS+REALITY روی ۴۴۳ +
+SS2022 روی ۸۴۴۳) با UUID و کلید X25519 تازه که هیچ‌کس دیگری ندارد، و لینک ثابت
+`http://SERVER:8080/sub.txt` می‌دهد. چرخاندن کلید (`rotate`) لینک را عوض نمی‌کند:
+
+```bash
+sudo bash personal_server/setup.sh            # نصب روی VPS
+sudo bash personal_server/setup.sh rotate     # چرخاندن کلیدها
+DRY_RUN=1 bash personal_server/setup.sh       # فقط تست ساخت فایل‌ها (بدون نصب)
+```
+
+---
 ## 🧱 ساختار کد
 
 | فایل | نقش |
@@ -117,6 +146,9 @@ reports/<date>/
 | `parser.py` | پارس لینک‌های اشتراک و حتل‌های base64 |
 | `tester.py` | موتور تست xray-core + دانلود باینری رسمی + selftest |
 | `reporter.py` | رتبه‌بندی، گزارش، ساخت ایمیل |
+| `personal_agent.py` | ایجنت اختصاصی‌ساز: ساخت/بازبینی/نگهبان/سرویس لیست شخصی (`--local` = تست قطعی روی خط خودتان) |
+| `verify_mine.py` | میان‌بُر تست لوکال (`--local --check`) |
+| `personal_server/setup.sh` | ساخت سرور اختصاصی واقعی روی VPS با کلید تازه (REALITY + SS2022) |
 
 ### پروتکل‌های پشتیبانی‌شده در تست
 

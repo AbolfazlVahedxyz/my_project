@@ -302,6 +302,9 @@ def test_config_sites(bin_path: str, cfg: Config, timeout: int = 8,
 
 # ---------------------------------------------------------------------- #
 def test_config_instagram(bin_path: str, cfg: Config, timeout: int = 10,
+                          confirmations: int = 1,
+                          extra_sites: tuple[str, ...] = (),
+                          require_exit: bool = False,
                           ) -> tuple[dict | None, str]:
     """Fast gate used by the personal refresh: tunnel latency + Instagram.
 
@@ -311,6 +314,14 @@ def test_config_instagram(bin_path: str, cfg: Config, timeout: int = 10,
     5-minute personal refresh never finished before being cancelled).
     A config passes only if a real xray tunnel fetches instagram.com
     and returns its real content (HTTP 200 + an Instagram marker).
+
+    ``confirmations=2`` fetches Instagram twice through independent
+    requests and requires *both* to return the real page — one lucky
+    response is not proof.  ``extra_sites`` names additional sites from
+    :data:`SITES` that must also return real content through the same
+    tunnel (used by the personal agent's local/definitive mode).
+    ``require_exit=True`` additionally requires a known, non-Iranian
+    exit country.
     """
     port = _free_port()
     try:
@@ -318,6 +329,7 @@ def test_config_instagram(bin_path: str, cfg: Config, timeout: int = 10,
     except Exception:
         return None, "bad_config"
 
+    by_name = {s[0]: s for s in SITES}
     with tempfile.TemporaryDirectory(prefix="xrayig-") as tmp:
         conf_path = Path(tmp) / "config.json"
         conf_path.write_text(json.dumps(conf), encoding="utf-8")
@@ -326,17 +338,34 @@ def test_config_instagram(bin_path: str, cfg: Config, timeout: int = 10,
         try:
             if not _wait_port(port, timeout=6):
                 return None, "xray_start"
-            lat_ms, jitter = _latency(port, samples=2, timeout=timeout)
+            lat_ms, jitter = _latency(port, samples=3, timeout=timeout)
             if lat_ms <= 0:
                 return None, "no_latency"
+            results: dict[str, dict] = {
+                "google_latency": {"ms": lat_ms, "jitter_ms": jitter}}
             name, url, markers, min_bytes = INSTAGRAM_SITE
-            info = _check_site(port, name, url, markers, min_bytes, tmp,
-                               timeout=max(timeout, 10))
-            if not info["ok"]:
-                return None, "site:instagram"
+            attempts = []
+            info = None
+            for _ in range(max(1, int(confirmations))):
+                info = _check_site(port, name, url, markers, min_bytes, tmp,
+                                   timeout=max(timeout, 10))
+                attempts.append(info)
+                if not info["ok"]:
+                    return None, "site:instagram"
+            results["instagram"] = info
+            results["instagram_attempts"] = attempts
+            for site_name in extra_sites:
+                s_name, s_url, s_markers, s_min = by_name[site_name]
+                s_info = _check_site(port, s_name, s_url, s_markers, s_min,
+                                     tmp, timeout=max(timeout, 10))
+                results[site_name] = s_info
+                if not s_info["ok"]:
+                    return None, f"site:{site_name}"
             country, exit_ip = _exit_country(port, timeout=6)
             if country == "IR":
                 return None, "exit_iran"
+            if require_exit and not country:
+                return None, "exit_unknown"
             return {
                 "protocol": cfg.protocol,
                 "name": cfg.display_name,
@@ -350,8 +379,7 @@ def test_config_instagram(bin_path: str, cfg: Config, timeout: int = 10,
                 "tg_mbps": 0.0,
                 "exit_country": country or "??",
                 "exit_ip": exit_ip,
-                "sites": {"instagram": info,
-                          "google_latency": {"ms": lat_ms, "jitter_ms": jitter}},
+                "sites": results,
             }, ""
         finally:
             proc.terminate()
@@ -359,6 +387,23 @@ def test_config_instagram(bin_path: str, cfg: Config, timeout: int = 10,
                 proc.wait(timeout=3)
             except subprocess.TimeoutExpired:
                 proc.kill()
+
+
+def test_config_strict(bin_path: str, cfg: Config, timeout: int = 12,
+                       confirmations: int = 2,
+                       ) -> tuple[dict | None, str]:
+    """Definitive local gate: Instagram twice + YouTube + Telegram.
+
+    Used when the agent runs on the user's own line inside Iran — then
+    the tunnel itself is the ground truth (the user's ISP either lets
+    this config through to Instagram/YouTube/Telegram or it does not),
+    and the exit country must be known and non-Iranian.  Passing this
+    is as close to "100% works on my phone" as a public free config
+    can get at test time.
+    """
+    return test_config_instagram(
+        bin_path, cfg, timeout=timeout, confirmations=confirmations,
+        extra_sites=("youtube", "telegram"), require_exit=True)
 
 
 def _interleave_by_source(configs: list, limit: int) -> list:
