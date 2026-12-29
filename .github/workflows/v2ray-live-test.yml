@@ -100,6 +100,12 @@ jobs:
           cp -f out/site_winners.json ../ci-results/site_winners.json 2>/dev/null || true
           cp -f out/report.md ../ci-results/report.md 2>/dev/null || true
           cd "$GITHUB_WORKSPACE"
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::notice::run on ${GITHUB_REF} — artifacts only, no push to main"
+            cp -f v2ray_agent/sub.txt ../ci-results/sub.txt 2>/dev/null || true
+            cp -f v2ray_agent/sub_personal.txt ../ci-results/sub_personal.txt 2>/dev/null || true
+            exit 0
+          fi
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
           BASE=$(git rev-parse HEAD)
@@ -125,5 +131,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: v2ray-results
-          path: ci-results/
+          path: |
+            ci-results/
+            v2ray_agent/sub.txt
+            v2ray_agent/sub_personal.txt
           if-no-files-found: warn

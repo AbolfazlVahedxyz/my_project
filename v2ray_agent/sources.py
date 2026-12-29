@@ -8,6 +8,15 @@ best match for "works from Karaj".
 
 Add your own sources here (GitHub repositories, raw subscription links or any
 web page that publishes share links).
+
+⚠️ واقعیت اندازه‌گیری‌شده (۲۰۲۶-۱۲-۲۹، ``audit_sources.py``):
+   اکثر «منبع»های معروف یک استخر مشترک‌اند — هم‌پوشانی سرورها با
+   ``radikal-verified``: Eternity ۹۷٪، CAA ۶۶٪، V2ray-Collector ۳۱٪،
+   PenVPN ۰٪ (فقط ۱۹ سرور).  اگر لیست از یک استخر مشترک بیاید، همان سرورها
+   توسط میلیون‌ها نفر استفاده و سریع مسدود می‌شوند.  به همین دلیل منابع
+   کم‌هم‌پوشانی (ALIILAPRO، EternityAir، PenVPN) اضافه شده‌اند و صحت هر
+   کانفیگ باید با **تونل واقعی** (personal_agent.py / check_sites.py) تأیید
+   شود، نه با ادعای «تست‌شده از ایران» در README منبع.
 """
 from __future__ import annotations
 
@@ -89,7 +98,7 @@ SOURCES = [
         path="verified/configs.txt",
         branch="main",
         iran_verified=False,
-        priority=6,
+        priority=30,   # استخر مشترک و بزرگ: فقط به‌عنوان آخرین گزینه
     ),
     Source(
         id="penvpn-all",
@@ -98,6 +107,40 @@ SOURCES = [
         repo="penij/v2ray",
         path="PenVPNAll.txt",
         branch="main",
+        iran_verified=False,
+        priority=7,
+    ),
+    # ------------------------------------------------------------------ #
+    # 2b) منابع کم‌هم‌پوشانی (استخر متفاوت از Radikal)
+    #     اندازه‌گیری ۲۰۲۶-۱۲-۲۹: هم‌پوشانی سرور با radikal-verified ↓
+    # ------------------------------------------------------------------ #
+    Source(
+        id="mahdibland-eternityair",
+        label="V2RayAggregator — EternityAir (۶۰ سرور، هم‌پوشانی ~۰٪ با استخر رایج)",
+        kind="github_contents",
+        repo="mahdibland/V2RayAggregator",
+        path="EternityAir.txt",
+        branch="master",
+        iran_verified=False,
+        priority=5,
+    ),
+    Source(
+        id="aliilapro-sub",
+        label="ALIILAPRO — ساب base64 (۲۹۳ سرور، هم‌پوشانی ~۲۲٪)",
+        kind="github_contents",
+        repo="ALIILAPRO/v2rayNG-Config",
+        path="sub.txt",
+        branch="main",
+        iran_verified=False,
+        priority=6,
+    ),
+    Source(
+        id="mahdibland-eternity",
+        label="V2RayAggregator — Eternity (۲۰۰ سرور تست‌شده، هم‌پوشانی ۹۷٪)",
+        kind="github_contents",
+        repo="mahdibland/V2RayAggregator",
+        path="Eternity.txt",
+        branch="master",
         iran_verified=False,
         priority=7,
     ),
