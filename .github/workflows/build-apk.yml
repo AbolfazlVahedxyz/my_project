@@ -138,18 +138,20 @@ jobs:
           name: BrawlDNS-apk
           path: release/
 
-      - name: Publish GitHub Release v11.0
+      - name: Publish GitHub Release (tag from app versionName)
         if: github.ref_type == 'branch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          NOTES="BrawlDNS v11.0 Gaming - gaming-optimized local DNS tunnel: IPv6 DNS interception (fixes IPv4-only bypass), TTL cache + game-domain prefetch, auto-pick fastest server on connect, auto-failover watchdog, DoT/TCP fallbacks for throttled UDP53, excluded-apps split tunnel. Honest note: DNS affects connect/join time and reliability, not in-match ping (game traffic goes straight to the server IP after resolution). Install from GitHub Releases only (Gmail blocks .apk). On Xiaomi allow install from this source; if update over an old install fails, uninstall the old copy first (sideload signing). Turn OFF Private DNS, enable Autostart + Battery saver No restrictions for BrawlDNS."
+          TAG="v$(grep -oE 'versionName "[0-9]+\.[0-9]+"' app/build.gradle | grep -oE '[0-9]+\.[0-9]+' | head -1)"
+          echo "release tag: $TAG"
+          NOTES="BrawlDNS $TAG Game Boost - dedicated game booster mode: pick your game (Brawl Stars by default) + server route, tap BOOST. The booster steers game-host DNS answers to the fastest reachable endpoint IP (live TCP probes from the device), pre-warms game resolutions at connect, and shows the best game server + connect ms live. Includes the v11 gaming engine: IPv6 DNS interception, TTL cache + prefetch, auto-pick fastest server, auto-failover watchdog, DoT/TCP fallbacks, excluded-apps split tunnel. Honest note: in-match ping depends on the ISP route to the game server and cannot be changed by DNS; Boost makes game loading/connecting fast and stable. Install from GitHub Releases only (Gmail blocks .apk). On Xiaomi allow install from this source; if update over an old install fails, uninstall the old copy first (sideload signing). Turn OFF Private DNS, enable Autostart + Battery saver No restrictions for BrawlDNS."
           EXTRA_ASSETS=()
           if [ -f release/BrawlDNS.aab ]; then EXTRA_ASSETS+=(release/BrawlDNS.aab); fi
-          if gh release view v11.0 >/dev/null 2>&1; then
-            gh release upload v11.0 release/BrawlDNS.apk release/BrawlDNS.apk.sha256.txt "${EXTRA_ASSETS[@]}" --clobber
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/BrawlDNS.apk release/BrawlDNS.apk.sha256.txt "${EXTRA_ASSETS[@]}" --clobber
           else
-            gh release create v11.0 release/BrawlDNS.apk release/BrawlDNS.apk.sha256.txt "${EXTRA_ASSETS[@]}" --target "$GITHUB_REF_NAME" --title "BrawlDNS v11.0 Gaming" --notes "$NOTES"
+            gh release create "$TAG" release/BrawlDNS.apk release/BrawlDNS.apk.sha256.txt "${EXTRA_ASSETS[@]}" --target "$GITHUB_REF_NAME" --title "BrawlDNS $TAG Game Boost" --notes "$NOTES"
           fi
 
   emulator-smoke:
