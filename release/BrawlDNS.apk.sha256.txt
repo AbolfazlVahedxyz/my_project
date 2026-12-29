@@ -1,1 +1,1 @@
-e3a455546bb24d125d4f8eeac858019da97e66c5d9d7da6c9e2445c7af021d90  release/BrawlDNS.apk
+0a90b49e4af3440d54c1eaedb045df62ae1e0c6552edf2fc913d5bcc5d8e3ca8  release/BrawlDNS.apk
