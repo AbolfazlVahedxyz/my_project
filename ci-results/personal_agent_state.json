@@ -1,0 +1,16 @@
+[
+  {
+    "checked_at": "2026-12-29 15:28:18 UTC",
+    "mode_local": false,
+    "checked": 250,
+    "iran_ok_count": 70,
+    "count": 13,
+    "rejects": {
+      "iran:unreachable": 176,
+      "iran:unknown": 4,
+      "site:instagram": 37,
+      "no_latency": 17,
+      "xray_start": 3
+    }
+  }
+]
