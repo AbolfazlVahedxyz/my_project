@@ -1,5 +1,31 @@
-=== Iran-aware live test: reachability from IR nodes + real content + throughput ===
-xray-core unavailable
-  downloading Xray-linux-64.zip
-  ! download failed: read
-no out/site_winners.json found — nothing to publish
+=== Iran-first live test: IR reachability -> real content -> throughput ===
+  + penvpn-top: 30 new configs
+  + radikal-iran: 105 new configs
+  + caa-iran: 494 new configs
+  + radikal-fast: 3172 new configs
+  + mahsafree-mtn: 11 new configs
+  + mahsafree-mci: 9 new configs
+  + penvpn-all: 77 new configs
+  + configfree-web: 0 new configs
+  + radikal-verified: 419 new configs
+4317 configs collected, 4113 unique servers
+runner direct speed: 538.62 Mbps (ceiling for any tunnel)
+phase 1: TCP reachability from Iranian nodes for 400 server(s) ...
+  checking 374 server(s) from 4 Iranian node(s) (1.3s apart, ~486s) ...
+phase 1 done in 666s — 37 server(s) reachable from Iran (120 actually tested)
+phase 2: functional test of 37 candidate(s) (8 workers, >= 2.0 Mbps) ...
+  [2/37] OK ss     173.244.56.9:443 exit=US lat=183ms IR=219.9ms tg=21.64Mbps all=67.57Mbps
+  [15/37] OK vmess  authority-thirty-follow-been.trycloudflare.com:443 exit=CA lat=429ms IR=169.8ms tg=20.29Mbps all=30.19Mbps
+  [17/37] OK vmess  23.162.200.198:18000 exit=CA lat=113ms IR=174.7ms tg=4.92Mbps all=45.18Mbps
+  [18/37] OK vless  04535dt.us8.h1clayd.click:443 exit=US lat=1290ms IR=229.6ms tg=18.46Mbps all=19.27Mbps
+  [20/37] 4 survivor(s) (706s) — rejects: {'site': 10, 'no_latency': 4, 'xray_start': 1, 'slow': 1}
+  [21/37] OK vless  11a3aet.al1.safetunn.shop:443 exit=NL lat=694ms IR=172.8ms tg=22.38Mbps all=30.96Mbps
+  [26/37] OK vmess  84.17.41.2:18000 exit=US lat=224ms IR=228.5ms tg=3.29Mbps all=47.47Mbps
+  [29/37] OK vless  62.210.91.10:23576 exit=FR lat=384ms IR=81.4ms tg=38.96Mbps all=38.66Mbps
+  [33/37] OK vless  15.204.97.219:23576 exit=US lat=311ms IR=237.0ms tg=3.69Mbps all=47.4Mbps
+  [35/37] OK ss     82.38.31.198:8080 exit=NL lat=1483ms IR=87.8ms tg=42.68Mbps all=42.59Mbps
+measured throughput of the content-passing configs: min=0.55 median=0.81 max=0.84 Mbps (runner ceiling 538.62 Mbps)
+phase 2 done in 746s — 9 survivor(s). rejects: {'site': 16, 'no_latency': 7, 'slow': 3, 'xray_start': 1, 'high_ping': 1}
+DONE in 745.8s — 9 config(s) published
+published 9 config(s) to sub.txt
+SMTP secrets not configured (GMAIL_USER / GMAIL_APP_PASSWORD / EMAIL_TO) — subscription updated, email skipped
