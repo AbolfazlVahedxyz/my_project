@@ -196,6 +196,13 @@ for needle, label in [
 ]:
     check("D CI", label, needle in wf)
 
+print("Agent D3 - Real Brawl Stars game test")
+gw = read(".github/workflows/game-emulator-test.yml") or ""
+check("D3 Game", "game workflow: apkeep download + arm64 emulator", "apkeep" in gw and "arm64-v8a" in gw)
+check("D3 Game", "game script tests real package per preset", has(
+    "scripts/game_emulator_test.sh", "com.supercell.brawlstars") and has(
+    "scripts/game_emulator_test.sh", "launch_game_observe"))
+
 # ---------------------------------------------------------------- Agent E
 print("Agent E - Research (clean-room)")
 for rel, label in [

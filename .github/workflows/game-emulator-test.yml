@@ -1,0 +1,137 @@
+name: Game Emulator Test (Brawl Stars)
+
+# Manual job (Agent D3 extension): downloads the REAL Brawl Stars game with
+# apkeep (APKPure source, official splits), builds BrawlDNS, then on a
+# macOS ARM64 emulator installs both and launches the game under Shecan,
+# Electro and Cloudflare presets, measuring DNS/connect behaviour.
+# Trigger with:  gh workflow run game-emulator-test.yml --ref <branch>
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  download-game:
+    name: Download Brawl Stars (apkeep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install apkeep (EFF, MIT) pinned 1.1.0
+        run: |
+          curl -fsSL -o apkeep https://github.com/EFForg/apkeep/releases/download/1.1.0/apkeep-x86_64-unknown-linux-gnu
+          chmod +x apkeep
+          ./apkeep --version
+
+      - name: Download Brawl Stars arm64 variant from APKPure
+        run: |
+          mkdir -p game-download
+          if ! ./apkeep -a com.supercell.brawlstars -d apk-pure -o 'acknowledge_dangers=true,arch=arm64-v8a' game-download > apkeep.log 2>&1; then
+            echo "::error::APKEEP_FAILED $(tail -4 apkeep.log | tr '\n' ' ')"
+            cat apkeep.log
+            exit 1
+          fi
+          cat apkeep.log
+          ls -lhR game-download
+          echo "::warning::GAME_DOWNLOAD_OK files=$(find game-download -type f | wc -l | tr -d ' ') total_bytes=$(du -sb game-download | cut -f1) names=$(find game-download -type f -printf '%f ' 2>/dev/null)" 
+
+      - name: Upload game files artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-apks
+          path: game-download/
+          retention-days: 1
+          if-no-files-found: error
+
+  game-test:
+    name: Brawl Stars on emulator per-preset test
+    needs: download-game
+    runs-on: macos-14
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Supervisor agents gate
+        run: python3 scripts/agent_supervisor_checks.py
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.2'
+
+      - name: Install Android SDK packages (34)
+        run: |
+          SDKMANAGER="$(command -v sdkmanager || echo "${ANDROID_HOME:-$HOME/Library/Android/sdk}/cmdline-tools/latest/bin/sdkmanager")"
+          echo "sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+
+      - name: Build BrawlDNS debug APK (debug build keeps diagnostic logs)
+        run: |
+          if ! ./gradlew testDebugUnitTest assembleDebug --no-daemon > build.log 2>&1; then
+            grep -E "^e: |error:|FAILED" build.log | head -3 | while IFS= read -r line; do echo "::error::$line"; done
+            tail -60 build.log
+            exit 1
+          fi
+          mkdir -p release
+          cp app/build/outputs/apk/debug/app-debug.apk release/BrawlDNS.apk
+          ls -lh release/
+
+      - name: Download game artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: game-apks
+          path: game-download
+
+      - name: Flatten game splits into game-apks/ (handle .xapk/.apks bundles)
+        run: |
+          python3 - <<'PY'
+          import os, zipfile, shutil
+          src, dst = "game-download", "game-apks"
+          os.makedirs(dst, exist_ok=True)
+          for root, _dirs, files in os.walk(src):
+              for f in files:
+                  p = os.path.join(root, f)
+                  print("found:", p, os.path.getsize(p))
+                  if f.lower().endswith((".xapk", ".apks", ".zip")):
+                      with zipfile.ZipFile(p) as z:
+                          z.extractall(dst)
+                  elif f.lower().endswith(".apk"):
+                      shutil.copy(p, os.path.join(dst, f))
+          for root, _dirs, files in os.walk(dst):
+              for f in files:
+                  print("game apk:", os.path.join(root, f))
+          PY
+          find . -name '*.apk' -path './game-apks/*' | sort
+          ls -lh game-apks/ || true
+
+      - name: Boot ARM64 emulator, install BrawlDNS + Brawl Stars, test per preset
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: arm64-v8a
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6G
+          sdcard-path-or-size: 1G
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -wipe-data -noaudio -no-boot-anim
+          script: bash scripts/game_emulator_test.sh
+
+      - name: Upload game test artifacts (screenshots, report, logcat)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-emulator-test
+          path: game-test-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore
