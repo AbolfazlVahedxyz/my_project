@@ -11,6 +11,10 @@ object Prefs {
     private const val KEY_MODE = "mode"
     private const val KEY_FILTER = "filter_enabled"
     private const val KEY_BOOT = "boot_enabled"
+    private const val KEY_AUTOBEST = "auto_best_enabled"
+    private const val KEY_FAILOVER = "auto_failover_enabled"
+    private const val KEY_PREFETCH = "prefetch_enabled"
+    private const val KEY_EXCLUDED = "excluded_packages"
 
     private fun prefs(ctx: Context) =
         ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -39,6 +43,32 @@ object Prefs {
     fun isFilterEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_FILTER, true)
     fun setFilterEnabled(ctx: Context, v: Boolean) {
         prefs(ctx).edit().putBoolean(KEY_FILTER, v).apply()
+    }
+
+    /** v11: benchmark all presets on connect and pick the fastest responder. */
+    fun isAutoBestEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_AUTOBEST, true)
+    fun setAutoBestEnabled(ctx: Context, v: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_AUTOBEST, v).apply()
+    }
+
+    /** v11: watchdog switches server automatically after repeated probe failures. */
+    fun isFailoverEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_FAILOVER, true)
+    fun setFailoverEnabled(ctx: Context, v: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_FAILOVER, v).apply()
+    }
+
+    /** v11: warm the DNS cache with game/service domains right after connect. */
+    fun isPrefetchEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_PREFETCH, true)
+    fun setPrefetchEnabled(ctx: Context, v: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_PREFETCH, v).apply()
+    }
+
+    /** v11: packages excluded from the tunnel (split tunnel). */
+    fun getExcludedPackages(ctx: Context): Set<String> =
+        prefs(ctx).getStringSet(KEY_EXCLUDED, emptySet()) ?: emptySet()
+
+    fun setExcludedPackages(ctx: Context, pkgs: Set<String>) {
+        prefs(ctx).edit().putStringSet(KEY_EXCLUDED, pkgs).apply()
     }
 
     fun isBootEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_BOOT, false)

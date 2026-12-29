@@ -42,6 +42,12 @@ class HelpActivity : AppCompatActivity() {
                 )
             }
         }
+        binding.buttonAlwaysOn.setOnClickListener {
+            openIntent(
+                Intent("android.settings.VPN_SETTINGS"),
+                "تنظیمات ← اتصال‌ها ← VPN ← چرخ‌دنده کنار BrawlDNS ← روشن‌بودن همیشگی (Always-on)"
+            )
+        }
         binding.buttonUnknownSources.setOnClickListener {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 openIntent(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {

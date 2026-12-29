@@ -31,6 +31,13 @@ object VpnState {
     var activeServerLabel: String = ""
         private set
 
+    /** v11 watchdog: last upstream probe round-trip (ms), -1 = unknown/failed. */
+    @Volatile
+    var lastProbeMs: Long = -1L
+
+    @Volatile
+    var lastProbeOk: Boolean = false
+
     val queryCount = AtomicLong(0)
     val blockedCount = AtomicLong(0)
 
@@ -42,6 +49,8 @@ object VpnState {
         isRunning = true
         startedAtMs = System.currentTimeMillis()
         activeServerLabel = serverLabel
+        lastProbeMs = -1L
+        lastProbeOk = false
         queryCount.set(0)
         blockedCount.set(0)
     }

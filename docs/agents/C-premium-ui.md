@@ -7,6 +7,7 @@
 | C3 Logs & stats | `VpnState.kt`, `LogsActivity.kt` | query/blocked counters, uptime ticker, last-120 query log (domain, type, server, ms, OK/BLOCKED/FAIL), clear button; memory-only, no upload | ✅ |
 | C4 QS tile | `DnsTileService.kt` | tile toggles tunnel, subtitle shows active server, opens app for first consent | ✅ |
 | C5 Boot | `BootReceiver.kt`, Prefs boot switch | reconnect after reboot only if enabled + consent exists; Xiaomi Autostart hint | ✅ |
+| C6 Diagnostics/auto | `MainActivity` diag line, auto-best toggle, `ExcludedApps.kt` dialog | live probe ms + Private-DNS state, benchmark-on-connect, split-tunnel exclusions | ✅ v11 |
 
 Interactions: tapping a server card while connected restarts the tunnel with
 the new server (no manual off/on). Custom-DNS field overrides presets;

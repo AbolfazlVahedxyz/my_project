@@ -16,13 +16,17 @@ Supervisor TL (release owner)
 │   ├── B2 UDP forwarder (bounded pool, protected sockets)
 │   ├── B3 DNS-over-HTTPS client (RFC 8484, UDP fallback)
 │   ├── B4 On-device ad/tracker filter (local answers)
-│   └── B5 Speed benchmark (UDP latency probe)
+│   ├── B5 Speed benchmark (UDP latency probe)
+│   ├── B6 TTL DNS cache + game prefetch
+│   ├── B7 DoT (853) + TCP/53 fallbacks
+│   └── B8 Watchdog auto-failover + IPv6 interception
 ├── Agent C — Premium UI/UX                      docs/agents/C-premium-ui.md
 │   ├── C1 Material 3 dark design system
 │   ├── C2 Persian + RTL (+ English strings)
 │   ├── C3 Query log & live counters
 │   ├── C4 Quick Settings tile
-│   └── C5 Auto-connect on boot
+│   ├── C5 Auto-connect on boot
+│   └── C6 Diagnostics + auto-best connect + split tunnel
 ├── Agent D — QA / CI                            docs/agents/D-qa-ci.md
 │   ├── D1 JVM unit tests          D2 Android Lint
 │   ├── D3 Emulator functional test D4 apksigner/aapt2 APK verification

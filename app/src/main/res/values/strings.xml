@@ -34,4 +34,13 @@
     <string name="selected">انتخاب‌شده</string>
     <string name="invalid_ip">IP معتبر نیست. مثال درست: 1.1.1.1</string>
     <string name="private_dns_warning">هشدار: Private DNS گوشی روشن است و ممکن است با این برنامه تداخل داشته باشد. در تنظیمات ← شبکه ← Private DNS را روی Off بگذارید.</string>
+    <string name="mode_dot">DoT رمزنگاری‌شده</string>
+    <string name="gaming_title">بهینه‌سازی گیمینگ و اینترنت ایران</string>
+    <string name="gaming_hint">انتخاب خودکار سریع‌ترین DNS، تعویض خودکار هنگام قطعی و گرم‌کردن کش دامنه‌های بازی؛ ورود به بازی سریع و بدون گیرکردن روی DNS کند.</string>
+    <string name="auto_best_label">انتخاب خودکار سریع‌ترین سرور هنگام روشن کردن</string>
+    <string name="failover_label">تعویض خودکار سرور هنگام قطعی/کندی شدید</string>
+    <string name="prefetch_label">گرم‌کردن کش DNS بازی هنگام اتصال (ورود سریع‌تر)</string>
+    <string name="excluded_apps">استثنای برنامه‌ها از تونل DNS</string>
+    <string name="diag_initial">وضعیت شبکه: —</string>
+    <string name="always_on">روشن‌بودن همیشگی VPN (تنظیمات سیستم)</string>
 </resources>

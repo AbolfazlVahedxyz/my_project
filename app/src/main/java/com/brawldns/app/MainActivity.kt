@@ -18,6 +18,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.brawldns.app.databinding.ActivityMainBinding
@@ -36,6 +37,9 @@ class MainActivity : AppCompatActivity() {
     private val benchmarkPool = Executors.newFixedThreadPool(4)
     private val latencyById = HashMap<String, Long?>()
     private val latencyViews = HashMap<String, TextView>()
+
+    @Volatile
+    private var privateDnsOn = false
     private val cardViews = HashMap<String, MaterialCardView>()
     private val handler = Handler(Looper.getMainLooper())
 
@@ -72,7 +76,11 @@ class MainActivity : AppCompatActivity() {
         binding.radioMode.setOnCheckedChangeListener { _, checkedId ->
             Prefs.setMode(
                 this,
-                if (checkedId == binding.radioDoh.id) DnsMode.DOH else DnsMode.UDP
+                when (checkedId) {
+                    binding.radioDot.id -> DnsMode.DOT
+                    binding.radioDoh.id -> DnsMode.DOH
+                    else -> DnsMode.UDP
+                }
             )
         }
         binding.switchFilter.setOnCheckedChangeListener { _, on ->
@@ -81,6 +89,16 @@ class MainActivity : AppCompatActivity() {
         binding.switchBoot.setOnCheckedChangeListener { _, on ->
             Prefs.setBootEnabled(this, on)
         }
+        binding.switchAutoBest.setOnCheckedChangeListener { _, on ->
+            Prefs.setAutoBestEnabled(this, on)
+        }
+        binding.switchFailover.setOnCheckedChangeListener { _, on ->
+            Prefs.setFailoverEnabled(this, on)
+        }
+        binding.switchPrefetch.setOnCheckedChangeListener { _, on ->
+            Prefs.setPrefetchEnabled(this, on)
+        }
+        binding.buttonExcluded.setOnClickListener { showExcludedAppsDialog() }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
@@ -175,10 +193,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun restoreUiFromPrefs() {
         binding.editCustomDns.setText(Prefs.getCustomIp(this))
-        if (Prefs.getMode(this) == DnsMode.DOH) binding.radioMode.check(binding.radioDoh.id)
-        else binding.radioMode.check(binding.radioUdp.id)
+        when (Prefs.getMode(this)) {
+            DnsMode.DOT -> binding.radioMode.check(binding.radioDot.id)
+            DnsMode.DOH -> binding.radioMode.check(binding.radioDoh.id)
+            DnsMode.UDP -> binding.radioMode.check(binding.radioUdp.id)
+        }
         binding.switchFilter.isChecked = Prefs.isFilterEnabled(this)
         binding.switchBoot.isChecked = Prefs.isBootEnabled(this)
+        binding.switchAutoBest.isChecked = Prefs.isAutoBestEnabled(this)
+        binding.switchFailover.isChecked = Prefs.isFailoverEnabled(this)
+        binding.switchPrefetch.isChecked = Prefs.isPrefetchEnabled(this)
+        updateExcludedButton()
     }
 
     private fun refreshCardSelection() {
@@ -221,8 +246,14 @@ class MainActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------- benchmark
 
-    private fun benchmarkAll() {
-        Toast.makeText(this, "در حال تست سرعت سرورها…", Toast.LENGTH_SHORT).show()
+    /**
+     * Benchmark every preset. [onDone] (UI thread) runs when all probes
+     * finished — used by the v11 auto-best connect flow.
+     */
+    private fun benchmarkAll(onDone: (() -> Unit)? = null) {
+        if (onDone == null) {
+            Toast.makeText(this, "در حال تست سرعت سرورها…", Toast.LENGTH_SHORT).show()
+        }
         val remaining = AtomicInteger(DnsPresets.ALL.size)
         for (preset in DnsPresets.ALL) {
             benchmarkPool.execute {
@@ -233,28 +264,36 @@ class MainActivity : AppCompatActivity() {
                         ms?.let { getString(R.string.ping_ms, it) }
                             ?: getString(R.string.ping_fail)
                     if (remaining.decrementAndGet() == 0) {
-                        Toast.makeText(this, "تست سرعت تمام شد", Toast.LENGTH_SHORT).show()
+                        if (onDone != null) {
+                            onDone()
+                        } else {
+                            Toast.makeText(this, "تست سرعت تمام شد", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }
             }
         }
     }
 
-    private fun pickFastest() {
+    /** Select the lowest-latency probed preset. Returns false when nothing answered. */
+    private fun pickFastestInternal(): Boolean {
         val best = latencyById.entries
             .filter { it.value != null }
-            .minByOrNull { it.value!! }
-        if (best == null) {
-            Toast.makeText(this, "اول «تست سرعت همه سرورها» را بزنید", Toast.LENGTH_LONG).show()
-            benchmarkAll()
-            return
-        }
+            .minByOrNull { it.value!! } ?: return false
         selectPreset(best.key)
         Toast.makeText(
             this,
             "سریع‌ترین: ${DnsPresets.byId(best.key)?.name} (${best.value} ms)",
             Toast.LENGTH_LONG
         ).show()
+        return true
+    }
+
+    private fun pickFastest() {
+        if (!pickFastestInternal()) {
+            Toast.makeText(this, "اول «تست سرعت همه سرورها» را بزنید", Toast.LENGTH_LONG).show()
+            benchmarkAll()
+        }
     }
 
     // ---------------------------------------------------------------- toggle
@@ -269,12 +308,28 @@ class MainActivity : AppCompatActivity() {
             refreshStats()
             return
         }
+        // v11 auto-best: benchmark first, connect to the fastest responder.
+        if (Prefs.isAutoBestEnabled(this)) {
+            binding.buttonToggle.isEnabled = false
+            binding.buttonToggle.text = "در حال یافتن سریع‌ترین سرور…"
+            benchmarkAll {
+                binding.buttonToggle.isEnabled = true
+                pickFastestInternal()
+                proceedToVpn()
+            }
+        } else {
+            proceedToVpn()
+        }
+    }
+
+    private fun proceedToVpn() {
         val prepare = VpnService.prepare(this)
         if (prepare != null) {
             vpnPermissionLauncher.launch(prepare)
         } else {
             launchVpn()
         }
+        refreshToggleUi()
     }
 
     private fun launchVpn(restart: Boolean = false) {
@@ -283,6 +338,7 @@ class MainActivity : AppCompatActivity() {
             putExtra(DnsVpnService.EXTRA_DNS, preset.ip)
             putExtra(DnsVpnService.EXTRA_LABEL, preset.label)
             putExtra(DnsVpnService.EXTRA_DOH_URL, preset.dohUrl)
+            putExtra(DnsVpnService.EXTRA_DOT_HOST, preset.dotHost)
             putExtra(DnsVpnService.EXTRA_MODE, Prefs.getMode(this@MainActivity).name)
             putExtra(DnsVpnService.EXTRA_FILTER, Prefs.isFilterEnabled(this@MainActivity))
         }
@@ -318,7 +374,55 @@ class MainActivity : AppCompatActivity() {
         binding.textBlocked.text = VpnState.blockedCount.get().toString()
         val sec = VpnState.uptimeMs() / 1000
         binding.textUptime.text = "%02d:%02d".format(sec / 60, sec % 60)
+        binding.textDiag.text = diagText()
         if (VpnState.isRunning) refreshToggleUi()
+    }
+
+    /** v11 network diagnostics line (Agent C6): tunnel, Private-DNS, upstream probe. */
+    private fun diagText(): String {
+        val vpn = if (VpnState.isRunning) {
+            "VPN روشن • ${VpnState.activeServerLabel}"
+        } else {
+            "VPN خاموش"
+        }
+        val priv = if (privateDnsOn) "Private DNS روشن (تداخل!)" else "Private DNS خاموش"
+        val probe = when {
+            VpnState.lastProbeOk -> "پاسخ سرور: ${VpnState.lastProbeMs}ms"
+            VpnState.isRunning -> "پاسخ سرور: در انتظار پروب…"
+            else -> "پاسخ سرور: —"
+        }
+        return "وضعیت شبکه: $vpn\n$priv • $probe"
+    }
+
+    // ------------------------------------------------------- excluded apps (v11)
+
+    private fun updateExcludedButton() {
+        val n = Prefs.getExcludedPackages(this).size
+        binding.buttonExcluded.text = if (n == 0) {
+            getString(R.string.excluded_apps)
+        } else {
+            "${getString(R.string.excluded_apps)} ($n)"
+        }
+    }
+
+    private fun showExcludedAppsDialog() {
+        val apps = ExcludedApps.ALL
+        val current = Prefs.getExcludedPackages(this)
+        val checked = BooleanArray(apps.size) { current.contains(apps[it].packageName) }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.excluded_apps)
+            .setMultiChoiceItems(apps.map { it.displayName }.toTypedArray(), checked) { _, which, isChecked ->
+                checked[which] = isChecked
+            }
+            .setPositiveButton("OK") { _, _ ->
+                val selected = apps.filterIndexed { i, _ -> checked[i] }.map { it.packageName }.toSet()
+                Prefs.setExcludedPackages(this, selected)
+                updateExcludedButton()
+                Toast.makeText(this, "استثنای برنامه‌ها ذخیره شد (${selected.size} برنامه)", Toast.LENGTH_SHORT).show()
+                if (VpnState.isRunning) launchVpn(restart = true)
+            }
+            .setNegativeButton("لغو", null)
+            .show()
     }
 
     @Suppress("DEPRECATION")
@@ -333,6 +437,7 @@ class MainActivity : AppCompatActivity() {
             }
         } catch (_: Exception) {
         }
+        privateDnsOn = warn
         binding.textPrivateDnsWarn.visibility = if (warn) View.VISIBLE else View.GONE
     }
 

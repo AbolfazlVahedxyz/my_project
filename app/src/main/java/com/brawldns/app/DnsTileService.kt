@@ -45,6 +45,7 @@ class DnsTileService : TileService() {
                 putExtra(DnsVpnService.EXTRA_DNS, preset.ip)
                 putExtra(DnsVpnService.EXTRA_LABEL, preset.label)
                 putExtra(DnsVpnService.EXTRA_DOH_URL, preset.dohUrl)
+                putExtra(DnsVpnService.EXTRA_DOT_HOST, preset.dotHost)
                 putExtra(DnsVpnService.EXTRA_MODE, Prefs.getMode(applicationContext).name)
                 putExtra(DnsVpnService.EXTRA_FILTER, Prefs.isFilterEnabled(applicationContext))
             }

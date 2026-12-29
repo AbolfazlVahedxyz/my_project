@@ -71,8 +71,8 @@ for needle, label in [
     ("compileSdk 34", "compileSdk 34"),
     ("targetSdk 34", "targetSdk 34 (Android 14)"),
     ("minSdk 21", "minSdk 21 (wide Xiaomi compatibility)"),
-    ("versionCode 10", "versionCode 10"),
-    ('versionName "10.0"', 'versionName "10.0"'),
+    ("versionCode 11", "versionCode 11"),
+    ('versionName "11.0"', 'versionName "11.0"'),
     ("signingConfigs", "signing config present (A2)"),
     ("KEYSTORE_FILE", "release signing from CI secrets/env (A2)"),
     ("minifyEnabled true", "release minification on"),
@@ -134,12 +134,27 @@ check("B5 Benchmark", "UDP latency probe", has(
     "app/src/main/java/com/brawldns/app/DnsBenchmark.kt", "fun pingUdp"))
 check("B Presets", "preset catalog with DoH endpoints", has(
     "app/src/main/java/com/brawldns/app/DnsPreset.kt", "cloudflare-dns.com"))
+check("B6 Cache", "TTL-aware DNS cache exists", read(
+    "app/src/main/java/com/brawldns/app/DnsCache.kt") is not None)
+check("B7 DoT/TCP", "DNS-over-TLS client (port 853)", has(
+    "app/src/main/java/com/brawldns/app/TcpDns.kt", "queryDot"))
+check("B7 DoT/TCP", "TCP framing helpers", has(
+    "app/src/main/java/com/brawldns/app/DnsPacket.kt", "fun frameTcpMessage"))
+check("B IPv6", "IPv6 UDP interception (v11 fix)", has(
+    "app/src/main/java/com/brawldns/app/DnsPacket.kt", "fun isDnsUdp6Query"))
+check("B8 Watchdog", "auto-failover watchdog + prefetch", has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "startWatchdog") and has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "PREFETCH_DOMAINS"))
+check("B Split tunnel", "excluded apps bypass tunnel", has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "addDisallowedApplication"))
 
 # ---------------------------------------------------------------- Agent C
 print("Agent C - Premium UI/UX")
 layout = read("app/src/main/res/layout/activity_main.xml") or ""
 for rid in ["buttonToggle", "serverList", "textStatus", "textQueries",
             "textBlocked", "textUptime", "buttonBenchmark", "buttonFastest",
+            "textDiag", "radioDot", "switchAutoBest", "switchFailover",
+            "switchPrefetch", "buttonExcluded",
             "editCustomDns", "radioDoh", "radioUdp", "switchFilter",
             "switchBoot", "buttonLogs", "buttonHelp"]:
     check("C UI", f"layout id @{rid}", f"@+id/{rid}" in layout)
@@ -166,7 +181,7 @@ for dirpath, _, files in os.walk(os.path.join(ROOT, "app/src/test")):
             test_files.append(os.path.join(dirpath, f))
 test_src = "".join(open(p, encoding="utf-8", errors="ignore").read() for p in test_files)
 check("D1 Unit tests", "test files exist", len(test_files) >= 2, f"found={test_files}")
-check("D1 Unit tests", ">= 15 @Test methods", test_src.count("@Test") >= 15,
+check("D1 Unit tests", ">= 24 @Test methods", test_src.count("@Test") >= 24,
       f"count={test_src.count('@Test')}")
 wf = read(".github/workflows/build-apk.yml") or ""
 for needle, label in [
@@ -177,6 +192,7 @@ for needle, label in [
     ("apksigner", "D4 APK signature verification"),
     ("android-emulator-runner", "D3 emulator functional test"),
     ("agent_supervisor_checks.py", "supervisor gate before build"),
+    ("v11.0", "GitHub Release v11.0 published"),
 ]:
     check("D CI", label, needle in wf)
 

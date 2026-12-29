@@ -7,6 +7,9 @@
 | B3 DoH client | `DohClient.kt`, preset `dohUrl`s | RFC 8484 POST `application/dns-message`, 5 s timeouts, automatic UDP fallback; Cloudflare/Google/Quad9/AdGuard endpoints | ✅ |
 | B4 Filter | `FilterEngine.kt` | built-in ad/tracker suffix list, subdomain-safe matching, local answers (A→0.0.0.0, AAAA→::, else NXDOMAIN), toggleable | ✅ |
 | B5 Benchmark | `DnsBenchmark.kt` | one UDP probe per preset (example.com A, TXID-verified), "fastest" picker | ✅ |
+| B6 Cache+prefetch | `DnsCache.kt`, service PREFETCH_DOMAINS | TTL-aware cache (TXID rewrite, LRU 512), game domains warmed at connect | ✅ v11 |
+| B7 DoT/TCP | `TcpDns.kt`, `DnsPacket.frameTcpMessage` | UDP→TCP→DoH and DoT(853)→UDP→TCP fallbacks for throttled UDP/53 | ✅ v11 |
+| B8 Watchdog/IPv6 | `DnsVpnService` watchdog, IPv6 tun fd00::/128 | probe every 20s, auto-failover after 2 failures; AAAA interception via fd00::1 | ✅ v11 |
 
 Design notes:
 - Pure packet logic (`DnsPacket`) has zero Android imports → fast CI unit tests.

@@ -1,7 +1,7 @@
 package com.brawldns.app
 
-/** Connection mode for forwarded queries (Agent B3). */
-enum class DnsMode { UDP, DOH }
+/** Connection mode for forwarded queries (Agent B3 UDP/DoH, B7 DoT in v11). */
+enum class DnsMode { UDP, DOH, DOT }
 
 /**
  * A selectable upstream resolver (Agent E - research: Intra "preset servers",
@@ -17,6 +17,8 @@ data class DnsPreset(
     val ip: String,
     val secondaryIp: String? = null,
     val dohUrl: String? = null,
+    /** DNS-over-TLS hostname (port 853) for v11 Dot mode, or null if unsupported. */
+    val dotHost: String? = null,
     val category: String,
     val note: String
 ) {
@@ -66,6 +68,7 @@ object DnsPresets {
             ip = "1.1.1.1",
             secondaryIp = "1.0.0.1",
             dohUrl = "https://cloudflare-dns.com/dns-query",
+            dotHost = "one.one.one.one",
             category = "سرعت جهانی • DoH",
             note = "سریع‌ترین DNS عمومی"
         ),
@@ -75,6 +78,7 @@ object DnsPresets {
             ip = "8.8.8.8",
             secondaryIp = "8.8.4.4",
             dohUrl = "https://dns.google/dns-query",
+            dotHost = "dns.google",
             category = "سرعت جهانی • DoH",
             note = "8.8.8.8"
         ),
@@ -84,6 +88,7 @@ object DnsPresets {
             ip = "9.9.9.9",
             secondaryIp = "149.112.112.112",
             dohUrl = "https://dns.quad9.net/dns-query",
+            dotHost = "dns.quad9.net",
             category = "حریم خصوصی • DoH",
             note = "بدون ثبت لاگ، بلاک بدافزار"
         ),
@@ -93,6 +98,7 @@ object DnsPresets {
             ip = "94.140.14.14",
             secondaryIp = "94.140.15.15",
             dohUrl = "https://dns.adguard-dns.com/dns-query",
+            dotHost = "dns.adguard-dns.com",
             category = "بلاک تبلیغات • DoH",
             note = "فیلتر تبلیغات در سطح DNS"
         )

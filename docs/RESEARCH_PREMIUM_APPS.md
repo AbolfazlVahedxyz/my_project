@@ -23,8 +23,8 @@ strings or APK contents were copied or decompiled.
 - ✅ Quick Settings tile + boot reconnect — C4/C5
 - ✅ Iranian gaming presets (Shecan/Electro/Begzar/Radar) + global presets — E
 - ✅ Xiaomi/HyperOS install & battery guidance in-app — A4
-- ⏭ Roadmap: DoT (DNS-over-TLS) upstream, in-memory DNS cache with TTL,
-  user-importable blocklists (URL/file), per-app exclusions, IPv6 tun.
+- ✅ v11 implemented: IPv6 interception, TTL cache, game prefetch, auto-best server, watchdog failover, DoT + TCP fallbacks, split-tunnel exclusions.
+- ⏭ Still roadmap: user-importable blocklists (URL/file), per-app allow-list mode with full forwarding, DoH3/QUIC.
 
 ## Tooling (Agent A1 / D) used to build this the premium way
 - Kotlin 1.9.22 + Android Gradle Plugin 8.2.2 + Gradle 8.2 wrapper (pinned)

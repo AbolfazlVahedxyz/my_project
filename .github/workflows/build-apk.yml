@@ -6,7 +6,7 @@ on:
       - 'arena/**'
       - main
     tags:
-      - 'v10.*'
+      - 'v11.*'
   workflow_dispatch:
 
 permissions:
@@ -137,20 +137,18 @@ jobs:
           name: BrawlDNS-apk
           path: release/
 
-      - name: Publish GitHub Release v10.0
+      - name: Publish GitHub Release v11.0
         if: github.ref_type == 'branch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          NOTES="BrawlDNS v10.0 Premium — real compiled APK (Kotlin + VpnService DNS changer with DoH, ad-block filter, speed benchmark, query log and Quick Settings tile). 
-
-          Install: download BrawlDNS.apk from this release (NOT from Gmail - Gmail blocks .apk attachments). On Xiaomi/HyperOS allow 'install from this source' for your browser/file manager. If an older BrawlDNS is installed and update fails, uninstall it first (different signing key), then install. Turn OFF Private DNS in Settings, and enable Autostart + Battery saver 'No restrictions' for BrawlDNS."
+          NOTES="BrawlDNS v11.0 Gaming - gaming-optimized local DNS tunnel: IPv6 DNS interception (fixes IPv4-only bypass), TTL cache + game-domain prefetch, auto-pick fastest server on connect, auto-failover watchdog, DoT/TCP fallbacks for throttled UDP53, excluded-apps split tunnel. Honest note: DNS affects connect/join time and reliability, not in-match ping (game traffic goes straight to the server IP after resolution). Install from GitHub Releases only (Gmail blocks .apk). On Xiaomi allow install from this source; if update over an old install fails, uninstall the old copy first (sideload signing). Turn OFF Private DNS, enable Autostart + Battery saver No restrictions for BrawlDNS."
           EXTRA_ASSETS=()
           if [ -f release/BrawlDNS.aab ]; then EXTRA_ASSETS+=(release/BrawlDNS.aab); fi
-          if gh release view v10.0 >/dev/null 2>&1; then
-            gh release upload v10.0 release/BrawlDNS.apk release/BrawlDNS.apk.sha256.txt "${EXTRA_ASSETS[@]}" --clobber
+          if gh release view v11.0 >/dev/null 2>&1; then
+            gh release upload v11.0 release/BrawlDNS.apk release/BrawlDNS.apk.sha256.txt "${EXTRA_ASSETS[@]}" --clobber
           else
-            gh release create v10.0 release/BrawlDNS.apk release/BrawlDNS.apk.sha256.txt "${EXTRA_ASSETS[@]}" --target "$GITHUB_REF_NAME" --title "BrawlDNS v10.0 Premium" --notes "$NOTES"
+            gh release create v11.0 release/BrawlDNS.apk release/BrawlDNS.apk.sha256.txt "${EXTRA_ASSETS[@]}" --target "$GITHUB_REF_NAME" --title "BrawlDNS v11.0 Gaming" --notes "$NOTES"
           fi
 
   emulator-smoke:

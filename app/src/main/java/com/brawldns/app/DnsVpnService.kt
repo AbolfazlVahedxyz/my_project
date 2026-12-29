@@ -17,28 +17,36 @@ import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.Inet4Address
 import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.Random
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * BrawlDNS - a no-root DNS changer (Kotlin + VpnService packet loop, the
- * same technique used by Intra/Nebulo/personalDNSfilter).
+ * BrawlDNS v11 — gaming-optimized local DNS tunnel.
  *
- * Routing (proven on emulator in v9.0, mirrors the aerodns config):
- *  - tun interface is 10.0.0.2/32; the device DNS server is 10.0.0.1 (a
- *    DIFFERENT address - if it were the tun's own address, queries would be
- *    delivered locally and never reach us).
- *  - A /32 route sends packets destined to 10.0.0.1 into the tunnel and
- *    allowBypass() keeps all non-DNS traffic on the underlying network.
+ * Why v10 DNS "had no effect" on the game, and what v11 does about it:
+ *  1) IPv6 bypass: v10 tunnelled IPv4 DNS only. Android also resolves AAAA
+ *     over IPv6 DNS servers, completely bypassing an IPv4-only tunnel.
+ *     v11 adds fd00::2/128 + route/DNS fd00::1/128 and parses IPv6 UDP.
+ *  2) Wrong/slow resolver picked manually: v11 can benchmark every preset
+ *     on connect and auto-pick the fastest (Prefs.isAutoBestEnabled).
+ *  3) UDP/53 throttling/hijacking (common on Iranian ISPs): v11 falls back
+ *     UDP -> TCP/53 -> DoH, and offers encrypted DoT (port 853) mode.
+ *  4) Repeated slow lookups on every lobby join: v11 adds a TTL-aware
+ *     in-memory cache (B6) plus prefetch of game/service domains on connect.
+ *  5) A dead/slow resolver stayed selected forever: v11 watchdog probes the
+ *     upstream every ~20s and auto-switches after repeated failures (B8).
  *
- * v10 additions:
- *  - bounded worker pool instead of a thread per query
- *  - optional on-device filter (Agent B4): blocked domains are answered
- *    locally (0.0.0.0 / :: / NXDOMAIN) and never leave the phone
- *  - optional DNS-over-HTTPS upstream (Agent B3, RFC 8484) with UDP fallback
- *  - query log + counters in [VpnState] (Agent C3)
- *  - foreground-service type for Android 14 (specialUse)
- *  - switching server without stopping: a new start command restarts the tun
+ * Honest scope (also stated in-app): DNS is consulted once at connect time.
+ * After the game has the server IP, match traffic flows directly to that IP
+ * and no DNS setting can change in-match routing/ping. What DNS *can* do —
+ * fast reliable resolution, no hijack, no leaks, instant re-joins — is what
+ * this service optimizes.
+ *
+ * Routing (proven on emulator since v9): tun 10.0.0.2/32 + DNS 10.0.0.1/32
+ * route (+ the IPv6 mirror), allowBypass keeps everything else outside.
  */
 class DnsVpnService : VpnService() {
 
@@ -46,22 +54,57 @@ class DnsVpnService : VpnService() {
         const val EXTRA_DNS = "extra_dns"
         const val EXTRA_LABEL = "extra_label"
         const val EXTRA_DOH_URL = "extra_doh_url"
+        const val EXTRA_DOT_HOST = "extra_dot_host"
+        const val EXTRA_PRESET_ID = "extra_preset_id"
         const val EXTRA_MODE = "extra_mode"
         const val EXTRA_FILTER = "extra_filter"
         const val ACTION_STOP = "com.brawldns.app.STOP"
         private const val TAG = "BrawlDNS"
         private const val TUN_ADDR = "10.0.0.2"
         private const val DNS_ADDR = "10.0.0.1"
+        private const val TUN6_ADDR = "fd00::2"
+        private const val DNS6_ADDR = "fd00::1"
         private const val MTU = 1500
         private const val CHANNEL_ID = "brawldns_channel"
         private const val NOTIF_ID = 1
+        private const val PROBE_INTERVAL_MS = 20_000L
+        private const val PROBE_FAILURE_LIMIT = 2
+
+        /** Domains resolved into the cache at connect so joins feel instant (B8 prefetch). */
+        private val PREFETCH_DOMAINS = listOf(
+            "supercell.com",
+            "id.supercell.com",
+            "play.google.com",
+            "www.google.com",
+            "gstatic.com",
+            "googleapis.com"
+        )
+
+        /** Fallback order for the watchdog (fastest/most reliable first). */
+        private val FALLBACK_ORDER = listOf(
+            "cloudflare", "google", "quad9", "shecan", "electro", "adguard", "begzar", "radar"
+        )
     }
+
+    private data class Cfg(
+        val dns: String,
+        val label: String,
+        val dohUrl: String?,
+        val dotHost: String?,
+        val mode: DnsMode,
+        val filterEnabled: Boolean,
+        val cacheEnabled: Boolean = true,
+        val prefetchEnabled: Boolean = true,
+        val failoverEnabled: Boolean = true
+    )
 
     @Volatile
     private var running = false
+    private val generation = AtomicInteger(0)
     private var vpnInterface: ParcelFileDescriptor? = null
     private var worker: Thread? = null
     private var pool: ExecutorService? = null
+    private val cache = DnsCache(maxEntries = 512)
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent != null && ACTION_STOP == intent.action) {
@@ -70,37 +113,35 @@ class DnsVpnService : VpnService() {
             stopSelf()
             return START_NOT_STICKY
         }
-        val preset = Prefs.effectivePreset(this)
-        val dns = intent?.getStringExtra(EXTRA_DNS) ?: preset?.ip ?: "178.22.122.100"
-        val label = intent?.getStringExtra(EXTRA_LABEL) ?: preset?.label ?: dns
-        val dohUrl = intent?.getStringExtra(EXTRA_DOH_URL) ?: preset?.dohUrl
-        val mode = runCatching {
-            DnsMode.valueOf(intent?.getStringExtra(EXTRA_MODE) ?: "UDP")
-        }.getOrDefault(DnsMode.UDP)
-        val filterEnabled = intent?.getBooleanExtra(EXTRA_FILTER, Prefs.isFilterEnabled(this)) ?: true
+        val presetById = intent?.getStringExtra(EXTRA_PRESET_ID)?.let { DnsPresets.byId(it) }
+        val preset = presetById ?: Prefs.effectivePreset(this)
+        val cfg = Cfg(
+            dns = intent?.getStringExtra(EXTRA_DNS) ?: preset?.ip ?: "178.22.122.100",
+            label = intent?.getStringExtra(EXTRA_LABEL) ?: preset?.label ?: "DNS",
+            dohUrl = intent?.getStringExtra(EXTRA_DOH_URL) ?: preset?.dohUrl,
+            dotHost = intent?.getStringExtra(EXTRA_DOT_HOST) ?: preset?.dotHost,
+            mode = runCatching {
+                DnsMode.valueOf(intent?.getStringExtra(EXTRA_MODE) ?: Prefs.getMode(this).name)
+            }.getOrDefault(DnsMode.UDP),
+            filterEnabled = intent?.getBooleanExtra(
+                EXTRA_FILTER, Prefs.isFilterEnabled(this)
+            ) ?: true,
+            cacheEnabled = true,
+            prefetchEnabled = Prefs.isPrefetchEnabled(this),
+            failoverEnabled = Prefs.isFailoverEnabled(this)
+        )
 
-        // Switching servers while running: restart cleanly with the new tun.
         if (running) stopVpn()
-        startVpn(dns, label, dohUrl, mode, filterEnabled)
+        startVpn(cfg)
         return START_STICKY
     }
 
-    private fun startVpn(
-        dns: String,
-        label: String,
-        dohUrl: String?,
-        mode: DnsMode,
-        filterEnabled: Boolean
-    ) {
+    private fun startVpn(cfg: Cfg) {
         createNotificationChannel()
-        val notification = buildNotification("DNS روشن است • $label")
+        val notification = buildNotification("DNS روشن است • ${cfg.label}")
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                startForeground(
-                    NOTIF_ID,
-                    notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-                )
+                startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
             } else {
                 startForeground(NOTIF_ID, notification)
             }
@@ -117,10 +158,11 @@ class DnsVpnService : VpnService() {
             .addAddress(TUN_ADDR, 32)
             .addRoute(DNS_ADDR, 32)
             .addDnsServer(DNS_ADDR)
+            // IPv6 mirror (v11 #1): intercept AAAA lookups too.
+            .addAddress(TUN6_ADDR, 128)
+            .addRoute(DNS6_ADDR, 128)
+            .addDnsServer(DNS6_ADDR)
             .setMtu(MTU)
-        // setBlocking/allowFamily arrived in later APIs: guard by SDK level
-        // instead of try/catch (a missing method throws Error, not Exception,
-        // which would crash the service on very old Android versions).
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             try {
                 builder.setBlocking(true)
@@ -128,7 +170,16 @@ class DnsVpnService : VpnService() {
             }
             try {
                 builder.allowFamily(OsConstants.AF_INET)
+                builder.allowFamily(OsConstants.AF_INET6)
             } catch (_: Exception) {
+            }
+        }
+        // v11 split tunnel: excluded apps bypass the tunnel entirely.
+        for (pkg in Prefs.getExcludedPackages(this)) {
+            try {
+                builder.addDisallowedApplication(pkg)
+            } catch (e: Exception) {
+                Log.w(TAG, "exclude $pkg failed (not installed?): ${e.message}")
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -147,16 +198,18 @@ class DnsVpnService : VpnService() {
             return
         }
         running = true
-        VpnState.onStarted(label)
+        val gen = generation.incrementAndGet()
+        VpnState.onStarted(cfg.label)
         pool = Executors.newFixedThreadPool(16)
-        Log.i(TAG, "VPN established, upstream DNS = $dns mode=$mode filter=$filterEnabled")
-        worker = Thread(
-            VpnWorker(vpnInterface!!.fileDescriptor, dns, label, dohUrl, mode, filterEnabled)
-        ).also { it.start() }
+        Log.i(TAG, "VPN up dns=${cfg.dns} mode=${cfg.mode} filter=${cfg.filterEnabled} gen=$gen")
+        worker = Thread(VpnWorker(vpnInterface!!.fileDescriptor, cfg)).also { it.start() }
+        if (cfg.prefetchEnabled) startPrefetch(cfg, gen)
+        if (cfg.failoverEnabled) startWatchdog(cfg, gen)
     }
 
     private fun stopVpn() {
         running = false
+        generation.incrementAndGet()
         try {
             pool?.shutdownNow()
         } catch (_: Exception) {
@@ -169,6 +222,123 @@ class DnsVpnService : VpnService() {
         } catch (_: Exception) {
         }
         vpnInterface = null
+    }
+
+    /** Resolve game/service hostnames into the cache right after connect (best-effort). */
+    private fun startPrefetch(cfg: Cfg, gen: Int) {
+        Thread {
+            for (domain in PREFETCH_DOMAINS) {
+                if (!running || generation.get() != gen) break
+                try {
+                    val payload = DnsPacket.buildQuery(domain, DnsPacket.TYPE_A, Random().nextInt(65536))
+                    val resp = upstreamQuery(payload, cfg) ?: continue
+                    cache.put(domain, DnsPacket.TYPE_A, DnsPacket.CLASS_IN, resp)
+                } catch (_: Exception) {
+                }
+            }
+        }.also { it.isDaemon = true; it.start() }
+    }
+
+    /** Probe upstream; after repeated failures switch to the next fallback preset (B8). */
+    private fun startWatchdog(cfg: Cfg, gen: Int) {
+        Thread {
+            var failures = 0
+            while (running && generation.get() == gen) {
+                try {
+                    Thread.sleep(PROBE_INTERVAL_MS)
+                } catch (_: InterruptedException) {
+                    break
+                }
+                if (!running || generation.get() != gen) break
+                val ms = probeUpstream(cfg)
+                if (ms != null) {
+                    failures = 0
+                    VpnState.lastProbeMs = ms
+                    VpnState.lastProbeOk = true
+                } else {
+                    failures++
+                    VpnState.lastProbeMs = -1L
+                    VpnState.lastProbeOk = false
+                    Log.w(TAG, "upstream probe failed ($failures/$PROBE_FAILURE_LIMIT) for ${cfg.dns}")
+                }
+                if (failures >= PROBE_FAILURE_LIMIT) {
+                    val target = nextFallback(cfg) ?: break
+                    Log.w(TAG, "auto-failover ${cfg.dns} -> ${target.ip} (${target.id})")
+                    Prefs.setPresetId(this, target.id)
+                    Prefs.setCustomIp(this, "")
+                    try {
+                        startService(
+                            Intent(this, DnsVpnService::class.java)
+                                .putExtra(EXTRA_PRESET_ID, target.id)
+                        )
+                    } catch (_: Exception) {
+                    }
+                    break
+                }
+            }
+        }.also { it.isDaemon = true; it.start() }
+    }
+
+    private fun nextFallback(cfg: Cfg): DnsPreset? {
+        val current = DnsPresets.byIp(cfg.dns)
+        for (id in FALLBACK_ORDER) {
+            val p = DnsPresets.byId(id) ?: continue
+            if (current != null && p.id == current.id) continue
+            if (p.ip == cfg.dns) continue
+            return p
+        }
+        return null
+    }
+
+    /** One-shot health probe in the configured mode. Returns RTT ms or null. */
+    private fun probeUpstream(cfg: Cfg): Long? {
+        val id = Random().nextInt(65536)
+        val payload = DnsPacket.buildQuery("example.com", DnsPacket.TYPE_A, id)
+        val start = System.nanoTime()
+        val resp = upstreamQuery(payload, cfg, timeoutMs = 3000) ?: return null
+        if (DnsPacket.messageId(resp) != id) return null
+        return (System.nanoTime() - start) / 1_000_000
+    }
+
+    /**
+     * Upstream resolution with mode-aware fallbacks (B3/B7):
+     * UDP -> TCP -> DoH;  DoH -> UDP -> TCP;  DoT -> UDP -> TCP.
+     */
+    private fun upstreamQuery(payload: ByteArray, cfg: Cfg, timeoutMs: Int = 4500): ByteArray? {
+        fun udp() = queryUdp(payload, cfg.dns, timeoutMs)
+        fun tcp() = TcpDns.queryTcp(cfg.dns, payload, timeoutMs) { s -> protectSocket(s) }
+        fun doh() = cfg.dohUrl?.let { DohClient.query(it, payload, timeoutMs) }
+        fun dot() = cfg.dotHost?.let { TcpDns.queryDot(it, payload, timeoutMs) { s -> protectSocket(s) } }
+        return when (cfg.mode) {
+            DnsMode.DOH -> doh() ?: udp() ?: tcp()
+            DnsMode.DOT -> dot() ?: udp() ?: tcp()
+            DnsMode.UDP -> udp() ?: tcp() ?: doh()
+        }
+    }
+
+    private fun queryUdp(payload: ByteArray, ip: String, timeoutMs: Int): ByteArray? {
+        val socket = DatagramSocket()
+        return try {
+            protect(socket)
+            socket.soTimeout = timeoutMs
+            val server = InetSocketAddress(Inet4Address.getByName(ip), 53)
+            socket.send(DatagramPacket(payload, payload.size, server))
+            val respBuf = ByteArray(8192)
+            val resp = DatagramPacket(respBuf, respBuf.size)
+            socket.receive(resp)
+            respBuf.copyOf(resp.length)
+        } catch (e: Exception) {
+            Log.d(TAG, "UDP upstream $ip failed: ${e.message}")
+            null
+        } finally {
+            socket.close()
+        }
+    }
+
+    private fun protectSocket(socket: Socket): Boolean = try {
+        protect(socket)
+    } catch (_: Exception) {
+        true
     }
 
     override fun onRevoke() {
@@ -187,9 +357,7 @@ class DnsVpnService : VpnService() {
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID, "BrawlDNS", NotificationManager.IMPORTANCE_LOW
-            )
+            val channel = NotificationChannel(CHANNEL_ID, "BrawlDNS", NotificationManager.IMPORTANCE_LOW)
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }
@@ -202,16 +370,14 @@ class DnsVpnService : VpnService() {
             Notification.Builder(this)
         }
         val openIntent = PendingIntent.getActivity(
-            this,
-            0,
+            this, 0,
             Intent(this, MainActivity::class.java).addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
             ),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val stopIntent = PendingIntent.getService(
-            this,
-            1,
+            this, 1,
             Intent(this, DnsVpnService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -220,19 +386,20 @@ class DnsVpnService : VpnService() {
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentIntent(openIntent)
-            .addAction(Notification.Action.Builder(null, "توقف", stopIntent).build())
+            .addAction(
+                Notification.Action.Builder(
+                    android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_notification),
+                    "توقف", stopIntent
+                ).build()
+            )
             .setOngoing(true)
             .build()
     }
 
-    // ----- Worker thread: read DNS queries from the tun, forward, write back -----
+    // ----- Worker: tun packets (IPv4 + IPv6) -> filter/cache/upstream -> tun -----
     private inner class VpnWorker(
         private val fd: java.io.FileDescriptor,
-        private val upstreamDns: String,
-        private val serverLabel: String,
-        private val dohUrl: String?,
-        private val mode: DnsMode,
-        private val filterEnabled: Boolean
+        private val cfg: Cfg
     ) : Runnable {
         override fun run() {
             val input = FileInputStream(fd)
@@ -247,108 +414,109 @@ class DnsVpnService : VpnService() {
                 if (len <= 0) {
                     if (running) continue else break
                 }
-                if (len < 28) continue
                 val packet = buffer.copyOf(len)
-                if (!DnsPacket.isDnsUdpQuery(packet)) continue
-                Log.d(TAG, "DNS query in tun ($len bytes), forwarding to $upstreamDns")
-                pool?.execute { handleQuery(packet, output) } ?: run {
-                    Thread { handleQuery(packet, output) }.start()
+                when {
+                    len >= 28 && DnsPacket.isDnsUdpQuery(packet) -> {
+                        val parsed = DnsPacket.parseQuery(packet) ?: continue
+                        submit {
+                            handlePayload(parsed.payload) { resp ->
+                                writeOut(
+                                    output,
+                                    DnsPacket.buildUdpPacket(
+                                        parsed.serverIp, parsed.clientIp, 53, parsed.clientPort, resp
+                                    )
+                                )
+                            }
+                        }
+                    }
+                    len >= 48 && DnsPacket.isDnsUdp6Query(packet) -> {
+                        val parsed6 = DnsPacket.parseQuery6(packet) ?: continue
+                        submit {
+                            handlePayload(parsed6.payload) { resp ->
+                                writeOut(
+                                    output,
+                                    DnsPacket.buildUdp6Packet(
+                                        parsed6.serverIp, parsed6.clientIp, 53, parsed6.clientPort, resp
+                                    )
+                                )
+                            }
+                        }
+                    }
+                    else -> continue
                 }
             }
         }
 
-        private fun handleQuery(packet: ByteArray, output: FileOutputStream) {
+        private fun submit(task: () -> Unit) {
+            pool?.execute { task() } ?: Thread { task() }.start()
+        }
+
+        private fun writeOut(output: FileOutputStream, packet: ByteArray) {
+            synchronized(output) {
+                try {
+                    output.write(packet)
+                    output.flush()
+                } catch (_: Exception) {
+                }
+            }
+        }
+
+        private fun handlePayload(payload: ByteArray, respond: (ByteArray) -> Unit) {
             val startNs = System.nanoTime()
-            val parsed = DnsPacket.parseQuery(packet) ?: return
-            val question = DnsPacket.parseQuestion(parsed.payload)
+            val question = DnsPacket.parseQuestion(payload)
             val domain = question?.name ?: ""
             val qtype = question?.qtype ?: 0
+            val qclass = question?.qclass ?: 1
 
-            // 1) On-device filter: answer locally, never touch the network.
-            if (filterEnabled && domain.isNotEmpty() && FilterEngine.isBlocked(domain)) {
-                val blocked = DnsPacket.buildBlockedResponse(parsed.payload)
+            // 1) On-device filter.
+            if (cfg.filterEnabled && domain.isNotEmpty() && FilterEngine.isBlocked(domain)) {
+                val blocked = DnsPacket.buildBlockedResponse(payload)
                 if (blocked != null) {
-                    writeBack(output, parsed, blocked)
-                    val ms = (System.nanoTime() - startNs) / 1_000_000
-                    VpnState.record(
-                        VpnState.QueryLogEntry(
-                            System.currentTimeMillis(), domain, qtype,
-                            serverLabel, ms, blocked = true, ok = true
-                        )
-                    )
+                    respond(blocked)
+                    record(domain, qtype, true, true, startNs)
                     return
                 }
             }
 
-            // 2) Upstream: DoH (when selected + available) else plain UDP/53.
-            var respData: ByteArray? = null
-            if (mode == DnsMode.DOH && !dohUrl.isNullOrBlank()) {
-                respData = DohClient.query(dohUrl, parsed.payload)
-                if (respData != null) {
-                    Log.d(TAG, "DNS answer ${respData.size} bytes via DoH $dohUrl")
-                } else {
-                    Log.w(TAG, "DoH failed, falling back to UDP $upstreamDns")
+            // 2) Cache (v11 B6).
+            if (cfg.cacheEnabled && question != null) {
+                val hit = cache.get(domain, qtype, qclass, DnsPacket.messageId(payload) ?: 0)
+                if (hit != null) {
+                    respond(hit)
+                    record(domain, qtype, false, true, startNs)
+                    return
                 }
             }
-            if (respData == null) {
-                respData = queryUdp(parsed.payload)
-            }
 
+            // 3) Upstream with fallbacks.
+            val resp = upstreamQuery(payload, cfg)
             val ms = (System.nanoTime() - startNs) / 1_000_000
-            if (respData != null) {
-                writeBack(output, parsed, respData)
+            if (resp != null) {
+                if (cfg.cacheEnabled && question != null) {
+                    cache.put(domain, qtype, qclass, resp)
+                }
+                respond(resp)
                 VpnState.record(
                     VpnState.QueryLogEntry(
-                        System.currentTimeMillis(), domain, qtype,
-                        serverLabel, ms, blocked = false, ok = true
+                        System.currentTimeMillis(), domain, qtype, cfg.label, ms, false, true
                     )
                 )
             } else {
                 VpnState.record(
                     VpnState.QueryLogEntry(
-                        System.currentTimeMillis(), domain, qtype,
-                        serverLabel, ms, blocked = false, ok = false
+                        System.currentTimeMillis(), domain, qtype, cfg.label, ms, false, false
                     )
                 )
             }
         }
 
-        private fun queryUdp(payload: ByteArray): ByteArray? {
-            val socket = DatagramSocket()
-            return try {
-                protect(socket) // route via underlying network, avoid a routing loop
-                socket.soTimeout = 5000
-                val server = InetSocketAddress(Inet4Address.getByName(upstreamDns), 53)
-                socket.send(DatagramPacket(payload, payload.size, server))
-                val respBuf = ByteArray(8192)
-                val resp = DatagramPacket(respBuf, respBuf.size)
-                socket.receive(resp)
-                val data = respBuf.copyOf(resp.length)
-                Log.d(TAG, "DNS answer ${data.size} bytes via $upstreamDns")
-                data
-            } catch (e: Exception) {
-                Log.w(TAG, "UDP upstream failed: ${e.message}")
-                null
-            } finally {
-                socket.close()
-            }
-        }
-
-        private fun writeBack(
-            output: FileOutputStream,
-            parsed: DnsPacket.ParsedQuery,
-            dnsPayload: ByteArray
-        ) {
-            val outPacket = DnsPacket.buildUdpPacket(
-                parsed.serverIp, parsed.clientIp, 53, parsed.clientPort, dnsPayload
+        private fun record(domain: String, qtype: Int, blocked: Boolean, ok: Boolean, startNs: Long) {
+            val ms = (System.nanoTime() - startNs) / 1_000_000
+            VpnState.record(
+                VpnState.QueryLogEntry(
+                    System.currentTimeMillis(), domain, qtype, cfg.label, ms, blocked, ok
+                )
             )
-            synchronized(output) {
-                try {
-                    output.write(outPacket)
-                    output.flush()
-                } catch (_: Exception) {
-                }
-            }
         }
     }
 }

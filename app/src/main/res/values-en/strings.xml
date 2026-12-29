@@ -33,4 +33,13 @@
     <string name="selected">Selected</string>
     <string name="invalid_ip">Invalid IP. Example: 1.1.1.1</string>
     <string name="private_dns_warning">Warning: Private DNS is ON and may conflict with this app. Set Settings → Network → Private DNS to Off.</string>
+    <string name="mode_dot">Encrypted DoT</string>
+    <string name="gaming_title">Gaming &amp; Iran internet optimization</string>
+    <string name="gaming_hint">Auto-pick the fastest DNS, auto-switch on outage, and warm the game-domain cache so joining a match never waits on a slow resolver.</string>
+    <string name="auto_best_label">Auto-pick fastest server on connect</string>
+    <string name="failover_label">Auto-switch server on outage/severe slowdown</string>
+    <string name="prefetch_label">Warm game DNS cache on connect (faster joins)</string>
+    <string name="excluded_apps">Exclude apps from the DNS tunnel</string>
+    <string name="diag_initial">Network status: —</string>
+    <string name="always_on">Always-on VPN (system settings)</string>
 </resources>

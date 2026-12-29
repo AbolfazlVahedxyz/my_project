@@ -185,6 +185,133 @@ object DnsPacket {
         return buf
     }
 
+    // ------------------------------------------------------------ IPv6 (v11)
+    // Android's system resolver also asks AAAA questions over IPv6 once the
+    // network advertises an IPv6 DNS server. The v10 tunnel was IPv4-only,
+    // so those queries bypassed BrawlDNS entirely (a real reason users saw
+    // "no effect"). These helpers parse/build IPv6 UDP DNS packets so the
+    // tunnel can intercept them on fd00::1 as well.
+
+    data class ParsedQuery6(
+        /** 16-byte client IPv6 address. */
+        val clientIp: ByteArray,
+        val clientPort: Int,
+        /** 16-byte queried server IPv6 address (our fd00::1). */
+        val serverIp: ByteArray,
+        val payload: ByteArray
+    )
+
+    /** True if [p] is an IPv6/UDP packet (no extension headers) to port 53. */
+    fun isDnsUdp6Query(p: ByteArray): Boolean {
+        if (p.size < 48) return false
+        if ((p[0].toInt() ushr 4) != 6) return false
+        if ((p[6].toInt() and 0xff) != 17) return false // Next Header = UDP
+        val destPort = ((p[42].toInt() and 0xff) shl 8) or (p[43].toInt() and 0xff)
+        return destPort == 53
+    }
+
+    fun parseQuery6(p: ByteArray): ParsedQuery6? {
+        if (!isDnsUdp6Query(p)) return null
+        val clientIp = p.copyOfRange(8, 24)
+        val clientPort = ((p[40].toInt() and 0xff) shl 8) or (p[41].toInt() and 0xff)
+        val serverIp = p.copyOfRange(24, 40)
+        val udpLen = ((p[44].toInt() and 0xff) shl 8) or (p[45].toInt() and 0xff)
+        var payloadLen = udpLen - 8
+        if (payloadLen < 0 || 48 + payloadLen > p.size) payloadLen = p.size - 48
+        if (payloadLen <= 0) return null
+        return ParsedQuery6(clientIp, clientPort, serverIp, p.copyOfRange(48, 48 + payloadLen))
+    }
+
+    /** Build a minimal IPv6/UDP packet (with a real UDP checksum, mandatory on IPv6). */
+    fun buildUdp6Packet(
+        srcIp16: ByteArray,
+        dstIp16: ByteArray,
+        srcPort: Int,
+        dstPort: Int,
+        payload: ByteArray
+    ): ByteArray {
+        require(srcIp16.size == 16 && dstIp16.size == 16)
+        val udpLen = 8 + payload.size
+        val total = 40 + udpLen
+        val buf = ByteArray(total)
+        buf[0] = 0x60 // IPv6
+        buf[4] = (udpLen ushr 8).toByte()
+        buf[5] = (udpLen and 0xff).toByte()
+        buf[6] = 17 // UDP
+        buf[7] = 64 // hop limit
+        System.arraycopy(srcIp16, 0, buf, 8, 16)
+        System.arraycopy(dstIp16, 0, buf, 24, 16)
+        buf[40] = (srcPort ushr 8).toByte()
+        buf[41] = (srcPort and 0xff).toByte()
+        buf[42] = (dstPort ushr 8).toByte()
+        buf[43] = (dstPort and 0xff).toByte()
+        buf[44] = (udpLen ushr 8).toByte()
+        buf[45] = (udpLen and 0xff).toByte()
+        System.arraycopy(payload, 0, buf, 48, payload.size)
+        val cs = ipv6UdpChecksum(srcIp16, dstIp16, buf.copyOfRange(40, total))
+        buf[46] = (cs ushr 8).toByte()
+        buf[47] = (cs and 0xff).toByte()
+        return buf
+    }
+
+    /** IPv6 UDP checksum over pseudo-header + UDP segment (checksum field must be 0). */
+    fun ipv6UdpChecksum(srcIp16: ByteArray, dstIp16: ByteArray, udpSegment: ByteArray): Int {
+        val pseudo = ByteArray(40)
+        System.arraycopy(srcIp16, 0, pseudo, 0, 16)
+        System.arraycopy(dstIp16, 0, pseudo, 16, 16)
+        val udpLen = udpSegment.size
+        pseudo[32] = (udpLen ushr 24).toByte()
+        pseudo[33] = (udpLen ushr 16).toByte()
+        pseudo[34] = (udpLen ushr 8).toByte()
+        pseudo[35] = (udpLen and 0xff).toByte()
+        pseudo[39] = 17 // next header UDP (bytes 36..38 stay zero)
+        val sum = foldSum16(pseudo) + foldSum16(udpSegment)
+        var folded = sum
+        while (folded ushr 16 != 0L) {
+            folded = (folded and 0xffff) + (folded ushr 16)
+        }
+        val cs = folded.inv().toInt() and 0xffff
+        return if (cs == 0) 0xffff else cs
+    }
+
+    /** One's-complement sum of 16-bit big-endian words (odd trailing byte padded with 0). */
+    private fun foldSum16(data: ByteArray): Long {
+        var sum = 0L
+        var i = 0
+        while (i + 1 < data.size) {
+            sum += (((data[i].toInt() and 0xff) shl 8) or (data[i + 1].toInt() and 0xff)).toLong()
+            i += 2
+        }
+        if (i < data.size) {
+            sum += ((data[i].toInt() and 0xff) shl 8).toLong()
+        }
+        while (sum ushr 16 != 0L) {
+            sum = (sum and 0xffff) + (sum ushr 16)
+        }
+        return sum
+    }
+
+    // ------------------------------------------------- TCP framing (v11, B7)
+    // DNS over TCP/53 and DNS-over-TLS (RFC 1035 §4.2.2, RFC 7858):
+    // a two-byte big-endian length prefix in front of the DNS message.
+
+    fun frameTcpMessage(payload: ByteArray): ByteArray {
+        require(payload.size in 1..65535) { "DNS message too large for TCP framing: ${payload.size}" }
+        val out = ByteArray(2 + payload.size)
+        out[0] = (payload.size ushr 8).toByte()
+        out[1] = (payload.size and 0xff).toByte()
+        System.arraycopy(payload, 0, out, 2, payload.size)
+        return out
+    }
+
+    /** Inverse of [frameTcpMessage]; exact-length only. */
+    fun unframeTcpMessage(data: ByteArray): ByteArray? {
+        if (data.size < 2) return null
+        val len = ((data[0].toInt() and 0xff) shl 8) or (data[1].toInt() and 0xff)
+        if (len <= 0 || data.size != 2 + len) return null
+        return data.copyOfRange(2, data.size)
+    }
+
     /** IPv4 header checksum over the first 20 bytes of [header]. */
     fun ipv4HeaderChecksum(header: ByteArray): Int {
         var sum = 0
