@@ -65,13 +65,13 @@ jobs:
             sha256sum "$APK"
           } 2>&1 | tee build-results/verify.txt
           # Fail the release (don't publish a broken APK) unless the strong
-          # signing scheme verifies. NOTE: with minSdk 29 apksigner only
-          # verifies/reports v3 (v2 is not needed on API 29+ and is reported
-          # false), so v2 is intentionally not asserted here.
-          grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" /tmp/apksigner.txt
-          grep -q "sdkVersion:'29'" /tmp/badging.txt
+          # signing scheme verifies. NOTE: at minSdk 21 apksigner
+          # verifies v1+v2 (v3 only applies on API 28+ devices).
+          grep -q "Verified using v1 scheme (JAR signing): true" /tmp/apksigner.txt
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/apksigner.txt
+          grep -q "sdkVersion:'21'" /tmp/badging.txt
           grep -q "targetSdkVersion:'34'" /tmp/badging.txt
-          grep -q "versionCode='11'" /tmp/badging.txt
+          grep -q "versionCode='12'" /tmp/badging.txt
 
       - name: Commit build log back
         if: always()
@@ -114,8 +114,8 @@ jobs:
         run: |
           APK=android-app/app/build/outputs/apk/release/app-release.apk
           cp "$APK" BrawlDNS.apk
-          if gh release view v8.3 >/dev/null 2>&1; then
-            gh release upload v8.3 BrawlDNS.apk --clobber
+          if gh release view v8.4 >/dev/null 2>&1; then
+            gh release upload v8.4 BrawlDNS.apk --clobber
           else
-            gh release create v8.3 BrawlDNS.apk --title "Brawl DNS v8.3" --notes "Android app: one-tap gaming DNS (12 gaming DNS profiles: Null's Proxy, Electro, XoDNS, 403, Radar, Shecan, Begzar, Cloudflare, Google, Quad9, OpenDNS, AdGuard — with in-app speed test). Install BrawlDNS.apk, open, pick DNS, tap Connect, allow VPN, open Brawl Stars. IMPORTANT: if Brawl DNS v1-v5 is already installed on your phone, uninstall it first — those versions were signed with a different key and Android will refuse the update ('app not installed'). v6/v7/v8 share the same signing key and update directly."
+            gh release create v8.4 BrawlDNS.apk --title "Brawl DNS v8.4" --notes "Android app: one-tap gaming DNS (12 gaming DNS profiles: Null's Proxy, Electro, XoDNS, 403, Radar, Shecan, Begzar, Cloudflare, Google, Quad9, OpenDNS, AdGuard — with in-app speed test). Install BrawlDNS.apk, open, pick DNS, tap Connect, allow VPN, open Brawl Stars. IMPORTANT: if Brawl DNS v1-v5 is already installed on your phone, uninstall it first — those versions were signed with a different key and Android will refuse the update ('app not installed'). v6/v7/v8 share the same signing key and update directly. v8.4 lowers the minimum Android version to 5.0 (API 21), matching other gaming DNS apps, so older Xiaomi/MIUI phones can install it."
           fi

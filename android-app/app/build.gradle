@@ -11,13 +11,15 @@ android {
 
     defaultConfig {
         applicationId "com.brawldns.panel"
-        // minSdk 29: AGP/D8 emits dex 039, which needs Android 10
-        // (API 29)+ at install time. Declaring the matching floor keeps
-        // the package installable on every supported device.
-        minSdk 29
+        // minSdk 21 (Android 5.0), like comparable gaming-DNS apps
+        // (Shecan targets API 21+; Electro needs Android 6+): D8 then
+        // emits dex 035 that every Android since 5.0 can install. The
+        // API 29 floor in v8.2/v8.3 made MIUI's installer refuse the
+        // package outright on Android 8/9 Xiaomi phones.
+        minSdk 21
         targetSdk 34
-        versionCode 11
-        versionName "8.3"
+        versionCode 12
+        versionName "8.4"
     }
 
     signingConfigs {
