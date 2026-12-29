@@ -3597,3 +3597,856 @@ primaryCpuAbi after install:     primaryCpuAbi=arm64-v8a
 game version:     versionName=56.250
 game paths: package:/data/app/~~iiNscA4cTdrbJedVDTf_sA==/com.supercell.brawlstars-PzSsjPtxXfI9AN3UbYj4ag==/base.apk package:/data/app/~~iiNscA4cTdrbJedVDTf_sA==/com.supercell.brawlstars-PzSsjPtxXfI9AN3UbYj4ag==/split_config.arm64_v8a.apk package:/data/app/~~iiNscA4cTdrbJedVDTf_sA==/com.supercell.brawlstars-PzSsjPtxXfI9AN3UbYj4ag==/split_config.en.apk package:/data/app/~~iiNscA4cTdrbJedVDTf_sA==/com.supercell.brawlstars-PzSsjPtxXfI9AN3UbYj4ag==/split_config.mdpi.apk package:/data/app/~~iiNscA4cTdrbJedVDTf_sA==/com.supercell.brawlstars-PzSsjPtxXfI9AN3UbYj4ag==/split_googleplay_asset_pack.apk 
 GAME_TEST_FAILED game never survived the 25s probe under any install strategy (see crash contexts in report)
+
+---
+## Run 52626796450 (Linux/X64) — 2026-12-29T22:38:27Z — sha e9cbb2c
+GAME_TEST_SCRIPT v5 (manual ARM launch support; root/su/remount diagnostics; sed success tracking) host_date=2026-12-29T22:34:24Z
+==> waiting for boot_completed (up to 600s)...
+sys.boot_completed=1
+==> device: sdk_gphone64_x86_64 Android 12 abi=x86_64 abis=x86_64,arm64-v8a native_bridge=libndk_translation.so screen=1080x1920
+==> installing BrawlDNS from release/BrawlDNS.apk
+brawldns version:     versionName=12.0
+==> spoofing emulator identity via build.prop rewrite + reboot
+--- indicator props (before) ---
+[qemu.sf.lcd_density]: [420]
+[ro.boot.hardware]: [ranchu]
+[ro.boot.hardware.gltransport]: [pipe]
+[ro.boot.hardware.vulkan]: [ranchu]
+[ro.boot.qemu]: [1]
+[ro.boot.qemu.avd_name]: [test]
+[ro.boot.qemu.camera_hq_edge_processing]: [0]
+[ro.boot.qemu.camera_protocol_ver]: [1]
+[ro.boot.qemu.cpuvulkan.version]: [4202496]
+[ro.boot.qemu.gltransport.drawFlushInterval]: [800]
+[ro.boot.qemu.gltransport.name]: [pipe]
+[ro.boot.qemu.hwcodec.avcdec]: [2]
+[ro.boot.qemu.hwcodec.hevcdec]: [2]
+[ro.boot.qemu.hwcodec.vpxdec]: [2]
+[ro.boot.qemu.settings.system.screen_off_timeout]: [2147483647]
+[ro.boot.qemu.skin]: [1080x1920]
+[ro.boot.qemu.virtiowifi]: [1]
+[ro.boot.qemu.vsync]: [60]
+[ro.boot.serialno]: [EMULATOR37X3X10X0]
+[ro.boot.verifiedbootstate]: [orange]
+[ro.boot.veritymode]: [enforcing]
+[ro.bootimage.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/dev-keys]
+[ro.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[ro.build.id]: [SE1A.211212.001.B1]
+[ro.build.tags]: [release-keys]
+[ro.build.type]: [user]
+[ro.dalvik.vm.native.bridge]: [libndk_translation.so]
+[ro.debuggable]: [0]
+[ro.hardware]: [ranchu]
+[ro.hardware.audio.primary]: [goldfish]
+[ro.hardware.egl]: [emulation]
+[ro.hardware.power]: [ranchu]
+[ro.hardware.vulkan]: [ranchu]
+[ro.kernel.qemu]: [1]
+[ro.odm.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[ro.product.brand]: [google]
+[ro.product.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[ro.product.cpu.abi]: [x86_64]
+[ro.product.cpu.abilist]: [x86_64,arm64-v8a]
+[ro.product.cpu.abilist32]: []
+[ro.product.cpu.abilist64]: [x86_64,arm64-v8a]
+[ro.product.device]: [emulator64_x86_64_arm64]
+[ro.product.manufacturer]: [Google]
+[ro.product.model]: [sdk_gphone64_x86_64]
+[ro.product.name]: [sdk_gphone64_x86_64]
+[ro.product.system.model]: [mainline]
+[ro.product.vendor.model]: [sdk_gphone64_x86_64]
+[ro.secure]: [1]
+[ro.serialno]: [EMULATOR37X3X10X0]
+[ro.system.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[ro.system_ext.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[ro.vendor.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[ro.vendor_dlkm.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[vendor.qemu.sf.fake_camera]: [back]
+[vendor.qemu.timezone]: [Etc/UTC]
+[vendor.qemu.vport.bluetooth]: [/dev/vport7p2]
+[vendor.qemu.vport.modem]: [/dev/vport8p1]
+selinux_enforce=Enforcing uname_m=x86_64
+cpuinfo_head: processor	: 0 vendor_id	: AuthenticAMD cpu family	: 6 model		: 6 model name	: Android virtual processor 
+adb_root_out=adbd cannot run as root in production builds 
+uid_after_adb_root=2000 su_probe=/system/bin/sh: su: inaccessible or not found 
+adb_remount_out=/system/bin/sh: remount: inaccessible or not found 
+sed /system/build.prop output: sed: /system/build.prop: Permission denied
+build.prop files edited: 0
+--- indicator props (after) ---
+[qemu.sf.lcd_density]: [420]
+[ro.boot.hardware]: [ranchu]
+[ro.boot.hardware.gltransport]: [pipe]
+[ro.boot.hardware.vulkan]: [ranchu]
+[ro.boot.qemu]: [1]
+[ro.boot.qemu.avd_name]: [test]
+[ro.boot.qemu.camera_hq_edge_processing]: [0]
+[ro.boot.qemu.camera_protocol_ver]: [1]
+[ro.boot.qemu.cpuvulkan.version]: [4202496]
+[ro.boot.qemu.gltransport.drawFlushInterval]: [800]
+[ro.boot.qemu.gltransport.name]: [pipe]
+[ro.boot.qemu.hwcodec.avcdec]: [2]
+[ro.boot.qemu.hwcodec.hevcdec]: [2]
+[ro.boot.qemu.hwcodec.vpxdec]: [2]
+[ro.boot.qemu.settings.system.screen_off_timeout]: [2147483647]
+[ro.boot.qemu.skin]: [1080x1920]
+[ro.boot.qemu.virtiowifi]: [1]
+[ro.boot.qemu.vsync]: [60]
+[ro.boot.serialno]: [EMULATOR37X3X10X0]
+[ro.boot.verifiedbootstate]: [orange]
+[ro.boot.veritymode]: [enforcing]
+[ro.bootimage.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/dev-keys]
+[ro.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[ro.build.id]: [SE1A.211212.001.B1]
+[ro.build.tags]: [release-keys]
+[ro.build.type]: [user]
+[ro.dalvik.vm.native.bridge]: [libndk_translation.so]
+[ro.debuggable]: [0]
+[ro.hardware]: [ranchu]
+[ro.hardware.audio.primary]: [goldfish]
+[ro.hardware.egl]: [emulation]
+[ro.hardware.power]: [ranchu]
+[ro.hardware.vulkan]: [ranchu]
+[ro.kernel.qemu]: [1]
+[ro.odm.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[ro.product.brand]: [google]
+[ro.product.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[ro.product.cpu.abi]: [x86_64]
+[ro.product.cpu.abilist]: [x86_64,arm64-v8a]
+[ro.product.cpu.abilist32]: []
+[ro.product.cpu.abilist64]: [x86_64,arm64-v8a]
+[ro.product.device]: [emulator64_x86_64_arm64]
+[ro.product.manufacturer]: [Google]
+[ro.product.model]: [sdk_gphone64_x86_64]
+[ro.product.name]: [sdk_gphone64_x86_64]
+[ro.product.system.model]: [mainline]
+[ro.product.vendor.model]: [sdk_gphone64_x86_64]
+[ro.secure]: [1]
+[ro.serialno]: [EMULATOR37X3X10X0]
+[ro.system.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[ro.system_ext.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[ro.vendor.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[ro.vendor_dlkm.build.fingerprint]: [google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.211212.001.B1/8023802:user/release-keys]
+[vendor.qemu.sf.fake_camera]: [back]
+[vendor.qemu.timezone]: [Etc/UTC]
+[vendor.qemu.vport.bluetooth]: [/dev/vport7p2]
+[vendor.qemu.vport.modem]: [/dev/vport8p1]
+selinux_enforce=Enforcing uname_m=x86_64
+cpuinfo_head: processor	: 0 vendor_id	: AuthenticAMD cpu family	: 6 model		: 6 model name	: Android virtual processor 
+LIBS dir=game-apks-arm64 file=config.armeabi_v7a.apk arm64=0 arm32=15 x64=0 x86=0 sample=lib/armeabi-v7a/libsupercell_brawlstars.so
+LIBS dir=game-apks-uni file=config.armeabi_v7a.apk arm64=0 arm32=15 x64=0 x86=0 sample=lib/armeabi-v7a/libsupercell_brawlstars.so
+LIBS dir=game-apks-x64 file=config.arm64_v8a.apk arm64=13 arm32=0 x64=0 x86=0 sample=lib/arm64-v8a/libsupercell_brawlstars.so
+==> zip scan chosen bundle dir: game-apks-x64
+signer com.supercell.brawlstars.apk: 
+signer config.arm64_v8a.apk: 
+signer config.en.apk: 
+signer config.mdpi.apk: 
+signer googleplay_asset_pack.apk: 
+==> strategy dir=game-apks-x64 mode=filtered installer=1 files=5
+Success
+
+Exception occurred while executing 'set-installer':
+java.lang.SecurityException: Caller does not have same cert as new installer package com.android.vending
+	at com.android.server.pm.PackageManagerService.setInstallerPackageName(PackageManagerService.java:17193)
+	at com.android.server.pm.PackageManagerShellCommand.runSetInstaller(PackageManagerShellCommand.java:2960)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:288)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService.onShellCommand(PackageManagerService.java:24616)
+	at android.os.Binder.shellCommand(Binder.java:950)
+	at android.os.Binder.onTransact(Binder.java:834)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4818)
+	at com.android.server.pm.PackageManagerService.onTransact(PackageManagerService.java:8506)
+	at android.os.Binder.execTransactInternal(Binder.java:1184)
+	at android.os.Binder.execTransact(Binder.java:1143)
+installerPackageName: 
+probe_launch waited=5s pid= fatal=1 launcher=com.supercell.brawlstars/.GameApp
+screenshot: game-test-artifacts/probe_5s.png
+--- exit-info (probe) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1969-12-31 16:00:00.000
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10148
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 14:35:37.042
+          pid=6353
+          realUid=10148
+          packageUid=10148
+          definingUid=10148
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=29MB
+          rss=93MB
+          description=crash
+          state=empty
+          trace=null
+--- AndroidRuntime tail (probe) ---
+12-29 14:35:37.034  6353  6385 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 14:35:37.034  6353  6385 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 6353
+12-29 14:35:37.034  6353  6385 E AndroidRuntime: qo.G: !null
+12-29 14:35:37.034  6353  6385 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 14:35:37.034  6353  6385 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 14:35:37.034  6353  6385 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 14:35:37.040   524  6626 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-29 14:35:37.041   524   570 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-29 14:35:37.041   524   570 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-29 14:35:37.045   524   821 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 14:35:37.046   405   755 D PermissionCache: checking android.permission.READ_FRAME_BUFFER for uid=1000 => granted (245 us)
+12-29 14:35:37.049   355   416 D goldfish-address-space: claimShared: Ask to claim region [0x3fb6f1000 0x3fbc01000]
+12-29 14:35:37.208   524  1699 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10098; state: DISABLED
+12-29 14:35:37.210  6353  6385 I Process : Sending signal. PID: 6353 SIG: 9
+12-29 14:35:37.220   524  2215 I ActivityManager: Process com.supercell.brawlstars (pid 6353) has died: fg  TOP 
+12-29 14:35:37.221   524   572 I libprocessgroup: Successfully killed process cgroup uid 10148 pid 6353 in 0ms
+12-29 14:35:37.221   524  2215 W InputManager-JNI: Input channel object 'e30dbf6 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 14:35:37.226   342   342 I Zygote  : Process 6353 exited due to signal 9 (Killed)
+12-29 14:35:37.239   524  2215 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=13 attached=false
+--- brawlstars log tail (probe) ---
+12-29 14:35:42.303  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__default_rate_limit_threshold
+12-29 14:35:42.303  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__device_verification_hygiene_job_force_run
+12-29 14:35:42.303  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__droidguard_flow_name
+12-29 14:35:42.303  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__enable_additional_logs
+12-29 14:35:42.303  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__enable_hygiene_job
+12-29 14:35:42.303  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__express_mode_hygiene_job_cloud_project
+12-29 14:35:42.304  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__higher_rate_limit_packages
+12-29 14:35:42.304  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__higher_rate_limit_threshold
+12-29 14:35:42.304  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__lower_rate_limit_packages
+12-29 14:35:42.304  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__lower_rate_limit_threshold
+12-29 14:35:42.304  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__nonce_max_length_bytes
+12-29 14:35:42.304  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__nonce_min_length_bytes
+12-29 14:35:42.304  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__rate_limit_window_ms
+12-29 14:35:42.304  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83521960, 3, , IntegrityService__remediable_error_codes_exclusion_list
+12-29 14:35:42.327  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.stable, 83521960, 0, , DownloadService__asset_module_service_group_by_session
+12-29 14:35:42.364  6638  6677 D HeterodyneSyncer: updateFlag: com.google.android.finsky.stable, 83521960, 3, , GameDetailsPage__enable_premium_game_orientation_assets
+--- translation/abort lines (probe) ---
+12-29 14:35:37.379   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3f9f3b000 0x3fa724000]
+12-29 14:35:37.392   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3f8d47000 0x3f9530000]
+12-29 14:35:37.466   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fd7b9000 0x3fdfa2000]
+12-29 14:35:37.515   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3faef2000 0x3fb6db000]
+12-29 14:35:37.525   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc01000 0x3fbc86000]
+12-29 14:35:37.575   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fd7b9000 0x3fdfa2000]
+12-29 14:35:37.588   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3faee0000 0x3faee7000]
+12-29 14:35:37.717   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fdfa2000 0x3fe78b000]
+12-29 14:35:37.852   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f855e000 0x3f8d47000]
+12-29 14:35:37.865   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3faee9000 0x3faef0000]
+12-29 14:35:37.881   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfea000 0x3fbff1000]
+12-29 14:35:37.885   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbff1000 0x3fbff8000]
+12-29 14:35:37.956   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc86000 0x3fbd0b000]
+12-29 14:35:37.982   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbd0b000 0x3fbd4e000]
+12-29 14:35:37.986   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbd4e000 0x3fbd91000]
+12-29 14:35:38.024   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc86000 0x3fbd0b000]
+12-29 14:35:38.050   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbd91000 0x3fbe16000]
+12-29 14:35:38.211   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbf65000 0x3fbfa8000]
+12-29 14:35:38.403  6638  6638 W android.vendin: Entry not found
+12-29 14:35:39.102  6742  6742 W ding:backgroun: Entry not found
+12-29 14:35:39.199  6784  6784 W t_app_installe: Entry not found
+12-29 14:35:42.040   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f9530000 0x3f9d19000]
+12-29 14:35:42.188  6899  6909 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 14:35:42.188  6899  6909 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3ffffe000 size 0x2000
+--- tombstones (probe) ---
+--- logcat crashed pid 6353 (probe) ---
+--------- beginning of main
+12-29 14:35:25.672  6353  6353 W cell.brawlstar: Unexpected CPU variant for X86 using defaults: x86_64
+12-29 14:35:25.842  6353  6353 I ndk_translation: Initialized NDK translation (aarch64), version 0.2.3
+12-29 14:35:26.747  6353  6353 E cell.brawlstar: Not starting debugger since process cannot load the jdwp agent.
+12-29 14:35:26.856  6353  6353 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10148; state: ENABLED
+12-29 14:35:26.992  6353  6353 W cell.brawlstar: Entry not found
+12-29 14:35:26.993  6353  6353 W cell.brawlstar: Entry not found
+12-29 14:35:26.993  6353  6353 W cell.brawlstar: Entry not found
+12-29 14:35:27.011  6353  6353 W cell.brawlstar: Entry not found
+12-29 14:35:37.034  6353  6385 E Report  : Exiting: 
+12-29 14:35:37.034  6353  6385 E Report  : qo.G: !null
+12-29 14:35:37.034  6353  6385 E Report  : 	at qo.c.a(Unknown Source:197)
+12-29 14:35:37.034  6353  6385 E Report  : 	at qo.c.b(Unknown Source:0)
+12-29 14:35:37.034  6353  6385 E Report  : 	at qo.f.run(Unknown Source:27)
+--------- beginning of crash
+12-29 14:35:37.034  6353  6385 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 14:35:37.034  6353  6385 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 6353
+12-29 14:35:37.034  6353  6385 E AndroidRuntime: qo.G: !null
+12-29 14:35:37.034  6353  6385 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 14:35:37.034  6353  6385 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 14:35:37.034  6353  6385 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 14:35:37.210  6353  6385 I Process : Sending signal. PID: 6353 SIG: 9
+==> strategy filtered/1 did not survive probe — trying next
+==> strategy dir=game-apks-x64 mode=filtered installer=0 files=5
+Success
+installerPackageName: 
+probe_launch waited=5s pid= fatal=1 launcher=com.supercell.brawlstars/.GameApp
+screenshot: game-test-artifacts/probe_5s.png
+--- exit-info (probe) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-29 14:35:43.505
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10149
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 14:36:16.717
+          pid=7651
+          realUid=10149
+          packageUid=10149
+          definingUid=10149
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=0.00
+          rss=0.00
+          description=crash
+          state=empty
+          trace=null
+--- AndroidRuntime tail (probe) ---
+12-29 14:36:16.716  7651  7673 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 14:36:16.716  7651  7673 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7651
+12-29 14:36:16.716  7651  7673 E AndroidRuntime: qo.G: !null
+12-29 14:36:16.716  7651  7673 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 14:36:16.716  7651  7673 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 14:36:16.716  7651  7673 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 14:36:16.717   524  7894 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-29 14:36:16.718   524  1704 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 14:36:16.720   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fb752000 0x3fbc62000]
+12-29 14:36:16.730   524   570 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-29 14:36:16.730   524   570 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-29 14:36:16.731  7651  7673 I Process : Sending signal. PID: 7651 SIG: 9
+12-29 14:36:16.736   524  1257 D HostConnection: createUnique: call
+12-29 14:36:16.737   524  1257 D HostConnection: HostConnection::get() New Host Connection established 0x73e5a888cc10, tid 1257
+12-29 14:36:16.740   524  2211 I ActivityManager: Process com.supercell.brawlstars (pid 7651) has died: fg  TOP 
+12-29 14:36:16.741   524   572 I libprocessgroup: Successfully killed process cgroup uid 10149 pid 7651 in 0ms
+12-29 14:36:16.741   524  1257 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-29 14:36:16.743   524  2211 W InputManager-JNI: Input channel object 'd84dacf Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 14:36:16.757   524  2211 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=14 attached=false
+--- brawlstars log tail (probe) ---
+12-29 14:36:16.740   524  2211 I ActivityManager: Process com.supercell.brawlstars (pid 7651) has died: fg  TOP 
+12-29 14:36:16.743   524  2211 W InputManager-JNI: Input channel object 'd84dacf Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 14:36:17.222   524   562 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{15e0a73 u0 com.supercell.brawlstars/.GameApp t-1 f}}
+12-29 14:36:18.851  7698  7886 I PlayCore: UID: [10099]  PID: [7698] StandardIntegrity : warmUpIntegrityToken(815409574534)
+12-29 14:36:18.854  7698  7969 I PlayCore: UID: [10099]  PID: [7698] StandardIntegrity : Initiate binding to the service.
+12-29 14:36:18.859  7698  7698 I PlayCore: UID: [10099]  PID: [7698] StandardIntegrity : ServiceConnectionImpl.onServiceConnected(ComponentInfo{com.android.vending/com.google.android.finsky.expressintegrityservice.ExpressIntegrityService})
+12-29 14:36:18.860  7698  7969 I PlayCore: UID: [10099]  PID: [7698] StandardIntegrity : linkToDeath
+12-29 14:36:19.624  7698  7791 I Finsky  : [86] Running asset module service cleaner
+12-29 14:36:20.916  7698  7764 I PlayCore: UID: [10099]  PID: [7698] OnWarmUpIntegrityTokenCallback : onWarmUpExpressIntegrityToken
+12-29 14:36:20.917  7698  7740 I PlayCore: UID: [10099]  PID: [7698] StandardIntegrity : requestExpressIntegrityToken(-4256988262372535054)
+12-29 14:36:20.917  7698  7969 I PlayCore: UID: [10099]  PID: [7698] StandardIntegrity : Unbind from service.
+12-29 14:36:20.920  7698  7969 I PlayCore: UID: [10099]  PID: [7698] StandardIntegrity : Initiate binding to the service.
+12-29 14:36:20.922  7698  7698 I PlayCore: UID: [10099]  PID: [7698] StandardIntegrity : ServiceConnectionImpl.onServiceConnected(ComponentInfo{com.android.vending/com.google.android.finsky.expressintegrityservice.ExpressIntegrityService})
+12-29 14:36:20.923  7698  7969 I PlayCore: UID: [10099]  PID: [7698] StandardIntegrity : linkToDeath
+12-29 14:36:20.927  7698  7969 I PlayCore: UID: [10099]  PID: [7698] StandardIntegrity : Unbind from service.
+12-29 14:36:20.927  7698  7742 I PlayCore: UID: [10099]  PID: [7698] OnRequestIntegrityTokenCallback : onRequestExpressIntegrityToken
+--- translation/abort lines (probe) ---
+12-29 14:36:16.993   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc62000 0x3fbce7000]
+12-29 14:36:17.009   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3faee0000 0x3faee7000]
+12-29 14:36:17.104   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f9d19000 0x3fa502000]
+12-29 14:36:17.216   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f8d47000 0x3f9530000]
+12-29 14:36:17.248   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f8d47000 0x3f9530000]
+12-29 14:36:17.259   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3faee9000 0x3faef0000]
+12-29 14:36:17.283   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfda000 0x3fbfe1000]
+12-29 14:36:17.286   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fd7b9000 0x3fdfa2000]
+12-29 14:36:17.288   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfe1000 0x3fbfe8000]
+12-29 14:36:17.300   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3faef2000 0x3fb6db000]
+12-29 14:36:17.421   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbce7000 0x3fbd6c000]
+12-29 14:36:17.474   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbce7000 0x3fbd6c000]
+12-29 14:36:17.539   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbd6c000 0x3fbdf1000]
+12-29 14:36:17.633   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbdf1000 0x3fbe34000]
+12-29 14:36:17.703   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbe34000 0x3fbe77000]
+12-29 14:36:17.731   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbe77000 0x3fbefc000]
+12-29 14:36:17.862   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbefc000 0x3fbf3f000]
+12-29 14:36:18.690  7908  7908 W ng:quick_launc: Entry not found
+12-29 14:36:18.690  7908  7908 W ng:quick_launc: Entry not found
+12-29 14:36:18.690  7908  7908 W ng:quick_launc: Entry not found
+12-29 14:36:18.690  7908  7908 W ng:quick_launc: Entry not found
+12-29 14:36:21.772   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3f9530000 0x3f9d19000]
+12-29 14:36:21.838  8094  8095 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 14:36:21.838  8094  8095 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3ffffe000 size 0x2000
+--- tombstones (probe) ---
+--- logcat crashed pid 7651 (probe) ---
+--------- beginning of main
+12-29 14:36:05.674  7651  7651 W cell.brawlstar: Unexpected CPU variant for X86 using defaults: x86_64
+12-29 14:36:05.801  7651  7651 I ndk_translation: Initialized NDK translation (aarch64), version 0.2.3
+12-29 14:36:06.525  7651  7651 E cell.brawlstar: Not starting debugger since process cannot load the jdwp agent.
+12-29 14:36:06.551  7651  7651 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10149; state: ENABLED
+12-29 14:36:06.686  7651  7651 W cell.brawlstar: Entry not found
+12-29 14:36:06.686  7651  7651 W cell.brawlstar: Entry not found
+12-29 14:36:06.686  7651  7651 W cell.brawlstar: Entry not found
+12-29 14:36:06.687  7651  7651 W cell.brawlstar: Entry not found
+12-29 14:36:16.715  7651  7673 E Report  : Exiting: 
+12-29 14:36:16.715  7651  7673 E Report  : qo.G: !null
+12-29 14:36:16.715  7651  7673 E Report  : 	at qo.c.a(Unknown Source:197)
+12-29 14:36:16.715  7651  7673 E Report  : 	at qo.c.b(Unknown Source:0)
+12-29 14:36:16.715  7651  7673 E Report  : 	at qo.f.run(Unknown Source:27)
+--------- beginning of crash
+12-29 14:36:16.716  7651  7673 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 14:36:16.716  7651  7673 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7651
+12-29 14:36:16.716  7651  7673 E AndroidRuntime: qo.G: !null
+12-29 14:36:16.716  7651  7673 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 14:36:16.716  7651  7673 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 14:36:16.716  7651  7673 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 14:36:16.731  7651  7673 I Process : Sending signal. PID: 7651 SIG: 9
+==> strategy filtered/0 did not survive probe — trying next
+==> strategy dir=game-apks-x64 mode=nopack installer=1 files=4
+Success
+
+Exception occurred while executing 'set-installer':
+java.lang.SecurityException: Caller does not have same cert as new installer package com.android.vending
+	at com.android.server.pm.PackageManagerService.setInstallerPackageName(PackageManagerService.java:17193)
+	at com.android.server.pm.PackageManagerShellCommand.runSetInstaller(PackageManagerShellCommand.java:2960)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:288)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService.onShellCommand(PackageManagerService.java:24616)
+	at android.os.Binder.shellCommand(Binder.java:950)
+	at android.os.Binder.onTransact(Binder.java:834)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4818)
+	at com.android.server.pm.PackageManagerService.onTransact(PackageManagerService.java:8506)
+	at android.os.Binder.execTransactInternal(Binder.java:1184)
+	at android.os.Binder.execTransact(Binder.java:1143)
+installerPackageName: 
+probe_launch waited=5s pid= fatal=1 launcher=com.supercell.brawlstars/.GameApp
+screenshot: game-test-artifacts/probe_5s.png
+--- exit-info (probe) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-29 14:36:23.155
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10150
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 14:36:46.531
+          pid=8497
+          realUid=10150
+          packageUid=10150
+          definingUid=10150
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=0.00
+          rss=0.00
+          description=crash
+          state=empty
+          trace=null
+--- AndroidRuntime tail (probe) ---
+12-29 14:36:46.524  8497  8516 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 14:36:46.524  8497  8516 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 8497
+12-29 14:36:46.524  8497  8516 E AndroidRuntime: qo.G: !null
+12-29 14:36:46.524  8497  8516 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 14:36:46.524  8497  8516 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 14:36:46.524  8497  8516 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 14:36:46.531   524  2217 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 14:36:46.532   524  8558 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-29 14:36:46.533   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3f855e000 0x3f8a6e000]
+12-29 14:36:46.558  8497  8516 I Process : Sending signal. PID: 8497 SIG: 9
+12-29 14:36:46.609   524  2217 I ActivityManager: Process com.supercell.brawlstars (pid 8497) has died: fg  TOP 
+12-29 14:36:46.616   342   342 I Zygote  : Process 8497 exited due to signal 9 (Killed)
+12-29 14:36:46.624   524   705 W system_server: Unknown chunk type '200'.
+12-29 14:36:46.625   524   705 W system_server: Unknown chunk type '200'.
+12-29 14:36:46.625   524   705 W system_server: Unknown chunk type '200'.
+12-29 14:36:46.635   524  2217 W InputManager-JNI: Input channel object 'd810266 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 14:36:46.655   524  2217 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=15 attached=false
+12-29 14:36:46.655   524  2217 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=15 attached=false
+12-29 14:36:46.655   524   572 I libprocessgroup: Successfully killed process cgroup uid 10150 pid 8497 in 45ms
+--- brawlstars log tail (probe) ---
+12-29 14:36:35.161   524  2217 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-29 14:36:35.204   524   571 I ActivityManager: Start proc 8497:com.supercell.brawlstars/u0a150 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-29 14:36:37.081  8519  8519 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 8519 (cell.brawlstars), pid 8519 (cell.brawlstars)
+12-29 14:36:37.241  8522  8522 F DEBUG   : Cmdline: com.supercell.brawlstars
+12-29 14:36:37.241  8522  8522 F DEBUG   : pid: 8519, tid: 8519, name: cell.brawlstars  >>> com.supercell.brawlstars <<<
+12-29 14:36:43.220   524   591 I PackageManager: Integrity check passed for file:///data/app/vmdl1522273831.tmp
+12-29 14:36:46.524  8497  8516 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 8497
+12-29 14:36:46.531   524  2217 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 14:36:46.609   524  2217 I ActivityManager: Process com.supercell.brawlstars (pid 8497) has died: fg  TOP 
+12-29 14:36:46.635   524  2217 W InputManager-JNI: Input channel object 'd810266 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 14:36:47.032   524   562 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{3ee8f8e u0 com.supercell.brawlstars/.GameApp t-1 f}}
+--- translation/abort lines (probe) ---
+12-29 14:36:46.748   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3f8a6e000 0x3f9257000]
+12-29 14:36:46.911   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbd6c000 0x3fbdf1000]
+12-29 14:36:46.971   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfbd000 0x3fbfc4000]
+12-29 14:36:47.005   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f9257000 0x3f9a40000]
+12-29 14:36:47.087   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f9257000 0x3f9a40000]
+12-29 14:36:47.148   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f9a40000 0x3fa229000]
+12-29 14:36:47.166   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fd7b9000 0x3fdfa2000]
+12-29 14:36:47.365   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfc4000 0x3fbfcb000]
+12-29 14:36:47.393   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfcb000 0x3fbfd2000]
+12-29 14:36:47.414   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfd2000 0x3fbfd9000]
+12-29 14:36:47.430   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbdf1000 0x3fbe76000]
+12-29 14:36:47.521   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbe76000 0x3fbeb9000]
+12-29 14:36:47.546   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3faef2000 0x3faf35000]
+12-29 14:36:47.555   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbdf1000 0x3fbe76000]
+12-29 14:36:47.572   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3faf35000 0x3fafba000]
+12-29 14:36:47.688   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbf46000 0x3fbf89000]
+12-29 14:36:48.639  8559  8626 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 14:36:48.640  8559  8626 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3ffffe000 size 0x2000
+12-29 14:36:48.677   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f8a6e000 0x3f9257000]
+12-29 14:36:48.688   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fafba000 0x3fb7a3000]
+12-29 14:36:48.692   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fdfa2000 0x3fe78b000]
+12-29 14:36:51.805   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f8a6e000 0x3f9257000]
+12-29 14:36:51.859  9285  9310 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 14:36:51.859  9285  9310 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3ffffe000 size 0x2000
+--- tombstones (probe) ---
+--- logcat crashed pid 8497 (probe) ---
+--------- beginning of main
+12-29 14:36:35.236  8497  8497 W cell.brawlstar: Unexpected CPU variant for X86 using defaults: x86_64
+12-29 14:36:35.394  8497  8497 I ndk_translation: Initialized NDK translation (aarch64), version 0.2.3
+12-29 14:36:36.437  8497  8497 E cell.brawlstar: Not starting debugger since process cannot load the jdwp agent.
+12-29 14:36:36.450  8497  8497 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10150; state: ENABLED
+12-29 14:36:36.500  8497  8497 W cell.brawlstar: Entry not found
+12-29 14:36:36.504  8497  8497 W cell.brawlstar: Entry not found
+12-29 14:36:36.505  8497  8497 W cell.brawlstar: Entry not found
+12-29 14:36:46.524  8497  8516 E Report  : Exiting: 
+12-29 14:36:46.524  8497  8516 E Report  : qo.G: !null
+12-29 14:36:46.524  8497  8516 E Report  : 	at qo.c.a(Unknown Source:197)
+12-29 14:36:46.524  8497  8516 E Report  : 	at qo.c.b(Unknown Source:0)
+12-29 14:36:46.524  8497  8516 E Report  : 	at qo.f.run(Unknown Source:27)
+--------- beginning of crash
+12-29 14:36:46.524  8497  8516 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 14:36:46.524  8497  8516 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 8497
+12-29 14:36:46.524  8497  8516 E AndroidRuntime: qo.G: !null
+12-29 14:36:46.524  8497  8516 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 14:36:46.524  8497  8516 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 14:36:46.524  8497  8516 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 14:36:46.558  8497  8516 I Process : Sending signal. PID: 8497 SIG: 9
+==> strategy nopack/1 did not survive probe — trying next
+==> strategy dir=game-apks-x64 mode=nopack installer=0 files=4
+Success
+installerPackageName: 
+probe_launch waited=5s pid= fatal=1 launcher=com.supercell.brawlstars/.GameApp
+screenshot: game-test-artifacts/probe_5s.png
+--- exit-info (probe) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-29 14:36:57.856
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10151
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 14:37:20.870
+          pid=12252
+          realUid=10151
+          packageUid=10151
+          definingUid=10151
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=29MB
+          rss=93MB
+          description=crash
+          state=empty
+          trace=null
+--- AndroidRuntime tail (probe) ---
+12-29 14:37:20.869 12252 12280 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 14:37:20.869 12252 12280 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 12252
+12-29 14:37:20.869 12252 12280 E AndroidRuntime: qo.G: !null
+12-29 14:37:20.869 12252 12280 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 14:37:20.869 12252 12280 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 14:37:20.869 12252 12280 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 14:37:20.870   524  1085 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 14:37:20.872   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f855e000 0x3f8a6e000]
+12-29 14:37:20.873   524 12460 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-29 14:37:20.889 11304 11554 I HeterodyneSyncer: (REDACTED) Sync completed. fetchReason: %s, fetchPackageName: %s, syncErrorType: %s, individual sync errors: %s.
+12-29 14:37:20.891 12252 12280 I Process : Sending signal. PID: 12252 SIG: 9
+12-29 14:37:20.897   524   570 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-29 14:37:20.900   524  1257 D HostConnection: createUnique: call
+12-29 14:37:20.908   524  1257 D HostConnection: HostConnection::get() New Host Connection established 0x73e5a8897110, tid 1257
+12-29 14:37:20.909   524   570 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10096; state: DISABLED
+12-29 14:37:20.913   524   834 I ActivityManager: Process com.supercell.brawlstars (pid 12252) has died: fg  TOP 
+12-29 14:37:20.914 11304 11554 I HeterodyneSyncer: (REDACTED) Finished notifying packages after sync. syncLatency: %d
+12-29 14:37:20.916   524   834 W InputManager-JNI: Input channel object '103600e Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 14:37:20.916   342   342 I Zygote  : Process 12252 exited due to signal 9 (Killed)
+--- brawlstars log tail (probe) ---
+12-29 14:37:09.765   524   834 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-29 14:37:09.851   524   571 I ActivityManager: Start proc 12252:com.supercell.brawlstars/u0a151 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-29 14:37:11.123 11696 12284 I Finsky  : [132] Initialized AssetModuleDownloader.
+12-29 14:37:11.324 12287 12287 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 12287 (cell.brawlstars), pid 12287 (cell.brawlstars)
+12-29 14:37:11.440 12290 12290 F DEBUG   : Cmdline: com.supercell.brawlstars
+12-29 14:37:11.440 12290 12290 F DEBUG   : pid: 12287, tid: 12287, name: cell.brawlstars  >>> com.supercell.brawlstars <<<
+12-29 14:37:20.869 12252 12280 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 12252
+12-29 14:37:20.870   524  1085 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 14:37:20.913   524   834 I ActivityManager: Process com.supercell.brawlstars (pid 12252) has died: fg  TOP 
+12-29 14:37:20.916   524   834 W InputManager-JNI: Input channel object '103600e Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 14:37:21.372   524   562 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{a0c760d u0 com.supercell.brawlstars/.GameApp t-1 f}}
+--- translation/abort lines (probe) ---
+12-29 14:37:20.997   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f8a6e000 0x3f9257000]
+12-29 14:37:21.176   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fb891000 0x3fb916000]
+12-29 14:37:21.184   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f9257000 0x3f9a40000]
+12-29 14:37:21.225   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfe7000 0x3fbfee000]
+12-29 14:37:21.281   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f9257000 0x3f9a40000]
+12-29 14:37:21.493   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f9a40000 0x3fa229000]
+12-29 14:37:21.531   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fafba000 0x3fb7a3000]
+12-29 14:37:21.546   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfee000 0x3fbff5000]
+12-29 14:37:21.582 11265 12464 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 14:37:21.583 11265 12464 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3ffffe000 size 0x2000
+12-29 14:37:21.633   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbff5000 0x3fbffc000]
+12-29 14:37:21.662   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3f8a6e000 0x3f9257000]
+12-29 14:37:21.717   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbefb000 0x3fbf02000]
+12-29 14:37:21.730   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fd7b9000 0x3fdfa2000]
+12-29 14:37:21.739   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fdfa2000 0x3fe78b000]
+12-29 14:37:21.886   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbf02000 0x3fbf87000]
+12-29 14:37:21.956   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3faef2000 0x3faf35000]
+12-29 14:37:22.601   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fb98d000 0x3fb9d0000]
+12-29 14:37:22.641   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3faf35000 0x3fafba000]
+12-29 14:37:22.704   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbf02000 0x3fbf87000]
+12-29 14:37:22.785   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fb9d0000 0x3fba13000]
+12-29 14:37:25.973   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fe78b000 0x3fef74000]
+12-29 14:37:26.007 12495 12496 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 14:37:26.007 12495 12496 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3ffffe000 size 0x2000
+--- tombstones (probe) ---
+--- logcat crashed pid 12252 (probe) ---
+--------- beginning of main
+12-29 14:37:09.977 12252 12252 W cell.brawlstar: Unexpected CPU variant for X86 using defaults: x86_64
+12-29 14:37:10.111 12252 12252 I ndk_translation: Initialized NDK translation (aarch64), version 0.2.3
+12-29 14:37:10.808 12252 12252 E cell.brawlstar: Not starting debugger since process cannot load the jdwp agent.
+12-29 14:37:10.832 12252 12252 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10151; state: ENABLED
+12-29 14:37:10.855 12252 12252 W cell.brawlstar: Entry not found
+12-29 14:37:10.855 12252 12252 W cell.brawlstar: Entry not found
+12-29 14:37:10.855 12252 12252 W cell.brawlstar: Entry not found
+12-29 14:37:20.869 12252 12280 E Report  : Exiting: 
+12-29 14:37:20.869 12252 12280 E Report  : qo.G: !null
+12-29 14:37:20.869 12252 12280 E Report  : 	at qo.c.a(Unknown Source:197)
+12-29 14:37:20.869 12252 12280 E Report  : 	at qo.c.b(Unknown Source:0)
+12-29 14:37:20.869 12252 12280 E Report  : 	at qo.f.run(Unknown Source:27)
+--------- beginning of crash
+12-29 14:37:20.869 12252 12280 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 14:37:20.869 12252 12280 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 12252
+12-29 14:37:20.869 12252 12280 E AndroidRuntime: qo.G: !null
+12-29 14:37:20.869 12252 12280 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 14:37:20.869 12252 12280 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 14:37:20.869 12252 12280 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 14:37:20.891 12252 12280 I Process : Sending signal. PID: 12252 SIG: 9
+==> strategy nopack/0 did not survive probe — trying next
+==> strategy dir=game-apks-x64 mode=full installer=1 files=5
+Success
+
+Exception occurred while executing 'set-installer':
+java.lang.SecurityException: Caller does not have same cert as new installer package com.android.vending
+	at com.android.server.pm.PackageManagerService.setInstallerPackageName(PackageManagerService.java:17193)
+	at com.android.server.pm.PackageManagerShellCommand.runSetInstaller(PackageManagerShellCommand.java:2960)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:288)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService.onShellCommand(PackageManagerService.java:24616)
+	at android.os.Binder.shellCommand(Binder.java:950)
+	at android.os.Binder.onTransact(Binder.java:834)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4818)
+	at com.android.server.pm.PackageManagerService.onTransact(PackageManagerService.java:8506)
+	at android.os.Binder.execTransactInternal(Binder.java:1184)
+	at android.os.Binder.execTransact(Binder.java:1143)
+installerPackageName: 
+probe_launch waited=5s pid= fatal=1 launcher=com.supercell.brawlstars/.GameApp
+screenshot: game-test-artifacts/probe_5s.png
+--- exit-info (probe) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-29 14:37:26.732
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10152
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 14:37:50.685
+          pid=12818
+          realUid=10152
+          packageUid=10152
+          definingUid=10152
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=29MB
+          rss=91MB
+          description=crash
+          state=empty
+          trace=null
+--- AndroidRuntime tail (probe) ---
+12-29 14:37:50.684 12818 12836 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 14:37:50.684 12818 12836 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 12818
+12-29 14:37:50.684 12818 12836 E AndroidRuntime: qo.G: !null
+12-29 14:37:50.684 12818 12836 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 14:37:50.684 12818 12836 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 14:37:50.684 12818 12836 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 14:37:50.685   524 12881 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-29 14:37:50.685   524  2215 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 14:37:50.687   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3faef2000 0x3fb402000]
+12-29 14:37:50.696 11265 11435 I A       : #fetchAndUpdateConfigurationInternal
+12-29 14:37:50.700   524   570 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-29 14:37:50.701 12818 12836 I Process : Sending signal. PID: 12818 SIG: 9
+12-29 14:37:50.711   524   775 I ActivityManager: Process com.supercell.brawlstars (pid 12818) has died: fg  TOP 
+12-29 14:37:50.712   524   572 I libprocessgroup: Successfully killed process cgroup uid 10152 pid 12818 in 0ms
+12-29 14:37:50.714   524   775 W InputManager-JNI: Input channel object '124236a Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 14:37:50.723   342   342 I Zygote  : Process 12818 exited due to signal 9 (Killed)
+12-29 14:37:50.742   524   775 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=17 attached=false
+12-29 14:37:50.742   524   775 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=17 attached=false
+12-29 14:37:50.752 11304 12882 I DropBoxUtil: (REDACTED) Reading dropbox entry with tag %s and timestamp %d
+--- brawlstars log tail (probe) ---
+12-29 14:37:39.402   524   775 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-29 14:37:39.495   524   571 I ActivityManager: Start proc 12818:com.supercell.brawlstars/u0a152 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-29 14:37:41.335 12838 12838 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 12838 (cell.brawlstars), pid 12838 (cell.brawlstars)
+12-29 14:37:41.429 12841 12841 F DEBUG   : Cmdline: com.supercell.brawlstars
+12-29 14:37:41.429 12841 12841 F DEBUG   : pid: 12838, tid: 12838, name: cell.brawlstars  >>> com.supercell.brawlstars <<<
+12-29 14:37:50.684 12818 12836 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 12818
+12-29 14:37:50.685   524  2215 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 14:37:50.711   524   775 I ActivityManager: Process com.supercell.brawlstars (pid 12818) has died: fg  TOP 
+12-29 14:37:50.714   524   775 W InputManager-JNI: Input channel object '124236a Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 14:37:51.187   524   562 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{f9507e3 u0 com.supercell.brawlstars/.GameApp t-1 f}}
+--- translation/abort lines (probe) ---
+12-29 14:37:50.789   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fe78b000 0x3fef74000]
+12-29 14:37:50.809   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f9257000 0x3f9a40000]
+12-29 14:37:50.818   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f9a40000 0x3fa229000]
+12-29 14:37:50.857   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fdfa2000 0x3fe78b000]
+12-29 14:37:50.896   355   416 D goldfish-address-space: claimShared: Ask to claim region [0x3f9a40000 0x3fa229000]
+12-29 14:37:50.907   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc0b000 0x3fbc90000]
+12-29 14:37:50.959   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fe78b000 0x3fef74000]
+12-29 14:37:50.962   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbf95000 0x3fbf9c000]
+12-29 14:37:50.976   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f8a6e000 0x3f9257000]
+12-29 14:37:50.994   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fe78b000 0x3fef74000]
+12-29 14:37:51.068   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbf9c000 0x3fbfa3000]
+12-29 14:37:51.082   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f9257000 0x3f9a40000]
+12-29 14:37:51.087   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfa3000 0x3fbfaa000]
+12-29 14:37:51.128   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfaa000 0x3fbfb1000]
+12-29 14:37:51.148   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fef74000 0x3ff75d000]
+12-29 14:37:51.212   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc90000 0x3fbd15000]
+12-29 14:37:51.250   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbf02000 0x3fbf45000]
+12-29 14:37:51.294   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbd15000 0x3fbd58000]
+12-29 14:37:51.370   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc90000 0x3fbd15000]
+12-29 14:37:51.394   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbd58000 0x3fbddd000]
+12-29 14:37:51.434   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbddd000 0x3fbe20000]
+12-29 14:37:55.697   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fb402000 0x3fbbeb000]
+12-29 14:37:55.721 12892 12893 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 14:37:55.721 12892 12893 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3ffffe000 size 0x2000
+--- tombstones (probe) ---
+--- logcat crashed pid 12818 (probe) ---
+--------- beginning of main
+12-29 14:37:39.474 12818 12818 W cell.brawlstar: Unexpected CPU variant for X86 using defaults: x86_64
+12-29 14:37:39.593 12818 12818 I ndk_translation: Initialized NDK translation (aarch64), version 0.2.3
+12-29 14:37:40.563 12818 12818 E cell.brawlstar: Not starting debugger since process cannot load the jdwp agent.
+12-29 14:37:40.597 12818 12818 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10152; state: ENABLED
+12-29 14:37:40.674 12818 12818 W cell.brawlstar: Entry not found
+12-29 14:37:40.675 12818 12818 W cell.brawlstar: Entry not found
+12-29 14:37:40.675 12818 12818 W cell.brawlstar: Entry not found
+12-29 14:37:40.676 12818 12818 W cell.brawlstar: Entry not found
+12-29 14:37:50.684 12818 12836 E Report  : Exiting: 
+12-29 14:37:50.684 12818 12836 E Report  : qo.G: !null
+12-29 14:37:50.684 12818 12836 E Report  : 	at qo.c.a(Unknown Source:197)
+12-29 14:37:50.684 12818 12836 E Report  : 	at qo.c.b(Unknown Source:0)
+12-29 14:37:50.684 12818 12836 E Report  : 	at qo.f.run(Unknown Source:27)
+--------- beginning of crash
+12-29 14:37:50.684 12818 12836 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 14:37:50.684 12818 12836 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 12818
+12-29 14:37:50.684 12818 12836 E AndroidRuntime: qo.G: !null
+12-29 14:37:50.684 12818 12836 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 14:37:50.684 12818 12836 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 14:37:50.684 12818 12836 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 14:37:50.701 12818 12836 I Process : Sending signal. PID: 12818 SIG: 9
+==> strategy full/1 did not survive probe — trying next
+==> strategy dir=game-apks-x64 mode=filtered installer=0 files=5
+Success
+installerPackageName: 
+probe_launch waited=5s pid= fatal=1 launcher=com.supercell.brawlstars/.GameApp
+screenshot: game-test-artifacts/probe_5s.png
+--- exit-info (probe) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-29 14:37:56.417
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10153
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 14:38:19.035
+          pid=13048
+          realUid=10153
+          packageUid=10153
+          definingUid=10153
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=30MB
+          rss=91MB
+          description=crash
+          state=empty
+          trace=null
+--- AndroidRuntime tail (probe) ---
+12-29 14:38:19.034 13048 13065 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 14:38:19.034 13048 13065 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 13048
+12-29 14:38:19.034 13048 13065 E AndroidRuntime: qo.G: !null
+12-29 14:38:19.034 13048 13065 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 14:38:19.034 13048 13065 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 14:38:19.034 13048 13065 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 14:38:19.035  7796  7807 W System  : A resource failed to call close. 
+12-29 14:38:19.035  7796  7807 W SQLiteConnectionPool: A SQLiteConnection object for database '/data/user/0/com.android.vending/databases/resource_data.db' was leaked!  Please fix your application to end transactions in progress properly and to close the database when it is no longer needed.
+12-29 14:38:19.035  7796  7807 W System  : A resource failed to call close. 
+12-29 14:38:19.035  7796  7807 W System  : A resource failed to call close. 
+12-29 14:38:19.035  7796  7807 W SQLiteConnectionPool: A SQLiteConnection object for database '/data/user/0/com.android.vending/databases/installer_data_v2.db' was leaked!  Please fix your application to end transactions in progress properly and to close the database when it is no longer needed.
+12-29 14:38:19.035  7796  7807 W System  : A resource failed to call close. 
+12-29 14:38:19.036   524 13077 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-29 14:38:19.036   524   913 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 14:38:19.037   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fa2a0000 0x3fa7b0000]
+12-29 14:38:19.047   524   570 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-29 14:38:19.048 13048 13065 I Process : Sending signal. PID: 13048 SIG: 9
+12-29 14:38:19.056   524  1631 I ActivityManager: Process com.supercell.brawlstars (pid 13048) has died: fg  TOP 
+12-29 14:38:19.056   524   572 I libprocessgroup: Successfully killed process cgroup uid 10153 pid 13048 in 0ms
+--- brawlstars log tail (probe) ---
+12-29 14:38:08.194   524   821 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-29 14:38:08.232   524   571 I ActivityManager: Start proc 13048:com.supercell.brawlstars/u0a153 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-29 14:38:09.545 13067 13067 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 13067 (cell.brawlstars), pid 13067 (cell.brawlstars)
+12-29 14:38:09.858 13071 13071 F DEBUG   : Cmdline: com.supercell.brawlstars
+12-29 14:38:09.858 13071 13071 F DEBUG   : pid: 13067, tid: 13067, name: cell.brawlstars  >>> com.supercell.brawlstars <<<
+12-29 14:38:19.034 13048 13065 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 13048
+12-29 14:38:19.036   524   913 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 14:38:19.056   524  1631 I ActivityManager: Process com.supercell.brawlstars (pid 13048) has died: fg  TOP 
+12-29 14:38:19.067   524  1631 W InputManager-JNI: Input channel object 'b614a5c Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 14:38:19.537   524   562 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{2ad9dd7 u0 com.supercell.brawlstars/.GameApp t-1 f}}
+--- translation/abort lines (probe) ---
+12-29 14:38:19.127   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fdfa2000 0x3fe78b000]
+12-29 14:38:19.214   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbea5000 0x3fbf2a000]
+12-29 14:38:19.220   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f8a6e000 0x3f9257000]
+12-29 14:38:19.220   355   416 D goldfish-address-space: claimShared: Ask to claim region [0x3f9257000 0x3f9a40000]
+12-29 14:38:19.243   355   416 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfbf000 0x3fbfc6000]
+12-29 14:38:19.320   355   416 D goldfish-address-space: claimShared: Ask to claim region [0x3f9a40000 0x3fa229000]
+12-29 14:38:19.338   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fdfa2000 0x3fe78b000]
+12-29 14:38:19.376   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3f9a40000 0x3fa229000]
+12-29 14:38:19.409   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfc6000 0x3fbfcd000]
+12-29 14:38:19.448   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fdfa2000 0x3fe78b000]
+12-29 14:38:19.477   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfcd000 0x3fbfd4000]
+12-29 14:38:19.531   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fe78b000 0x3fef74000]
+12-29 14:38:19.576   355   355 D goldfish-address-space: claimShared: Ask to claim region [0x3fbfd4000 0x3fbfdb000]
+12-29 14:38:19.586   355   416 D goldfish-address-space: claimShared: Ask to claim region [0x3fb402000 0x3fbbeb000]
+12-29 14:38:19.623   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fd7b9000 0x3fdfa2000]
+12-29 14:38:19.656   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc62000 0x3fbce7000]
+12-29 14:38:19.761   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbf2a000 0x3fbf6d000]
+12-29 14:38:19.776   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbce7000 0x3fbd2a000]
+12-29 14:38:19.784   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc62000 0x3fbce7000]
+12-29 14:38:19.789   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbd2a000 0x3fbdaf000]
+12-29 14:38:19.838   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fbdaf000 0x3fbdf2000]
+12-29 14:38:24.071   355   412 D goldfish-address-space: claimShared: Ask to claim region [0x3f8a6e000 0x3f9257000]
+12-29 14:38:24.096 13090 13091 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 14:38:24.096 13090 13091 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3ffffe000 size 0x2000
+--- tombstones (probe) ---
+--- logcat crashed pid 13048 (probe) ---
+--------- beginning of main
+12-29 14:38:08.242 13048 13048 W cell.brawlstar: Unexpected CPU variant for X86 using defaults: x86_64
+12-29 14:38:08.331 13048 13048 I ndk_translation: Initialized NDK translation (aarch64), version 0.2.3
+12-29 14:38:08.959 13048 13048 E cell.brawlstar: Not starting debugger since process cannot load the jdwp agent.
+12-29 14:38:08.976 13048 13048 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10153; state: ENABLED
+12-29 14:38:09.027 13048 13048 W cell.brawlstar: Entry not found
+12-29 14:38:09.028 13048 13048 W cell.brawlstar: Entry not found
+12-29 14:38:09.028 13048 13048 W cell.brawlstar: Entry not found
+12-29 14:38:09.029 13048 13048 W cell.brawlstar: Entry not found
+12-29 14:38:19.034 13048 13065 E Report  : Exiting: 
+12-29 14:38:19.034 13048 13065 E Report  : qo.G: !null
+12-29 14:38:19.034 13048 13065 E Report  : 	at qo.c.a(Unknown Source:197)
+12-29 14:38:19.034 13048 13065 E Report  : 	at qo.c.b(Unknown Source:0)
+12-29 14:38:19.034 13048 13065 E Report  : 	at qo.f.run(Unknown Source:27)
+--------- beginning of crash
+12-29 14:38:19.034 13048 13065 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 14:38:19.034 13048 13065 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 13048
+12-29 14:38:19.034 13048 13065 E AndroidRuntime: qo.G: !null
+12-29 14:38:19.034 13048 13065 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 14:38:19.034 13048 13065 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 14:38:19.034 13048 13065 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 14:38:19.048 13048 13065 I Process : Sending signal. PID: 13048 SIG: 9
+==> game install strategy used: none
+primaryCpuAbi after install:     primaryCpuAbi=arm64-v8a
+game version:     versionName=56.250
+game paths: package:/data/app/~~L8xc0SYlmLmFe7jpXPSurQ==/com.supercell.brawlstars-cWee_AFU8w9Usqufupei9A==/base.apk package:/data/app/~~L8xc0SYlmLmFe7jpXPSurQ==/com.supercell.brawlstars-cWee_AFU8w9Usqufupei9A==/split_config.arm64_v8a.apk package:/data/app/~~L8xc0SYlmLmFe7jpXPSurQ==/com.supercell.brawlstars-cWee_AFU8w9Usqufupei9A==/split_config.en.apk package:/data/app/~~L8xc0SYlmLmFe7jpXPSurQ==/com.supercell.brawlstars-cWee_AFU8w9Usqufupei9A==/split_config.mdpi.apk package:/data/app/~~L8xc0SYlmLmFe7jpXPSurQ==/com.supercell.brawlstars-cWee_AFU8w9Usqufupei9A==/split_googleplay_asset_pack.apk 
+GAME_TEST_FAILED game never survived the 25s probe under any install strategy (see crash contexts in report)
