@@ -10,6 +10,12 @@ name: FreeVPN subscription refresh
 on:
   schedule:
     - cron: "*/20 * * * *"
+  # rebuild as soon as the kit itself changes (the bot's own commits carry
+  # [skip ci] and only touch freevpn/public/, so this cannot loop)
+  push:
+    paths:
+      - "freevpn/**"
+      - "!freevpn/public/**"
   workflow_dispatch:
     inputs:
       max_test:
