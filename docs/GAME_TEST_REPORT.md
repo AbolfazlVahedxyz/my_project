@@ -703,3 +703,348 @@ recent brawldns/fatal log lines:
 12-29 16:12:22.753  7911  7944 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
 12-29 16:12:48.772  7911  7944 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
 GAME_TEST_FAILED preset card preset_shecan not found
+
+---
+## Run 52561194318 — 2026-12-29T16:26:16Z — sha 1cb1dbf
+==> device: sdk_gphone64_x86_64 Android 12 abi=x86_64 abis=x86_64,arm64-v8a native_bridge=libndk_translation.so
+screen_size=320x640 SCREEN_H=640
+==> installing BrawlDNS from release/BrawlDNS.apk
+brawldns version:     versionName=11.0
+emulator storage: /dev/block/dm-5 7.7G 264M 7.3G 4% /storage/emulated/0/Android/obb
+==> installing game set from game-apks-arm64 (21 apk files)
+com.supercell.brawlstars.apk
+config.ar.apk
+config.armeabi_v7a.apk
+config.de.apk
+config.en.apk
+config.es.apk
+config.fr.apk
+config.hi.apk
+config.in.apk
+config.it.apk
+config.ja.apk
+config.ko.apk
+config.my.apk
+config.pt.apk
+config.ru.apk
+config.th.apk
+config.tr.apk
+config.tvdpi.apk
+config.vi.apk
+config.zh.apk
+icon.png
+install_time_asset_pack.apk
+manifest.json
+signer com.supercell.brawlstars.apk: 
+signer config.ar.apk: 
+signer config.armeabi_v7a.apk: 
+signer config.de.apk: 
+signer config.en.apk: 
+signer config.es.apk: 
+signer config.fr.apk: 
+signer config.hi.apk: 
+signer config.in.apk: 
+signer config.it.apk: 
+signer config.ja.apk: 
+signer config.ko.apk: 
+signer config.my.apk: 
+signer config.pt.apk: 
+signer config.ru.apk: 
+signer config.th.apk: 
+signer config.tr.apk: 
+signer config.tvdpi.apk: 
+signer config.vi.apk: 
+signer config.zh.apk: 
+signer install_time_asset_pack.apk: 
+install-multiple game-apks-arm64 -> adb: failed to finalize session
+Failure [INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]
+install-filtered game-apks-arm64 -> Success
+==> game install set used: arm64-v8a
+game version:     versionName=70.888
+game paths: package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/base.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.ar.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.de.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.en.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.es.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.fr.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.hi.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.in.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.it.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.ja.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.ko.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.my.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.pt.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.ru.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.th.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.tr.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.tvdpi.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.vi.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_config.zh.apk package:/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==/split_install_time_asset_pack.apk 
+preset control: GameTestActivity (debug-only); auto-best/failover disabled per connect
+NET label=baseline host=one.one.one.one resolve+ping_wall=2071ms first_reply=
+PING one.one.one.one (1.0.0.1) 56(84) bytes of data.
+
+--- one.one.one.one ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=baseline host=supercell.com resolve+ping_wall=2073ms first_reply=
+PING supercell.com (13.249.52.95) 56(84) bytes of data.
+
+--- supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=baseline host=id.supercell.com resolve+ping_wall=2122ms first_reply=
+PING id.supercell.com (13.249.52.38) 56(84) bytes of data.
+
+--- id.supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=baseline tcp443_supercell_wall=7888ms trial=1
+NET label=baseline tcp443_supercell_wall=7040ms trial=2
+NET label=baseline tcp443_supercell_wall=558ms trial=3
+screenshot: game-test-artifacts/connect_shecan_screen.png
+consent OK tapped at 259,454
+==> VPN connected with preset shecan
+screenshot: game-test-artifacts/connected_shecan.png
+NET label=shecan host=one.one.one.one resolve+ping_wall=2225ms first_reply=
+PING one.one.one.one (10.10.34.36) 56(84) bytes of data.
+
+--- one.one.one.one ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=shecan host=supercell.com resolve+ping_wall=2035ms first_reply=
+PING supercell.com (18.66.122.32) 56(84) bytes of data.
+
+--- supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=shecan host=id.supercell.com resolve+ping_wall=2035ms first_reply=
+PING id.supercell.com (65.9.9.77) 56(84) bytes of data.
+
+--- id.supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=shecan tcp443_supercell_wall=10270ms trial=1
+NET label=shecan tcp443_supercell_wall=5776ms trial=2
+NET label=shecan tcp443_supercell_wall=5622ms trial=3
+screenshot: game-test-artifacts/game_shecan_15s.png
+--- exit-info (shecan) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10146
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 16:24:29.732
+          pid=7193
+          realUid=10146
+          packageUid=10146
+          definingUid=10146
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=0.00
+          rss=0.00
+          description=crash
+          state=empty
+          trace=null
+--- AndroidRuntime tail (shecan) ---
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: FATAL EXCEPTION: main
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7193
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: java.lang.UnsatisfiedLinkError: dlopen failed: library "libsupercell_brawlstars.so" not found
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1077)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:998)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at java.lang.System.loadLibrary(System.java:1656)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at tlb.A.a(Unknown Source:2)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at tlb.A.b(Unknown Source:3)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at tlb.A.a(Unknown Source:29)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at tlb.A.d(Unknown Source:10)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at tlb.A.<clinit>(Unknown Source:2)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at tlb.A.d(Unknown Source:0)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at androidx.core.app.CoreComponentFactory.<clinit>(Unknown Source:0)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at java.lang.Class.newInstance(Native Method)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at android.app.LoadedApk.createAppFactory(LoadedApk.java:262)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:975)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:1062)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at android.app.LoadedApk.getResources(LoadedApk.java:1310)
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: 	at android.app.ContextImpl.createAppContext(ContextImpl.java:3012)
+--- brawlstars log tail (shecan) ---
+12-29 16:24:29.588   551  1979 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-29 16:24:29.613   831   893 D StartingSurfaceDrawer: addSplashScreen com.supercell.brawlstars theme=7f120256 task=14 suggestType=3
+12-29 16:24:29.648   551   610 I ActivityManager: Start proc 7193:com.supercell.brawlstars/u0a146 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7193
+12-29 16:24:29.730  7193  7193 E AndroidRuntime: java.lang.UnsatisfiedLinkError: dlopen failed: library "libsupercell_brawlstars.so" not found
+12-29 16:24:29.737   551   593 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 16:24:29.782   551  2496 I ActivityManager: Process com.supercell.brawlstars (pid 7193) has died: fg  TOP 
+12-29 16:24:29.785   551  2496 W InputManager-JNI: Input channel object 'd382fc2 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 16:24:30.239   551   601 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{ba3425b u0 com.supercell.brawlstars/.GameApp t-1 f}}
+--- package abis (shecan) ---
+    codePath=/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==
+    primaryCpuAbi=null
+    secondaryCpuAbi=null
+open_app visible=yes pidof=7012
+screenshot: game-test-artifacts/stats_shecan.png
+GAME_RESULT preset=shecan game_pid_alive=NO first_alive_at= dns_queries_in_tun=4 dns_answers=3 fatal=1 top=
+screenshot: game-test-artifacts/connect_electro_screen.png
+==> VPN connected with preset electro
+screenshot: game-test-artifacts/connected_electro.png
+NET label=electro host=one.one.one.one resolve+ping_wall=2220ms first_reply=
+PING one.one.one.one (10.10.34.36) 56(84) bytes of data.
+
+--- one.one.one.one ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=electro host=supercell.com resolve+ping_wall=2039ms first_reply=
+PING supercell.com (108.157.52.16) 56(84) bytes of data.
+
+--- supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=electro host=id.supercell.com resolve+ping_wall=2039ms first_reply=
+PING id.supercell.com (65.9.9.87) 56(84) bytes of data.
+
+--- id.supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=electro tcp443_supercell_wall=989ms trial=1
+NET label=electro tcp443_supercell_wall=680ms trial=2
+NET label=electro tcp443_supercell_wall=10314ms trial=3
+screenshot: game-test-artifacts/game_electro_15s.png
+--- exit-info (electro) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10146
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 16:25:09.054
+          pid=7444
+          realUid=10146
+          packageUid=10146
+          definingUid=10146
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=0.00
+          rss=0.00
+          description=crash
+          state=empty
+          trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-29 16:24:29.732
+          pid=7193
+          realUid=10146
+          packageUid=10146
+          definingUid=10146
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+--- AndroidRuntime tail (electro) ---
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: FATAL EXCEPTION: main
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7444
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: java.lang.UnsatisfiedLinkError: dlopen failed: library "libsupercell_brawlstars.so" not found
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1077)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:998)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at java.lang.System.loadLibrary(System.java:1656)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at tlb.A.a(Unknown Source:2)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at tlb.A.b(Unknown Source:3)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at tlb.A.a(Unknown Source:29)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at tlb.A.d(Unknown Source:10)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at tlb.A.<clinit>(Unknown Source:2)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at tlb.A.d(Unknown Source:0)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at androidx.core.app.CoreComponentFactory.<clinit>(Unknown Source:0)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at java.lang.Class.newInstance(Native Method)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at android.app.LoadedApk.createAppFactory(LoadedApk.java:262)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:975)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:1062)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at android.app.LoadedApk.getResources(LoadedApk.java:1310)
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: 	at android.app.ContextImpl.createAppContext(ContextImpl.java:3012)
+--- brawlstars log tail (electro) ---
+12-29 16:25:08.927   831   893 D StartingSurfaceDrawer: addSplashScreen com.supercell.brawlstars theme=7f120256 task=16 suggestType=3
+12-29 16:25:08.942   551   610 I ActivityManager: Start proc 7444:com.supercell.brawlstars/u0a146 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7444
+12-29 16:25:09.046  7444  7444 E AndroidRuntime: java.lang.UnsatisfiedLinkError: dlopen failed: library "libsupercell_brawlstars.so" not found
+12-29 16:25:09.059   551   594 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 16:25:09.559   551   601 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{2d8b2c4 u0 com.supercell.brawlstars/.GameApp t16 f}}
+12-29 16:25:09.568   551   601 W ActivityTaskManager: Activity pause timeout for ActivityRecord{2d8b2c4 u0 com.supercell.brawlstars/.GameApp t16 f}}
+12-29 16:25:09.621   551  2498 W InputManager-JNI: Input channel object '7367c73 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 16:25:19.345   551  1962 I ActivityManager: Process com.supercell.brawlstars (pid 7444) has died: cch CRE 
+12-29 16:25:19.347   551   594 W WindowManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 16:25:19.349   551   594 W ActivityManager: Ignoring remove of inactive process: ProcessRecord{45405ad 0:com.supercell.brawlstars/u0a146}
+12-29 16:25:19.351   551   599 W InputManager-JNI: Input channel object 'ddaff1c Application Error: com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+--- package abis (electro) ---
+    codePath=/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==
+    primaryCpuAbi=null
+    secondaryCpuAbi=null
+open_app visible=yes pidof=7012
+screenshot: game-test-artifacts/stats_electro.png
+GAME_RESULT preset=electro game_pid_alive=NO first_alive_at= dns_queries_in_tun=0 dns_answers=0 fatal=1 top=
+screenshot: game-test-artifacts/connect_cloudflare_screen.png
+==> VPN connected with preset cloudflare
+screenshot: game-test-artifacts/connected_cloudflare.png
+NET label=cloudflare host=one.one.one.one resolve+ping_wall=2050ms first_reply=
+PING one.one.one.one (1.0.0.1) 56(84) bytes of data.
+
+--- one.one.one.one ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=cloudflare host=supercell.com resolve+ping_wall=2038ms first_reply=
+PING supercell.com (13.249.52.95) 56(84) bytes of data.
+
+--- supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=cloudflare host=id.supercell.com resolve+ping_wall=2039ms first_reply=
+PING id.supercell.com (13.249.52.36) 56(84) bytes of data.
+
+--- id.supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=cloudflare tcp443_supercell_wall=9858ms trial=1
+NET label=cloudflare tcp443_supercell_wall=569ms trial=2
+NET label=cloudflare tcp443_supercell_wall=9641ms trial=3
+screenshot: game-test-artifacts/game_cloudflare_15s.png
+--- exit-info (cloudflare) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10146
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 16:25:55.160
+          pid=7685
+          realUid=10146
+          packageUid=10146
+          definingUid=10146
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=0.00
+          rss=0.00
+          description=crash
+          state=empty
+          trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-29 16:25:09.054
+          pid=7444
+          realUid=10146
+          packageUid=10146
+          definingUid=10146
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+--- AndroidRuntime tail (cloudflare) ---
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: FATAL EXCEPTION: main
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7685
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: java.lang.UnsatisfiedLinkError: dlopen failed: library "libsupercell_brawlstars.so" not found
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1077)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:998)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at java.lang.System.loadLibrary(System.java:1656)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at tlb.A.a(Unknown Source:2)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at tlb.A.b(Unknown Source:3)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at tlb.A.a(Unknown Source:29)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at tlb.A.d(Unknown Source:10)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at tlb.A.<clinit>(Unknown Source:2)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at tlb.A.d(Unknown Source:0)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at androidx.core.app.CoreComponentFactory.<clinit>(Unknown Source:0)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at java.lang.Class.newInstance(Native Method)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at android.app.LoadedApk.createAppFactory(LoadedApk.java:262)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:975)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:1062)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at android.app.LoadedApk.getResources(LoadedApk.java:1310)
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: 	at android.app.ContextImpl.createAppContext(ContextImpl.java:3012)
+--- brawlstars log tail (cloudflare) ---
+12-29 16:25:54.974   551   916 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-29 16:25:54.995   831   893 D StartingSurfaceDrawer: addSplashScreen com.supercell.brawlstars theme=7f120256 task=17 suggestType=3
+12-29 16:25:55.015   551   610 I ActivityManager: Start proc 7685:com.supercell.brawlstars/u0a146 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7685
+12-29 16:25:55.154  7685  7685 E AndroidRuntime: java.lang.UnsatisfiedLinkError: dlopen failed: library "libsupercell_brawlstars.so" not found
+12-29 16:25:55.160   551   594 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 16:25:55.198   551  2496 I ActivityManager: Process com.supercell.brawlstars (pid 7685) has died: fg  TOP 
+12-29 16:25:55.217   551  2496 W InputManager-JNI: Input channel object '484221c Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 16:25:55.661   551   601 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{a87c469 u0 com.supercell.brawlstars/.GameApp t-1 f}}
+--- package abis (cloudflare) ---
+    codePath=/data/app/~~x2CrG4YCiwk_Hsrhs7jmiA==/com.supercell.brawlstars-x7Z9aDx2xXBNwBfjOZF3rw==
+    primaryCpuAbi=null
+    secondaryCpuAbi=null
+open_app visible=yes pidof=7012
+screenshot: game-test-artifacts/stats_cloudflare.png
+GAME_RESULT preset=cloudflare game_pid_alive=NO first_alive_at= dns_queries_in_tun=0 dns_answers=0 fatal=1 top=
+==> GAME_TEST_RESULT abi_set=arm64-v8a | preset=shecan game_pid_alive=NO first_alive_at= dns_queries_in_tun=4 dns_answers=3 fatal=1 top= | preset=electro game_pid_alive=NO first_alive_at= dns_queries_in_tun=0 dns_answers=0 fatal=1 top= | preset=cloudflare game_pid_alive=NO first_alive_at= dns_queries_in_tun=0 dns_answers=0 fatal=1 top=
+GAME_TEST_FAILED GAME_TEST_RESULT abi_set=arm64-v8a | preset=shecan game_pid_alive=NO first_alive_at= dns_queries_in_tun=4 dns_answers=3 fatal=1 top= | preset=electro game_pid_alive=NO first_alive_at= dns_queries_in_tun=0 dns_answers=0 fatal=1 top= | preset=cloudflare game_pid_alive=NO first_alive_at= dns_queries_in_tun=0 dns_answers=0 fatal=1 top=
