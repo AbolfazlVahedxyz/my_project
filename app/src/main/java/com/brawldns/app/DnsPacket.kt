@@ -12,6 +12,7 @@ object DnsPacket {
     data class ParsedQuery(
         val clientIp: ByteArray,
         val clientPort: Int,
+        val serverIp: ByteArray,
         val payload: ByteArray
     )
 
@@ -24,16 +25,17 @@ object DnsPacket {
         return destPort == 53
     }
 
-    /** Extract client address/port and DNS payload, or null if not a DNS query. */
+    /** Extract client address/port, queried server IP and DNS payload, or null if not a DNS query. */
     fun parseQuery(p: ByteArray): ParsedQuery? {
         if (!isDnsUdpQuery(p)) return null
         val clientIp = p.copyOfRange(12, 16)
         val clientPort = ((p[20].toInt() and 0xff) shl 8) or (p[21].toInt() and 0xff)
+        val serverIp = p.copyOfRange(16, 20)
         val udpLen = ((p[24].toInt() and 0xff) shl 8) or (p[25].toInt() and 0xff)
         var payloadLen = udpLen - 8
         if (payloadLen < 0 || 28 + payloadLen > p.size) payloadLen = p.size - 28
         if (payloadLen <= 0) return null
-        return ParsedQuery(clientIp, clientPort, p.copyOfRange(28, 28 + payloadLen))
+        return ParsedQuery(clientIp, clientPort, serverIp, p.copyOfRange(28, 28 + payloadLen))
     }
 
     /** Build a minimal IPv4/UDP packet carrying [payload] from src -> dst. */

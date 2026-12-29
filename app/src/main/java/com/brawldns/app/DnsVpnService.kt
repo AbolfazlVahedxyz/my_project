@@ -19,16 +19,17 @@ import java.net.InetSocketAddress
 /**
  * BrawlDNS - a no-root DNS changer for Brawl Stars (and any app).
  *
- * How it works:
- *  - We create a VPN (VpnService) but we do NOT add a default route, so no
- *    regular traffic is captured.
- *  - We set the device's DNS server to the VPN's local address (10.0.0.1) and
- *    add a /32 route for it, so DNS queries are routed into our tunnel.
+ * How it works ("packet loop" DNS-only VPN, same technique as Intra/Nebulo):
+ *  - The tun interface itself is 10.0.0.2/32, and the device's DNS server is
+ *    set to 10.0.0.1 (a DIFFERENT address - if the DNS address were the tun's
+ *    own address, queries would be delivered locally and never reach us).
+ *  - A /32 route sends packets destined to 10.0.0.1 into the tunnel, and
+ *    allowBypass() keeps all non-DNS traffic on the underlying network.
  *  - Android therefore sends every DNS query (UDP/53) into our tunnel.
  *  - We read each query from the tun, forward it over a protected UDP socket
- *    to the selected upstream DNS server, and write the answer back.
+ *    to the selected upstream DNS server, and write the answer back with the
+ *    queried server IP as source.
  *
- * This is the same "DNS-only VPN" technique used by apps like Intra / Nebulo.
  * Packet parsing/building lives in [DnsPacket] (unit-tested on the JVM).
  */
 class DnsVpnService : VpnService() {
@@ -37,7 +38,8 @@ class DnsVpnService : VpnService() {
         const val EXTRA_DNS = "extra_dns"
         const val ACTION_STOP = "com.brawldns.app.STOP"
         private const val TAG = "BrawlDNS"
-        private const val VPN_ADDR = "10.0.0.1"
+        private const val TUN_ADDR = "10.0.0.2" // tun interface address (/32)
+        private const val DNS_ADDR = "10.0.0.1" // local DNS address handed to the system
         private const val MTU = 1500
         private const val CHANNEL_ID = "brawldns_channel"
     }
@@ -65,11 +67,17 @@ class DnsVpnService : VpnService() {
 
         val builder = Builder()
             .setSession("BrawlDNS")
-            .addAddress(VPN_ADDR, 24)
-            .addRoute(VPN_ADDR, 32) // route DNS queries (destined to our local DNS) into the tun
-            .addDnsServer(VPN_ADDR)
+            .addAddress(TUN_ADDR, 32)
+            .addRoute(DNS_ADDR, 32) // route DNS queries (destined to our local DNS) into the tun
+            .addDnsServer(DNS_ADDR)
             .setMtu(MTU)
             .allowFamily(OsConstants.AF_INET)
+            .setBlocking(true) // packet-loop mode: tun fd reads block until packets arrive
+        try {
+            builder.allowBypass() // non-DNS traffic stays on the underlying network
+        } catch (e: Exception) {
+            Log.w(TAG, "allowBypass not supported: ${e.message}")
+        }
 
         vpnInterface = builder.establish()
         if (vpnInterface == null) {
@@ -163,9 +171,8 @@ class DnsVpnService : VpnService() {
             val respData = respBuf.copyOf(resp.length)
             Log.d(TAG, "DNS answer ${respData.size} bytes via $upstreamDns")
 
-            val vpnAddr = Inet4Address.getByName(VPN_ADDR).address
             val outPacket = DnsPacket.buildUdpPacket(
-                vpnAddr, parsed.clientIp, 53, parsed.clientPort, respData
+                parsed.serverIp, parsed.clientIp, 53, parsed.clientPort, respData
             )
             synchronized(output) {
                 output.write(outPacket)

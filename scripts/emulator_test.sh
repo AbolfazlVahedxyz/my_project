@@ -128,7 +128,9 @@ FLOW_OK=0
 echo "dns-routed-via-vpn evidence: $FLOW_OK"
 
 if [ "$RESOLVED" != "1" ] || [ "$FLOW_OK" != "1" ]; then
-  fail "DNS check failed (resolved=$RESOLVED flow=$FLOW_OK net.dns1=$DNS_PROP ping: $(echo "$PING_OUT" | tr '\n' ' ' | cut -c1-250))"
+  BRAWL_LOG=$(adb logcat -d 2>/dev/null | grep "BrawlDNS" | tail -3 | tr '\n' ';' | cut -c1-280)
+  CONN_SNIP=$(adb shell dumpsys connectivity 2>/dev/null | grep -i "vpn" | head -1 | tr -d '\r' | cut -c1-220)
+  fail "DNS check failed (resolved=$RESOLVED flow=$FLOW_OK net.dns1=$DNS_PROP ping: $(echo "$PING_OUT" | tr '\n' ' ' | cut -c1-160) | brawldnslog: $BRAWL_LOG | conn: $CONN_SNIP)"
 fi
 echo "DNS_RESOLUTION_VIA_VPN_OK"
 

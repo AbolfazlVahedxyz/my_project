@@ -90,6 +90,7 @@ class DnsPacketTest {
         parsed!!
         assertEquals(54321, parsed.clientPort)
         assertArrayEquals(ip(10, 0, 0, 2), parsed.clientIp)
+        assertArrayEquals(ip(10, 0, 0, 1), parsed.serverIp) // the queried DNS address
         assertArrayEquals(payload, parsed.payload)
     }
 
