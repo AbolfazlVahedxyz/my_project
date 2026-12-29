@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn TOEFL — Interactive Study App</title>
+<meta name="description" content="An interactive TOEFL iBT study app: Reading, Listening, Speaking, Writing, vocabulary flashcards and an 8-week study plan.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">🎓</span><div><strong>Learn TOEFL</strong><small>Based on Barron's TOEFL iBT (15th Ed.) structure</small></div></div>
+  <nav class="tabs" aria-label="Sections">
+    <button data-tab="home" class="active">Home</button>
+    <button data-tab="reading">📖 Reading</button>
+    <button data-tab="listening">🎧 Listening</button>
+    <button data-tab="speaking">🎤 Speaking</button>
+    <button data-tab="writing">✍️ Writing</button>
+    <button data-tab="vocab">🃏 Vocabulary</button>
+    <button data-tab="skills">🧩 Academic Skills</button>
+    <button data-tab="plan">🗓️ Study Plan</button>
+  </nav>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="tab-home" class="panel active">
+    <div class="hero">
+      <h1>Learn TOEFL, step by step.</h1>
+      <p>Short daily practice in the four TOEFL iBT sections — Reading, Listening, Speaking and Writing — plus the academic skills behind them: campus vocabulary, note-taking, paraphrasing, summarising and synthesising.</p>
+      <div class="hero-actions">
+        <button class="btn primary" data-goto="reading">Start with Reading →</button>
+        <button class="btn" data-goto="plan">See my 8-week plan</button>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>🎯 Your goal</h2>
+        <label>Target total score
+          <select id="targetScore">
+            <option>80</option><option>90</option><option selected>100</option><option>110</option><option>120</option>
+          </select>
+        </label>
+        <label>Test date (optional)
+          <input type="date" id="testDate">
+        </label>
+        <p id="daysLeft" class="muted">Add a test date and we'll count down with you.</p>
+        <div class="stat-row">
+          <div class="stat"><strong id="statQuizzes">0</strong><span>quizzes finished</span></div>
+          <div class="stat"><strong id="statScore">–</strong><span>best quiz score</span></div>
+          <div class="stat"><strong id="statVocab">0/36</strong><span>words known</span></div>
+          <div class="stat"><strong id="statPlan">0%</strong><span>plan done</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>▶️ Today's 45-minute session</h2>
+        <ol class="today">
+          <li><button class="linklike" data-goto="vocab">Vocabulary</button> — flip 10 flashcards, mark the ones you know.</li>
+          <li><button class="linklike" data-goto="reading">Reading</button> — one passage, timed, then check every explanation.</li>
+          <li><button class="linklike" data-goto="listening">Listening</button> — take notes first, answer questions second.</li>
+          <li><button class="linklike" data-goto="speaking">Speaking</button> — one timed 60-second answer.</li>
+          <li><button class="linklike" data-goto="writing">Writing</button> — outline one essay (or write it, timed).</li>
+        </ol>
+        <p class="muted small">Consistency beats intensity: 45 focused minutes daily will outperform one 6-hour cram each week.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">The four sections — and how to attack each</h2>
+    <div class="cards4">
+      <article class="card mini"><h3>📖 Reading</h3><p><strong>Strategy:</strong> read the questions first, locate evidence, eliminate choices that are true but don't answer the question.</p><button class="btn" data-goto="reading">Practise Reading</button></article>
+      <article class="card mini"><h3>🎧 Listening</h3><p><strong>Strategy:</strong> listen for gist, then detail. Note names, numbers and signposts (<em>however, consequently, for example</em>).</p><button class="btn" data-goto="listening">Practise Listening</button></article>
+      <article class="card mini"><h3>🎤 Speaking</h3><p><strong>Strategy:</strong> answer immediately, use formulaic frames (<em>Personally, I believe… because…</em>), keep going to use your time.</p><button class="btn" data-goto="speaking">Practise Speaking</button></article>
+      <article class="card mini"><h3>✍️ Writing</h3><p><strong>Strategy:</strong> thesis → 2–3 developed points → conclusion. Integrated tasks: paraphrase, don't copy.</p><button class="btn" data-goto="writing">Practise Writing</button></article>
+    </div>
+
+    <div class="card note">
+      <h3>⚠️ About the format</h3>
+      <p>The Barron's 15th edition is from 2016. ETS has since revised the TOEFL iBT format and timing — always check the current format and scoring on the official ETS website before your test date. The skills in this app (reading inference, lecture note-taking, timed speaking/writing) transfer across formats.</p>
+    </div>
+  </section>
+
+  <!-- READING -->
+  <section id="tab-reading" class="panel">
+    <h1>📖 Reading</h1>
+    <p class="lede">Read for the main idea first. For each question, find the sentence that proves your answer — then check the explanation. <span id="readingProgress" class="pill"></span></p>
+    <div id="readingList"></div>
+  </section>
+
+  <!-- LISTENING -->
+  <section id="tab-listening" class="panel">
+    <h1>🎧 Listening</h1>
+    <p class="lede">Press play and <strong>take notes while listening</strong> — that's the actual skill being tested. Answer from your notes, then reveal the transcript to check.</p>
+    <div class="card mini-note">🔊 Audio is generated by your browser's text-to-speech voice. If it sounds robotic, that's the browser, not you. Speed control is under each player.</div>
+    <div id="listeningList"></div>
+  </section>
+
+  <!-- SPEAKING -->
+  <section id="tab-speaking" class="panel">
+    <h1>🎤 Speaking</h1>
+    <p class="lede">Use the timers exactly like the test: prepare, then speak without stopping. If your browser supports voice recognition, your words will appear live.</p>
+    <div id="speechSupport" class="card mini-note"></div>
+    <div id="speakingList"></div>
+  </section>
+
+  <!-- WRITING -->
+  <section id="tab-writing" class="panel">
+    <h1>✍️ Writing</h1>
+    <p class="lede">Write under time pressure, then audit yourself with the checklist. Drafts save automatically in this browser.</p>
+    <div id="writingList"></div>
+  </section>
+
+  <!-- VOCAB -->
+  <section id="tab-vocab" class="panel">
+    <h1>🃏 Vocabulary — Campus &amp; Academic Words</h1>
+    <p class="lede">Click a card to flip it. Mark <em>Know it</em> only if you can use the word in your own sentence — then <strong>say a sentence aloud</strong>. That oral step is what makes it stick.</p>
+    <div class="flash-wrap">
+      <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+        <div class="fc-inner" id="fcInner">
+          <div class="fc-face fc-front"><span id="fcPos" class="pill"></span><h2 id="fcWord"></h2><p class="muted">Click to reveal meaning</p></div>
+          <div class="fc-face fc-back"><h2 id="fcWord2"></h2><p id="fcDef"></p><p><em id="fcEx"></em></p></div>
+        </div>
+      </div>
+      <div class="flash-controls">
+        <button class="btn" id="fcPrev">← Previous</button>
+        <button class="btn" id="fcShuffle">🔀 Shuffle</button>
+        <button class="btn good" id="fcKnow">✓ Know it</button>
+        <button class="btn warn" id="fcDont">↺ Still learning</button>
+        <button class="btn primary" id="fcNext">Next →</button>
+      </div>
+      <p id="fcStatus" class="muted"></p>
+      <div class="progress"><div id="fcBar"></div></div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="tab-skills" class="panel">
+    <h1>🧩 Academic Skills</h1>
+    <p class="lede">These four skills — vocabulary, note-taking, paraphrasing, summarising, synthesising — sit underneath every TOEFL section. Train them directly here.</p>
+    <div class="card">
+      <h2>Paraphrasing: say it differently, keep the meaning</h2>
+      <p class="muted">Essential for integrated writing and speaking, and for Reading questions that reword the passage.</p>
+      <div id="paraphraseList"></div>
+    </div>
+    <div class="card">
+      <h2>Summarising: order the main points</h2>
+      <p id="summaryInstruction"></p>
+      <div id="summaryPool" class="summary-pool"></div>
+      <div class="row">
+        <button class="btn primary" id="summaryCheck">Check order</button>
+        <button class="btn" id="summaryReset">Reset</button>
+        <span id="summaryResult" class="result"></span>
+      </div>
+      <p class="muted small">Tip: in a real summary you will also <em>delete</em> minor details — here all four sentences are main points, so ordering is the exercise.</p>
+    </div>
+    <div class="card">
+      <h2>📝 Note-taking system (use it in Listening)</h2>
+      <ul>
+        <li><strong>Indent</strong> examples under the point they support.</li>
+        <li><strong>Abbreviate:</strong> prof. → professor, impr. → improve, b/c → because, Σ → sum/total.</li>
+        <li><strong>Mark signposts:</strong> ★ main idea, ? question, ! surprising result, → leads to.</li>
+        <li>Leave white space — you will add notes when the speaker repeats a point.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section id="tab-plan" class="panel">
+    <h1>🗓️ 8-Week Study Plan</h1>
+    <p class="lede">Tick tasks off as you complete them — progress is saved in your browser. Adjust the pace to your test date.</p>
+    <div class="progress big"><div id="planBar"></div></div>
+    <p id="planPct" class="muted"></p>
+    <div id="planList"></div>
+    <button class="btn warn" id="planReset">Reset plan</button>
+  </section>
+</main>
+
+<footer>
+  <p>Original practice material for personal study · Based on the structure of Barron's TOEFL iBT, 15th Edition (Sharpe, 2016) · Check ETS for the current test format before booking.</p>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

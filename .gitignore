@@ -1,0 +1,5 @@
+# Copyrighted book / audio — keep local, never commit
+books/*.pdf
+books/*.zip
+books/*.mp3
+*.pdf
