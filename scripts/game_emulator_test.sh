@@ -218,33 +218,15 @@ for obb in $(find "$GAME_DIR_ARM64" "$GAME_DIR_X64" -name '*.obb' 2>/dev/null); 
   adb push "$obb" "/sdcard/Android/obb/$GAME/$(basename "$obb")" >> "$REPORT" 2>&1 || true
 done
 
-# ---- turn OFF auto-best so each preset is tested as-is --------------------------
-open_app
-if find_scan rid "switchAutoBest" autobest_scan; then
-  dump_ui "$ART/dump_autobest_state.xml"
-  CHECKED=$(python3 -c "
-import sys, xml.etree.ElementTree as ET
-try:
-    tree = ET.parse(sys.argv[1])
-    for n in tree.iter('node'):
-        if 'switchAutoBest' in (n.get('resource-id') or ''):
-            print(n.get('checked')); break
-except Exception:
-    pass
-" "$ART/dump_autobest_state.xml" 2>/dev/null)
-  raw "autoBest checked=$CHECKED"
-  echo "::warning::AUTOBEST_STATE checked=$CHECKED"
-  if [ "$CHECKED" = "true" ]; then
-    tap_by rid "switchAutoBest" autobest_off && sleep 1 || true
-  fi
-else
-  raw "autoBest switch not found in scan (continuing)"
-  echo "::warning::AUTOBEST_NOT_FOUND"
-fi
+# ---- preset control via debug GameTestActivity (no uiautomator dependency) ----
+# GameTestActivity (debug build only) sets preset/mode prefs, disables
+# auto-best + failover (each preset measured as-is), handles VPN consent and
+# starts/stops DnsVpnService. uiautomator dumps fail on the API31 emulator
+# image ("could not get idle state"), so the game test avoids UI tapping.
+raw "preset control: GameTestActivity (debug-only); auto-best/failover disabled per connect"
 disconnect_if_on() {
   if vpn_running; then
-    open_app
-    tap_scan rid "buttonToggle" toggle_off || true
+    adb shell am start -W -n "$PKG/.GameTestActivity" --es action disconnect >/dev/null 2>&1 || true
     sleep 2
   fi
 }
@@ -252,17 +234,21 @@ disconnect_if_on() {
 connect_preset() { # $1 = preset id
   local id="$1"
   disconnect_if_on
-  open_app
+  adb shell am start -W -n "$PKG/.GameTestActivity" --es action connect --es preset "$id" >/dev/null 2>&1 || true
   screenshot "connect_${id}_screen.png"
-  tap_scan desc_contains "preset_${id}" "pick_${id}" || fail_summary "preset card preset_${id} not found"
-  sleep 1
-  screenshot "picked_${id}.png"
-  tap_scan rid "buttonToggle" "toggle_${id}" || fail_summary "toggle button not found for $id"
   # VPN consent dialog (first connect only) — poll for it.
   local i
   for i in $(seq 1 25); do
     c=$(adb shell dumpsys activity activities 2>/dev/null | grep -c "vpndialogs" || true)
-    [ "$c" != "0" ] && { tap_by text "OK" "vpn_ok_${id}" || true; break; }
+    if [ "$c" != "0" ]; then
+      local sz w h
+      sz=$(screen_w); w=${sz%x*}; h=${sz#*x}
+      [ -n "$w" ] && [ -n "$h" ] || { w=320; h=640; }
+      adb shell input tap $((w * 81 / 100)) $((h * 71 / 100))
+      raw "consent OK tapped at $((w * 81 / 100)),$((h * 71 / 100))"
+      sleep 1
+      break
+    fi
     vpn_running && break
     sleep 1
   done
