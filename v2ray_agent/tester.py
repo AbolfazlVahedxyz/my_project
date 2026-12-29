@@ -100,51 +100,65 @@ def download_xray(dest_dir: Optional[str] = None,
     target = dest / ("xray.exe" if platform.system().lower() == "windows" else "xray")
 
     api = f"https://api.github.com/repos/{XRAY_REPO}/releases/latest"
-    try:
-        r = requests.get(api, timeout=30,
-                         headers={"User-Agent": "v2ray-config-agent/1.0"})
-        r.raise_for_status()
-        release = r.json()
-    except Exception as exc:
-        logger(f"  ! could not read xray release info: {exc}")
-        return None
+    headers = {"User-Agent": "v2ray-config-agent/1.0"}
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
 
     pattern = _asset_pattern()
-    asset = None
-    for item in release.get("assets", []):
-        name = item.get("name", "")
-        if name.endswith(".zip") and pattern in name:
-            asset = item
-            break
-    if asset is None:
-        logger(f"  ! no release asset matching {pattern!r}")
-        return None
+    download_urls: list[str] = []
 
-    logger(f"  ↓ downloading {asset['name']} (~{asset.get('size', 0) // 1_000_000} MB)")
     try:
-        with requests.get(asset["browser_download_url"], stream=True, timeout=120) as r:
-            r.raise_for_status()
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".zip") as tmp:
-                for chunk in r.iter_content(chunk_size=1 << 20):
-                    tmp.write(chunk)
-                tmp_path = tmp.name
-        with zipfile.ZipFile(tmp_path) as zf:
-            for member in zf.namelist():
-                if Path(member).name in ("xray", "xray.exe"):
-                    with zf.open(member) as src, open(target, "wb") as out:
-                        shutil.copyfileobj(src, out)
-                    break
-        os.unlink(tmp_path)
+        r = requests.get(api, timeout=30, headers=headers)
+        r.raise_for_status()
+        release = r.json()
+        for item in release.get("assets", []):
+            name = item.get("name", "")
+            if name.endswith(".zip") and pattern in name:
+                download_urls.append(item["browser_download_url"])
+                break
+        if not download_urls:
+            logger(f"  ! no release asset matching {pattern!r}")
     except Exception as exc:
-        logger(f"  ! download failed: {exc}")
+        logger(f"  ! could not read xray release info: {exc}")
+
+    if not download_urls:
+        for tag in ("v26.12.22", "v25.9.11", "v25.3.6"):
+            download_urls.append(
+                f"https://github.com/{XRAY_REPO}/releases/download/{tag}/Xray-{pattern}.zip")
+
+    if not download_urls:
         return None
 
-    try:
-        target.chmod(target.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
-    except OSError:
-        pass
-    logger(f"  ✓ xray-core installed at {target}")
-    return str(target)
+    for url in download_urls:
+        logger(f"  downloading {url.rsplit('/', 1)[-1]}")
+        try:
+            with requests.get(url, stream=True, timeout=180,
+                              headers={"User-Agent": "v2ray-config-agent/1.0"}) as r:
+                r.raise_for_status()
+                with tempfile.NamedTemporaryFile(delete=False, suffix=".zip") as tmp:
+                    for chunk in r.iter_content(chunk_size=1 << 20):
+                        tmp.write(chunk)
+                    tmp_path = tmp.name
+            with zipfile.ZipFile(tmp_path) as zf:
+                for member in zf.namelist():
+                    if Path(member).name in ("xray", "xray.exe"):
+                        with zf.open(member) as src, open(target, "wb") as out:
+                            shutil.copyfileobj(out, src)
+                        break
+            os.unlink(tmp_path)
+        except Exception as exc:
+            logger(f"  ! download failed: {exc}")
+            continue
+
+        try:
+            target.chmod(target.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+        except OSError:
+            pass
+        logger(f"  xray-core installed at {target}")
+        return str(target)
+
+    return None
 
 
 # ---------------------------------------------------------------------- #
