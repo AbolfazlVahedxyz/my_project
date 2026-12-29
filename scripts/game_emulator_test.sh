@@ -41,13 +41,14 @@ fail_summary() {
   exit 1
 }
 dump_ui() {
-  adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1
-  adb pull /sdcard/window_dump.xml "$1" >/dev/null 2>&1
-  if [ ! -s "$1" ]; then
-    sleep 1
+  local attempt
+  for attempt in 1 2 3; do
     adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1
     adb pull /sdcard/window_dump.xml "$1" >/dev/null 2>&1
-  fi
+    [ -s "$1" ] && return 0
+    sleep 2
+  done
+  return 1
 }
 tap_by() { # mode(rid|text|text_contains|desc_contains) value tag
   local dumpf="$ART/dump_$3.xml"
@@ -85,13 +86,29 @@ vpn_running() {
 }
 open_app() {
   adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
-  sleep 2
+  local i visible=""
+  for i in $(seq 1 15); do
+    if adb shell dumpsys activity activities 2>/dev/null | grep -q "com.brawldns.app/.MainActivity"; then
+      visible="yes"; break
+    fi
+    sleep 2
+  done
+  if [ -z "$visible" ]; then
+    raw "open_app: MainActivity not visible after wait; pidof=$(adb shell pidof $PKG 2>/dev/null | tr -d '\r')"
+    {
+      echo "--- brawldns crash check ---"
+      adb shell pidof "$PKG" 2>/dev/null || echo "pidof: (no process)"
+      adb logcat -d 2>/dev/null | grep -A 15 "FATAL EXCEPTION" | head -32
+      adb shell dumpsys window windows 2>/dev/null | grep -m2 "mCurrentFocus"
+    } >> "$REPORT"
+  fi
+  sleep 1
 }
 SCREEN_H=2400
 find_scan() { # $1=mode $2=value $3=tag — scroll to top, then scan down page by page
   local mode="$1" value="$2" tag="$3" i coords
   swipe_down; sleep 1; swipe_down; sleep 1; swipe_down; sleep 1; swipe_down; sleep 1
-  for i in 1 2 3 4 5 6 7 8; do
+  for i in 1 2 3 4 5 6 7 8 9 10; do
     dump_ui "$ART/dump_${tag}_$i.xml"
     coords=$(SCREEN_H="$SCREEN_H" UI_TAP_STRICT=1 python3 scripts/ui_tap.py "$ART/dump_${tag}_$i.xml" "$mode" "$value" 2>/dev/null || true)
     if [ -n "$coords" ]; then
