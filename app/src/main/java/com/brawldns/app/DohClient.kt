@@ -1,7 +1,7 @@
 package com.brawldns.app
 
-import java.net.HttpsURLConnection
 import java.net.URL
+import javax.net.ssl.HttpsURLConnection
 
 /**
  * Minimal DNS-over-HTTPS client (RFC 8484, Agent B3) using only the JDK -

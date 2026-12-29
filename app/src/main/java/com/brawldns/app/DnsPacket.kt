@@ -137,7 +137,7 @@ object DnsPacket {
             out.write(0x00); out.write(0x00); out.write(0x00); out.write(0x3C) // TTL 60
             if (q.qtype == TYPE_A) {
                 out.write(0x00); out.write(0x04) // RDLENGTH
-                out.write(0, 0, 0, 0) // 0.0.0.0
+                out.write(ByteArray(4)) // 0.0.0.0
             } else {
                 out.write(0x00); out.write(0x10) // RDLENGTH 16
                 out.write(ByteArray(16)) // ::
