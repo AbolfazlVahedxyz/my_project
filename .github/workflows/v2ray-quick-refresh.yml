@@ -20,6 +20,10 @@ concurrency:
   group: v2ray-quick-refresh
   cancel-in-progress: true
 
+permissions:
+  contents: write        # push the refreshed list
+  actions: write         # schedule the next refresh
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -80,6 +84,23 @@ jobs:
           git fetch -q origin arena/b9cc6881-my-project || true
           git rebase FETCH_HEAD || true
           git push origin "HEAD:arena/b9cc6881-my-project" || true
+
+      - name: schedule the next refresh (keeps the 5 minute cadence)
+        if: success()
+        shell: bash
+        run: |
+          # GitHub's cron scheduler can lag by many minutes under load, so the
+          # run schedules its successor.  The cadence is capped at ~4.5 minutes
+          # and the cron trigger above stays as a safety net that restarts the
+          # chain if it ever breaks.
+          elapsed=$(( $(date +%s) - ${{ github.run_started_at_epoch }} ))
+          wait=$(( 270 - elapsed ))
+          if [ "$wait" -gt 0 ]; then echo "waiting ${wait}s before the next run"; sleep "$wait"; fi
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/v2ray-quick-refresh.yml/dispatches" \
+            -f ref=main \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            || echo "::warning::could not schedule the next refresh"
 
       - name: upload results
         if: always()
