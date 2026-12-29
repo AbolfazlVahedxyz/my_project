@@ -182,14 +182,43 @@ def evaluate(cfgs: list, *, local: bool, bin_path: str, workers: int,
         return [], rejects, 0
     alive = tunnel_gate(bin_path, pool, local, workers, timeout,
                         rejects, verbose_dead)
+    # Quality ceilings: a config that technically answers but needs
+    # >0.8s just to reach the server from Iran, or >2s through the
+    # tunnel, is a "dead ping" from the phone's point of view.
+    max_ir_rtt = int(os.environ.get("MAX_IR_RTT_MS", "800"))
+    max_tunnel = int(os.environ.get("MAX_TUNNEL_PING_MS", "2000"))
     for w in alive:
         info = iran_info.get(f"{w['address']}:{w['port']}", {})
         w["iran_rtt_ms"] = info.get("rtt_ms")
         w["iran_ok"] = int(info.get("ok") or 0)
         w["score"] = ((w["iran_rtt_ms"] if w["iran_rtt_ms"] is not None
                        else w["ping_ms"]) + 0.25 * w["ping_ms"])
+    if not local:
+        before = len(alive)
+        alive = [w for w in alive
+                 if w.get("iran_rtt_ms") is None
+                 or w["iran_rtt_ms"] <= max_ir_rtt]
+        if len(alive) < before:
+            log(f"سقف پینگ ایران ({max_ir_rtt}ms): {before-len(alive)} کانفیگ کنار گذاشته شد")
+            rejects["iran:too_slow"] = rejects.get("iran:too_slow", 0) + (before - len(alive))
+    before = len(alive)
+    alive = [w for w in alive if w["ping_ms"] <= max_tunnel]
+    if len(alive) < before:
+        log(f"سقف پینگ تونل ({max_tunnel}ms): {before-len(alive)} کانفیگ کنار گذاشته شد")
+        rejects["tunnel:too_slow"] = rejects.get("tunnel:too_slow", 0) + (before - len(alive))
     alive.sort(key=lambda r: r["score"])
-    return alive, rejects, iran_ok
+    # One entry per server (address:port): the same Cloudflare IP often
+    # appears twice with different credentials — the phone only needs
+    # the best-scoring one.
+    uniq, seen_srv = [], set()
+    for w in alive:
+        srv = (w["address"], w["port"])
+        if srv in seen_srv:
+            rejects["duplicate:server"] = rejects.get("duplicate:server", 0) + 1
+            continue
+        seen_srv.add(srv)
+        uniq.append(w)
+    return uniq, rejects, iran_ok
 
 
 # ---------------------------------------------------------------------- #
@@ -264,6 +293,15 @@ def append_state(payload: dict) -> None:
 # ---------------------------------------------------------------------- #
 def run_build(args, bin_path: str) -> int:
     cfgs = collect_candidates(args.collect_max)
+    # Merge with the current personal list: configs that already proved
+    # themselves get re-tested through the same gates and compete on
+    # score, instead of being thrown away by a fresh collection.
+    current = load_current()
+    seen_keys = {c.key for c in cfgs}
+    extra = [c for c in current if c.key not in seen_keys]
+    if extra:
+        log(f"ادغام {len(extra)} کانفیگ لیست فعلی با کاندیدهای تازه")
+        cfgs = cfgs + extra
     winners, rejects, iran_ok = evaluate(
         cfgs, local=args.local, bin_path=bin_path, workers=args.workers,
         timeout=args.timeout, min_nodes=args.min_iran_nodes,
