@@ -107,27 +107,46 @@ print_signers() { # $1 = dir
     raw "signer $(basename "$f"): $("$APKSIGNER" verify --print-certs "$f" 2>/dev/null | grep -i sha256 | head -1)"
   done
 }
-install_set() { # $1 = dir ; returns 0 if the game ended up installed
-  local dir="$1" n
+game_installed() { adb shell pm list packages 2>/dev/null | grep -q "$GAME"; }
+install_set() { # $1 = dir, $2 = abi token (arm64|x64) ; returns 0 if installed
+  local dir="$1" token="$2" n out
   n=$(find "$dir" -name '*.apk' 2>/dev/null | wc -l | tr -d ' ')
   if [ "$n" = "0" ]; then
     note "no apk files in $dir — skipping"
+    echo "::warning::INSTALL_SKIPPED dir=$dir n=0"
     return 1
   fi
   note "installing game set from $dir ($n apk files)"
-  ls -lh "$dir" >> "$REPORT" 2>&1 || true
+  ls -1 "$dir" >> "$REPORT" 2>&1 || true
   print_signers "$dir"
   if [ "$n" -gt 1 ]; then
-    adb install-multiple $(find "$dir" -name '*.apk' | sort) >> "$REPORT" 2>&1
+    out=$(adb install-multiple $(find "$dir" -name '*.apk' | sort) 2>&1 | tail -3)
   else
-    adb install $(find "$dir" -name '*.apk') >> "$REPORT" 2>&1
+    out=$(adb install $(find "$dir" -name '*.apk') 2>&1 | tail -3)
   fi
-  adb shell pm list packages 2>/dev/null | grep -q "$GAME"
+  raw "install-multiple $dir -> $out"
+  echo "::warning::INSTALL_ATTEMPT dir=$dir n=$n out=$(printf '%s' "$out" | tr '\n' ' ')"
+  if game_installed; then return 0; fi
+  # Filtered retry: drop config splits for other ABIs (install-multiple can
+  # reject a session containing splits for ABIs the device does not match).
+  local drop_re filtered fnames
+  if [ "$token" = "arm64" ]; then drop_re='armeabi|x86'; else drop_re='arm64|armeabi'; fi
+  filtered=$(find "$dir" -maxdepth 1 -name '*.apk' | grep -vE "$drop_re" | sort)
+  fnames=$(printf '%s\n' "$filtered" | wc -l | tr -d ' ')
+  if [ -n "$filtered" ] && [ "$fnames" != "$n" ]; then
+    echo "::warning::INSTALL_FILTERED_RETRY dir=$dir kept=$fnames dropped=$drop_re"
+    out=$(adb install-multiple $filtered 2>&1 | tail -3)
+    raw "install-filtered $dir -> $out"
+    echo "::warning::INSTALL_FILTERED_RESULT dir=$dir out=$(printf '%s' "$out" | tr '\n' ' ')"
+  fi
+  game_installed
 }
+raw "emulator storage: $(adb shell df -h /data 2>/dev/null | tail -1 | tr -s ' ')"
+echo "::warning::EMULATOR_DF $(adb shell df -h /data 2>/dev/null | tail -1 | tr -s ' ' | tr '\n' ' ')"
 adb shell pm uninstall "$GAME" >/dev/null 2>&1 || true
-if install_set "$GAME_DIR_ARM64"; then
+if install_set "$GAME_DIR_ARM64" arm64; then
   USED_SET="arm64-v8a"
-elif install_set "$GAME_DIR_X64"; then
+elif install_set "$GAME_DIR_X64" x64; then
   USED_SET="x86_64"
 else
   USED_SET="none"
@@ -209,6 +228,7 @@ measure_network() { # $1 = label
     ms=$(( (e - s) / 1000000 ))
     first=$(printf '%s' "$out" | grep -oE 'time=[0-9.]+ ?ms' | head -1)
     raw "NET label=$label host=$host resolve+ping_wall=${ms}ms first_reply=$first"
+    echo "::warning::NET label=$label host=$host wall=${ms}ms reply=$first"
     printf '%s\n' "$out" | head -4 >> "$REPORT"
   done
   # TCP connect timing to supercell.com:443 from inside the emulator.
@@ -243,6 +263,7 @@ launch_game_observe() { # $1 = label, $2 = max seconds to observe
   local alive="NO"; [ -n "$pid" ] && alive="YES"
   local result="preset=$label game_pid_alive=$alive dns_queries_in_tun=$dnsq dns_answers=$dnsa fatal=$fatal top=$top"
   raw "GAME_RESULT $result"
+  echo "::warning::GAME_RESULT $result"
   case "$label" in
     shecan) RESULT_SHECAN="$result" ;;
     electro) RESULT_ELECTRO="$result" ;;
