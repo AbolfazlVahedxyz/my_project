@@ -54,7 +54,8 @@ def lan_addresses() -> list:
                 found.append(addr)
     except OSError:
         pass
-    return found or ["127.0.0.1"]
+    usable = [a for a in found if not a.startswith(("169.254.", "127."))]
+    return usable or found or ["127.0.0.1"]
 
 
 def ensure_xray(args, logger=say) -> str:
