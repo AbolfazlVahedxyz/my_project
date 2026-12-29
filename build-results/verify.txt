@@ -2,34 +2,34 @@
 Verifying alignment of android-app/app/build/outputs/apk/release/app-release.apk (4)...
       87 META-INF/com/android/build/gradle/app-metadata.properties (OK - compressed)
      208 META-INF/version-control-info.textproto (OK - compressed)
-     300 classes.dex (OK)
-   31933 AndroidManifest.xml (OK - compressed)
-   33202 res/0K.xml (OK - compressed)
-   33464 res/8c.png (OK)
-   40820 res/9w.png (OK)
-   44598 res/BW.xml (OK - compressed)
-   44860 res/Em.png (OK)
-   92164 res/FS.png (OK)
-  104108 res/Gc.png (OK)
-  142668 res/Lf.png (OK)
-  239072 res/QZ.png (OK)
-  253664 res/RJ.png (OK)
-  277420 res/as.png (OK)
-  439908 res/fO.png (OK)
-  463664 res/o-.png (OK)
-  502224 res/wb.png (OK)
-  514168 res/yn.png (OK)
-  521524 res/zR.png (OK)
-  525304 res/zr.png (OK)
-  554256 resources.arsc (OK)
-  556518 META-INF/CERT.SF (OK - compressed)
-  557674 META-INF/CERT.RSA (OK - compressed)
-  558826 META-INF/MANIFEST.MF (OK - compressed)
+     297 classes.dex (OK - compressed)
+   16477 AndroidManifest.xml (OK - compressed)
+   17746 res/0K.xml (OK - compressed)
+   18008 res/8c.png (OK)
+   25364 res/9w.png (OK)
+   29142 res/BW.xml (OK - compressed)
+   29404 res/Em.png (OK)
+   76708 res/FS.png (OK)
+   88652 res/Gc.png (OK)
+  127212 res/Lf.png (OK)
+  223616 res/QZ.png (OK)
+  238208 res/RJ.png (OK)
+  261964 res/as.png (OK)
+  424452 res/fO.png (OK)
+  448208 res/o-.png (OK)
+  486768 res/wb.png (OK)
+  498712 res/yn.png (OK)
+  506068 res/zR.png (OK)
+  509848 res/zr.png (OK)
+  538800 resources.arsc (OK)
+  541062 META-INF/CERT.SF (OK - compressed)
+  542221 META-INF/CERT.RSA (OK - compressed)
+  543372 META-INF/MANIFEST.MF (OK - compressed)
 Verification succesful
 === apksigner verify ===
 Verifies
-Verified using v1 scheme (JAR signing): false
-Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
 Verified using v3 scheme (APK Signature Scheme v3): true
 Verified using v3.1 scheme (APK Signature Scheme v3.1): false
 Verified using v4 scheme (APK Signature Scheme v4): false
@@ -44,9 +44,11 @@ Signer #1 key size (bits): 2048
 Signer #1 public key SHA-256 digest: 51cda2b9684220b038d5ac3f732540a0b075d7f52cc8d162fdf74b34f72bba96
 Signer #1 public key SHA-1 digest: 7b4a9a23c181a599a4d2692356f5859f0a627f42
 Signer #1 public key MD5 digest: 887a36b5d800651b6e177c0a70d1d102
+WARNING: META-INF/com/android/build/gradle/app-metadata.properties not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/version-control-info.textproto not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 === aapt2 dump badging ===
-package: name='com.brawldns.panel' versionCode='11' versionName='8.3' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-sdkVersion:'29'
+package: name='com.brawldns.panel' versionCode='12' versionName='8.4' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+sdkVersion:'21'
 targetSdkVersion:'34'
 uses-permission: name='android.permission.INTERNET'
 uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
@@ -65,4 +67,4 @@ property: name='android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE' value='VPN DNS tun
 feature-group: label=''
   uses-feature: name='android.hardware.faketouch'
   uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
-6d05bce01cfd7d0e12fcbd46e18e3a3ba1c71cdb94e9f4874426c888d6a201dd  android-app/app/build/outputs/apk/release/app-release.apk
+6c3eb225cb1bfac22ec9ceb326816b71940a1196c0356ccea37de80f7d8d077c  android-app/app/build/outputs/apk/release/app-release.apk
