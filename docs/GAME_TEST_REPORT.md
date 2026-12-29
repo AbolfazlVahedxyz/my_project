@@ -1371,3 +1371,418 @@ open_app visible=yes pidof=6067
 screenshot: game-test-artifacts/stats_cloudflare.png
 GAME_RESULT preset=cloudflare game_pid_alive=NO first_alive_at= dns_queries_in_tun=2 dns_answers=2 fatal=1 top=
 ==> GAME_TEST_RESULT abi_set=arm64-v8a:game-apks-x64 | preset=shecan game_pid_alive=NO first_alive_at= dns_queries_in_tun=4 dns_answers=4 fatal=1 top= | preset=electro game_pid_alive=YES first_alive_at=15s dns_queries_in_tun=4 dns_answers=3 fatal=1 top= | preset=cloudflare game_pid_alive=NO first_alive_at= dns_queries_in_tun=2 dns_answers=2 fatal=1 top=
+
+---
+## Run 52566449600 — 2026-12-29T16:59:00Z — sha bdf6ef2
+==> device: sdk_gphone64_x86_64 Android 12 abi=x86_64 abis=x86_64,arm64-v8a native_bridge=libndk_translation.so
+screen_size=320x640 SCREEN_H=640
+==> installing BrawlDNS from release/BrawlDNS.apk
+brawldns version:     versionName=11.0
+emulator storage: /dev/block/dm-5 7.7G 247M 7.3G 4% /storage/emulated/0/Android/obb
+LIBS dir=game-apks-arm64 file=config.armeabi_v7a.apk arm64=0 arm32=15 x64=0 x86=0 sample=lib/armeabi-v7a/libsupercell_brawlstars.so
+ASSETPACK file=install_time_asset_pack.apk entries=36434 first=['AndroidManifest.xml', 'assets/badge/default.edges', 'assets/badge/default_diffuse.png', 'assets/badge/default_diffuse_back.png', 'assets/badge/default_diffuse_edge.png', 'assets/badge/default_glossiness.png', 'assets/badge/default_glossiness_back.png', 'assets/badge/default_glossiness_edge.png', 'assets/badge/default_normal.png', 'assets/badge/default_normal_back.png', 'assets/badge/default_normal_edge.png', 'assets/badge/default_specular.png']
+LIBS dir=game-apks-uni file=config.armeabi_v7a.apk arm64=0 arm32=15 x64=0 x86=0 sample=lib/armeabi-v7a/libsupercell_brawlstars.so
+ASSETPACK file=install_time_asset_pack.apk entries=36434 first=['AndroidManifest.xml', 'assets/badge/default.edges', 'assets/badge/default_diffuse.png', 'assets/badge/default_diffuse_back.png', 'assets/badge/default_diffuse_edge.png', 'assets/badge/default_glossiness.png', 'assets/badge/default_glossiness_back.png', 'assets/badge/default_glossiness_edge.png', 'assets/badge/default_normal.png', 'assets/badge/default_normal_back.png', 'assets/badge/default_normal_edge.png', 'assets/badge/default_specular.png']
+LIBS dir=game-apks-x64 file=config.arm64_v8a.apk arm64=13 arm32=0 x64=0 x86=0 sample=lib/arm64-v8a/libsupercell_brawlstars.so
+ASSETPACK file=googleplay_asset_pack.apk entries=3903 first=['AndroidManifest.xml', 'assets/music/brawl_candy_level_ingame_01.ogg', 'assets/music/brawl_cursed_pirate_menu_01.ogg', 'assets/music/brawl_dinobeach_ingame_01.ogg', 'assets/music/brawl_goal_02.ogg', 'assets/music/brawl_other_goal_01.ogg', 'assets/music/brawl_other_point_01.ogg', 'assets/music/brawl_panic_time_01.ogg', 'assets/music/brawl_score_point_01.ogg', 'assets/music/brawl_stars_menu_01.ogg', 'assets/music/brawl_xmas_flag_lose_01.ogg', 'assets/music/brawl_xmas_flag_win_01.ogg']
+==> zip scan: game-apks-x64 contains lib/arm64-v8a/*.so — installing that set
+==> installing game set from game-apks-x64 (5 apk files)
+com.supercell.brawlstars.apk
+config.arm64_v8a.apk
+config.en.apk
+config.mdpi.apk
+googleplay_asset_pack.apk
+icon.png
+manifest.json
+signer com.supercell.brawlstars.apk: 
+signer config.arm64_v8a.apk: 
+signer config.en.apk: 
+signer config.mdpi.apk: 
+signer googleplay_asset_pack.apk: 
+install-multiple game-apks-x64 -> Success
+primaryCpuAbi after install:     primaryCpuAbi=arm64-v8a
+==> game install set used: arm64-v8a:game-apks-x64
+game version:     versionName=56.250
+game paths: package:/data/app/~~QZK-ewDbAFHVUDL1RreX9Q==/com.supercell.brawlstars-uiSCxZWkymIOEuzNfRIWOQ==/base.apk package:/data/app/~~QZK-ewDbAFHVUDL1RreX9Q==/com.supercell.brawlstars-uiSCxZWkymIOEuzNfRIWOQ==/split_config.arm64_v8a.apk package:/data/app/~~QZK-ewDbAFHVUDL1RreX9Q==/com.supercell.brawlstars-uiSCxZWkymIOEuzNfRIWOQ==/split_config.en.apk package:/data/app/~~QZK-ewDbAFHVUDL1RreX9Q==/com.supercell.brawlstars-uiSCxZWkymIOEuzNfRIWOQ==/split_config.mdpi.apk package:/data/app/~~QZK-ewDbAFHVUDL1RreX9Q==/com.supercell.brawlstars-uiSCxZWkymIOEuzNfRIWOQ==/split_googleplay_asset_pack.apk 
+preset control: GameTestActivity (debug-only); auto-best/failover disabled per connect
+NET label=baseline host=one.one.one.one resolve+ping_wall=2067ms first_reply=
+PING one.one.one.one (1.1.1.1) 56(84) bytes of data.
+
+--- one.one.one.one ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=baseline host=supercell.com resolve+ping_wall=2122ms first_reply=
+PING supercell.com (3.170.185.39) 56(84) bytes of data.
+
+--- supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=baseline host=id.supercell.com resolve+ping_wall=2136ms first_reply=
+PING id.supercell.com (13.249.141.2) 56(84) bytes of data.
+
+--- id.supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=baseline tcp443_supercell_wall=8469ms trial=1
+NET label=baseline tcp443_supercell_wall=8048ms trial=2
+NET label=baseline tcp443_supercell_wall=533ms trial=3
+screenshot: game-test-artifacts/game_baseline_15s.png
+--- exit-info (baseline) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10146
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 16:51:16.588
+          pid=6250
+          realUid=10146
+          packageUid=10146
+          definingUid=10146
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=32MB
+          rss=107MB
+          description=crash
+          state=empty
+          trace=null
+--- AndroidRuntime tail (baseline) ---
+12-29 16:51:16.586  6250  6268 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 16:51:16.586  6250  6268 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 6250
+12-29 16:51:16.586  6250  6268 E AndroidRuntime: qo.G: !null
+12-29 16:51:16.586  6250  6268 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 16:51:16.586  6250  6268 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 16:51:16.586  6250  6268 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 16:51:16.588   557  6294 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-29 16:51:16.590   557  1759 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 16:51:16.592   435   671 D PermissionCache: checking android.permission.READ_FRAME_BUFFER for uid=1000 => granted (136 us)
+12-29 16:51:16.593   362   412 D goldfish-address-space: claimShared: Ask to claim region [0x3fdb58000 0x3fdbd8000]
+12-29 16:51:16.648   557   606 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-29 16:51:16.648   557   606 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-29 16:51:16.648  6250  6268 I Process : Sending signal. PID: 6250 SIG: 9
+12-29 16:51:16.649   557  6295 D HostConnection: createUnique: call
+12-29 16:51:16.650   557  6295 D HostConnection: HostConnection::get() New Host Connection established 0x74eb3a559790, tid 6295
+12-29 16:51:16.652   557  6295 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-29 16:51:16.653   557  6295 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-29 16:51:16.654   557  6295 D EGL_emulation: eglCreateContext: 0x74eb3a58ff10: maj 3 min 0 rcv 3
+12-29 16:51:16.655   557  6295 D EGL_emulation: eglMakeCurrent: 0x74eb3a58ff10: ver 3 0 (tinfo 0x74ed4ec03100) (first time)
+--- brawlstars log tail (baseline) ---
+12-29 16:51:06.280   557  2162 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-29 16:51:06.288   819   887 D StartingSurfaceDrawer: addSplashScreen com.supercell.brawlstars theme=1030007 task=13 suggestType=3
+12-29 16:51:06.323   557   607 I ActivityManager: Start proc 6250:com.supercell.brawlstars/u0a146 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-29 16:51:06.722  6270  6270 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 6270 (cell.brawlstars), pid 6270 (cell.brawlstars)
+12-29 16:51:06.990  6273  6273 F DEBUG   : Cmdline: com.supercell.brawlstars
+12-29 16:51:06.990  6273  6273 F DEBUG   : pid: 6270, tid: 6270, name: cell.brawlstars  >>> com.supercell.brawlstars <<<
+12-29 16:51:16.586  6250  6268 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 6250
+12-29 16:51:16.590   557  1759 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 16:51:16.658   557  2615 I ActivityManager: Process com.supercell.brawlstars (pid 6250) has died: fg  TOP 
+12-29 16:51:16.661   557  2615 W InputManager-JNI: Input channel object '1130224 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 16:51:17.091   557   598 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{4b9b151 u0 com.supercell.brawlstars/.GameApp t-1 f}}
+--- package abis (baseline) ---
+    codePath=/data/app/~~QZK-ewDbAFHVUDL1RreX9Q==/com.supercell.brawlstars-uiSCxZWkymIOEuzNfRIWOQ==
+    primaryCpuAbi=arm64-v8a
+    secondaryCpuAbi=null
+open_app visible=yes pidof=6521
+screenshot: game-test-artifacts/stats_baseline.png
+GAME_RESULT preset=baseline game_pid_alive=NO first_alive_at= dns_queries_in_tun=0 dns_answers=0 fatal=1 top=
+screenshot: game-test-artifacts/connect_shecan_screen.png
+consent OK tapped at 259,454
+==> WARNING: VPN service not seen after connect attempt for shecan
+screenshot: game-test-artifacts/connected_shecan.png
+NET label=shecan host=one.one.one.one resolve+ping_wall=2027ms first_reply=
+PING one.one.one.one (1.1.1.1) 56(84) bytes of data.
+
+--- one.one.one.one ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=shecan host=supercell.com resolve+ping_wall=2095ms first_reply=
+PING supercell.com (3.170.185.125) 56(84) bytes of data.
+
+--- supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=shecan host=id.supercell.com resolve+ping_wall=2043ms first_reply=
+PING id.supercell.com (13.249.141.2) 56(84) bytes of data.
+
+--- id.supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=shecan tcp443_supercell_wall=8181ms trial=1
+NET label=shecan tcp443_supercell_wall=543ms trial=2
+NET label=shecan tcp443_supercell_wall=7162ms trial=3
+screenshot: game-test-artifacts/game_shecan_15s.png
+screenshot: game-test-artifacts/game_shecan_30s.png
+screenshot: game-test-artifacts/game_shecan_45s.png
+screenshot: game-test-artifacts/game_shecan_60s.png
+screenshot: game-test-artifacts/game_shecan_75s.png
+screenshot: game-test-artifacts/game_shecan_90s.png
+screenshot: game-test-artifacts/game_shecan_105s.png
+screenshot: game-test-artifacts/game_shecan_120s.png
+screenshot: game-test-artifacts/game_shecan_135s.png
+screenshot: game-test-artifacts/game_shecan_150s.png
+screenshot: game-test-artifacts/game_shecan_165s.png
+screenshot: game-test-artifacts/game_shecan_180s.png
+screenshot: game-test-artifacts/game_shecan_195s.png
+screenshot: game-test-artifacts/game_shecan_210s.png
+screenshot: game-test-artifacts/game_shecan_225s.png
+screenshot: game-test-artifacts/game_shecan_240s.png
+--- exit-info (shecan) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10146
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 16:52:23.636
+          pid=6909
+          realUid=10146
+          packageUid=10146
+          definingUid=10146
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=0.00
+          rss=0.00
+          description=crash
+          state=empty
+          trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-29 16:51:16.588
+          pid=6250
+          realUid=10146
+          packageUid=10146
+          definingUid=10146
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+--- AndroidRuntime tail (shecan) ---
+12-29 16:52:23.634  6909  6926 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 16:52:23.634  6909  6926 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 6909
+12-29 16:52:23.634  6909  6926 E AndroidRuntime: qo.G: !null
+12-29 16:52:23.634  6909  6926 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 16:52:23.634  6909  6926 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 16:52:23.634  6909  6926 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 16:52:23.636   557  6947 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-29 16:52:23.636   557  1702 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 16:52:23.637   362   415 D goldfish-address-space: claimShared: Ask to claim region [0x3ffbf4000 0x3ffc74000]
+12-29 16:52:23.649   557   606 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-29 16:52:23.649   557   606 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-29 16:52:23.651   557   596 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 1000; state: ENABLED
+12-29 16:52:23.662   435   435 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-29 16:52:23.665   557   599 D CompatibilityChangeReporter: Compat change id reported: 158002302; UID 1000; state: ENABLED
+12-29 16:52:23.666   435   671 E HWComposer: getSupportedContentTypes: getSupportedContentTypes failed for display 4619827259835644672: Unsupported (8)
+12-29 16:52:23.667   362   415 D goldfish-address-space: claimShared: Ask to claim region [0x3ffc74000 0x3ffd1e000]
+12-29 16:52:23.668   362   415 D goldfish-address-space: claimShared: Ask to claim region [0x3ffd1e000 0x3ffdc8000]
+12-29 16:52:23.670   362   415 D goldfish-address-space: claimShared: Ask to claim region [0x3ffdc8000 0x3ffe72000]
+12-29 16:52:23.914   557   596 W Looper  : Slow dispatch took 252ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@78e879a m=0
+--- brawlstars log tail (shecan) ---
+12-29 16:52:13.393   557  2137 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-29 16:52:13.399   819   887 D StartingSurfaceDrawer: addSplashScreen com.supercell.brawlstars theme=1030007 task=15 suggestType=3
+12-29 16:52:13.413   557   607 I ActivityManager: Start proc 6909:com.supercell.brawlstars/u0a146 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-29 16:52:13.806  6928  6928 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 6928 (cell.brawlstars), pid 6928 (cell.brawlstars)
+12-29 16:52:13.890  6931  6931 F DEBUG   : Cmdline: com.supercell.brawlstars
+12-29 16:52:13.890  6931  6931 F DEBUG   : pid: 6928, tid: 6928, name: cell.brawlstars  >>> com.supercell.brawlstars <<<
+12-29 16:52:23.634  6909  6926 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 6909
+12-29 16:52:23.636   557  1702 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 16:52:24.136   557   598 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{251a1a u0 com.supercell.brawlstars/.GameApp t15 f}}
+12-29 16:52:24.139   557   598 W ActivityTaskManager: Activity pause timeout for ActivityRecord{251a1a u0 com.supercell.brawlstars/.GameApp t15 f}}
+12-29 16:52:24.151   557  1759 W InputManager-JNI: Input channel object 'd3b6f28 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 16:52:34.232   557   598 W ActivityTaskManager: Activity destroy timeout for ActivityRecord{251a1a u0 com.supercell.brawlstars/.GameApp t15 f}}
+--- package abis (shecan) ---
+    codePath=/data/app/~~QZK-ewDbAFHVUDL1RreX9Q==/com.supercell.brawlstars-uiSCxZWkymIOEuzNfRIWOQ==
+    primaryCpuAbi=arm64-v8a
+    secondaryCpuAbi=null
+open_app visible=yes pidof=6521
+screenshot: game-test-artifacts/stats_shecan.png
+GAME_RESULT preset=shecan game_pid_alive=YES first_alive_at=15s dns_queries_in_tun=0 dns_answers=0 fatal=1 top=
+screenshot: game-test-artifacts/connect_electro_screen.png
+consent OK tapped at 259,454
+==> VPN connected with preset electro
+screenshot: game-test-artifacts/connected_electro.png
+NET label=electro host=one.one.one.one resolve+ping_wall=2234ms first_reply=
+PING one.one.one.one (10.10.34.36) 56(84) bytes of data.
+
+--- one.one.one.one ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=electro host=supercell.com resolve+ping_wall=2026ms first_reply=
+PING supercell.com (108.157.52.71) 56(84) bytes of data.
+
+--- supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=electro host=id.supercell.com resolve+ping_wall=2022ms first_reply=
+PING id.supercell.com (99.84.152.42) 56(84) bytes of data.
+
+--- id.supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=electro tcp443_supercell_wall=886ms trial=1
+NET label=electro tcp443_supercell_wall=6948ms trial=2
+NET label=electro tcp443_supercell_wall=1014ms trial=3
+screenshot: game-test-artifacts/game_electro_15s.png
+--- exit-info (electro) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10146
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 16:56:54.359
+          pid=7435
+          realUid=10146
+          packageUid=10146
+          definingUid=10146
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=32MB
+          rss=97MB
+          description=crash
+          state=empty
+          trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-29 16:56:27.425
+          pid=6909
+          realUid=10146
+          packageUid=10146
+          definingUid=10146
+          user=0
+          process=com.supercell.brawlstars
+          reason=10 (USER REQUESTED)
+--- AndroidRuntime tail (electro) ---
+12-29 16:56:54.358  7435  7461 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 16:56:54.358  7435  7461 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7435
+12-29 16:56:54.358  7435  7461 E AndroidRuntime: qo.G: !null
+12-29 16:56:54.358  7435  7461 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 16:56:54.358  7435  7461 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 16:56:54.358  7435  7461 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 16:56:54.359   557  7512 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-29 16:56:54.359   557  2856 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 16:56:54.360   362   412 D goldfish-address-space: claimShared: Ask to claim region [0x3ffa13000 0x3ffa93000]
+12-29 16:56:54.364   557   606 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-29 16:56:54.365  7435  7461 I Process : Sending signal. PID: 7435 SIG: 9
+12-29 16:56:54.365   557   606 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-29 16:56:54.376   557  2162 I ActivityManager: Process com.supercell.brawlstars (pid 7435) has died: fg  TOP 
+12-29 16:56:54.376   557   608 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 7435 in 0ms
+12-29 16:56:54.379   557  2162 W InputManager-JNI: Input channel object 'e95ec8d Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 16:56:54.379   819   887 D StartingSurfaceDrawer: Task start finish, remove starting surface for task 16
+12-29 16:56:54.379   819   887 V StartingSurfaceDrawer: Removing splash screen window for task: 16
+12-29 16:56:54.382   346   346 I Zygote  : Process 7435 exited due to signal 9 (Killed)
+12-29 16:56:54.384   557  2162 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=16 attached=false
+--- brawlstars log tail (electro) ---
+12-29 16:56:44.186   557  2856 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-29 16:56:44.193   819   887 D StartingSurfaceDrawer: addSplashScreen com.supercell.brawlstars theme=1030007 task=16 suggestType=3
+12-29 16:56:44.223   557   607 I ActivityManager: Start proc 7435:com.supercell.brawlstars/u0a146 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-29 16:56:44.476  7464  7464 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 7464 (cell.brawlstars), pid 7464 (cell.brawlstars)
+12-29 16:56:44.570  7467  7467 F DEBUG   : Cmdline: com.supercell.brawlstars
+12-29 16:56:44.570  7467  7467 F DEBUG   : pid: 7464, tid: 7464, name: cell.brawlstars  >>> com.supercell.brawlstars <<<
+12-29 16:56:54.358  7435  7461 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7435
+12-29 16:56:54.359   557  2856 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 16:56:54.376   557  2162 I ActivityManager: Process com.supercell.brawlstars (pid 7435) has died: fg  TOP 
+12-29 16:56:54.379   557  2162 W InputManager-JNI: Input channel object 'e95ec8d Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 16:56:54.860   557   598 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{1c37edb u0 com.supercell.brawlstars/.GameApp t-1 f}}
+--- package abis (electro) ---
+    codePath=/data/app/~~QZK-ewDbAFHVUDL1RreX9Q==/com.supercell.brawlstars-uiSCxZWkymIOEuzNfRIWOQ==
+    primaryCpuAbi=arm64-v8a
+    secondaryCpuAbi=null
+open_app visible=yes pidof=6521
+screenshot: game-test-artifacts/stats_electro.png
+GAME_RESULT preset=electro game_pid_alive=NO first_alive_at= dns_queries_in_tun=2 dns_answers=2 fatal=1 top=
+screenshot: game-test-artifacts/connect_cloudflare_screen.png
+consent OK tapped at 259,454
+==> VPN connected with preset cloudflare
+screenshot: game-test-artifacts/connected_cloudflare.png
+NET label=cloudflare host=one.one.one.one resolve+ping_wall=2060ms first_reply=
+PING one.one.one.one (1.1.1.1) 56(84) bytes of data.
+
+--- one.one.one.one ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=cloudflare host=supercell.com resolve+ping_wall=2021ms first_reply=
+PING supercell.com (3.170.185.59) 56(84) bytes of data.
+
+--- supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=cloudflare host=id.supercell.com resolve+ping_wall=2021ms first_reply=
+PING id.supercell.com (3.160.5.9) 56(84) bytes of data.
+
+--- id.supercell.com ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+NET label=cloudflare tcp443_supercell_wall=560ms trial=1
+NET label=cloudflare tcp443_supercell_wall=9017ms trial=2
+NET label=cloudflare tcp443_supercell_wall=536ms trial=3
+screenshot: game-test-artifacts/game_cloudflare_15s.png
+screenshot: game-test-artifacts/game_cloudflare_30s.png
+screenshot: game-test-artifacts/game_cloudflare_45s.png
+screenshot: game-test-artifacts/game_cloudflare_60s.png
+screenshot: game-test-artifacts/game_cloudflare_75s.png
+--- exit-info (cloudflare) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10146
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 16:57:38.965
+          pid=7723
+          realUid=10146
+          packageUid=10146
+          definingUid=10146
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=32MB
+          rss=97MB
+          description=crash
+          state=empty
+          trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-29 16:56:54.359
+          pid=7435
+          realUid=10146
+          packageUid=10146
+          definingUid=10146
+          user=0
+          process=com.supercell.brawlstars
+          reason=4 (APP CRASH(EXCEPTION))
+--- AndroidRuntime tail (cloudflare) ---
+12-29 16:57:38.964  7723  7741 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-29 16:57:38.964  7723  7741 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7723
+12-29 16:57:38.964  7723  7741 E AndroidRuntime: qo.G: !null
+12-29 16:57:38.964  7723  7741 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-29 16:57:38.964  7723  7741 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-29 16:57:38.964  7723  7741 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-29 16:57:38.966   557  7758 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-29 16:57:38.966   557  2615 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 16:57:38.967   362   412 D goldfish-address-space: claimShared: Ask to claim region [0x3ffcf4000 0x3ffd74000]
+12-29 16:57:38.984   557   606 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-29 16:57:38.984   557   606 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-29 16:57:39.001   362   412 D goldfish-address-space: claimShared: Ask to claim region [0x3ffa93000 0x3ffb3d000]
+12-29 16:57:39.002   362   412 D goldfish-address-space: claimShared: Ask to claim region [0x3ffb3d000 0x3ffbe7000]
+12-29 16:57:39.003   362   412 D goldfish-address-space: claimShared: Ask to claim region [0x3ff6ec000 0x3ff796000]
+12-29 16:57:39.354   557   596 W Looper  : Slow dispatch took 358ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@78e879a m=0
+12-29 16:57:39.354   557   596 W Looper  : Slow delivery took 358ms android.ui h=android.view.ViewRootImpl$ViewRootHandler c=null m=31
+12-29 16:57:39.403   557   596 W Looper  : Drained
+12-29 16:57:39.467   557   598 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{bbec512 u0 com.supercell.brawlstars/.GameApp t17 f}}
+12-29 16:57:39.482   557   598 W ActivityTaskManager: Activity pause timeout for ActivityRecord{bbec512 u0 com.supercell.brawlstars/.GameApp t17 f}}
+--- brawlstars log tail (cloudflare) ---
+12-29 16:57:28.769   557  2615 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-29 16:57:28.775   819   887 D StartingSurfaceDrawer: addSplashScreen com.supercell.brawlstars theme=1030007 task=17 suggestType=3
+12-29 16:57:28.804   557   607 I ActivityManager: Start proc 7723:com.supercell.brawlstars/u0a146 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-29 16:57:29.149  7743  7743 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 7743 (cell.brawlstars), pid 7743 (cell.brawlstars)
+12-29 16:57:29.242  7746  7746 F DEBUG   : Cmdline: com.supercell.brawlstars
+12-29 16:57:29.242  7746  7746 F DEBUG   : pid: 7743, tid: 7743, name: cell.brawlstars  >>> com.supercell.brawlstars <<<
+12-29 16:57:38.964  7723  7741 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7723
+12-29 16:57:38.966   557  2615 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-29 16:57:39.467   557   598 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{bbec512 u0 com.supercell.brawlstars/.GameApp t17 f}}
+12-29 16:57:39.482   557   598 W ActivityTaskManager: Activity pause timeout for ActivityRecord{bbec512 u0 com.supercell.brawlstars/.GameApp t17 f}}
+12-29 16:57:39.499   557  2643 W InputManager-JNI: Input channel object '768b599 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-29 16:57:49.544   557   598 W ActivityTaskManager: Activity destroy timeout for ActivityRecord{bbec512 u0 com.supercell.brawlstars/.GameApp t17 f}}
+--- package abis (cloudflare) ---
+    codePath=/data/app/~~QZK-ewDbAFHVUDL1RreX9Q==/com.supercell.brawlstars-uiSCxZWkymIOEuzNfRIWOQ==
+    primaryCpuAbi=arm64-v8a
+    secondaryCpuAbi=null
+open_app visible=yes pidof=6521
+screenshot: game-test-artifacts/stats_cloudflare.png
+GAME_RESULT preset=cloudflare game_pid_alive=YES first_alive_at=15s dns_queries_in_tun=0 dns_answers=0 fatal=1 top=
+==> GAME_TEST_RESULT abi_set=arm64-v8a:game-apks-x64 | preset=baseline game_pid_alive=NO first_alive_at= dns_queries_in_tun=0 dns_answers=0 fatal=1 top= | preset=shecan game_pid_alive=YES first_alive_at=15s dns_queries_in_tun=0 dns_answers=0 fatal=1 top= | preset=electro game_pid_alive=NO first_alive_at= dns_queries_in_tun=2 dns_answers=2 fatal=1 top= | preset=cloudflare game_pid_alive=YES first_alive_at=15s dns_queries_in_tun=0 dns_answers=0 fatal=1 top=
