@@ -3,23 +3,28 @@
 #
 # Installs BrawlDNS + the actual Brawl Stars game (com.supercell.brawlstars,
 # downloaded in the download-game job with apkeep from APKPure, official
-# splits, signature-checked below) on an ARM64 emulator, then for each
-# preset (Shecan / Electro / Cloudflare control):
+# splits, signature-checked below) on an emulator, then for each preset
+# (Shecan / Electro / Cloudflare control):
 #   1. connects BrawlDNS with that preset (auto-best disabled for the test),
 #   2. measures DNS resolution + ping from inside the emulator,
 #   3. launches Brawl Stars and observes it (process alive, screenshots,
 #      DNS queries seen in the tunnel via logcat, crash count).
 #
+# ABI strategy: the CI emulator is x86_64 (Linux runners are plentiful and
+# fast; the macOS ARM pool was capacity-exhausted). google_apis x86_64
+# images ship native-bridge ARM translation, so the arm64-v8a splits are
+# tried first; if the device rejects them, the x86_64 variant is installed.
+#
 # Results go to game-test-artifacts/report.txt + screenshots, and a compact
-# summary is emitted as a GitHub ::warning:: annotation (readable in the
-# run summary even where full logs are not downloaded).
+# summary is emitted as a GitHub ::warning:: annotation.
 # NOTE: bash 3.2 compatible (macOS runners) — no associative arrays.
 set -u
 
 PKG="com.brawldns.app"
 GAME="com.supercell.brawlstars"
 APK_PATH="${APK_PATH:-release/BrawlDNS.apk}"
-GAME_DIR="${GAME_DIR:-game-apks}"
+GAME_DIR_ARM64="${GAME_DIR_ARM64:-game-apks-arm64}"
+GAME_DIR_X64="${GAME_DIR_X64:-game-apks-x64}"
 ART="game-test-artifacts"
 mkdir -p "$ART"
 REPORT="$ART/report.txt"
@@ -39,7 +44,7 @@ dump_ui() {
   adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1
   adb pull /sdcard/window_dump.xml "$1" >/dev/null 2>&1
 }
-tap_by() { # mode(Same; rid|text|text_contains|desc_contains) value tag
+tap_by() { # mode(rid|text|text_contains|desc_contains) value tag
   local dumpf="$ART/dump_$3.xml"
   dump_ui "$dumpf"
   local coords
@@ -84,7 +89,7 @@ for _ in $(seq 1 60); do
   [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
   sleep 3
 done
-note "device: $(adb shell getprop ro.product.model | tr -d '\r') Android $(adb shell getprop ro.build.version.release | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
+note "device: $(adb shell getprop ro.product.model | tr -d '\r') Android $(adb shell getprop ro.build.version.release | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') abis=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r') native_bridge=$(adb shell getprop ro.dalvik.vm.native.bridge | tr -d '\r')"
 
 # ---- install BrawlDNS ----------------------------------------------------------
 note "installing BrawlDNS from $APK_PATH"
@@ -92,31 +97,46 @@ adb install -r "$APK_PATH" | tail -2
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 raw "brawldns version: $(adb shell dumpsys package $PKG 2>/dev/null | grep -m1 versionName)"
 
-# ---- install the actual game ---------------------------------------------------
-note "game files in $GAME_DIR:"
-ls -lh "$GAME_DIR" >> "$REPORT" 2>&1 || true
-APK_COUNT=$(find "$GAME_DIR" -name '*.apk' | wc -l | tr -d ' ')
-if [ "$APK_COUNT" = "0" ]; then
-  fail_summary "no game APK files found in $GAME_DIR (apkeep download failed?)"
-fi
-# Signature fingerprints (all splits must share the Supercell signer).
-APKSIGNER="$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/apksigner 2>/dev/null | head -1)"
-if [ -n "$APKSIGNER" ]; then
-  for f in $(find "$GAME_DIR" -name '*.apk' | sort); do
+# ---- install the actual game (arm64-v8a via native bridge first, then x86_64) --
+print_signers() { # $1 = dir
+  local APKSIGNER
+  APKSIGNER="$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/apksigner 2>/dev/null | head -1)"
+  [ -n "$APKSIGNER" ] || return 0
+  local f
+  for f in $(find "$1" -name '*.apk' 2>/dev/null | sort); do
     raw "signer $(basename "$f"): $("$APKSIGNER" verify --print-certs "$f" 2>/dev/null | grep -i sha256 | head -1)"
   done
-fi
-note "installing game ($APK_COUNT apk files)"
-if [ "$APK_COUNT" -gt 1 ]; then
-  adb install-multiple $(find "$GAME_DIR" -name '*.apk' | sort) >> "$REPORT" 2>&1
+}
+install_set() { # $1 = dir ; returns 0 if the game ended up installed
+  local dir="$1" n
+  n=$(find "$dir" -name '*.apk' 2>/dev/null | wc -l | tr -d ' ')
+  if [ "$n" = "0" ]; then
+    note "no apk files in $dir — skipping"
+    return 1
+  fi
+  note "installing game set from $dir ($n apk files)"
+  ls -lh "$dir" >> "$REPORT" 2>&1 || true
+  print_signers "$dir"
+  if [ "$n" -gt 1 ]; then
+    adb install-multiple $(find "$dir" -name '*.apk' | sort) >> "$REPORT" 2>&1
+  else
+    adb install $(find "$dir" -name '*.apk') >> "$REPORT" 2>&1
+  fi
+  adb shell pm list packages 2>/dev/null | grep -q "$GAME"
+}
+adb shell pm uninstall "$GAME" >/dev/null 2>&1 || true
+if install_set "$GAME_DIR_ARM64"; then
+  USED_SET="arm64-v8a"
+elif install_set "$GAME_DIR_X64"; then
+  USED_SET="x86_64"
 else
-  adb install $(find "$GAME_DIR" -name '*.apk') >> "$REPORT" 2>&1
+  USED_SET="none"
 fi
-if adb shell pm list packages 2>/dev/null | grep -q "$GAME"; then
-  note "game installed: $(adb shell dumpsys package $GAME 2>/dev/null | grep -m1 versionName)"
-else
-  fail_summary "game install failed (see report)"
+note "game install set used: $USED_SET"
+if [ "$USED_SET" = "none" ]; then
+  fail_summary "game install failed for both arm64-v8a and x86_64 sets (see report)"
 fi
+raw "game version: $(adb shell dumpsys package $GAME 2>/dev/null | grep -m1 versionName)"
 
 # ---- turn OFF auto-best so each preset is tested as-is --------------------------
 open_app
@@ -254,7 +274,7 @@ adb shell am force-stop "$GAME" >/dev/null 2>&1 || true
 disconnect_if_on
 
 # ---- summary -------------------------------------------------------------------
-SUMMARY="GAME_TEST_RESULT | $RESULT_SHECAN | $RESULT_ELECTRO | $RESULT_CF"
+SUMMARY="GAME_TEST_RESULT abi_set=$USED_SET | $RESULT_SHECAN | $RESULT_ELECTRO | $RESULT_CF"
 note "$SUMMARY"
 echo "::warning::$SUMMARY"
 case "$RESULT_SHECAN$RESULT_ELECTRO$RESULT_CF" in

@@ -1,15 +1,17 @@
 name: Game Emulator Test (Brawl Stars)
 
 # Manual job (Agent D3 extension): downloads the REAL Brawl Stars game with
-# apkeep (APKPure source, official splits), builds BrawlDNS, then on a
-# macOS ARM64 emulator installs both and launches the game under Shecan,
-# Electro and Cloudflare presets, measuring DNS/connect behaviour.
+# apkeep (APKPure source, official splits), builds BrawlDNS, then on a Linux
+# x86_64 emulator (google_apis images ship native-bridge ARM translation;
+# the macOS ARM runner pool was capacity-exhausted) installs both and
+# launches the game under Shecan, Electro and Cloudflare presets, measuring
+# DNS/connect behaviour.
 # Trigger with:  gh workflow run game-emulator-test.yml --ref <branch>
+# (workflow_dispatch needs the file on the default branch; on this arena
+# branch it also runs automatically when its own files change.)
 
 on:
   workflow_dispatch:
-  # workflow_dispatch only works from the default branch, so on this
-  # arena branch the test also runs when its own files change.
   push:
     branches:
       - 'arena/**'
@@ -33,30 +35,49 @@ jobs:
           chmod +x apkeep
           ./apkeep --version
 
-      - name: Download Brawl Stars arm64 variant from APKPure
+      - name: Download Brawl Stars arm64-v8a variant from APKPure
         run: |
-          mkdir -p game-download
-          if ! ./apkeep -a com.supercell.brawlstars -d apk-pure -o 'acknowledge_dangers=true,arch=arm64-v8a' game-download > apkeep.log 2>&1; then
-            echo "::error::APKEEP_FAILED $(tail -4 apkeep.log | tr '\n' ' ')"
-            cat apkeep.log
+          mkdir -p game-download-arm64
+          if ! ./apkeep -a com.supercell.brawlstars -d apk-pure -o 'acknowledge_dangers=true,arch=arm64-v8a' game-download-arm64 > apkeep-arm64.log 2>&1; then
+            echo "::error::APKEEP_ARM64_FAILED $(tail -4 apkeep-arm64.log | tr '\n' ' ')"
+            cat apkeep-arm64.log
             exit 1
           fi
-          cat apkeep.log
-          ls -lhR game-download
-          echo "::warning::GAME_DOWNLOAD_OK files=$(find game-download -type f | wc -l | tr -d ' ') total_bytes=$(du -sb game-download | cut -f1) names=$(find game-download -type f -printf '%f ' 2>/dev/null)" 
+          cat apkeep-arm64.log
+          ls -lhR game-download-arm64
+          echo "::warning::GAME_DOWNLOAD_ARM64_OK files=$(find game-download-arm64 -type f | wc -l | tr -d ' ') total_bytes=$(du -sb game-download-arm64 | cut -f1) names=$(find game-download-arm64 -type f -printf '%f ' 2>/dev/null)"
 
-      - name: Upload game files artifact
+      - name: Download Brawl Stars x86_64 variant from APKPure (fallback set)
+        continue-on-error: true
+        run: |
+          mkdir -p game-download-x64
+          if ! ./apkeep -a com.supercell.brawlstars -d apk-pure -o 'acknowledge_dangers=true,arch=x86_64' game-download-x64 > apkeep-x64.log 2>&1; then
+            echo "::warning::APKEEP_X64_UNAVAILABLE $(tail -3 apkeep-x64.log | tr '\n' ' ')"
+            exit 0
+          fi
+          ls -lhR game-download-x64
+          echo "::warning::GAME_DOWNLOAD_X64_OK files=$(find game-download-x64 -type f | wc -l | tr -d ' ') total_bytes=$(du -sb game-download-x64 | cut -f1)"
+
+      - name: Upload game files artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: game-apks
-          path: game-download/
+          name: game-apks-arm64
+          path: game-download-arm64/
           retention-days: 1
           if-no-files-found: error
+
+      - name: Upload x86_64 fallback artifact (if downloaded)
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-apks-x64
+          path: game-download-x64/
+          retention-days: 1
+          if-no-files-found: warn
 
   game-test:
     name: Brawl Stars on emulator per-preset test
     needs: download-game
-    runs-on: macos-15  # ARM64 (Apple Silicon) — macos-14 arm64 pool retired
+    runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - name: Checkout
@@ -78,7 +99,7 @@ jobs:
 
       - name: Install Android SDK packages (34)
         run: |
-          SDKMANAGER="$(command -v sdkmanager || echo "${ANDROID_HOME:-$HOME/Library/Android/sdk}/cmdline-tools/latest/bin/sdkmanager")"
+          SDKMANAGER="$(command -v sdkmanager || echo "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager")"
           echo "sdkmanager: $SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"
@@ -94,45 +115,69 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk release/BrawlDNS.apk
           ls -lh release/
 
-      - name: Download game artifact
+      - name: Download arm64 game artifact
         uses: actions/download-artifact@v4
         with:
-          name: game-apks
-          path: game-download
+          name: game-apks-arm64
+          path: game-download-arm64
 
-      - name: Flatten game splits into game-apks/ (handle .xapk/.apks bundles)
+      - name: Download x86_64 fallback artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: game-apks-x64
+          path: game-download-x64
+
+      - name: Flatten game splits (handle .xapk/.apks bundles) into per-arch dirs
         run: |
           python3 - <<'PY'
           import os, zipfile, shutil
-          src, dst = "game-download", "game-apks"
-          os.makedirs(dst, exist_ok=True)
-          for root, _dirs, files in os.walk(src):
-              for f in files:
-                  p = os.path.join(root, f)
-                  print("found:", p, os.path.getsize(p))
-                  if f.lower().endswith((".xapk", ".apks", ".zip")):
-                      with zipfile.ZipFile(p) as z:
-                          z.extractall(dst)
-                  elif f.lower().endswith(".apk"):
-                      shutil.copy(p, os.path.join(dst, f))
-          for root, _dirs, files in os.walk(dst):
-              for f in files:
-                  print("game apk:", os.path.join(root, f))
-          PY
-          find . -name '*.apk' -path './game-apks/*' | sort
-          ls -lh game-apks/ || true
 
-      - name: Boot ARM64 emulator, install BrawlDNS + Brawl Stars, test per preset
+          def flatten(src, dst):
+              os.makedirs(dst, exist_ok=True)
+              if not os.path.isdir(src):
+                  print(f"missing dir {src} (skipped)")
+                  return
+              for root, _dirs, files in os.walk(src):
+                  for f in files:
+                      p = os.path.join(root, f)
+                      print("found:", p, os.path.getsize(p))
+                      if f.lower().endswith((".xapk", ".apks", ".zip")):
+                          with zipfile.ZipFile(p) as z:
+                              z.extractall(dst)
+                      elif f.lower().endswith(".apk"):
+                          shutil.copy(p, os.path.join(dst, f))
+              # Bundles sometimes nest another zip layer inside; unpack once more.
+              for root, _dirs, files in os.walk(dst):
+                  for f in list(files):
+                      if f.lower().endswith((".xapk", ".apks")):
+                          p = os.path.join(root, f)
+                          print("nested bundle:", p)
+                          with zipfile.ZipFile(p) as z:
+                              z.extractall(dst)
+                          os.remove(p)
+              for root, _dirs, files in os.walk(dst):
+                  for f in files:
+                      if f.lower().endswith(".apk"):
+                          print("game apk:", os.path.join(root, f))
+
+          flatten("game-download-arm64", "game-apks-arm64")
+          flatten("game-download-x64", "game-apks-x64")
+          PY
+          echo "arm64 apks: $(find game-apks-arm64 -name '*.apk' 2>/dev/null | wc -l)"
+          echo "x64 apks:   $(find game-apks-x64 -name '*.apk' 2>/dev/null | wc -l)"
+
+      - name: Boot x86_64 emulator, install BrawlDNS + Brawl Stars, test per preset
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34  # API 35 arm64 image timed out booting on the constrained mac pool; 34 is battle-tested
+          api-level: 34
           target: google_apis
-          arch: arm64-v8a
+          arch: x86_64
           cores: 4
-          ram-size: 3072M
-          disk-size: 4G
-          sdcard-path-or-size: 512M
-          emulator-boot-timeout: 1200
+          ram-size: 4096M
+          disk-size: 8G
+          sdcard-path-or-size: 1G
+          emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash scripts/game_emulator_test.sh
 
