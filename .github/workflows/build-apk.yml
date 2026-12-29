@@ -30,14 +30,33 @@ jobs:
       - name: Generate Gradle wrapper (pinned to 8.2)
         run: gradle wrapper --gradle-version 8.2 --distribution-type bin
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK packages
-        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME" || true
+          SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
+          echo "sdkmanager: $SDKMANAGER"
+          if ! "$SDKMANAGER" --version; then
+            echo "::error::sdkmanager not runnable at $SDKMANAGER"
+            ls -R "$ANDROID_HOME/cmdline-tools" || true
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          if ! "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"; then
+            echo "::error::sdkmanager install failed"
+            exit 1
+          fi
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        run: |
+          if ! ./gradlew assembleDebug --no-daemon --stacktrace > build.log 2>&1; then
+            echo "=== build log (errors) ==="
+            grep -nE "^e: |error:|FAILED|Exception|Caused by|What went wrong" build.log | head -60
+            grep -nE "^e: |error:|FAILED|Exception|Caused by|What went wrong" build.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          fi
+          tail -20 build.log
 
       - name: Verify APK and stage release file
         run: |
