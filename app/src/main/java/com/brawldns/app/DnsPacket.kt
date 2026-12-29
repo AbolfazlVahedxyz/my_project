@@ -172,8 +172,10 @@ object DnsPacket {
         // UDP header
         buf[20] = (srcPort ushr 8).toByte()
         buf[21] = (srcPort and 0xff).toByte()
-        buf[22] = (udpLen ushr 8).toByte()
-        buf[23] = (udpLen and 0xff).toByte()
+        buf[22] = (dstPort ushr 8).toByte()
+        buf[23] = (dstPort and 0xff).toByte()
+        buf[24] = (udpLen ushr 8).toByte()
+        buf[25] = (udpLen and 0xff).toByte()
         buf[26] = 0; buf[27] = 0 // UDP checksum = 0 (valid for IPv4)
         System.arraycopy(payload, 0, buf, 28, payload.size)
         // IP header checksum
