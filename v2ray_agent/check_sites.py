@@ -66,10 +66,12 @@ SITES = [
     ("instagram", "https://www.instagram.com/", ["instagram", "igcdn", "meta"], 4000),
 ]
 
-#: general-purpose throughput probes (Cloudflare speed test)
+#: general-purpose throughput probes (Cloudflare speed test + fallbacks)
 SPEED_URLS = [
     "https://speed.cloudflare.com/__down?bytes=4000000",
     "https://speed.cloudflare.com/__down?bytes=2000000",
+    "https://proof.ovh.net/files/10Mb.dat",
+    "http://ipv4.download.thinkbroadband.com/10MB.zip",
 ]
 #: Telegram CDN probe — this is what "Telegram is slow" is about
 TELEGRAM_SPEED_URL = "https://telegram.org/dl/desktop/linux"
@@ -145,9 +147,14 @@ def _latency(port: int, samples: int = 2, timeout: int = 6) -> tuple[int, int]:
     return int(statistics.median(times)), max(times) - min(times)
 
 
-def _speed(port: int, timeout: int = 15, range_bytes: str = "") -> float:
-    """Measure download throughput (Mbps) through the tunnel."""
-    urls = (SPEED_URLS,) if not range_bytes else (SPEED_URLS[0],)
+def _speed(port: int, timeout: int = 15, range_bytes: str = "",
+           telegram: bool = False) -> float:
+    """Measure download throughput (Mbps) through the tunnel.
+
+    ``telegram=True`` measures the Telegram CDN (a different host), otherwise
+    the generic speed-test endpoints are used.
+    """
+    urls = (TELEGRAM_SPEED_URL,) if telegram else tuple(SPEED_URLS)
     for url in urls:
         cmd = ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code} %{speed_download}",
                "-m", str(timeout), "-x", f"socks5h://127.0.0.1:{port}",
@@ -155,6 +162,27 @@ def _speed(port: int, timeout: int = 15, range_bytes: str = "") -> float:
         if range_bytes:
             cmd += ["-r", range_bytes, "--max-filesize", "8000000"]
         cmd += [url]
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 5)
+        except Exception:
+            continue
+        parts = (r.stdout or "").strip().split()
+        if len(parts) < 2 or parts[0] not in OK_CODES:
+            continue
+        try:
+            mbps = float(parts[1]) * 8 / 1_000_000
+        except ValueError:
+            continue
+        if mbps > 0:
+            return round(mbps, 2)
+    return 0.0
+
+
+def _direct_speed(timeout: int = 15) -> float:
+    """Throughput of the runner itself — the ceiling any tunnel can reach."""
+    for url in SPEED_URLS:
+        cmd = ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code} %{speed_download}",
+               "-m", str(timeout), "-H", f"User-Agent: {UA}", url]
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 5)
         except Exception:
@@ -233,11 +261,11 @@ def test_config_sites(bin_path: str, cfg: Config, timeout: int = 8,
                 return None, "exit_iran"
 
             mbps = _speed(port, timeout=15)
-            tg_mbps = _speed(port, timeout=15, range_bytes="0-3000000")
+            tg_mbps = _speed(port, timeout=15, range_bytes="0-3000000", telegram=True)
             if tg_mbps <= 0:
                 tg_mbps = mbps
             if max(mbps, tg_mbps) < min_mbps:
-                return None, "slow"
+                return None, f"slow:{max(mbps, tg_mbps):.2f}Mbps"
 
             return {
                 "protocol": cfg.protocol,
@@ -274,7 +302,7 @@ def main() -> int:
     want = int(os.environ.get("WANT", "40"))
     timeout = int(os.environ.get("TIMEOUT", "8"))
     max_ping = int(os.environ.get("MAX_PING_MS", "1500"))
-    min_mbps = float(os.environ.get("MIN_MBPS", "1"))
+    min_mbps = float(os.environ.get("MIN_MBPS", "0.2"))
     workers = int(os.environ.get("WORKERS", "8"))
     iran_check = os.environ.get("IRAN_CHECK", "1") not in ("0", "false", "no")
     exclude_transports = {t.strip().lower() for t in
@@ -306,6 +334,9 @@ def main() -> int:
     print(f"{len(configs)} configs collected, {len(unique)} unique servers", flush=True)
 
     t0 = time.monotonic()
+    runner_mbps = _direct_speed(timeout=15)
+    print(f"runner direct speed: {runner_mbps} Mbps (ceiling for any tunnel)",
+          flush=True)
 
     # ------------------------------------------------------------------ #
     # phase 1 — reachable from inside Iran?
@@ -346,6 +377,7 @@ def main() -> int:
     print(f"phase 2: functional test of {len(pool)} candidate(s) "
           f"({workers} workers, >= {min_mbps} Mbps) ...", flush=True)
     reasons: Counter = Counter()
+    speeds: list[float] = []
     survivors: list[dict] = []
 
     def work(cfg: Config):
@@ -359,7 +391,13 @@ def main() -> int:
         for i, fut in enumerate(as_completed(futures), 1):
             res, reason = fut.result()
             if res is None:
-                reasons[reason] += 1
+                key = reason.split(":")[0]
+                reasons[key] += 1
+                if key == "slow" and ":" in reason:
+                    try:
+                        speeds.append(float(reason.split(":")[1].replace("Mbps", "")))
+                    except ValueError:
+                        pass
                 if i % 20 == 0:
                     print(f"  [{i}/{len(pool)}] {len(survivors)} survivor(s) "
                           f"({time.monotonic()-t0:.0f}s) — rejects: "
@@ -378,6 +416,12 @@ def main() -> int:
                   f"IR={res['iran_rtt_ms']}ms tg={res['tg_mbps']}Mbps "
                   f"all={res['mbps']}Mbps", flush=True)
 
+    if speeds:
+        speeds.sort()
+        print(f"measured throughput of the content-passing configs: "
+              f"min={speeds[0]:.2f} median={statistics.median(speeds):.2f} "
+              f"max={speeds[-1]:.2f} Mbps (runner ceiling {runner_mbps} Mbps)",
+              flush=True)
     print(f"phase 2 done in {time.monotonic()-t0:.0f}s — {len(survivors)} survivor(s). "
           f"rejects: {dict(reasons.most_common())}", flush=True)
 
@@ -402,6 +446,7 @@ def main() -> int:
         "iran_vantage": os.environ.get("IRAN_VANTAGE", "check-host.net IR nodes"),
         "sites": [s[0] for s in SITES],
         "min_mbps": min_mbps,
+        "runner_mbps": runner_mbps,
         "count": len(winners),
         "rejects": dict(reasons.most_common()),
         "collection_stats": stats,
