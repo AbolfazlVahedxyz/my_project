@@ -255,6 +255,7 @@ measure_network() { # $1 = label
     first=$(printf '%s' "$out" | grep -oE 'time=[0-9.]+ ?ms' | head -1)
     raw "NET label=$label host=$host resolve+ping_wall=${ms}ms first_reply=$first"
     echo "::warning::NET label=$label host=$host wall=${ms}ms reply=$first"
+    echo "::warning::PING_OUT label=$label host=$host out=$(printf '%s' "$out" | head -2 | tr '\n' ' ' | cut -c1-180)"
     printf '%s\n' "$out" | head -4 >> "$REPORT"
   done
   # TCP connect timing to supercell.com:443 from inside the emulator.
@@ -262,13 +263,20 @@ measure_network() { # $1 = label
   timeout 10 adb shell "nc -w 5 supercell.com 443 </dev/null" >/dev/null 2>&1 || true
   e=$(now_ns)
   raw "NET label=$label tcp443_supercell_wall=$(( (e - s) / 1000000 ))ms"
+  echo "::warning::NET label=$label tcp443_supercell_wall=$(( (e - s) / 1000000 ))ms"
 }
 
 launch_game_observe() { # $1 = label, $2 = max seconds to observe
   local label="$1" max="$2" pid top dnsq dnsa fatal elapsed
   adb shell am force-stop "$GAME" >/dev/null 2>&1 || true
   adb logcat -c >/dev/null 2>&1 || true
-  adb shell monkey -p "$GAME" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+  local LAUNCHER START_OUT
+  LAUNCHER=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$GAME" 2>/dev/null | tail -1 | tr -d '\r')
+  START_OUT=$(adb shell am start -W -n "$LAUNCHER" 2>&1 | tail -4 | tr '\n' ' ' | cut -c1-220)
+  if [ -z "$LAUNCHER" ] || [ "$LAUNCHER" = "$GAME" ]; then
+    START_OUT="$START_OUT | monkey fallback: $(adb shell monkey -p "$GAME" -c android.intent.category.LAUNCHER 1 2>&1 | tail -2 | tr '\n' ' ' | cut -c1-160)"
+  fi
+  echo "::warning::LAUNCH_INFO label=$label launcher=$LAUNCHER out=$START_OUT"
   elapsed=0
   pid=""
   while [ "$elapsed" -lt "$max" ]; do
@@ -283,6 +291,12 @@ launch_game_observe() { # $1 = label, $2 = max seconds to observe
   dnsa=$(adb logcat -d 2>/dev/null | grep -c "DNS answer" || true)
   fatal=$(adb logcat -d 2>/dev/null | grep -c "FATAL EXCEPTION" || true)
   adb logcat -d > "$ART/logcat_${label}.txt" 2>/dev/null || true
+  adb logcat -d 2>/dev/null | grep -A 14 "FATAL EXCEPTION" | head -16 | while IFS= read -r line; do
+    echo "::warning::FATAL_CTX label=$label $(printf '%s' "$line" | cut -c1-200)"
+  done
+  adb logcat -d 2>/dev/null | grep -iE "brawlstars|supercell" | tail -6 | while IFS= read -r line; do
+    echo "::warning::GAME_LOG label=$label $(printf '%s' "$line" | cut -c1-200)"
+  done
   # Screenshot of BrawlDNS stats (query counter proves interception).
   open_app
   screenshot "stats_${label}.png"
@@ -302,6 +316,8 @@ RESULT_ELECTRO="preset=electro game_pid_alive=NOT_TESTED"
 RESULT_CF="preset=cloudflare game_pid_alive=NOT_TESTED"
 
 # ---- per-preset rounds ---------------------------------------------------------
+disconnect_if_on
+measure_network baseline
 connect_preset shecan
 measure_network shecan
 launch_game_observe shecan 240
