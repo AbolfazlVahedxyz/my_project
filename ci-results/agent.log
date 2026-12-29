@@ -1,4 +1,5 @@
 === Iran-aware live test: reachability from IR nodes + real content + throughput ===
 xray-core unavailable
-  ! could not read xray release info: 403 Client Error: rate limit exceeded for url: https://api.github.com/repos/XTLS/Xray-core/releases/latest
+  downloading Xray-linux-64.zip
+  ! download failed: read
 no out/site_winners.json found — nothing to publish
