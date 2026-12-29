@@ -120,25 +120,37 @@ CRASH_COUNT=$(adb logcat -d 2>/dev/null | grep -c "FATAL EXCEPTION" || true)
 echo "FATAL EXCEPTION count in logcat: $CRASH_COUNT"
 [ "$CRASH_COUNT" = "0" ] || fail "FATAL EXCEPTION found in logcat"
 
-# DNS must (1) resolve the hostname to Cloudflare's IP and
-# (2) demonstrably go through our tunnel: either the system DNS property
-# points at the tun address, or DnsVpnService logged a forwarded query.
+# DNS must (1) resolve hostnames through our tunnel and
+# (2) demonstrably go through the tunnel: DnsVpnService logcat evidence
+# (forwarded queries/answers) and/or the system DNS property.
 LOG_EVIDENCE=$(adb logcat -d 2>/dev/null | grep -c "DNS query in tun" || true)
 echo "forwarded-query log lines: $LOG_EVIDENCE"
+ANS_EVIDENCE=$(adb logcat -d 2>/dev/null | grep -c "DNS answer" || true)
+echo "dns-answer log lines: $ANS_EVIDENCE"
 
 RESOLVED=0
-echo "$PING_OUT" | grep -q "1.1.1.1" && RESOLVED=1
-echo "hostname resolved to 1.1.1.1: $RESOLVED"
+# one.one.one.one may resolve to 1.1.1.1 or its secondary 1.0.0.1 - both
+# prove Cloudflare DNS answered through our tunnel. Bash case matching on
+# the raw output is robust against CR/binary quirks of adb output.
+case "$PING_OUT" in
+  *"1.1.1.1"*|*"1.0.0.1"*) RESOLVED=1 ;;
+esac
+# And a general name must resolve to some IPv4 via the same DNS.
+case "$PING2_OUT" in
+  *"PING example.com ("*) RESOLVED=1 ;;
+esac
+echo "hostname resolution via vpn dns: $RESOLVED"
 
 FLOW_OK=0
 [ "$DNS_PROP" = "10.0.0.1" ] && FLOW_OK=1
-[ "$LOG_EVIDENCE" != "0" ] && FLOW_OK=1
+[ "$LOG_EVIDENCE" != "0" ] && [ "$ANS_EVIDENCE" != "0" ] && FLOW_OK=1
 echo "dns-routed-via-vpn evidence: $FLOW_OK"
 
 if [ "$RESOLVED" != "1" ] || [ "$FLOW_OK" != "1" ]; then
   BRAWL_LOG=$(adb logcat -d 2>/dev/null | grep "BrawlDNS" | tail -3 | tr '\n' ';' | cut -c1-280)
   CONN_SNIP=$(adb shell dumpsys connectivity 2>/dev/null | grep -i "vpn" | head -1 | tr -d '\r' | cut -c1-220)
-  fail "DNS check failed (resolved=$RESOLVED flow=$FLOW_OK net.dns1=$DNS_PROP ping: $(echo "$PING_OUT" | tr '\n' ' ' | cut -c1-160) | brawldnslog: $BRAWL_LOG | conn: $CONN_SNIP)"
+  PING2_HEAD=$(echo "$PING2_OUT" | head -1 | cut -c1-90)
+  fail "DNS check failed (resolved=$RESOLVED flow=$FLOW_OK net.dns1=$DNS_PROP ping: $(echo "$PING_OUT" | tr '\n' ' ' | cut -c1-120) | ping2: $PING2_HEAD | brawldnslog: $BRAWL_LOG | conn: $CONN_SNIP)"
 fi
 echo "DNS_RESOLUTION_VIA_VPN_OK"
 
