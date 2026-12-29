@@ -13,10 +13,10 @@ mkdir -p out
 echo "=== Iran-first live test: IR reachability -> real content -> throughput ==="
 SOURCES="${SOURCES:-penvpn-top,radikal-iran,caa-iran,mahsafree-mtn,mahsafree-mci,configfree-web,radikal-fast,radikal-verified,penvpn-all}" \
 IRAN_MAX="${IRAN_MAX:-400}" \
-TEST_MAX="${TEST_MAX:-90}" \
+TEST_MAX="${TEST_MAX:-150}" \
 WANT="${WANT:-40}" \
 MAX_PING_MS="${MAX_PING_MS:-1500}" \
-MIN_MBPS="${MIN_MBPS:-0.2}" \
+MIN_MBPS="${MIN_MBPS:-2}" \
 WORKERS="${WORKERS:-8}" \
 TIMEOUT="${TIMEOUT:-8}" \
 EXCLUDE_TRANSPORTS="${EXCLUDE_TRANSPORTS:-xhttp}" \
