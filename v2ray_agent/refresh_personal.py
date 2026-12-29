@@ -53,6 +53,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import os
 import sys
 import time
@@ -76,8 +77,15 @@ OUT_DIR = ROOT / "out"
 # ---------------------------------------------------------------------- #
 # link labelling: "[IR 85ms IG✓] original name" visible in the app
 # ---------------------------------------------------------------------- #
+_OLD_PREFIX_RE = re.compile(r"^\[IR [^\]]+\]\s*")
+
+
 def labelled_link(cfg, iran_rtt_ms) -> str:
-    """Return the share link with an IR-ping prefix in its display name."""
+    """Return the share link with a fresh IR-ping prefix in its name.
+
+    Re-labelling a link from a previous refresh must *replace* the old
+    prefix, not stack a second one (vmess links did exactly that).
+    """
     rtt = f"{iran_rtt_ms:.0f}ms" if iran_rtt_ms is not None else "?ms"
     prefix = f"[IR {rtt} IG✓] "
     raw = (cfg.raw or "").strip()
@@ -87,33 +95,40 @@ def labelled_link(cfg, iran_rtt_ms) -> str:
             body = raw[len("vmess://"):]
             body += "=" * (-len(body) % 4)
             data = json.loads(base64.b64decode(body).decode("utf-8"))
-            data["ps"] = prefix + str(data.get("ps") or cfg.display_name)
+            old = _OLD_PREFIX_RE.sub("", str(data.get("ps") or cfg.display_name))
+            data["ps"] = prefix + old
             return "vmess://" + base64.b64encode(
                 json.dumps(data, ensure_ascii=False).encode("utf-8")).decode("ascii")
         except Exception:
             return raw
     base, _, frag = raw.partition("#")
     name = unquote(frag) if frag else cfg.display_name
-    if name.startswith("[IR "):
-        return raw
+    name = _OLD_PREFIX_RE.sub("", name)
     return f"{base}#{quote(prefix + name, safe='')}"
 
 
 def load_candidates(cap: int) -> list:
     """Parse the currently published links (deep list + personal list)."""
     cfgs = []
-    seen: set[str] = set()
+    seen_lines: set[str] = set()
+    seen_keys: set[str] = set()
     for path in SOURCE_LISTS:
         if not path.exists():
             continue
         for line in path.read_text(encoding="utf-8").splitlines():
             line = line.strip()
-            if not line or line in seen:
+            if not line or line in seen_lines:
                 continue
             cfg = parse_share_link(line, source="personal")
             if cfg is None:
                 continue
-            seen.add(line)
+            seen_lines.add(line)
+            # The same server appears both unlabelled (sub.txt) and
+            # labelled "[IR .. IG✓] ..." (previous personal list):
+            # de-duplicate by config identity, not by raw string.
+            if cfg.key in seen_keys:
+                continue
+            seen_keys.add(cfg.key)
             cfgs.append(cfg)
     return cfgs[:cap]
 
@@ -257,7 +272,18 @@ def main() -> int:
                   f"tunnel={res['ping_ms']}ms ig={ig_ms}ms", flush=True)
 
     alive.sort(key=lambda r: r["score"])
-    winners = alive[:want]
+    # de-duplicate by config identity (same server can arrive from both
+    # sub.txt and the previous personal list with different labels)
+    uniq: list[dict] = []
+    seen_w: set[str] = set()
+    for w in alive:
+        c = parse_share_link(w["link"], source="personal")
+        key = c.key if c is not None else w["link"]
+        if key in seen_w:
+            continue
+        seen_w.add(key)
+        uniq.append(w)
+    winners = uniq[:want]
 
     if winners:
         links = []

@@ -84,10 +84,12 @@ class LabelledLinkTest(unittest.TestCase):
         self.assertTrue(c2.name.startswith("[IR 120ms IG✓] old name"), c2.name)
         self.assertEqual(c2.address, "1.2.3.4")
 
-    def test_already_labelled_is_not_double_prefixed(self):
+    def test_already_labelled_prefix_is_replaced_not_stacked(self):
         link = "vless://u@1.2.3.4:443#%5BIR%2085ms%20IG%E2%9C%93%5D%20x"
         c = parse_share_link(link)
-        self.assertEqual(labelled_link(c, 85), link)
+        out = labelled_link(c, 42)
+        frag = unquote(out.split("#", 1)[1])
+        self.assertEqual(frag, "[IR 42ms IG✓] x")
 
 
 if __name__ == "__main__":
