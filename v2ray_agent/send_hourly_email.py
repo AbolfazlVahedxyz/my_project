@@ -27,9 +27,12 @@ WINNERS_PATH = ROOT / "out" / "site_winners.json"
 SUB_PATH = ROOT / "sub.txt"
 MARKER_PATH = ROOT.parent / "ci-results" / "last_sent_hour.txt"
 MIN_PUBLISH = int(os.environ.get("MIN_PUBLISH", "3"))
+#: The workflow sets SUB_URL to its own branch
+#: (raw.../<ref_name>/v2ray_agent/sub.txt); the default is the stable
+#: main-branch URL used by the scheduled runs on main.
 DEFAULT_SUB_URL = (
     "https://raw.githubusercontent.com/AbolfazlVahedxyz/my_project/"
-    "arena/b9cc6881-my-project/v2ray_agent/sub.txt"
+    "main/v2ray_agent/sub.txt"
 )
 
 
@@ -96,7 +99,7 @@ def main() -> int:
         "سلام 👋\n\n"
         f"لیست ساعتی کانفیگ‌های V2Ray آپدیت شد: {published} کانفیگ.\n\n"
         "این بار هر کانفیگ:\n"
-        "• از داخل ایران (نودهای تهران/اصفهان/قم) قابل دسترسی بوده\n"
+        "• از داخل ایران (نودهای تهران) از حداقل ۲ نود قابل دسترسی بوده\n"
         "• محتوای واقعی گوگل، یوتوب، تلگرام، جمنای، تیک‌تاک و اینستاگرام را باز کرده\n"
         "• خروجی‌اش ایرانی نبوده (برای تیک‌تاک/اینستاگرام الزامی است)\n"
         "• سرعت دانلود و سرعت CDN تلگرامش اندازه‌گیری و تأیید شده\n\n"

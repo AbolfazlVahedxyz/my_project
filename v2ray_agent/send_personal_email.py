@@ -28,9 +28,12 @@ HASH_PATH = STATE_DIR / "personal_sent.sha"
 TIME_PATH = STATE_DIR / "personal_sent_at"
 RESULT_PATH = ROOT / "out" / "personal_winners.json"
 
+#: The workflow sets PERSONAL_SUB_URL to its own branch
+#: (raw.../<ref_name>/v2ray_agent/sub_personal.txt); the default is the
+#: stable main-branch URL used by the scheduled runs on main.
 DEFAULT_PERSONAL_URL = (
     "https://raw.githubusercontent.com/AbolfazlVahedxyz/my_project/"
-    "arena/b9cc6881-my-project/v2ray_agent/sub_personal.txt"
+    "main/v2ray_agent/sub_personal.txt"
 )
 
 
@@ -86,11 +89,12 @@ def main() -> int:
     top = winners[:5]
     top_lines = []
     for i, w in enumerate(top, 1):
+        ig_ms = (w.get("sites") or {}).get("instagram", {}).get("ms", "—")
         top_lines.append(
             f"{i}) {w['protocol'].upper()} — {w['address']}:{w['port']} — "
             f"خروجی {w.get('exit_country', '—')} | "
             f"پینگ ایران {w.get('iran_rtt_ms') if w.get('iran_rtt_ms') is not None else '—'}ms | "
-            f"تلگرام {w.get('tg_mbps')}Mbps | کل {w.get('mbps')}Mbps")
+            f"اینستاگرام {ig_ms}ms ✓")
 
     now = dt.datetime.now(dt.timezone.utc)
     subject = (f"لیست اختصاصی شما — {len(content.splitlines())} کانفیگ "
@@ -98,11 +102,13 @@ def main() -> int:
     body_text = (
         "سلام 👋\n\n"
         f"لیست اختصاصی شما به‌روز شد: {len(content.splitlines())} کانفیگ که همین الان "
-        "زنده بودند و همهٔ گوگل، یوتوب، تلگرام، جمنای، تیک‌تاک و اینستاگرام را باز کردند.\n\n"
+        "• تازه از نودهای داخل ایران (تهران) قابل دسترسی‌اند (حداقل ۲ نود) "
+        "• با تونل واقعی اینستاگرام را باز کردند ✓\n\n"
         f"لینک اختصاصی (یک بار در اپ اضافه کنید، بعد فقط Update subscription):\n"
         f"{personal_url}\n\n"
         "۵ کانفیگ برتر:\n" + ("\n".join(top_lines) if top_lines else "—") + "\n\n"
-        "این لیست هر ۵ دقیقه دوباره تست می‌شود و کانفیگ‌های مرده خودکار حذف می‌شوند.\n\n"
+        "این لیست به‌صورت دوره‌ای دوباره با همین دو گیت تست می‌شود و "
+        "کانفیگ مرده یا بلاک‌شده از ایران خودکار حذف می‌شود.\n\n"
         "— V2Ray Config Agent\n"
     )
 

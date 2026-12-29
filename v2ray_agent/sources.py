@@ -27,6 +27,18 @@ SOURCES = [
         iran_verified=True,
         priority=1,
     ),
+    # morpheusadam: every 3 hours, scored by real user reports +
+    # reachability measured from inside Iran (verified-iran bundle).
+    Source(
+        id="morpheus-iran",
+        label="morpheusadam — verified-iran (تست از داخل ایران + گزارش کاربران)",
+        kind="github_contents",
+        repo="morpheusadam/v2ray-config",
+        path="subs/bundles/verified-iran.txt",
+        branch="main",
+        iran_verified=True,
+        priority=2,
+    ),
     Source(
         id="radikal-iran",
         label="Raydikal — IRAN READY (TCP reachable + 500KB transfer from Iran)",
@@ -35,17 +47,6 @@ SOURCES = [
         path="iran/configs.txt",
         branch="main",
         iran_verified=True,
-        priority=2,
-    ),
-    Source(
-        id="radikal-fast",
-        label="Raydikal — FAST (median delay < 800ms در ۳ اجرا)",
-        kind="github_contents",
-        repo="0xRadikal/Free-v2ray-Configs",
-        path="fast/configs.txt",
-        branch="main",
-        iran_verified=False,
-        fast=True,
         priority=3,
     ),
     Source(
@@ -56,7 +57,7 @@ SOURCES = [
         path="splitted/iran-verified.txt",
         branch="main",
         iran_verified=True,
-        priority=3,
+        priority=4,
     ),
     Source(
         id="mahsafree-mtn",
@@ -66,7 +67,7 @@ SOURCES = [
         path="mtn/sub_1.txt",
         branch="main",
         iran_verified=True,
-        priority=4,
+        priority=5,
     ),
     Source(
         id="mahsafree-mci",
@@ -76,11 +77,38 @@ SOURCES = [
         path="mci/sub_1.txt",
         branch="main",
         iran_verified=True,
-        priority=5,
+        priority=6,
+    ),
+    # Abol-Ghasem: daily 08:00 Tehran, top_ir / top_100 / top_ai bundles
+    # ranked by measured latency (published with speed labels).
+    Source(
+        id="abol-iran",
+        label="Abol-Ghasem — لیست روزانه top_ir (مرتب بر اساس سرعت)",
+        kind="github_contents",
+        repo="Abol-Ghasem/v2ray-sub",
+        path="all.txt",
+        branch="main",
+        iran_verified=True,
+        priority=7,
     ),
     # ------------------------------------------------------------------ #
     # 2) Verified globally (real proxied request succeeded)
+    #    NOTE: these are deliberately AFTER every iran_verified source.
+    #    radikal-fast alone publishes ~3400 configs; when it sat at
+    #    priority 3 it filled the whole Iran-check budget and the
+    #    published list ended up being 100% public Raydikal configs.
     # ------------------------------------------------------------------ #
+    Source(
+        id="radikal-fast",
+        label="Raydikal — FAST (median delay < 800ms در ۳ اجرا)",
+        kind="github_contents",
+        repo="0xRadikal/Free-v2ray-Configs",
+        path="fast/configs.txt",
+        branch="main",
+        iran_verified=False,
+        fast=True,
+        priority=8,
+    ),
     Source(
         id="radikal-verified",
         label="Raydikal — VERIFIED (real proxied request succeeded)",
@@ -89,7 +117,7 @@ SOURCES = [
         path="verified/configs.txt",
         branch="main",
         iran_verified=False,
-        priority=6,
+        priority=9,
     ),
     Source(
         id="penvpn-all",
@@ -99,7 +127,7 @@ SOURCES = [
         path="PenVPNAll.txt",
         branch="main",
         iran_verified=False,
-        priority=7,
+        priority=10,
     ),
     # ------------------------------------------------------------------ #
     # 3) Big public collectors (mixed sources, still useful as a fallback)
@@ -112,7 +140,7 @@ SOURCES = [
         path="servers/vless_servers.txt",
         branch="main",
         iran_verified=False,
-        priority=8,
+        priority=11,
     ),
     Source(
         id="collector-vmess",
@@ -122,7 +150,7 @@ SOURCES = [
         path="servers/vmess_servers.txt",
         branch="main",
         iran_verified=False,
-        priority=9,
+        priority=12,
     ),
     Source(
         id="collector-ss",
@@ -132,7 +160,7 @@ SOURCES = [
         path="servers/ss_servers.txt",
         branch="main",
         iran_verified=False,
-        priority=10,
+        priority=13,
     ),
     # ------------------------------------------------------------------ #
     # 4) Web pages (fetched over HTTP)
@@ -143,7 +171,7 @@ SOURCES = [
         kind="http",
         url="https://configfree.github.io/Configfree/",
         iran_verified=True,
-        priority=11,
+        priority=14,
     ),
     Source(
         id="tconfig-web",
@@ -151,7 +179,7 @@ SOURCES = [
         kind="http",
         url="https://ircfspace.github.io/tconfig",
         iran_verified=False,
-        priority=12,
+        priority=15,
     ),
     # ------------------------------------------------------------------ #
     # 5) Live GitHub search fallback ("search the whole internet")

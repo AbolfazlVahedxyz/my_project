@@ -56,8 +56,11 @@ class IranChecker:
 
     def __init__(self, nodes: Optional[list[str]] = None, logger=print,
                  timeout: int = 20, min_interval: float = 1.5,
-                 poll_timeout: int = 60, cache_path: Optional[Path] = None,
-                 cache_ttl: int = 24 * 3600, max_failures: int = 8):
+                 poll_timeout: int = 75, cache_path: Optional[Path] = None,
+                 cache_ttl: int = 24 * 3600, max_failures: int = 8,
+                 chunk_size: int = 50):
+        #: targets are submitted/polled in chunks of this size — see check_many
+        self.chunk_size = max(1, int(chunk_size))
         self.nodes = list(nodes or IR_NODES)
         self.logger = logger
         self.timeout = timeout
@@ -199,59 +202,29 @@ class IranChecker:
         return None
 
     # ------------------------------------------------------------------ #
-    def check_many(self, targets: list[tuple[str, int]]) -> dict[str, dict]:
-        """Check ``[(ip, port), ...]``; returns ``{"ip:port": {...}}``."""
-        results: dict[str, dict] = {}
-        if not targets:
-            return results
-
-        cache = self._load_cache()
-        todo: list[tuple[str, int]] = []
-        for ip, port in targets:
-            key = f"{ip}:{int(port)}"
-            if key in cache:
-                entry = dict(cache[key])
-                entry["cached"] = True
-                results[key] = entry
-            else:
-                todo.append((ip, int(port)))
-
-        if todo:
-            self.logger(f"  checking {len(todo)} server(s) from "
-                        f"{len(self.nodes)} Iranian node(s) "
-                        f"({1.3:.1f}s apart, ~{len(todo) * 1.3:.0f}s) ...")
-
-        pending: dict[str, tuple[str, int]] = {}
-        for ip, port in todo:
-            rid = self._submit(f"{ip}:{port}")
-            if rid:
-                pending[rid] = (ip, int(port))
-            else:
-                results[f"{ip}:{port}"] = {
-                    "reachable": False, "ok": 0, "total": len(self.nodes),
-                    "rtt_ms": None, "checked": False}
-
-        deadline = time.time() + self.poll_timeout
+    def _poll_chunk(self, pending: dict, deadline: float) -> dict:
+        """Poll one submitted chunk until every request resolves or time out."""
+        done: dict[str, dict] = {}
         while pending and time.time() < deadline:
-            time.sleep(3)
+            time.sleep(2)
             for rid in list(pending):
                 payload = self._fetch(rid)
                 if not payload:
                     continue
                 per_node: dict[str, dict] = {}
-                done = True
+                complete = True
                 for node, val in payload.items():
                     parsed = self._parse(val)
                     if parsed is None:
-                        done = False
+                        complete = False
                         continue
                     per_node[node] = parsed
-                if not done or not per_node:
+                if not complete or not per_node:
                     continue
                 ip, port = pending.pop(rid)
-                oks = [p for p in per_node.values() if p.get("ok")]
-                times = [p["time"] for p in oks if p.get("time") is not None]
-                entry = {
+                oks = [q for q in per_node.values() if q.get("ok")]
+                times = [q["time"] for q in oks if q.get("time") is not None]
+                done[f"{ip}:{port}"] = {
                     "reachable": bool(oks),
                     "ok": len(oks),
                     "total": len(per_node),
@@ -259,12 +232,75 @@ class IranChecker:
                     "checked": True,
                     "ts": time.time(),
                 }
-                results[f"{ip}:{port}"] = entry
-                cache[f"{ip}:{port}"] = entry
-
-        for rid, (ip, port) in list(pending.items()):
-            results.setdefault(f"{ip}:{port}", {
+        for rid, (ip, port) in pending.items():
+            done.setdefault(f"{ip}:{port}", {
                 "reachable": False, "ok": 0, "total": len(self.nodes),
                 "rtt_ms": None, "checked": False})
+        return done
+
+    # ------------------------------------------------------------------ #
+    def check_many(self, targets: list[tuple[str, int]]) -> dict[str, dict]:
+        """Check ``[(ip, port), ...]``; returns ``{"ip:port": {...}}``.
+
+        Targets are submitted and polled in small chunks.  The previous
+        implementation submitted *every* target first (400+ submissions at
+        >=1.3 s apart = 9+ minutes) and only then started polling, by
+        which time check-host had already dropped the earliest results —
+        so a chunk of the run silently came back ``checked=False``
+        ("unknown") even though the nodes had answered.
+        """
+        results: dict[str, dict] = {}
+        if not targets:
+            return results
+
+        cache = self._load_cache()
+        todo: list[tuple[str, int]] = []
+        seen_keys: set[str] = set()
+        for ip, port in targets:
+            key = f"{ip}:{int(port)}"
+            if key in seen_keys:
+                continue
+            seen_keys.add(key)
+            if key in cache:
+                entry = dict(cache[key])
+                entry["cached"] = True
+                results[key] = entry
+            else:
+                todo.append((str(ip), int(port)))
+
+        if todo:
+            self.logger(f"  checking {len(todo)} server(s) from "
+                        f"{len(self.nodes)} Iranian node(s) "
+                        f"({self.min_interval:.1f}s apart), in "
+                        f"{self.chunk_size}-sized chunks ...")
+
+        for start in range(0, len(todo), self.chunk_size):
+            chunk = todo[start:start + self.chunk_size]
+            pending: dict[str, tuple[str, int]] = {}
+            for ip, port in chunk:
+                rid = self._submit(f"{ip}:{port}")
+                if rid:
+                    pending[rid] = (ip, port)
+                else:
+                    results[f"{ip}:{port}"] = {
+                        "reachable": False, "ok": 0,
+                        "total": len(self.nodes), "rtt_ms": None,
+                        "checked": False}
+            if pending:
+                chunk_results = self._poll_chunk(
+                    pending, time.time() + self.poll_timeout)
+                for key, entry in chunk_results.items():
+                    results[key] = entry
+                    if entry.get("checked"):
+                        cache[key] = entry
+                self._save_cache(cache)
+            if not self.available:
+                # API is throttling us hard: mark the rest unknown instead
+                # of burning the whole run sleeping between 429s.
+                for ip, port in todo[start + self.chunk_size:]:
+                    results.setdefault(f"{ip}:{port}", {
+                        "reachable": False, "ok": 0, "total": len(self.nodes),
+                        "rtt_ms": None, "checked": False})
+                break
         self._save_cache(cache)
         return results
