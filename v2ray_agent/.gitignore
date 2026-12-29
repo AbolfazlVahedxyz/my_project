@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
-cache/
+cache/*
+!cache/iran_reach.json
 out/
 bin/
 reports/

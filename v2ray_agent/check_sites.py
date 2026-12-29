@@ -66,12 +66,13 @@ SITES = [
     ("instagram", "https://www.instagram.com/", ["instagram", "igcdn", "meta"], 4000),
 ]
 
-#: general-purpose throughput probes (Cloudflare speed test + fallbacks)
+#: general-purpose throughput probes.  The GitHub release CDN is tried first
+#: because a CI runner can always reach it, while the public speed-test hosts
+#: are frequently blocked or rate limited from cloud IP ranges.
 SPEED_URLS = [
+    "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-linux-64.zip",
     "https://speed.cloudflare.com/__down?bytes=4000000",
-    "https://speed.cloudflare.com/__down?bytes=2000000",
     "https://proof.ovh.net/files/10Mb.dat",
-    "http://ipv4.download.thinkbroadband.com/10MB.zip",
 ]
 #: Telegram CDN probe — this is what "Telegram is slow" is about
 TELEGRAM_SPEED_URL = "https://telegram.org/dl/desktop/linux"
@@ -148,55 +149,43 @@ def _latency(port: int, samples: int = 2, timeout: int = 6) -> tuple[int, int]:
 
 
 def _speed(port: int, timeout: int = 15, range_bytes: str = "",
-           telegram: bool = False) -> float:
+           telegram: bool = False, via_proxy: bool = True) -> float:
     """Measure download throughput (Mbps) through the tunnel.
 
     ``telegram=True`` measures the Telegram CDN (a different host), otherwise
-    the generic speed-test endpoints are used.
+    the generic speed-test endpoints are used.  ``via_proxy=False`` measures
+    the runner's own connection (the ceiling any tunnel can reach).
     """
     urls = (TELEGRAM_SPEED_URL,) if telegram else tuple(SPEED_URLS)
     for url in urls:
-        cmd = ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code} %{speed_download}",
-               "-m", str(timeout), "-x", f"socks5h://127.0.0.1:{port}",
-               "-H", f"User-Agent: {UA}"]
+        cmd = ["curl", "-sS", "-L", "-o", "/dev/null",
+               "-w", "%{http_code} %{speed_download} %{size_download}",
+               "-m", str(timeout), "-H", f"User-Agent: {UA}"]
+        if via_proxy:
+            cmd += ["-x", f"socks5h://127.0.0.1:{port}"]
         if range_bytes:
-            cmd += ["-r", range_bytes, "--max-filesize", "8000000"]
+            cmd += ["-r", range_bytes, "--max-filesize", "20000000"]
         cmd += [url]
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 5)
         except Exception:
             continue
         parts = (r.stdout or "").strip().split()
-        if len(parts) < 2 or parts[0] not in OK_CODES:
+        if len(parts) < 3 or parts[0] not in OK_CODES:
             continue
         try:
             mbps = float(parts[1]) * 8 / 1_000_000
+            size = int(float(parts[2]))
         except ValueError:
             continue
-        if mbps > 0:
+        if mbps > 0 and size > 0:
             return round(mbps, 2)
     return 0.0
 
 
 def _direct_speed(timeout: int = 15) -> float:
     """Throughput of the runner itself — the ceiling any tunnel can reach."""
-    for url in SPEED_URLS:
-        cmd = ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code} %{speed_download}",
-               "-m", str(timeout), "-H", f"User-Agent: {UA}", url]
-        try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 5)
-        except Exception:
-            continue
-        parts = (r.stdout or "").strip().split()
-        if len(parts) < 2 or parts[0] not in OK_CODES:
-            continue
-        try:
-            mbps = float(parts[1]) * 8 / 1_000_000
-        except ValueError:
-            continue
-        if mbps > 0:
-            return round(mbps, 2)
-    return 0.0
+    return _speed(0, timeout=timeout, range_bytes="0-8000000", via_proxy=False)
 
 
 def _exit_country(port: int, timeout: int = 8) -> tuple[str, str]:
@@ -260,8 +249,8 @@ def test_config_sites(bin_path: str, cfg: Config, timeout: int = 8,
             if country == "IR":
                 return None, "exit_iran"
 
-            mbps = _speed(port, timeout=15)
-            tg_mbps = _speed(port, timeout=15, range_bytes="0-3000000", telegram=True)
+            mbps = _speed(port, timeout=15, range_bytes="0-8000000")
+            tg_mbps = _speed(port, timeout=15, range_bytes="0-8000000", telegram=True)
             if tg_mbps <= 0:
                 tg_mbps = mbps
             if max(mbps, tg_mbps) < min_mbps:

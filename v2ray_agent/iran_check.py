@@ -57,7 +57,7 @@ class IranChecker:
     def __init__(self, nodes: Optional[list[str]] = None, logger=print,
                  timeout: int = 20, min_interval: float = 1.5,
                  poll_timeout: int = 60, cache_path: Optional[Path] = None,
-                 cache_ttl: int = 6 * 3600, max_failures: int = 10):
+                 cache_ttl: int = 24 * 3600, max_failures: int = 8):
         self.nodes = list(nodes or IR_NODES)
         self.logger = logger
         self.timeout = timeout
@@ -69,6 +69,8 @@ class IranChecker:
         self.available = True
         self.max_failures = max_failures
         self._failures = 0
+        self._base_interval = min_interval
+        self._successes = 0
 
     # ------------------------------------------------------------------ #
     # cache
@@ -87,6 +89,10 @@ class IranChecker:
     def _save_cache(self, cache: dict) -> None:
         if not self.cache_path:
             return
+        # keep the cache small: drop the oldest entries
+        if len(cache) > 2000:
+            ordered = sorted(cache.items(), key=lambda kv: kv[1].get("ts", 0))
+            cache = dict(ordered[-1500:])
         try:
             self.cache_path.parent.mkdir(parents=True, exist_ok=True)
             self.cache_path.write_text(
@@ -118,19 +124,27 @@ class IranChecker:
                                  timeout=self.timeout)
                 if r.status_code == 429:
                     self._failures += 1
-                    self.logger(f"  ! check-host throttled (429), backing off "
-                                f"{delay:.0f}s for {host}")
-                    time.sleep(delay)
-                    delay *= 2
+                    self._successes = 0
+                    # slow down: the public API tolerates only a few requests
+                    # per minute from a shared cloud IP
+                    self.min_interval = min(self.min_interval * 1.5, 12.0)
+                    wait = min(5 * self._failures, 30)
+                    self.logger(f"  ! check-host throttled (429), waiting "
+                                f"{wait:.0f}s (now every {self.min_interval:.1f}s)")
+                    time.sleep(wait)
                     continue
                 r.raise_for_status()
                 data = r.json()
                 self._failures = 0
+                self._successes += 1
+                if self._successes >= 20 and self.min_interval > self._base_interval:
+                    self.min_interval = max(self._base_interval,
+                                            self.min_interval * 0.8)
             except Exception as exc:
                 self._failures += 1
+                self._successes = 0
                 self.logger(f"  ! check-host submit failed for {host}: {exc}")
-                time.sleep(delay)
-                delay *= 2
+                time.sleep(min(5 * self._failures, 30))
                 continue
             if not data.get("ok") or not data.get("request_id"):
                 return None
