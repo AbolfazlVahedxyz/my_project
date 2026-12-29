@@ -3,24 +3,28 @@ Verifying alignment of android-app/app/build/outputs/apk/release/app-release.apk
       87 META-INF/com/android/build/gradle/app-metadata.properties (OK - compressed)
      208 META-INF/version-control-info.textproto (OK - compressed)
      300 classes.dex (OK)
-   32105 AndroidManifest.xml (OK - compressed)
-   33374 res/0K.xml (OK - compressed)
-   33636 res/8c.png (OK)
-   33924 res/9w.png (OK)
-   34246 res/BW.xml (OK - compressed)
-   34508 res/FS.png (OK)
-   34856 res/Gc.png (OK)
-   35473 res/Qr.xml (OK - compressed)
-   35876 res/RJ.png (OK)
-   36352 res/fO.png (OK)
-   36828 res/o-.png (OK)
-   37448 res/wb.png (OK)
-   37796 res/yn.png (OK)
-   38084 res/zR.png (OK)
-   38412 resources.arsc (OK)
-   40646 META-INF/CERT.SF (OK - compressed)
-   41650 META-INF/CERT.RSA (OK - compressed)
-   42801 META-INF/MANIFEST.MF (OK - compressed)
+   31933 AndroidManifest.xml (OK - compressed)
+   33202 res/0K.xml (OK - compressed)
+   33464 res/8c.png (OK)
+   40820 res/9w.png (OK)
+   44598 res/BW.xml (OK - compressed)
+   44860 res/Em.png (OK)
+   92164 res/FS.png (OK)
+  104108 res/Gc.png (OK)
+  142668 res/Lf.png (OK)
+  239072 res/QZ.png (OK)
+  253664 res/RJ.png (OK)
+  277420 res/as.png (OK)
+  439908 res/fO.png (OK)
+  463664 res/o-.png (OK)
+  502224 res/wb.png (OK)
+  514168 res/yn.png (OK)
+  521524 res/zR.png (OK)
+  525304 res/zr.png (OK)
+  554256 resources.arsc (OK)
+  556518 META-INF/CERT.SF (OK - compressed)
+  557674 META-INF/CERT.RSA (OK - compressed)
+  558826 META-INF/MANIFEST.MF (OK - compressed)
 Verification succesful
 === apksigner verify ===
 Verifies
@@ -41,7 +45,7 @@ Signer #1 public key SHA-256 digest: 51cda2b9684220b038d5ac3f732540a0b075d7f52cc
 Signer #1 public key SHA-1 digest: 7b4a9a23c181a599a4d2692356f5859f0a627f42
 Signer #1 public key MD5 digest: 887a36b5d800651b6e177c0a70d1d102
 === aapt2 dump badging ===
-package: name='com.brawldns.panel' versionCode='10' versionName='8.2' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+package: name='com.brawldns.panel' versionCode='11' versionName='8.3' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
 sdkVersion:'29'
 targetSdkVersion:'34'
 uses-permission: name='android.permission.INTERNET'
@@ -61,4 +65,4 @@ property: name='android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE' value='VPN DNS tun
 feature-group: label=''
   uses-feature: name='android.hardware.faketouch'
   uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
-79b3a3a6669411cc983cb8a287996649d160c90d8c6d9519efa17f1da6153648  android-app/app/build/outputs/apk/release/app-release.apk
+6d05bce01cfd7d0e12fcbd46e18e3a3ba1c71cdb94e9f4874426c888d6a201dd  android-app/app/build/outputs/apk/release/app-release.apk
