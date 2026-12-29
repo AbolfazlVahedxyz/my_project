@@ -132,14 +132,26 @@ def download_xray(dest_dir: Optional[str] = None,
 
     for url in download_urls:
         logger(f"  downloading {url.rsplit('/', 1)[-1]}")
+        tmp_path = ""
         try:
-            with requests.get(url, stream=True, timeout=180,
-                              headers={"User-Agent": "v2ray-config-agent/1.0"}) as r:
-                r.raise_for_status()
-                with tempfile.NamedTemporaryFile(delete=False, suffix=".zip") as tmp:
-                    for chunk in r.iter_content(chunk_size=1 << 20):
-                        tmp.write(chunk)
-                    tmp_path = tmp.name
+            for attempt in range(3):
+                try:
+                    with requests.get(url, stream=True, timeout=180,
+                                      headers={"User-Agent": "v2ray-config-agent/1.0",
+                                               "Accept": "application/octet-stream"}) as r:
+                        r.raise_for_status()
+                        with tempfile.NamedTemporaryFile(delete=False, suffix=".zip") as tmp:
+                            for chunk in r.iter_content(chunk_size=1 << 20):
+                                tmp.write(chunk)
+                            tmp_path = tmp.name
+                    break
+                except Exception as exc:
+                    logger(f"  ! download attempt {attempt + 1} failed: {exc}")
+                    time.sleep(3 * (attempt + 1))
+                    if attempt == 2:
+                        raise
+            if not tmp_path:
+                continue
             with zipfile.ZipFile(tmp_path) as zf:
                 for member in zf.namelist():
                     if Path(member).name in ("xray", "xray.exe"):

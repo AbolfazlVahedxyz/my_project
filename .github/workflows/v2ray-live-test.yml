@@ -3,14 +3,18 @@ name: V2Ray live test
 # Hourly live-testing & subscription updater for v2ray_agent.
 #
 # Quality gates (see v2ray_agent/check_sites.py):
-#   * server must be reachable from nodes inside Iran (check-host.net IR nodes)
 #   * Google / YouTube / Telegram / Gemini / TikTok / Instagram must return
-#     their real page content
-#   * the exit IP must not be an Iranian IP
-#   * sustained throughput >= MIN_MBPS (Telegram CDN measured separately)
+#     their real page content (not just any HTTP status)
+#   * the exit IP must not be an Iranian IP (otherwise TikTok / Instagram
+#     can never open)
+#   * sustained throughput >= MIN_MBPS, Telegram CDN measured separately
+#   * the server must be reachable from nodes located inside Iran
+#     (check-host.net IR nodes) — that check runs on the survivors only
 #
-# The workflow updates v2ray_agent/sub.txt and, when the Gmail secrets exist,
-# mails the updated link once per hour (idempotent per UTC hour).
+# The workflow updates v2ray_agent/sub.txt on the working branch and, when the
+# Gmail secrets exist, mails the updated link once per hour (idempotent per
+# UTC hour).  Test artifacts are pushed to the separate `arena/ci-artifacts`
+# branch so they never interfere with code commits on the working branch.
 
 on:
   schedule:
@@ -40,6 +44,24 @@ jobs:
       - name: install python deps
         run: pip install requests
 
+      - name: install xray-core
+        shell: bash
+        run: |
+          set -e
+          mkdir -p v2ray_agent/bin
+          for tag in v26.12.22 v25.9.11 v25.3.6; do
+            url="https://github.com/XTLS/Xray-core/releases/download/${tag}/Xray-linux-64.zip"
+            echo "trying ${url}"
+            if curl -sSL --retry 3 --retry-delay 3 --max-time 300 -o /tmp/xray.zip "$url"; then
+              if unzip -o -j /tmp/xray.zip xray -d v2ray_agent/bin/ >/dev/null 2>&1; then
+                chmod +x v2ray_agent/bin/xray
+                v2ray_agent/bin/xray version | head -1
+                exit 0
+              fi
+            fi
+          done
+          echo "::warning::curl download of xray failed, the python fallback is used"
+
       - name: run agent with live xray test
         shell: bash
         run: |
@@ -60,8 +82,22 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
-          git add -f ci-results/ v2ray_agent/sub.txt
+          BASE=$(git rev-parse HEAD)
+
+          # ---- artifacts -> separate branch, never the working branch ----
+          cp -f v2ray_agent/sub.txt /tmp/sub.new.txt
+          git checkout -B ci-artifacts "$BASE"
+          git add -f ci-results/
+          git commit -m "ci: v2ray live-test artifacts [skip ci]" || true
+          git push origin "HEAD:arena/ci-artifacts" --force || true
+
+          # ---- subscription -> working branch ----
+          git checkout -f "$BASE"
+          cp -f /tmp/sub.new.txt v2ray_agent/sub.txt
+          git add -f v2ray_agent/sub.txt
           git commit -m "ci: hourly v2ray sub.txt update [skip ci]" || true
+          git fetch -q origin arena/b9cc6881-my-project || true
+          git rebase FETCH_HEAD || true
           git push origin "HEAD:arena/b9cc6881-my-project" || true
 
       - name: upload results
