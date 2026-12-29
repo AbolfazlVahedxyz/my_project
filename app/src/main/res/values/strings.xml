@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BrawlDNS</string>
+    <string name="desc">تغییردهنده DNS حرفه‌ای برای بازی و وب — بدون روت، با رمزنگاری DoH</string>
+    <string name="info">این برنامه از قابلیت VPN سیستم اندروید استفاده می‌کند تا فقط درخواست‌های DNS از سرور انتخابی عبور کنند (بقیه ترافیک و IP شما تغییری نمی‌کند). هنگام اولین اجرا دسترسی VPN را تأیید کنید. برای خاموش کردن Private DNS گوشی را در بخش راهنما ببینید.</string>
+
+    <string name="status_off">● خاموش</string>
+    <string name="status_on">● روشن</string>
+    <string name="turn_on">روشن کردن DNS</string>
+    <string name="turn_off">توقف DNS</string>
+    <string name="choose_server">انتخاب سرور DNS</string>
+    <string name="tap_card_hint">روی یک سرور بزنید تا انتخاب شود؛ تست سرعت همه سرورها:</string>
+    <string name="test_all">تست سرعت همه سرورها</string>
+    <string name="fastest">سریع‌ترین را انتخاب کن</string>
+    <string name="custom_dns">DNS دلخواه (IP)</string>
+    <string name="custom_hint">مثلاً 1.1.1.1</string>
+    <string name="apply_custom">اعمال DNS دلخواه</string>
+    <string name="mode_udp">UDP سریع</string>
+    <string name="mode_doh">DoH رمزنگاری‌شده</string>
+    <string name="mode_label">حالت اتصال:</string>
+    <string name="filter_label">مسدودکننده تبلیغات و ردیاب‌ها (داخل گوشی)</string>
+    <string name="boot_label">اتصال خودکار بعد از روشن شدن گوشی</string>
+    <string name="queries">کوئری</string>
+    <string name="blocked">بلاک‌شده</string>
+    <string name="uptime">مدت اتصال</string>
+    <string name="view_logs">لاگ کوئری‌ها</string>
+    <string name="xiaomi_help">راهنمای نصب روی شیائومی</string>
+    <string name="logs_title">لاگ کوئری‌های DNS</string>
+    <string name="clear_logs">پاک کردن لاگ</string>
+    <string name="no_logs">هنوز کوئری‌ای ثبت نشده. DNS را روشن کنید و چند ثانیه از بازی/مرورگر استفاده کنید.</string>
+    <string name="help_title">راهنمای شیائومی و HyperOS</string>
+    <string name="ping_ms">%1$d ms</string>
+    <string name="ping_fail">بدون پاسخ</string>
+    <string name="selected">انتخاب‌شده</string>
+    <string name="invalid_ip">IP معتبر نیست. مثال درست: 1.1.1.1</string>
+    <string name="private_dns_warning">هشدار: Private DNS گوشی روشن است و ممکن است با این برنامه تداخل داشته باشد. در تنظیمات ← شبکه ← Private DNS را روی Off بگذارید.</string>
+</resources>

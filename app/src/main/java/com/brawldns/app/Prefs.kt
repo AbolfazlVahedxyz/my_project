@@ -1,0 +1,64 @@
+package com.brawldns.app
+
+import android.content.Context
+
+/** SharedPreferences wrapper (Agent C - persisted UI choices). */
+object Prefs {
+
+    private const val FILE = "brawldns_prefs"
+    private const val KEY_PRESET = "preset_id"
+    private const val KEY_CUSTOM_IP = "custom_ip"
+    private const val KEY_MODE = "mode"
+    private const val KEY_FILTER = "filter_enabled"
+    private const val KEY_BOOT = "boot_enabled"
+
+    private fun prefs(ctx: Context) =
+        ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    fun getPresetId(ctx: Context): String =
+        prefs(ctx).getString(KEY_PRESET, null) ?: DnsPresets.ALL[0].id
+
+    fun setPresetId(ctx: Context, id: String) {
+        prefs(ctx).edit().putString(KEY_PRESET, id).apply()
+    }
+
+    fun getCustomIp(ctx: Context): String = prefs(ctx).getString(KEY_CUSTOM_IP, "") ?: ""
+
+    fun setCustomIp(ctx: Context, ip: String) {
+        prefs(ctx).edit().putString(KEY_CUSTOM_IP, ip.trim()).apply()
+    }
+
+    fun getMode(ctx: Context): DnsMode =
+        runCatching { DnsMode.valueOf(prefs(ctx).getString(KEY_MODE, DnsMode.UDP.name) ?: DnsMode.UDP.name) }
+            .getOrDefault(DnsMode.UDP)
+
+    fun setMode(ctx: Context, mode: DnsMode) {
+        prefs(ctx).edit().putString(KEY_MODE, mode.name).apply()
+    }
+
+    fun isFilterEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_FILTER, true)
+    fun setFilterEnabled(ctx: Context, v: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_FILTER, v).apply()
+    }
+
+    fun isBootEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_BOOT, false)
+    fun setBootEnabled(ctx: Context, v: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_BOOT, v).apply()
+    }
+
+    /** Effective upstream for the service: custom IP wins over the preset. */
+    fun effectivePreset(ctx: Context): DnsPreset? {
+        val custom = getCustomIp(ctx)
+        if (IpChecks.isValidIpv4(custom)) {
+            return DnsPreset(
+                id = "custom",
+                name = "دلخواه Custom",
+                ip = custom.trim(),
+                dohUrl = null,
+                category = "دلخواه",
+                note = custom.trim()
+            )
+        }
+        return DnsPresets.byId(getPresetId(ctx)) ?: DnsPresets.ALL[0]
+    }
+}

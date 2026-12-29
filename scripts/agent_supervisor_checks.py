@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""
+BrawlDNS supervisor-agent checks (Agent D/QA).
+
+Structure (see AGENTS.md):
+  Supervisor TL
+  |- Agent A: Build & Xiaomi installability   (sub: A1 Gradle/JDK, A2 Signing,
+  |                                            A3 Manifest/SDK, A4 MIUI help)
+  |- Agent B: Core DNS engine                 (sub: B1 Packet, B2 UDP fwd,
+  |                                            B3 DoH, B4 Filter, B5 Benchmark)
+  |- Agent C: Premium UI/UX                   (sub: C1 Design, C2 Persian/RTL,
+  |                                            C3 Logs/stats, C4 QS tile, C5 Boot)
+  |- Agent D: QA / CI                         (sub: D1 Unit tests, D2 Lint,
+  |                                            D3 Emulator, D4 APK verify)
+  |- Agent E: Research (clean-room)           (sub: E1 Intra, E2 Nebulo,
+                                               E3 personalDNSfilter, E4 Rethink/
+                                               Blokada, E5 Cloudflare 1.1.1.1)
+
+Each supervisor runs fast static checks here in CI before any build.
+Exit code 1 if any check fails.
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FAILURES = []
+PASSES = 0
+
+
+def read(rel):
+    p = os.path.join(ROOT, rel)
+    if not os.path.isfile(p):
+        return None
+    with open(p, encoding="utf-8", errors="ignore") as f:
+        return f.read()
+
+
+def check(agent, label, ok, detail=""):
+    global PASSES
+    status = "PASS" if ok else "FAIL"
+    if ok:
+        PASSES += 1
+    else:
+        FAILURES.append(f"[{agent}] {label} {detail}")
+    print(f"  [{status}] {agent} :: {label}" + (f"  ({detail})" if detail and not ok else ""))
+
+
+def has(rel, needle):
+    content = read(rel)
+    return content is not None and needle in content
+
+
+# ---------------------------------------------------------------- Agent A
+print("Agent A - Build & Xiaomi installability")
+for rel in [
+    "settings.gradle", "build.gradle", "app/build.gradle", "gradle.properties",
+    "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties",
+    "gradlew", "gradlew.bat", "app/proguard-rules.pro", ".gitignore",
+]:
+    check("A1 Gradle", f"file exists: {rel}", os.path.isfile(os.path.join(ROOT, rel)))
+
+check("A1 Gradle", "gradlew is executable",
+      os.access(os.path.join(ROOT, "gradlew"), os.X_OK))
+check("A1 Gradle", "wrapper pins Gradle 8.2",
+      has("gradle/wrapper/gradle-wrapper.properties", "gradle-8.2"))
+check("A1 Gradle", "settings.gradle includes :app", has("settings.gradle", "include ':app'"))
+
+bg = read("app/build.gradle") or ""
+for needle, label in [
+    ("compileSdk 34", "compileSdk 34"),
+    ("targetSdk 34", "targetSdk 34 (Android 14)"),
+    ("minSdk 21", "minSdk 21 (wide Xiaomi compatibility)"),
+    ("versionCode 10", "versionCode 10"),
+    ('versionName "10.0"', 'versionName "10.0"'),
+    ("signingConfigs", "signing config present (A2)"),
+    ("KEYSTORE_FILE", "release signing from CI secrets/env (A2)"),
+    ("minifyEnabled true", "release minification on"),
+]:
+    check("A2/A3 Build", label, needle in bg)
+
+manifest = read("app/src/main/AndroidManifest.xml") or ""
+for needle, label in [
+    ('android:exported="true"', "launcher exported=true (Android 12+)"),
+    ("BIND_VPN_SERVICE", "VPN service permission"),
+    ('android:foregroundServiceType="specialUse"', "FGS type specialUse (Android 14)"),
+    ("PROPERTY_SPECIAL_USE_FGS_SUBTYPE", "specialUse subtype property"),
+    ("FOREGROUND_SERVICE_SPECIAL_USE", "FGS specialUse permission"),
+    ("POST_NOTIFICATIONS", "notification permission"),
+    ("RECEIVE_BOOT_COMPLETED", "boot receiver permission (A4/C5)"),
+    ("BIND_QUICK_SETTINGS_TILE", "QS tile permission (C4)"),
+    ('android:icon="@mipmap/ic_launcher"', "adaptive launcher icon wired"),
+    ('android:allowBackup="false"', "allowBackup=false (privacy)"),
+]:
+    check("A3 Manifest", label, needle in manifest)
+check("A3 Manifest", "adaptive icon (anydpi-v26) exists",
+      read("app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml") is not None)
+check("A3 Manifest", "legacy vector icon exists",
+      read("app/src/main/res/drawable/ic_launcher.xml") is not None)
+check("A4 Xiaomi", "HelpActivity explains Xiaomi install steps",
+      has("app/src/main/java/com/brawldns/app/HelpActivity.kt", "ACTION_MANAGE_UNKNOWN_APP_SOURCES")
+      and has("app/src/main/res/layout/activity_help.xml", "HyperOS"))
+
+# ---------------------------------------------------------------- Agent B
+print("Agent B - Core DNS engine")
+dp = "app/src/main/java/com/brawldns/app/DnsPacket.kt"
+for needle, label in [
+    ("fun parseQuery", "B1 parseQuery"),
+    ("fun parseQuestion", "B1 question parsing (log/filter)"),
+    ("fun buildQuery", "B1/B5 buildQuery (benchmark)"),
+    ("fun buildBlockedResponse", "B4 blocked answers"),
+    ("fun ipv4HeaderChecksum", "B1 IPv4 checksum"),
+]:
+    check("B Engine", label, has(dp, needle))
+
+svc = "app/src/main/java/com/brawldns/app/DnsVpnService.kt"
+for needle, label in [
+    ("addRoute(DNS_ADDR, 32)", "B2 /32 DNS route into tun"),
+    ("allowBypass()", "B2 allowBypass non-DNS traffic"),
+    ("protect(socket)", "B2 protected upstream socket"),
+    ("Executors.newFixedThreadPool", "B2 bounded worker pool"),
+    ("DohClient.query", "B3 DoH upstream with UDP fallback"),
+    ("FilterEngine.isBlocked", "B4 filter check before forwarding"),
+    ("VpnState.record", "C3 query logging"),
+    ("FOREGROUND_SERVICE_TYPE_SPECIAL_USE", "Android 14 FGS type"),
+]:
+    check("B Engine", label, has(svc, needle))
+
+check("B3 DoH", "RFC8484 dns-message client", has(
+    "app/src/main/java/com/brawldns/app/DohClient.kt", "application/dns-message"))
+check("B4 Filter", "suffix filter engine", has(
+    "app/src/main/java/com/brawldns/app/FilterEngine.kt", "fun isBlocked"))
+check("B5 Benchmark", "UDP latency probe", has(
+    "app/src/main/java/com/brawldns/app/DnsBenchmark.kt", "fun pingUdp"))
+check("B Presets", "preset catalog with DoH endpoints", has(
+    "app/src/main/java/com/brawldns/app/DnsPreset.kt", "cloudflare-dns.com"))
+
+# ---------------------------------------------------------------- Agent C
+print("Agent C - Premium UI/UX")
+layout = read("app/src/main/res/layout/activity_main.xml") or ""
+for rid in ["buttonToggle", "serverList", "textStatus", "textQueries",
+            "textBlocked", "textUptime", "buttonBenchmark", "buttonFastest",
+            "editCustomDns", "radioDoh", "radioUdp", "switchFilter",
+            "switchBoot", "buttonLogs", "buttonHelp"]:
+    check("C UI", f"layout id @{rid}", f"@+id/{rid}" in layout)
+for rel, label in [
+    ("app/src/main/java/com/brawldns/app/LogsActivity.kt", "C3 LogsActivity"),
+    ("app/src/main/java/com/brawldns/app/HelpActivity.kt", "C/A4 HelpActivity"),
+    ("app/src/main/java/com/brawldns/app/DnsTileService.kt", "C4 QS tile service"),
+    ("app/src/main/java/com/brawldns/app/BootReceiver.kt", "C5 boot receiver"),
+    ("app/src/main/java/com/brawldns/app/VpnState.kt", "C3 shared stats/log state"),
+]:
+    check("C UI", label, os.path.isfile(os.path.join(ROOT, rel)))
+check("C2 RTL", "supportsRtl + Persian strings",
+      "supportsRtl=\"true\"" in manifest and "روشن کردن" in (read(
+          "app/src/main/res/values/strings.xml") or ""))
+check("C1 Design", "premium dark theme", has(
+    "app/src/main/res/values/themes.xml", "bd_navy"))
+
+# ---------------------------------------------------------------- Agent D
+print("Agent D - QA / CI")
+test_files = []
+for dirpath, _, files in os.walk(os.path.join(ROOT, "app/src/test")):
+    for f in files:
+        if f.endswith(".kt"):
+            test_files.append(os.path.join(dirpath, f))
+test_src = "".join(open(p, encoding="utf-8", errors="ignore").read() for p in test_files)
+check("D1 Unit tests", "test files exist", len(test_files) >= 2, f"found={test_files}")
+check("D1 Unit tests", ">= 15 @Test methods", test_src.count("@Test") >= 15,
+      f"count={test_src.count('@Test')}")
+wf = read(".github/workflows/build-apk.yml") or ""
+for needle, label in [
+    ("testDebugUnitTest", "D1 unit tests in CI"),
+    ("lintDebug", "D2 lint in CI"),
+    ("assembleDebug", "build APK in CI"),
+    ("bundleRelease", "AAB bundle for Play in CI"),
+    ("apksigner", "D4 APK signature verification"),
+    ("android-emulator-runner", "D3 emulator functional test"),
+    ("agent_supervisor_checks.py", "supervisor gate before build"),
+]:
+    check("D CI", label, needle in wf)
+
+# ---------------------------------------------------------------- Agent E
+print("Agent E - Research (clean-room)")
+for rel, label in [
+    ("docs/RESEARCH_PREMIUM_APPS.md", "E premium-apps research doc"),
+    ("docs/XIAOMI_INSTALL_FAQ.md", "A4 Xiaomi install FAQ doc"),
+    ("docs/agents/00-MASTER.md", "agent hierarchy doc"),
+    ("AGENTS.md", "root AGENTS.md"),
+]:
+    check("E Docs", label, os.path.isfile(os.path.join(ROOT, rel)))
+for agent_file in ["A-build-xiaomi.md", "B-dns-engine.md", "C-premium-ui.md",
+                   "D-qa-ci.md", "E-research.md"]:
+    check("E Docs", f"sub-agent checklist {agent_file}",
+          os.path.isfile(os.path.join(ROOT, "docs/agents", agent_file)))
+
+# ------------------------------------------------------------- Security gate
+print("Security gate (A2)")
+bad = []
+for dirpath, dirs, files in os.walk(ROOT):
+    if ".git" in dirpath.split(os.sep):
+        continue
+    dirs[:] = [d for d in dirs if d != ".git"]
+    for f in files:
+        if f.endswith((".jks", ".keystore")) or f == "keystore.properties":
+            bad.append(os.path.join(dirpath, f))
+check("A2 Security", "no keystore/private-key files in repo", not bad, str(bad))
+key_text = has("app/build.gradle", "BEGIN PRIVATE KEY")
+check("A2 Security", "no embedded private keys", not key_text)
+
+print(f"\n{PASSES} checks passed, {len(FAILURES)} failed")
+if FAILURES:
+    print("FAILURES:")
+    for f in FAILURES:
+        print(" -", f)
+    sys.exit(1)
+print("ALL SUPERVISOR AGENTS: PASS")

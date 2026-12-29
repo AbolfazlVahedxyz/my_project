@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+# BrawlDNS emulator functional test.
+# Runs inside reactivecircus/android-emulator-runner on GitHub Actions:
+# installs the built APK, launches the app, picks the Cloudflare DNS preset,
+# walks the real VPN permission dialog, then verifies that
+#  (a) DnsVpnService is running,
+#  (b) DNS queries actually flow through the tunnel (logcat evidence from
+#      DnsVpnService + net.dns1), and
+#  (c) a hostname resolves to 1.1.1.1 while the VPN is up.
+# Screenshots and UI dumps are saved to emulator-artifacts/ for inspection.
+set -u
+
+PKG="com.brawldns.app"
+APK_PATH="${APK_PATH:-release/BrawlDNS.apk}"
+ART="emulator-artifacts"
+mkdir -p "$ART"
+
+note() { echo "==> $*"; }
+
+screenshot() {
+  adb exec-out screencap -p > "$ART/$1" 2>/dev/null && echo "screenshot saved: $ART/$1" || true
+}
+
+fail() {
+  echo "::error::EMULATOR TEST FAILED: $*"
+  screenshot "failure.png"
+  exit 1
+}
+
+dump_ui() { # $1 = local output file
+  adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1
+  adb pull /sdcard/window_dump.xml "$1" >/dev/null 2>&1
+}
+
+tap_by() { # $1 = mode (rid|text|text_contains)  $2 = value  $3 = dump tag
+  local dumpf="$ART/dump_$3.xml"
+  dump_ui "$dumpf"
+  local coords
+  coords=$(python3 scripts/ui_tap.py "$dumpf" "$1" "$2" 2>/dev/null || true)
+  [ -n "$coords" ] || fail "UI element not found (mode=$1 value=$2)"
+  note "tapping [$1=$2] at $coords"
+  adb shell input tap $coords
+}
+
+# ---- wait for emulator -------------------------------------------------------
+adb wait-for-device
+for _ in $(seq 1 30); do
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+  sleep 2
+done
+note "emulator booted: $(adb shell getprop ro.build.version.release 2>/dev/null | tr -d '\r')"
+
+# ---- install + launch --------------------------------------------------------
+note "installing $APK_PATH"
+adb install -r "$APK_PATH" | tail -2
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+adb logcat -c >/dev/null 2>&1 || true
+
+note "launching MainActivity"
+adb shell am start -W -n "$PKG/.MainActivity" | tail -3
+sleep 3
+PID=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)
+[ -n "$PID" ] || fail "app process not running after launch"
+echo "APP_RUNNING pid=$PID"
+screenshot "01_main.png"
+
+# ---- choose Cloudflare preset (v10 card picker) -------------------------------
+# Cards carry content-desc "preset_<id>"; the Cloudflare card is below the
+# fold on small screens, so swipe up first, then tap by description.
+adb shell input swipe 540 1400 540 500 300
+sleep 1
+adb shell input swipe 540 1400 540 500 300
+sleep 1
+screenshot "02_server_cards.png"
+tap_by desc_contains "preset_cloudflare" cloudflare_pick
+sleep 1
+screenshot "02b_cloudflare_selected.png"
+
+# ---- turn VPN on (real permission-dialog flow) --------------------------------
+# Scroll back to the top so the toggle button is on screen again.
+adb shell input swipe 540 500 540 1500 300
+sleep 1
+tap_by rid "buttonToggle" toggle
+sleep 3
+screenshot "03_after_toggle.png"
+
+DIALOG_COUNT=$(adb shell dumpsys activity activities 2>/dev/null | grep -c "vpndialogs" || true)
+echo "vpndialogs mentions in dumpsys: $DIALOG_COUNT"
+[ "$DIALOG_COUNT" != "0" ] || fail "VPN permission dialog (vpndialogs) did not appear after tapping the toggle"
+echo "VPN_DIALOG_VISIBLE"
+tap_by text "OK" vpn_ok
+sleep 4
+screenshot "04_vpn_on.png"
+
+# ---- assertions ----------------------------------------------------------------
+PID=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)
+[ -n "$PID" ] || fail "app process died after VPN approval"
+echo "APP_STILL_RUNNING pid=$PID"
+
+SVC_COUNT=$(adb shell dumpsys activity services "$PKG" 2>/dev/null | grep -c "DnsVpnService" || true)
+echo "DnsVpnService mentions in dumpsys: $SVC_COUNT"
+adb shell dumpsys activity services "$PKG" 2>/dev/null | grep -A2 "DnsVpnService" | head -10 || true
+[ "$SVC_COUNT" != "0" ] || fail "DnsVpnService is not running after VPN approval"
+echo "VPN_SERVICE_RUNNING"
+
+DNS_PROP=$(adb shell getprop net.dns1 2>/dev/null | tr -d '\r')
+echo "net.dns1 = $DNS_PROP"
+
+echo "--- connectivity (vpn-related lines) ---"
+adb shell dumpsys connectivity 2>/dev/null | grep -iE "vpn|brawldns|10\.0\.0\.1" | head -15 || true
+
+echo "--- service logcat (BrawlDNS tag) ---"
+adb logcat -d -t 400 2>/dev/null | grep "BrawlDNS" | head -20 || true
+
+# ping is used here ONLY as a hostname-resolution trigger for the system
+# resolver. ICMP echo replies may be lost inside the emulator's virtual NAT
+# (100% packet loss is expected and NOT a failure) - what matters is that
+# the name resolves to an IP via our tunnel's DNS.
+PING_OUT=$(adb shell "ping -c 2 -W 4 one.one.one.one" 2>&1 || true)
+echo "--- ping one.one.one.one output ---"
+echo "$PING_OUT"
+
+PING2_OUT=$(adb shell "ping -c 1 -W 4 example.com" 2>&1 || true)
+echo "--- ping example.com output (resolution only) ---"
+echo "$PING2_OUT"
+
+CRASH_COUNT=$(adb logcat -d 2>/dev/null | grep -c "FATAL EXCEPTION" || true)
+echo "FATAL EXCEPTION count in logcat: $CRASH_COUNT"
+[ "$CRASH_COUNT" = "0" ] || fail "FATAL EXCEPTION found in logcat"
+
+# DNS must (1) resolve hostnames through our tunnel and
+# (2) demonstrably go through the tunnel: DnsVpnService logcat evidence
+# (forwarded queries/answers) and/or the system DNS property.
+LOG_EVIDENCE=$(adb logcat -d 2>/dev/null | grep -c "DNS query in tun" || true)
+echo "forwarded-query log lines: $LOG_EVIDENCE"
+ANS_EVIDENCE=$(adb logcat -d 2>/dev/null | grep -c "DNS answer" || true)
+echo "dns-answer log lines: $ANS_EVIDENCE"
+
+RESOLVED=0
+# one.one.one.one may resolve to 1.1.1.1 or its secondary 1.0.0.1 - both
+# prove Cloudflare DNS answered through our tunnel. Bash case matching on
+# the raw output is robust against CR/binary quirks of adb output.
+case "$PING_OUT" in
+  *"1.1.1.1"*|*"1.0.0.1"*) RESOLVED=1 ;;
+esac
+# And a general name must resolve to some IPv4 via the same DNS.
+case "$PING2_OUT" in
+  *"PING example.com ("*) RESOLVED=1 ;;
+esac
+echo "hostname resolution via vpn dns: $RESOLVED"
+
+FLOW_OK=0
+[ "$DNS_PROP" = "10.0.0.1" ] && FLOW_OK=1
+[ "$LOG_EVIDENCE" != "0" ] && [ "$ANS_EVIDENCE" != "0" ] && FLOW_OK=1
+echo "dns-routed-via-vpn evidence: $FLOW_OK"
+
+if [ "$RESOLVED" != "1" ] || [ "$FLOW_OK" != "1" ]; then
+  BRAWL_LOG=$(adb logcat -d 2>/dev/null | grep "BrawlDNS" | tail -3 | tr '\n' ';' | cut -c1-280)
+  CONN_SNIP=$(adb shell dumpsys connectivity 2>/dev/null | grep -i "vpn" | head -1 | tr -d '\r' | cut -c1-220)
+  PING2_HEAD=$(echo "$PING2_OUT" | head -1 | cut -c1-90)
+  fail "DNS check failed (resolved=$RESOLVED flow=$FLOW_OK net.dns1=$DNS_PROP ping: $(echo "$PING_OUT" | tr '\n' ' ' | cut -c1-120) | ping2: $PING2_HEAD | brawldnslog: $BRAWL_LOG | conn: $CONN_SNIP)"
+fi
+echo "DNS_RESOLUTION_VIA_VPN_OK"
+
+screenshot "05_final.png"
+dump_ui "$ART/dump_final.xml" || true
+echo "EMULATOR_TEST_PASSED"

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bd_navy"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/help_title"
+            android:textColor="@color/bd_text_on_dark"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="اگر برنامه روی گوشی شیائومی (Xiaomi / HyperOS) نصب نمی‌شود یا بعد از نصب باز نمی‌شود، معمولاً یکی از این موارد است:\n\n۱) فایل APK از Gmail قابل دانلود نیست (گوگل فایل .apk را بلاک می‌کند). فایل را فقط از لینک GitHub Releases دانلود کنید.\n\n۲) اگر نسخه قبلی BrawlDNS نصب است و آپدیت نصب نمی‌شود، اول نسخه قبلی را حذف کنید (کلید امضای هر بیلد فرق می‌کند)، بعد دوباره نصب کنید.\n\n۳) اجازه نصب از منبع ناشناس: تنظیمات ← حریم خصوصی ← دسترسی‌های ویژه ← نصب برنامه‌های ناشناس ← برای مرورگر/فایل‌منیجر که با آن باز می‌کنید «مجاز از این منبع» را روشن کنید.\n\n۴) Private DNS گوشی را خاموش کنید: تنظیمات ← اتصال‌ها/شبکه ← Private DNS ← Off\n\n۵) برای اینکه شیائومی برنامه را وسط بازی نکشد: تنظیمات ← برنامه‌ها ← BrawlDNS ← شروع خودکار (Autostart) روشن، و صرفه‌جویی باتری روی «بدون محدودیت».\n\n۶) فقط یک VPN می‌تواند همزمان روشن باشد؛ فیلترشکن/برنامه DNS دیگر را خاموش کنید."
+            android:textColor="@color/bd_text_on_dark"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/buttonAppInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="باز کردن تنظیمات برنامه (Autostart و باتری)" />
+
+        <Button
+            android:id="@+id/buttonBattery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="تنظیمات بهینه‌سازی باتری" />
+
+        <Button
+            android:id="@+id/buttonPrivateDns"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="تنظیمات Private DNS" />
+
+        <Button
+            android:id="@+id/buttonUnknownSources"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="اجازه نصب از منابع ناشناس" />
+    </LinearLayout>
+</ScrollView>

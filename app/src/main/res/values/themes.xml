@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Premium dark Material 3 theme (deep navy surfaces, cyan primary). -->
+    <style name="Theme.BrawlDNS" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/bd_cyan</item>
+        <item name="colorSecondary">@color/bd_gold</item>
+        <item name="colorOnPrimary">@color/bd_navy</item>
+        <item name="android:colorAccent">@color/bd_cyan</item>
+        <item name="android:windowBackground">@color/bd_navy</item>
+        <item name="android:statusBarColor">@color/bd_navy</item>
+        <item name="android:navigationBarColor">@color/bd_navy</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+    </style>
+</resources>

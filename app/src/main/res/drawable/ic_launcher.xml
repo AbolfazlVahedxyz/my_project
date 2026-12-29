@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legacy launcher icon (pre-Android 8 / non-adaptive launchers, some Xiaomi
+     launchers fall back to this). Navy tile + cyan shield + gold star. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0B1226" android:pathData="M0,0h108v108h-108z" />
+    <path
+        android:fillColor="#22D3EE"
+        android:pathData="M54,14 L88,27 L88,54 C88,76 73,91 54,100 C35,91 20,76 20,54 L20,27 Z" />
+    <path
+        android:fillColor="#0B1226"
+        android:pathData="M54,24 L80,34 L80,54 C80,71 69,84 54,91 C39,84 28,71 28,54 L28,34 Z" />
+    <path
+        android:fillColor="#FACC15"
+        android:pathData="M54,36 L60,50 L75,51 L63,60 L67,75 L54,66 L41,75 L45,60 L33,51 L48,50 Z" />
+</vector>

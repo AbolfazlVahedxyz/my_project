@@ -1,0 +1,26 @@
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing - NEVER commit keys (Agent A2)
+*.jks
+*.keystore
+keystore.properties
+upload-keystore.jks
+
+# Built APKs live in GitHub Releases, not in git history
+release/*.apk
+*.aab
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+
+# Legacy (pre-Android hello-world file)
+main.dart

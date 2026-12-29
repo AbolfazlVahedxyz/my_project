@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BrawlDNS premium palette: deep navy + cyan shield + gold star accent -->
+<resources>
+    <color name="bd_navy">#0B1226</color>
+    <color name="bd_navy_light">#16213F</color>
+    <color name="bd_cyan">#22D3EE</color>
+    <color name="bd_cyan_dark">#0891B2</color>
+    <color name="bd_teal">#2DD4BF</color>
+    <color name="bd_gold">#FACC15</color>
+    <color name="bd_green">#4ADE80</color>
+    <color name="bd_red">#F87171</color>
+    <color name="bd_card_dark">#1B2748</color>
+    <color name="bd_text_on_dark">#F8FAFC</color>
+    <color name="bd_subtext_on_dark">#94A3B8</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

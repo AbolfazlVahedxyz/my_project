@@ -1,0 +1,86 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+// Signing (Agent A2 - Signing supervisor)
+// - Release builds are signed with the upload keystore from GitHub Secrets
+//   (KEYSTORE_FILE/KEYSTORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD) when present.
+// - Without secrets (local dev / sideload CI) the release build falls back to
+//   the debug key so the APK is always installable. WARNING: a debug-signed
+//   build has a different signature every CI runner, so Android/Xiaomi will
+//   refuse to install it OVER a previous build ("App not installed") -
+//   uninstall the old copy first, or configure stable signing secrets
+//   (see scripts/setup-signing.sh). Never commit a keystore to git.
+
+android {
+    namespace 'com.brawldns.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.brawldns.app"
+        // minSdk 21: installs on the widest range of Xiaomi/Redmi/POCO devices.
+        minSdk 21
+        // targetSdk 34 (Android 14): required for modern Play submission;
+        // the foreground-service type for the VPN service is declared in the
+        // manifest (specialUse) to satisfy Android 14 rules.
+        targetSdk 34
+        versionCode 10
+        versionName "10.0"
+    }
+
+    signingConfigs {
+        release {
+            initWith signingConfigs.getByName('debug')
+            def ksFile = System.getenv('KEYSTORE_FILE')
+            if (ksFile) {
+                storeFile = file(ksFile)
+                storePassword = System.getenv('KEYSTORE_PASSWORD')
+                keyAlias = System.getenv('KEY_ALIAS')
+                keyPassword = System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    buildFeatures {
+        viewBinding true
+    }
+
+    packagingOptions {
+        resources {
+            excludes += '/META-INF/{AL2.0,LGPL2.1}'
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+
+    // JVM unit tests for the pure packet / filter / preset logic.
+    // Run in CI via testDebugUnitTest - no emulator needed.
+    testImplementation 'junit:junit:4.13.2'
+}

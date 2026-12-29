@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Keep Gradle plugin/library versions (AGP, Kotlin, AndroidX) up to date
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  # Keep the GitHub Actions used by CI (setup-java, emulator runner, ...) up to date
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BrawlDNS</string>
+    <string name="desc">Professional DNS changer for gaming &amp; web — no root, encrypted DoH supported</string>
+    <string name="info">This app uses Android&apos;s VPN API to route only DNS queries through your chosen resolver (your IP and other traffic are unchanged). Approve the VPN prompt on first run.</string>
+    <string name="status_off">● OFF</string>
+    <string name="status_on">● ON</string>
+    <string name="turn_on">Turn DNS ON</string>
+    <string name="turn_off">Turn DNS OFF</string>
+    <string name="choose_server">Choose a DNS server</string>
+    <string name="tap_card_hint">Tap a server to select it; benchmark all servers:</string>
+    <string name="test_all">Benchmark all servers</string>
+    <string name="fastest">Pick the fastest</string>
+    <string name="custom_dns">Custom DNS (IP)</string>
+    <string name="custom_hint">e.g. 1.1.1.1</string>
+    <string name="apply_custom">Apply custom DNS</string>
+    <string name="mode_udp">Fast UDP</string>
+    <string name="mode_doh">Encrypted DoH</string>
+    <string name="mode_label">Connection mode:</string>
+    <string name="filter_label">Ad &amp; tracker blocker (on-device)</string>
+    <string name="boot_label">Auto-connect after phone reboot</string>
+    <string name="queries">Queries</string>
+    <string name="blocked">Blocked</string>
+    <string name="uptime">Uptime</string>
+    <string name="view_logs">Query log</string>
+    <string name="xiaomi_help">Xiaomi install guide</string>
+    <string name="logs_title">DNS query log</string>
+    <string name="clear_logs">Clear log</string>
+    <string name="no_logs">No queries yet. Turn DNS on and use a game/browser for a few seconds.</string>
+    <string name="help_title">Xiaomi &amp; HyperOS guide</string>
+    <string name="ping_ms">%1$d ms</string>
+    <string name="ping_fail">No reply</string>
+    <string name="selected">Selected</string>
+    <string name="invalid_ip">Invalid IP. Example: 1.1.1.1</string>
+    <string name="private_dns_warning">Warning: Private DNS is ON and may conflict with this app. Set Settings → Network → Private DNS to Off.</string>
+</resources>
