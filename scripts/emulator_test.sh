@@ -104,9 +104,17 @@ adb shell dumpsys connectivity 2>/dev/null | grep -iE "vpn|brawldns|10\.0\.0\.1"
 echo "--- service logcat (BrawlDNS tag) ---"
 adb logcat -d -t 400 2>/dev/null | grep "BrawlDNS" | head -20 || true
 
+# ping is used here ONLY as a hostname-resolution trigger for the system
+# resolver. ICMP echo replies may be lost inside the emulator's virtual NAT
+# (100% packet loss is expected and NOT a failure) - what matters is that
+# the name resolves to an IP via our tunnel's DNS.
 PING_OUT=$(adb shell "ping -c 2 -W 4 one.one.one.one" 2>&1 || true)
-echo "--- ping output ---"
+echo "--- ping one.one.one.one output ---"
 echo "$PING_OUT"
+
+PING2_OUT=$(adb shell "ping -c 1 -W 4 example.com" 2>&1 || true)
+echo "--- ping example.com output (resolution only) ---"
+echo "$PING2_OUT"
 
 CRASH_COUNT=$(adb logcat -d 2>/dev/null | grep -c "FATAL EXCEPTION" || true)
 echo "FATAL EXCEPTION count in logcat: $CRASH_COUNT"
