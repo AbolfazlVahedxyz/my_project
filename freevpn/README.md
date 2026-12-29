@@ -11,6 +11,16 @@
 
 ---
 
+## وضعیت ساخت خودکار
+
+[![FreeVPN publish](https://github.com/AbolfazlVahedxyz/my_project/actions/workflows/freevpn-publish.yml/badge.svg?branch=main)](https://github.com/AbolfazlVahedxyz/my_project/actions/workflows/freevpn-publish.yml)
+
+اشتراک بالا با گیت‌هاب اکشنز ساخته می‌شود: هر ۲۰ دقیقه منابع دوباره خوانده
+می‌شوند، ۸۰ کانفیگ اول به‌صورت زنده تست می‌شوند و فقط سالم‌ها داخل
+`freevpn/public/` نوشته می‌شوند.
+
+---
+
 ## راه ۱ — اشتراک آماده (فقط گوشی، بدون نصب چیزی)
 
 اشتراک هر ۲۰ دقیقه خودش به‌روز می‌شود. یک بار اضافه کن، تمام.
