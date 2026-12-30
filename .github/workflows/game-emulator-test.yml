@@ -247,13 +247,15 @@ jobs:
             echo "IMG_DIR=$IMG_DIR"; ls -la "$IMG_DIR" 2>&1 | head -25
           } >> game-test-artifacts/report.txt 2>&1
           command -v debugfs >/dev/null 2>&1 || { sudo apt-get update -qq && sudo apt-get install -y -qq e2fsprogs; }
-          for img in system.img vendor.img system-qemu.img vendor-qemu.img product.img system_ext.img; do
+          for img in system.img vendor.img; do
             F="$IMG_DIR/$img"
             [ -f "$F" ] || continue
-            BP="/tmp/bp_${img}.txt"
-            rm -f "$BP"
-            debugfs -R "dump /build.prop $BP" "$F" >/dev/null 2>&1
-            if [ ! -s "$BP" ]; then echo "no /build.prop in $img (skipped)" >> game-test-artifacts/report.txt; continue; fi
+            { echo "--- ls -l / in $img ---"; debugfs -R "ls -l /" "$F" 2>/dev/null | head -30; } >> game-test-artifacts/report.txt 2>&1
+            for cand in /build.prop /system/build.prop /vendor/build.prop /product/build.prop /system_ext/build.prop; do
+              BP="/tmp/bp_patch.txt"
+              rm -f "$BP"
+              debugfs -R "dump $cand $BP" "$F" >/dev/null 2>&1
+              if [ ! -s "$BP" ]; then continue; fi
             sed -i \
               -e 's|^\([a-z._]*\.build\.fingerprint\)=.*|\1=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys|' \
               -e 's|^ro\.build\.id=.*|ro.build.id=TQ3A.230805.001|' \
@@ -285,9 +287,10 @@ jobs:
               -e 's|^ro\.build\.type=.*|ro.build.type=user|' \
               -e 's|^ro\.build\.tags=.*|ro.build.tags=release-keys|' \
               "$BP"
-            debugfs -w -R "rm /build.prop" "$F" >/dev/null 2>&1
-            debugfs -w -R "write $BP /build.prop" "$F" >> game-test-artifacts/report.txt 2>&1
-            { echo "patched $img:"; debugfs -R "cat /build.prop" "$F" 2>/dev/null | grep -iE 'build\.fingerprint|product\.model|product\.device' | head -4; } >> game-test-artifacts/report.txt 2>&1
+              debugfs -w -R "rm $cand" "$F" >/dev/null 2>&1
+              debugfs -w -R "write $BP $cand" "$F" >/dev/null 2>&1
+              { echo "patched $img:$cand"; debugfs -R "cat $cand" "$F" 2>/dev/null | grep -iE 'build\.fingerprint|product\.model' | head -3; } >> game-test-artifacts/report.txt 2>&1
+            done
           done
           if [ -f "$IMG_DIR/build.prop" ]; then
             sed -i \
