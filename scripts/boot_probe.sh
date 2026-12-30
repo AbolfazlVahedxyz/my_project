@@ -146,37 +146,57 @@ boot_test() { # $1 = label, $2 = timeout seconds, $3 = avd, $4 = keep|kill
 mkdir -p "$ANDROID_AVD_HOME"
 yes | avdmanager create avd -n probe -k "system-images;android-35;google_apis_playstore;x86_64" -d pixel_6 --force >> "$REPORT" 2>&1 || true
 
-raw "=== ROUND6: emulator flags for serialno/bootimage/camera/qemu ==="
-{ echo "--- kernel_cmdline.txt playstore"; cat "$IMG_DIR/kernel_cmdline.txt" 2>&1
-  echo "--- kernel_cmdline.txt google_apis"; cat "$SDK_ROOT/system-images/android-35/google_apis/x86_64/kernel_cmdline.txt" 2>&1
-} >> "$REPORT" 2>&1 || true
-
+raw "=== ROUND7: isolate emulator flags ==="
 dump_flag_props() { # $1 = tag
+  if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" != "1" ]; then
+    raw "$1 not booted - skip dumps"
+    return 0
+  fi
   for gp in ro.boot.serialno ro.serialno ro.bootimage.build.fingerprint vendor.qemu.sf.fake_camera vendor.qemu.timezone ro.kernel.qemu ro.hardware; do
     echo "$1 $gp=$(adb shell getprop $gp 2>/dev/null | tr -d '\r')" >> "$REPORT" || true
   done
   { echo "$1 cmdline: $(adb shell cat /proc/cmdline 2>/dev/null | tr -d '\r' | cut -c1-600)"
-    adb root >/dev/null 2>&1; sleep 2; adb wait-for-device
+    timeout 15 adb root >/dev/null 2>&1; sleep 2; timeout 20 adb wait-for-device >/dev/null 2>&1 || true
     echo "$1 bootconfig:"; adb shell cat /proc/bootconfig 2>/dev/null | head -40
-    echo "$1 abilist sources:"; adb shell "grep -R 'cpu.abilist' /system/etc /vendor/etc 2>/dev/null | head -8"
   } >> "$REPORT" 2>&1 || true
 }
+kill_emu() {
+  adb emu kill >/dev/null 2>&1 || true
+  sleep 3; pkill -9 -f qemu-system >/dev/null 2>&1 || true; adb kill-server >/dev/null 2>&1 || true
+  sleep 2
+}
 
+GAPIS_DIR="$SDK_ROOT/system-images/android-35/google_apis/x86_64"
 yes | avdmanager create avd -n probe2 -k "system-images;android-35;google_apis;x86_64" -d pixel_6 --force >> "$REPORT" 2>&1 || true
-restore
-EXTRA_EMU_OPTS="-android-serialno 1A2B3C4D5E6F -camera-back none -camera-front none -append-userspace-opt androidboot.bootimage.build.fingerprint=google/Pixel_6/oriole:15/AE3A.240806.043/12960925:user/release-keys -append-userspace-opt androidboot.qemu.timezone=UTC"
-boot_test F1_flags_androidbootform 300 probe2 keep
-dump_flag_props F1
-adb emu kill >/dev/null 2>&1 || true
-sleep 3; pkill -9 -f qemu-system >/dev/null 2>&1 || true; adb kill-server >/dev/null 2>&1 || true
-sleep 2
+cp "$GAPIS_DIR/build.prop" /tmp/gapis_buildprop.bak 2>/dev/null || true
+{ echo "--- loose build.prop (google_apis) head"; head -20 "$GAPIS_DIR/build.prop" 2>&1; } >> "$REPORT" 2>&1 || true
 
-EXTRA_EMU_OPTS="-append-userspace-opt ro.bootimage.build.fingerprint=google/Pixel_6/oriole:15/AE3A.240806.043/12960925:user/release-keys -append-userspace-opt qemu=0 -append-userspace-opt androidboot.kernel.qemu=0"
-boot_test F2_flags_directform 300 probe2 keep
-dump_flag_props F2
-adb emu kill >/dev/null 2>&1 || true
-sleep 3; pkill -9 -f qemu-system >/dev/null 2>&1 || true; adb kill-server >/dev/null 2>&1 || true
+restore
+EXTRA_EMU_OPTS="-android-serialno 1A2B3C4D5E6F"
+boot_test F3_serialno_flag 240 probe2 keep
+dump_flag_props F3
+kill_emu
+
+EXTRA_EMU_OPTS="-camera-back none -camera-front none"
+boot_test F4_camera_none 240 probe2 keep
+dump_flag_props F4
+kill_emu
+
+EXTRA_EMU_OPTS="-append-userspace-opt androidboot.bootimage.build.fingerprint=google/Pixel_6/oriole:15/AE3A.240806.043/12960925:user/release-keys"
+boot_test F5_append_bootimage 240 probe2 keep
+dump_flag_props F5
+kill_emu
 unset EXTRA_EMU_OPTS
+
+restore
+if [ -f /tmp/gapis_buildprop.bak ]; then
+  sed -i 's/sdk_gphone64_x86_64/Pixel_6/g; s/emu64xa/oriole_/g; s/sdk_gphone64/Pixel_6/g; s/userdebug/user/g; s/dev-keys/rel-keys/g' "$GAPIS_DIR/build.prop"
+  { echo "--- loose build.prop after sed (fingerprint lines)"; grep -E "fingerprint" "$GAPIS_DIR/build.prop" | head -5; } >> "$REPORT" 2>&1 || true
+fi
+boot_test F6_loose_buildprop 240 probe2 keep
+dump_flag_props F6
+kill_emu
+cp /tmp/gapis_buildprop.bak "$GAPIS_DIR/build.prop" 2>/dev/null || true
 restore
 
 raw "=== BOOTRESULT SUMMARY ==="
