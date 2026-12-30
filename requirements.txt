@@ -7,4 +7,7 @@ lemminflect>=0.2
 # NOTE: >=1.3 needs Python <3.12, so 1.2.3 is the pick on Python 3.13+.
 # Both API generations are supported by linguamaster/core/ocr.py (verified:
 # 142/143 target words on a dense-page test with 1.2.3).
+# RECOMMENDED interpreter: Python 3.12 -- on 3.15, pyclipper (a rapidocr
+# dependency) has no wheel and pip tries to compile it from source, which
+# needs Microsoft C++ Build Tools. run.bat/install.bat prefer py -3.12.
 rapidocr-onnxruntime>=1.2.3
