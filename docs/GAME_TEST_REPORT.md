@@ -10587,3 +10587,202 @@ primaryCpuAbi after install:     primaryCpuAbi=arm64-v8a
 game version:     versionName=56.250
 game paths: package:/data/app/~~SWirgrtM_kutQnB1ijDA6g==/com.supercell.brawlstars-nxRUuR-kYVwjH3yJpswJwA==/base.apk package:/data/app/~~SWirgrtM_kutQnB1ijDA6g==/com.supercell.brawlstars-nxRUuR-kYVwjH3yJpswJwA==/split_config.arm64_v8a.apk package:/data/app/~~SWirgrtM_kutQnB1ijDA6g==/com.supercell.brawlstars-nxRUuR-kYVwjH3yJpswJwA==/split_config.en.apk package:/data/app/~~SWirgrtM_kutQnB1ijDA6g==/com.supercell.brawlstars-nxRUuR-kYVwjH3yJpswJwA==/split_config.mdpi.apk package:/data/app/~~SWirgrtM_kutQnB1ijDA6g==/com.supercell.brawlstars-nxRUuR-kYVwjH3yJpswJwA==/split_googleplay_asset_pack.apk 
 GAME_TEST_FAILED game never survived the 25s probe under any install strategy (see crash contexts in report)
+
+---
+## Run 52667120448 (Linux/X64) — 2026-12-30T03:07:13Z — sha fda7b9d
+GAME_TEST_SCRIPT v7 (session install with Play installer + deep qo.G death capture) host_date=2026-12-30T03:06:29Z
+==> waiting for boot_completed (up to 600s, bounded polling)...
+sys.boot_completed=1
+libndk_translation_lib: ls: /system/lib64/libndk_translation.so: No such file or directory ls: /system/lib/libndk_translation.so: No such file or directory 
+==> device: Android SDK built for x86_64 Android 14 abi=x86_64 abis=x86_64 native_bridge=0 screen=1080x1920
+==> installing BrawlDNS from release/BrawlDNS.apk
+brawldns version:     versionName=12.0
+==> spoofing emulator identity via build.prop rewrite + reboot
+--- indicator props (before) ---
+[qemu.sf.lcd_density]: [420]
+[ro.boot.hardware]: [ranchu]
+[ro.boot.hardware.gltransport]: [pipe]
+[ro.boot.hardware.vulkan]: [ranchu]
+[ro.boot.qemu]: [1]
+[ro.boot.qemu.avd_name]: [test]
+[ro.boot.qemu.camera_hq_edge_processing]: [0]
+[ro.boot.qemu.camera_protocol_ver]: [1]
+[ro.boot.qemu.cpuvulkan.version]: [4206592]
+[ro.boot.qemu.gltransport.drawFlushInterval]: [800]
+[ro.boot.qemu.gltransport.name]: [pipe]
+[ro.boot.qemu.hwcodec.avcdec]: [2]
+[ro.boot.qemu.hwcodec.hevcdec]: [2]
+[ro.boot.qemu.hwcodec.vpxdec]: [2]
+[ro.boot.qemu.settings.system.screen_off_timeout]: [2147483647]
+[ro.boot.qemu.skin]: [1080x1920]
+[ro.boot.qemu.virtiowifi]: [1]
+[ro.boot.qemu.vsync]: [60]
+[ro.boot.serialno]: [EMULATOR37X3X10X0]
+[ro.boot.verifiedbootstate]: [orange]
+[ro.boot.veritymode]: [enforcing]
+[ro.bootimage.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.build.id]: [UE1A.230829.036.A1]
+[ro.build.tags]: [test-keys]
+[ro.build.type]: [userdebug]
+[ro.dalvik.vm.native.bridge]: [0]
+[ro.debuggable]: [1]
+[ro.hardware]: [ranchu]
+[ro.hardware.egl]: [emulation]
+[ro.hardware.gralloc]: [ranchu]
+[ro.hardware.power]: [ranchu]
+[ro.hardware.vulkan]: [ranchu]
+[ro.kernel.qemu]: [1]
+[ro.odm.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.product.brand]: [Android]
+[ro.product.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.product.cpu.abi]: [x86_64]
+[ro.product.cpu.abilist]: [x86_64]
+[ro.product.cpu.abilist32]: []
+[ro.product.cpu.abilist64]: [x86_64]
+[ro.product.device]: [emu64x]
+[ro.product.manufacturer]: [unknown]
+[ro.product.model]: [Android SDK built for x86_64]
+[ro.product.name]: [sdk_phone64_x86_64]
+[ro.product.system.model]: [mainline]
+[ro.product.vendor.model]: [Android SDK built for x86_64]
+[ro.secure]: [1]
+[ro.serialno]: [EMULATOR37X3X10X0]
+[ro.system.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.system_dlkm.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.system_ext.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.vendor.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.vendor_dlkm.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[vendor.qemu.sf.fake_camera]: [back]
+[vendor.qemu.timezone]: [Etc/UTC]
+[vendor.qemu.vport.bluetooth]: [/dev/vport8p2]
+[vendor.qemu.vport.modem]: [/dev/vport9p1]
+selinux_enforce=Enforcing uname_m=x86_64
+cpuinfo_head: processor	: 0 vendor_id	: AuthenticAMD cpu family	: 6 model		: 6 model name	: Android virtual processor 
+adb_root_out=
+uid_after_adb_root=0 su_probe=su: invalid uid/gid '-c' 
+adb_remount_out=Successfully disabled verity virtual bool android::fiemap::ImageManagerBinder::MapImageDevice(const std::string &, const std::chrono::milliseconds &, std::string *) binder returned: Failed to map [libfs_mgr] could not map scratch image Fail
+sed /system/build.prop output: sed: no temp file
+sed /vendor/build.prop output: sed: no temp file
+build.prop files edited: 0
+--- indicator props (after) ---
+[qemu.hw.mainkeys]: [0]
+[qemu.sf.lcd_density]: [420]
+[ro.boot.hardware]: [ranchu]
+[ro.boot.hardware.gltransport]: [pipe]
+[ro.boot.hardware.vulkan]: [ranchu]
+[ro.boot.qemu]: [1]
+[ro.boot.qemu.avd_name]: [test]
+[ro.boot.qemu.camera_hq_edge_processing]: [0]
+[ro.boot.qemu.camera_protocol_ver]: [1]
+[ro.boot.qemu.cpuvulkan.version]: [4206592]
+[ro.boot.qemu.gltransport.drawFlushInterval]: [800]
+[ro.boot.qemu.gltransport.name]: [pipe]
+[ro.boot.qemu.hwcodec.avcdec]: [2]
+[ro.boot.qemu.hwcodec.hevcdec]: [2]
+[ro.boot.qemu.hwcodec.vpxdec]: [2]
+[ro.boot.qemu.settings.system.screen_off_timeout]: [2147483647]
+[ro.boot.qemu.skin]: [1080x1920]
+[ro.boot.qemu.virtiowifi]: [1]
+[ro.boot.qemu.vsync]: [60]
+[ro.boot.serialno]: [EMULATOR37X3X10X0]
+[ro.boot.verifiedbootstate]: [orange]
+[ro.boot.veritymode]: [enforcing]
+[ro.bootimage.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.build.id]: [UE1A.230829.036.A1]
+[ro.build.tags]: [test-keys]
+[ro.build.type]: [userdebug]
+[ro.dalvik.vm.native.bridge]: [0]
+[ro.debuggable]: [1]
+[ro.hardware]: [ranchu]
+[ro.hardware.audio.tinyalsa.host_latency_ms]: [80]
+[ro.hardware.audio.tinyalsa.period_count]: [4]
+[ro.hardware.audio.tinyalsa.period_size_multiplier]: [2]
+[ro.hardware.egl]: [emulation]
+[ro.hardware.gralloc]: [ranchu]
+[ro.hardware.power]: [ranchu]
+[ro.hardware.vulkan]: [ranchu]
+[ro.kernel.qemu]: [1]
+[ro.odm.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.product.brand]: [Android]
+[ro.product.brand_for_attestation]: []
+[ro.product.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.product.cpu.abi]: [x86_64]
+[ro.product.cpu.abilist]: [x86_64]
+[ro.product.cpu.abilist32]: []
+[ro.product.cpu.abilist64]: [x86_64]
+[ro.product.device]: [emu64x]
+[ro.product.manufacturer]: [unknown]
+[ro.product.model]: [Android SDK built for x86_64]
+[ro.product.model_for_attestation]: []
+[ro.product.name]: [sdk_phone64_x86_64]
+[ro.product.name_for_attestation]: []
+[ro.product.system.model]: [mainline]
+[ro.product.vendor.model]: [Android SDK built for x86_64]
+[ro.secure]: [1]
+[ro.serialno]: [EMULATOR37X3X10X0]
+[ro.system.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.system_dlkm.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.system_ext.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.vendor.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[ro.vendor_dlkm.build.fingerprint]: [Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys]
+[vendor.qemu.dev.bootcomplete]: [1]
+[vendor.qemu.sf.fake_camera]: [back]
+[vendor.qemu.timezone]: [Etc/UTC]
+[vendor.qemu.vport.bluetooth]: [/dev/vport8p2]
+[vendor.qemu.vport.modem]: [/dev/vport9p1]
+selinux_enforce=Enforcing uname_m=x86_64
+cpuinfo_head: processor	: 0 vendor_id	: AuthenticAMD cpu family	: 6 model		: 6 model name	: Android virtual processor 
+LIBS dir=game-apks-arm64 file=config.armeabi_v7a.apk arm64=0 arm32=15 x64=0 x86=0 sample=lib/armeabi-v7a/libsupercell_brawlstars.so
+LIBS dir=game-apks-uni file=config.armeabi_v7a.apk arm64=0 arm32=15 x64=0 x86=0 sample=lib/armeabi-v7a/libsupercell_brawlstars.so
+LIBS dir=game-apks-x64 file=config.arm64_v8a.apk arm64=13 arm32=0 x64=0 x86=0 sample=lib/arm64-v8a/libsupercell_brawlstars.so
+==> zip scan chosen bundle dir: game-apks-x64
+signer com.supercell.brawlstars.apk: 
+signer config.arm64_v8a.apk: 
+signer config.en.apk: 
+signer config.mdpi.apk: 
+signer googleplay_asset_pack.apk: 
+==> strategy dir=game-apks-x64 mode=filtered method=session files=5
+install-create out: Success: created install session [787030471]
+install-write com.supercell.brawlstars.apk: Success: streamed 342243049 bytes
+install-write config.arm64_v8a.apk: Success: streamed 68543800 bytes
+install-write config.en.apk: Success: streamed 61849 bytes
+install-write config.mdpi.apk: Success: streamed 696228 bytes
+install-write googleplay_asset_pack.apk: Success: streamed 695634078 bytes
+install-commit: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]
+strategy filtered/session install FAILED
+==> strategy filtered/session did not survive probe — trying next
+==> strategy dir=game-apks-x64 mode=filtered method=plain files=5
+adb: failed to finalize session
+Failure [INSTALL_FAILED_NO_MATCHING_ABIS: INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]
+strategy filtered/plain install FAILED
+==> strategy filtered/plain did not survive probe — trying next
+==> strategy dir=game-apks-x64 mode=nopack method=session files=4
+install-create out: Success: created install session [493076320]
+install-write com.supercell.brawlstars.apk: Success: streamed 342243049 bytes
+install-write config.arm64_v8a.apk: Success: streamed 68543800 bytes
+install-write config.en.apk: Success: streamed 61849 bytes
+install-write config.mdpi.apk: Success: streamed 696228 bytes
+install-commit: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]
+strategy nopack/session install FAILED
+==> strategy nopack/session did not survive probe — trying next
+==> strategy dir=game-apks-x64 mode=full method=session files=5
+install-create out: Success: created install session [1335181001]
+install-write com.supercell.brawlstars.apk: Success: streamed 342243049 bytes
+install-write config.arm64_v8a.apk: Success: streamed 68543800 bytes
+install-write config.en.apk: Success: streamed 61849 bytes
+install-write config.mdpi.apk: Success: streamed 696228 bytes
+install-write googleplay_asset_pack.apk: Success: streamed 695634078 bytes
+install-commit: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]
+strategy full/session install FAILED
+==> strategy full/session did not survive probe — trying next
+==> strategy dir=game-apks-x64 mode=filtered method=plain files=5
+adb: failed to finalize session
+Failure [INSTALL_FAILED_NO_MATCHING_ABIS: INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113]
+strategy filtered/plain install FAILED
+==> game install strategy used: none
+primaryCpuAbi after install: 
+game version: 
+game paths: 
+GAME_TEST_FAILED game never survived the 25s probe under any install strategy (see crash contexts in report)
