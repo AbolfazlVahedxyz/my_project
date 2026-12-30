@@ -1,18 +1,18 @@
 ----- xray x25519 (fresh pair) -----
-PrivateKey: wM_-hRA7rjfqDtZIA-Fz872gRSEgjIGEq8VoCGLaeEE
-Password: 8ft0Np4WwdCUBuLKgyu0cealMsy8R2MmLlMNJXToyEE
-Hash32: xstp3RW2X2-WVjRFs5ed-uWRbNJ1Xk16SqvJKHihvtk
+PrivateKey: UFaUwss-pvoU6NJ8NFlhJ24pzFUBK4iPAaferN5wvkw
+Password: UYZ1Ju6dqJkaSb70gBuujlbkKQ3pI0uuAJS9YQyfRCQ
+Hash32: 4pr8VBxedWAL4zzTeIbYY6m18ssddfQI6Po1e4K_0-A
 ----- xray x25519 -i <stored private> -----
-PrivateKey: 0DK90uNcJ7cD6ChbQXOHS9DKuB8aGMaN8iDZg269OXA
-Password: 661LcFrs2O8us9r9EU1YT-mOFQmpK_oK_Uq8FfYdQ2A
-Hash32: 9U58tDr0QOxqwCOwhf5ZWD8Y7pResyUn8-IEZZwGDsA
+PrivateKey: aCoD89VBsTBWZpvujiJ6It3A9r-lIk8P4C6T-wZlfVU
+Password: S_EEWcDpHjBz3ajQZWKyxrFElrHXQDHFMKIUGxyRAh8
+Hash32: gOiHPNzp-sG9AB70-4njxDvDcTU3_G9IfZVomXnFh24
 ----- stored credentials -----
-UUID=6664aa72-eddd-470c-8e79-fcd471506c80
-REALITY_PRIVATE=0DK90uNcJ7cD6ChbQXOHS9DKuB8aGMaN8iDZg269OXA
-REALITY_PUBLIC=661LcFrs2O8us9r9EU1YT-mOFQmpK_oK_Uq8FfYdQ2A
-SHORT_ID=f53baa97a133cbee
-SS_PASSWORD=9avOCxPlhg1CSjmiCwv9LLjba25Hv+YuVqvrtuKUI3I=
-DEST=www.microsoft.com
+UUID=70e476b0-dbf1-488a-ad34-097c7102985b
+REALITY_PRIVATE=aCoD89VBsTBWZpvujiJ6It3A9r-lIk8P4C6T-wZlfVU
+REALITY_PUBLIC=S_EEWcDpHjBz3ajQZWKyxrFElrHXQDHFMKIUGxyRAh8
+SHORT_ID=3628123fb2c076e8
+SS_PASSWORD=fADvRAPxKqJ2OGEVuz4PEjkT13jRBuRIXaiKoHBOxz0=
+DEST=www.bing.com
 ----- what the client would send -----
 {
   "tag": "proxy",
@@ -20,7 +20,7 @@ DEST=www.microsoft.com
   "settings": {
     "address": "127.0.0.1",
     "port": 24443,
-    "id": "6664aa72-eddd-470c-8e79-fcd471506c80",
+    "id": "70e476b0-dbf1-488a-ad34-097c7102985b",
     "encryption": "none",
     "flow": "xtls-rprx-vision"
   },
@@ -28,10 +28,10 @@ DEST=www.microsoft.com
     "network": "tcp",
     "security": "reality",
     "realitySettings": {
-      "publicKey": "661LcFrs2O8us9r9EU1YT-mOFQmpK_oK_Uq8FfYdQ2A",
+      "publicKey": "S_EEWcDpHjBz3ajQZWKyxrFElrHXQDHFMKIUGxyRAh8",
       "fingerprint": "chrome",
-      "shortId": "f53baa97a133cbee",
-      "serverName": "www.microsoft.com"
+      "shortId": "3628123fb2c076e8",
+      "serverName": "www.bing.com"
     }
   }
 }
