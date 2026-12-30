@@ -15,7 +15,8 @@
 #        این لینک با چرخاندن کلیدها ثابت می‌ماند؛ فقط Update بزن.
 #
 #  متغیرهای محیطی (اختیاری):
-#      DEST=www.microsoft.com   سایتی که Reality جلوی آن پنهان می‌شود
+#      DEST=www.bing.com        سایتی که Reality جلوی آن پنهان می‌شود
+#                               (باید در ایران بلاک نباشد و TLS1.3+h2 داشته باشد)
 #      SERVER_IP=1.2.3.4        آی‌پی عمومی سرور (پیش‌فرض: تشخیص خودکار)
 #      REALITY_PORT=443  SS_PORT=8443  SUB_PORT=8080
 #      DRY_RUN=1                فقط فایل‌ها را بساز (بدون نصب سرویس/فایروال)
@@ -25,7 +26,7 @@ set -euo pipefail
 
 : "${STATE_DIR:=/opt/personal-xray}"
 : "${SUB_DIR:=/var/lib/personal-sub}"
-: "${DEST:=www.microsoft.com}"
+: "${DEST:=www.bing.com}"
 : "${REALITY_PORT:=443}"
 : "${SS_PORT:=8443}"
 : "${SUB_PORT:=8080}"
@@ -247,7 +248,10 @@ pick_dest() {
     if [[ "$DEST" != "auto" ]]; then
         cands=("$DEST")
     fi
-    cands+=("www.microsoft.com" "www.bing.com" "www.samsung.com" "dl.google.com" "www.apple.com")
+    # ترتیب مهم است: www.microsoft.com در عمل دست‌دادن REALITY را رد می‌کند
+    # (probe_reality.py: isHandshakeComplete=false) و dl.google.com هم SNI‌اش
+    # در ایران بلاک است؛ bing/samsung هم سالم‌اند و هم در ایران بازند.
+    cands+=("www.bing.com" "www.samsung.com" "www.apple.com" "www.microsoft.com" "dl.google.com")
     for c in "${cands[@]}"; do
         if python3 - "$c" <<'PYDEST' 2>/dev/null
 import socket, ssl, sys
