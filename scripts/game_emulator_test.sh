@@ -44,7 +44,7 @@ raw() { echo "$@" >> "$REPORT"; }
 screenshot() {
   adb exec-out screencap -p > "$ART/$1" 2>/dev/null && raw "screenshot: $ART/$1" || true
 }
-raw "GAME_TEST_SCRIPT v17 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
+raw "GAME_TEST_SCRIPT v18 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
 fail_summary() {
   echo "::error::GAME_TEST_FAILED $1"
   echo "GAME_TEST_FAILED $1" >> "$REPORT"
@@ -217,6 +217,11 @@ spoof_props() {
   done
 
   dump_indicator_props after
+  raw "--- full getprop (after spoof, v30) ---"
+  adb shell getprop 2>/dev/null >> "$REPORT" || true
+  raw "flavor=$(adb shell getprop ro.build.flavor 2>/dev/null | tr -d '\r') description=$(adb shell getprop ro.build.description 2>/dev/null | tr -d '\r')"
+  adb shell setprop ro.bootimage.build.fingerprint testvalue 2>&1 | tr -d '\r' >> "$REPORT" || true
+  raw "bootimage_fp_after_setprop_attempt=$(adb shell getprop ro.bootimage.build.fingerprint 2>/dev/null | tr -d '\r')"
 }
 note "spoofing emulator identity via build.prop rewrite + reboot"
 spoof_props
@@ -353,7 +358,7 @@ capture_crash_context() { # $1 = label
   if [ -n "$cpid" ]; then
     {
       echo "--- logcat crashed pid $cpid ($label) ---"
-      adb logcat -d --pid="$cpid" 2>/dev/null | head -60 || adb logcat -d 2>/dev/null | grep " $cpid " | head -40
+      adb logcat -d -v threadtime --pid="$cpid" 2>/dev/null | head -300 || adb logcat -d 2>/dev/null | grep " $cpid " | head -40
     } >> "$REPORT" 2>/dev/null || true
   fi
 }
