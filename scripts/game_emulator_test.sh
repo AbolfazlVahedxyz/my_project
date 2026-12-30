@@ -44,7 +44,7 @@ raw() { echo "$@" >> "$REPORT"; }
 screenshot() {
   adb exec-out screencap -p > "$ART/$1" 2>/dev/null && raw "screenshot: $ART/$1" || true
 }
-raw "GAME_TEST_SCRIPT v21 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
+raw "GAME_TEST_SCRIPT v22 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
 fail_summary() {
   echo "::error::GAME_TEST_FAILED $1"
   echo "GAME_TEST_FAILED $1" >> "$REPORT"
@@ -227,8 +227,18 @@ spoof_props() {
   adb shell setprop ro.bootimage.build.fingerprint testvalue 2>&1 | tr -d '\r' >> "$REPORT" || true
   raw "bootimage_fp_after_setprop_attempt=$(adb shell getprop ro.bootimage.build.fingerprint 2>/dev/null | tr -d '\r')"
 }
-note "spoofing emulator identity via build.prop rewrite + reboot"
-spoof_props
+if [ "${SKIP_SPOOF:-0}" = "1" ]; then
+  raw "SKIP_SPOOF=1 (phase2): identity persisted from phase1 - dumping indicators only"
+  dump_indicator_props phase2
+  raw "full_cmdline: $(adb shell cat /proc/cmdline 2>/dev/null | tr -d '\r')"
+else
+  note "spoofing emulator identity via build.prop rewrite + reboot"
+  spoof_props
+  if [ "${STOP_AFTER_SPOOF:-0}" = "1" ]; then
+    raw "STOP_AFTER_SPOOF=1 (phase1): exiting so workflow relaunches emulator with green bootconfig"
+    exit 0
+  fi
+fi
 
 # ---- hard boot gate: post-spoof boot must be fully up before any pm use ----
 {
