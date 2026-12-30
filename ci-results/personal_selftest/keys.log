@@ -1,0 +1,37 @@
+----- xray x25519 (fresh pair) -----
+PrivateKey: mBB7yXw6VyB-qV8JV1O1kE6pFIRCpl35qD6O9wo-rH4
+Password: 1MJUTG-v9ba3s1Wz-vMuxHkDmJfJtYNsaPgtsWAkHjI
+Hash32: kcqwVeP1R_Jqt7DeyUjcYvkbzHaHT39excCPNBUmThE
+----- xray x25519 -i <stored private> -----
+PrivateKey: GIj1JbgR_smJNa85lHl39Yr0kGsbVIOZyey5Dau4qGQ
+Password: ZUMHkZSbN89NTycBhGUYsfVQyvltPLMQTWBhmR7QUhc
+Hash32: fUCRYhSEohR_gwWZpZxxK82qmpJZRXxJDq0UeKpIXFk
+----- stored credentials -----
+UUID=2be9b061-de9a-4e3e-8ff7-82a68a4a1126
+REALITY_PRIVATE=GIj1JbgR_smJNa85lHl39Yr0kGsbVIOZyey5Dau4qGQ
+REALITY_PUBLIC=ZUMHkZSbN89NTycBhGUYsfVQyvltPLMQTWBhmR7QUhc
+SHORT_ID=f00f90e8db021035
+SS_PASSWORD=u4lbHnGQQgjvI3WEuGZTeLkfch36FfQlQ8Svi1Eed+g=
+DEST=www.microsoft.com
+----- what the client would send -----
+{
+  "tag": "proxy",
+  "protocol": "vless",
+  "settings": {
+    "address": "127.0.0.1",
+    "port": 24443,
+    "id": "2be9b061-de9a-4e3e-8ff7-82a68a4a1126",
+    "encryption": "none",
+    "flow": "xtls-rprx-vision"
+  },
+  "streamSettings": {
+    "network": "tcp",
+    "security": "reality",
+    "realitySettings": {
+      "publicKey": "ZUMHkZSbN89NTycBhGUYsfVQyvltPLMQTWBhmR7QUhc",
+      "fingerprint": "chrome",
+      "shortId": "f00f90e8db021035",
+      "serverName": "www.microsoft.com"
+    }
+  }
+}

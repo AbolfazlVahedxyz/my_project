@@ -1,40 +1,139 @@
-2026/12/30 09:07:20.555917 [Info] [2126547002] transport/internet/tcp: dialing TCP to tcp:api16-normal-c-useast1a.tiktokv.com:443
-2026/12/30 09:07:20.555922 [Debug] [2126547002] transport/internet: dialing to tcp:api16-normal-c-useast1a.tiktokv.com:443
-2026/12/30 09:07:20.555928 from 127.0.0.1:57242 accepted api16-normal-c-useast1a.tiktokv.com:443 [direct]
-2026/12/30 09:07:20.670634 [Info] [2126547002] proxy/freedom: connection opened to tcp:api16-normal-c-useast1a.tiktokv.com:443, local endpoint 10.1.0.28:37038, remote endpoint 23.46.228.168:443
-2026/12/30 09:07:20.670660 [Info] [2126547002] proxy: CopyRawConn (maybe) readv
-2026/12/30 09:07:21.286710 [Info] [2650151816] proxy/shadowsocks_2022: tunnelling request to tcp:api.country.is:443
-2026/12/30 09:07:21.286723 [Info] [2650151816] app/dispatcher: default route for tcp:api.country.is:443
-2026/12/30 09:07:21.286728 [Info] [2650151816] transport/internet/tcp: dialing TCP to tcp:api.country.is:443
-2026/12/30 09:07:21.286733 [Debug] [2650151816] transport/internet: dialing to tcp:api.country.is:443
-2026/12/30 09:07:21.286750 from 127.0.0.1:57252 accepted api.country.is:443 [direct]
-2026/12/30 09:07:21.481954 [Info] [2650151816] proxy/freedom: connection opened to tcp:api.country.is:443, local endpoint 10.1.0.28:37030, remote endpoint 104.26.1.226:443
-2026/12/30 09:07:21.481975 [Info] [2650151816] proxy: CopyRawConn (maybe) readv
-2026/12/30 09:07:21.689728 [Info] [3850908502] proxy/shadowsocks_2022: tunnelling request to tcp:github.com:443
-2026/12/30 09:07:21.689739 [Info] [3850908502] app/dispatcher: default route for tcp:github.com:443
-2026/12/30 09:07:21.689754 [Info] [3850908502] transport/internet/tcp: dialing TCP to tcp:github.com:443
-2026/12/30 09:07:21.689758 [Debug] [3850908502] transport/internet: dialing to tcp:github.com:443
-2026/12/30 09:07:21.689786 from 127.0.0.1:57268 accepted github.com:443 [direct]
-2026/12/30 09:07:21.694217 [Info] [3850908502] proxy/freedom: connection opened to tcp:github.com:443, local endpoint 10.1.0.28:54568, remote endpoint 172.194.218.192:443
-2026/12/30 09:07:21.694227 [Info] [3850908502] proxy: CopyRawConn (maybe) readv
-2026/12/30 09:07:21.824438 [Info] [947108533] proxy/shadowsocks_2022: tunnelling request to tcp:release-assets.githubusercontent.com:443
-2026/12/30 09:07:21.824450 [Info] [947108533] app/dispatcher: default route for tcp:release-assets.githubusercontent.com:443
-2026/12/30 09:07:21.824531 [Info] [947108533] transport/internet/tcp: dialing TCP to tcp:release-assets.githubusercontent.com:443
-2026/12/30 09:07:21.824537 [Debug] [947108533] transport/internet: dialing to tcp:release-assets.githubusercontent.com:443
-2026/12/30 09:07:21.824540 from 127.0.0.1:57284 accepted release-assets.githubusercontent.com:443 [direct]
-2026/12/30 09:07:21.833362 [Info] [947108533] proxy/freedom: connection opened to tcp:release-assets.githubusercontent.com:443, local endpoint 10.1.0.28:42628, remote endpoint 185.199.111.133:443
-2026/12/30 09:07:21.833376 [Info] [947108533] proxy: CopyRawConn (maybe) readv
-2026/12/30 09:07:21.911541 [Info] [2384877681] proxy/shadowsocks_2022: tunnelling request to tcp:telegram.org:443
-2026/12/30 09:07:21.911585 [Info] [2384877681] app/dispatcher: default route for tcp:telegram.org:443
-2026/12/30 09:07:21.911590 [Info] [2384877681] transport/internet/tcp: dialing TCP to tcp:telegram.org:443
-2026/12/30 09:07:21.911594 [Debug] [2384877681] transport/internet: dialing to tcp:telegram.org:443
-2026/12/30 09:07:21.911632 from 127.0.0.1:57286 accepted telegram.org:443 [direct]
-2026/12/30 09:07:22.056512 [Info] [2384877681] proxy/freedom: connection opened to tcp:telegram.org:443, local endpoint 10.1.0.28:50588, remote endpoint 149.154.167.99:443
-2026/12/30 09:07:22.056530 [Info] [2384877681] proxy: CopyRawConn (maybe) readv
-2026/12/30 09:07:22.351356 [Info] [863298145] proxy/shadowsocks_2022: tunnelling request to tcp:td.telegram.org:443
-2026/12/30 09:07:22.351425 [Info] [863298145] app/dispatcher: default route for tcp:td.telegram.org:443
-2026/12/30 09:07:22.351435 [Info] [863298145] transport/internet/tcp: dialing TCP to tcp:td.telegram.org:443
-2026/12/30 09:07:22.351439 [Debug] [863298145] transport/internet: dialing to tcp:td.telegram.org:443
-2026/12/30 09:07:22.351485 from 127.0.0.1:50266 accepted td.telegram.org:443 [direct]
-2026/12/30 09:07:22.537665 [Info] [863298145] proxy/freedom: connection opened to tcp:td.telegram.org:443, local endpoint 10.1.0.28:54156, remote endpoint 149.154.167.220:443
-2026/12/30 09:07:22.537697 [Info] [863298145] proxy: CopyRawConn (maybe) readv
+Xray 25.9.11 (Xray, Penetrates Everything.) 3edfb0e (go1.25.1 linux/amd64)
+A unified platform for anti-censorship.
+2026/12/30 09:08:22.509146 [Info] infra/conf/serial: Reading config: &{Name:/tmp/st/config.json Format:json}
+2026/12/30 09:08:22.510129 [Debug] app/log: Logger started
+2026/12/30 09:08:22.510138 [Debug] app/proxyman/inbound: creating stream worker on 0.0.0.0:24443
+2026/12/30 09:08:22.510140 [Debug] app/proxyman/inbound: creating stream worker on 0.0.0.0:24444
+2026/12/30 09:08:22.510302 [Info] transport/internet/tcp: listening TCP on 0.0.0.0:24443
+2026/12/30 09:08:22.510304 [Info] transport/internet/tcp: listening TCP on 0.0.0.0:24444
+2026/12/30 09:08:22.510390 [Info] transport/internet/udp: listening UDP on 0.0.0.0:24444
+2026/12/30 09:08:22.510620 [Warning] core: Xray 25.9.11 started
+2026/12/30 09:08:26.911113 [Info] transport/internet/tcp: REALITY: processed invalid connection
+2026/12/30 09:08:26.932073 [Info] transport/internet/tcp: REALITY: processed invalid connection
+2026/12/30 09:08:27.153130 [Info] transport/internet/tcp: REALITY: processed invalid connection
+2026/12/30 09:08:27.574054 [Info] transport/internet/tcp: REALITY: processed invalid connection
+2026/12/30 09:08:28.196588 [Info] transport/internet/tcp: REALITY: processed invalid connection
+2026/12/30 09:08:29.025684 [Info] transport/internet/tcp: REALITY: processed invalid connection
+2026/12/30 09:08:29.046519 [Info] transport/internet/tcp: REALITY: processed invalid connection
+2026/12/30 09:08:29.267142 [Info] transport/internet/tcp: REALITY: processed invalid connection
+2026/12/30 09:08:29.688783 [Info] transport/internet/tcp: REALITY: processed invalid connection
+2026/12/30 09:08:30.310611 [Info] transport/internet/tcp: REALITY: processed invalid connection
+2026/12/30 09:08:31.222328 [Info] [3045645005] proxy/shadowsocks_2022: tunnelling request to tcp:www.gstatic.com:443
+2026/12/30 09:08:31.222413 [Info] [3045645005] app/dispatcher: default route for tcp:www.gstatic.com:443
+2026/12/30 09:08:31.222419 [Info] [3045645005] transport/internet/tcp: dialing TCP to tcp:www.gstatic.com:443
+2026/12/30 09:08:31.222422 [Debug] [3045645005] transport/internet: dialing to tcp:www.gstatic.com:443
+2026/12/30 09:08:31.222496 from 127.0.0.1:58106 accepted www.gstatic.com:443 [direct]
+2026/12/30 09:08:31.230088 [Info] [3045645005] proxy/freedom: connection opened to tcp:www.gstatic.com:443, local endpoint 10.0.141.166:60580, remote endpoint 142.251.152.120:443
+2026/12/30 09:08:31.230103 [Info] [3045645005] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:31.259107 [Info] [1413759193] proxy/shadowsocks_2022: tunnelling request to tcp:www.gstatic.com:443
+2026/12/30 09:08:31.259124 [Info] [1413759193] app/dispatcher: default route for tcp:www.gstatic.com:443
+2026/12/30 09:08:31.259128 [Info] [1413759193] transport/internet/tcp: dialing TCP to tcp:www.gstatic.com:443
+2026/12/30 09:08:31.259131 [Debug] [1413759193] transport/internet: dialing to tcp:www.gstatic.com:443
+2026/12/30 09:08:31.259163 from 127.0.0.1:58112 accepted www.gstatic.com:443 [direct]
+2026/12/30 09:08:31.265985 [Info] [1413759193] proxy/freedom: connection opened to tcp:www.gstatic.com:443, local endpoint 10.0.141.166:39080, remote endpoint 142.251.154.120:443
+2026/12/30 09:08:31.265995 [Info] [1413759193] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:31.293310 [Info] [1332712655] proxy/shadowsocks_2022: tunnelling request to tcp:www.google.com:443
+2026/12/30 09:08:31.293477 [Info] [1332712655] app/dispatcher: default route for tcp:www.google.com:443
+2026/12/30 09:08:31.293487 [Info] [1332712655] transport/internet/tcp: dialing TCP to tcp:www.google.com:443
+2026/12/30 09:08:31.293490 [Debug] [1332712655] transport/internet: dialing to tcp:www.google.com:443
+2026/12/30 09:08:31.293494 from 127.0.0.1:58128 accepted www.google.com:443 [direct]
+2026/12/30 09:08:31.301257 [Info] [1332712655] proxy/freedom: connection opened to tcp:www.google.com:443, local endpoint 10.0.141.166:58906, remote endpoint 142.251.155.119:443
+2026/12/30 09:08:31.301268 [Info] [1332712655] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:31.418409 [Info] [1743893619] proxy/shadowsocks_2022: tunnelling request to tcp:www.youtube.com:443
+2026/12/30 09:08:31.418423 [Info] [1743893619] app/dispatcher: default route for tcp:www.youtube.com:443
+2026/12/30 09:08:31.418425 [Info] [1743893619] transport/internet/tcp: dialing TCP to tcp:www.youtube.com:443
+2026/12/30 09:08:31.418438 from 127.0.0.1:58144 accepted www.youtube.com:443 [direct]
+2026/12/30 09:08:31.418498 [Debug] [1743893619] transport/internet: dialing to tcp:www.youtube.com:443
+2026/12/30 09:08:31.425984 [Info] [1743893619] proxy/freedom: connection opened to tcp:www.youtube.com:443, local endpoint 10.0.141.166:36700, remote endpoint 142.251.150.4:443
+2026/12/30 09:08:31.425996 [Info] [1743893619] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:31.683013 [Info] [1228388223] proxy/shadowsocks_2022: tunnelling request to tcp:telegram.org:443
+2026/12/30 09:08:31.683035 [Info] [1228388223] app/dispatcher: default route for tcp:telegram.org:443
+2026/12/30 09:08:31.683038 [Info] [1228388223] transport/internet/tcp: dialing TCP to tcp:telegram.org:443
+2026/12/30 09:08:31.683040 [Debug] [1228388223] transport/internet: dialing to tcp:telegram.org:443
+2026/12/30 09:08:31.683097 from 127.0.0.1:58156 accepted telegram.org:443 [direct]
+2026/12/30 09:08:31.842127 [Info] [1228388223] proxy/freedom: connection opened to tcp:telegram.org:443, local endpoint 10.0.141.166:47950, remote endpoint 149.154.167.99:443
+2026/12/30 09:08:31.842157 [Info] [1228388223] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:32.201655 [Info] [52440987] proxy/shadowsocks_2022: tunnelling request to tcp:gemini.google.com:443
+2026/12/30 09:08:32.201667 [Info] [52440987] app/dispatcher: default route for tcp:gemini.google.com:443
+2026/12/30 09:08:32.201749 [Info] [52440987] transport/internet/tcp: dialing TCP to tcp:gemini.google.com:443
+2026/12/30 09:08:32.201757 from 127.0.0.1:58170 accepted gemini.google.com:443 [direct]
+2026/12/30 09:08:32.201761 [Debug] [52440987] transport/internet: dialing to tcp:gemini.google.com:443
+2026/12/30 09:08:32.209207 [Info] [52440987] proxy/freedom: connection opened to tcp:gemini.google.com:443, local endpoint 10.0.141.166:46304, remote endpoint 142.251.151.2:443
+2026/12/30 09:08:32.209220 [Info] [52440987] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:32.458697 [Info] [310328949] proxy/shadowsocks_2022: tunnelling request to tcp:www.tiktok.com:443
+2026/12/30 09:08:32.458748 [Info] [310328949] app/dispatcher: default route for tcp:www.tiktok.com:443
+2026/12/30 09:08:32.458761 [Info] [310328949] transport/internet/tcp: dialing TCP to tcp:www.tiktok.com:443
+2026/12/30 09:08:32.458764 [Debug] [310328949] transport/internet: dialing to tcp:www.tiktok.com:443
+2026/12/30 09:08:32.458779 from 127.0.0.1:58180 accepted www.tiktok.com:443 [direct]
+2026/12/30 09:08:32.470880 [Info] [310328949] proxy/freedom: connection opened to tcp:www.tiktok.com:443, local endpoint 10.0.141.166:44166, remote endpoint 23.213.230.19:443
+2026/12/30 09:08:32.470901 [Info] [310328949] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:32.749504 [Info] [3232238679] proxy/shadowsocks_2022: tunnelling request to tcp:www.instagram.com:443
+2026/12/30 09:08:32.749707 [Info] [3232238679] app/dispatcher: default route for tcp:www.instagram.com:443
+2026/12/30 09:08:32.749723 [Info] [3232238679] transport/internet/tcp: dialing TCP to tcp:www.instagram.com:443
+2026/12/30 09:08:32.749727 [Debug] [3232238679] transport/internet: dialing to tcp:www.instagram.com:443
+2026/12/30 09:08:32.749732 from 127.0.0.1:58184 accepted www.instagram.com:443 [direct]
+2026/12/30 09:08:32.782765 [Info] [3232238679] proxy/freedom: connection opened to tcp:www.instagram.com:443, local endpoint 10.0.141.166:45794, remote endpoint 57.144.216.34:443
+2026/12/30 09:08:32.782785 [Info] [3232238679] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:33.156957 [Info] [106249125] proxy/shadowsocks_2022: tunnelling request to tcp:www.tiktok.com:443
+2026/12/30 09:08:33.157000 [Info] [106249125] app/dispatcher: default route for tcp:www.tiktok.com:443
+2026/12/30 09:08:33.157010 [Info] [106249125] transport/internet/tcp: dialing TCP to tcp:www.tiktok.com:443
+2026/12/30 09:08:33.157013 [Debug] [106249125] transport/internet: dialing to tcp:www.tiktok.com:443
+2026/12/30 09:08:33.157019 from 127.0.0.1:58186 accepted www.tiktok.com:443 [direct]
+2026/12/30 09:08:33.167510 [Info] [106249125] proxy/freedom: connection opened to tcp:www.tiktok.com:443, local endpoint 10.0.141.166:41234, remote endpoint 23.213.230.5:443
+2026/12/30 09:08:33.167525 [Info] [106249125] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:33.437740 [Info] [2714580361] proxy/shadowsocks_2022: tunnelling request to tcp:www.instagram.com:443
+2026/12/30 09:08:33.437783 [Info] [2714580361] app/dispatcher: default route for tcp:www.instagram.com:443
+2026/12/30 09:08:33.437795 [Info] [2714580361] transport/internet/tcp: dialing TCP to tcp:www.instagram.com:443
+2026/12/30 09:08:33.437800 [Debug] [2714580361] transport/internet: dialing to tcp:www.instagram.com:443
+2026/12/30 09:08:33.437807 from 127.0.0.1:58200 accepted www.instagram.com:443 [direct]
+2026/12/30 09:08:33.444900 [Info] [2714580361] proxy/freedom: connection opened to tcp:www.instagram.com:443, local endpoint 10.0.141.166:45810, remote endpoint 57.144.216.34:443
+2026/12/30 09:08:33.444913 [Info] [2714580361] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:33.746768 [Info] [2979912352] proxy/shadowsocks_2022: tunnelling request to tcp:i.instagram.com:443
+2026/12/30 09:08:33.746781 [Info] [2979912352] app/dispatcher: default route for tcp:i.instagram.com:443
+2026/12/30 09:08:33.746855 [Info] [2979912352] transport/internet/tcp: dialing TCP to tcp:i.instagram.com:443
+2026/12/30 09:08:33.746861 [Debug] [2979912352] transport/internet: dialing to tcp:i.instagram.com:443
+2026/12/30 09:08:33.746864 from 127.0.0.1:58216 accepted i.instagram.com:443 [direct]
+2026/12/30 09:08:33.754348 [Info] [2979912352] proxy/freedom: connection opened to tcp:i.instagram.com:443, local endpoint 10.0.141.166:35716, remote endpoint 57.144.216.192:443
+2026/12/30 09:08:33.754361 [Info] [2979912352] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:33.918378 [Info] [2805662070] proxy/shadowsocks_2022: tunnelling request to tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 09:08:33.918417 [Info] [2805662070] app/dispatcher: default route for tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 09:08:33.918422 [Info] [2805662070] transport/internet/tcp: dialing TCP to tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 09:08:33.918424 [Debug] [2805662070] transport/internet: dialing to tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 09:08:33.918429 from 127.0.0.1:58220 accepted api16-normal-c-useast1a.tiktokv.com:443 [direct]
+2026/12/30 09:08:33.986876 [Info] [2805662070] proxy/freedom: connection opened to tcp:api16-normal-c-useast1a.tiktokv.com:443, local endpoint 10.0.141.166:48558, remote endpoint 23.46.228.164:443
+2026/12/30 09:08:33.986895 [Info] [2805662070] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:34.610110 [Info] [748763097] proxy/shadowsocks_2022: tunnelling request to tcp:api.country.is:443
+2026/12/30 09:08:34.610124 [Info] [748763097] app/dispatcher: default route for tcp:api.country.is:443
+2026/12/30 09:08:34.610189 from 127.0.0.1:58226 accepted api.country.is:443 [direct]
+2026/12/30 09:08:34.610198 [Info] [748763097] transport/internet/tcp: dialing TCP to tcp:api.country.is:443
+2026/12/30 09:08:34.610203 [Debug] [748763097] transport/internet: dialing to tcp:api.country.is:443
+2026/12/30 09:08:34.623722 [Info] [748763097] proxy/freedom: connection opened to tcp:api.country.is:443, local endpoint 10.0.141.166:57776, remote endpoint 172.67.75.199:443
+2026/12/30 09:08:34.623736 [Info] [748763097] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:34.820784 [Info] [2284131610] proxy/shadowsocks_2022: tunnelling request to tcp:github.com:443
+2026/12/30 09:08:34.820834 [Info] [2284131610] app/dispatcher: default route for tcp:github.com:443
+2026/12/30 09:08:34.820881 from 127.0.0.1:58232 accepted github.com:443 [direct]
+2026/12/30 09:08:34.820895 [Info] [2284131610] transport/internet/tcp: dialing TCP to tcp:github.com:443
+2026/12/30 09:08:34.820909 [Debug] [2284131610] transport/internet: dialing to tcp:github.com:443
+2026/12/30 09:08:34.835485 [Info] [2284131610] proxy/freedom: connection opened to tcp:github.com:443, local endpoint 10.0.141.166:59176, remote endpoint 4.149.173.80:443
+2026/12/30 09:08:34.835500 [Info] [2284131610] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:34.977377 [Info] [386741826] proxy/shadowsocks_2022: tunnelling request to tcp:release-assets.githubusercontent.com:443
+2026/12/30 09:08:34.977387 [Info] [386741826] app/dispatcher: default route for tcp:release-assets.githubusercontent.com:443
+2026/12/30 09:08:34.977389 [Info] [386741826] transport/internet/tcp: dialing TCP to tcp:release-assets.githubusercontent.com:443
+2026/12/30 09:08:34.977445 [Debug] [386741826] transport/internet: dialing to tcp:release-assets.githubusercontent.com:443
+2026/12/30 09:08:34.977451 from 127.0.0.1:58246 accepted release-assets.githubusercontent.com:443 [direct]
+2026/12/30 09:08:34.984611 [Info] [386741826] proxy/freedom: connection opened to tcp:release-assets.githubusercontent.com:443, local endpoint 10.0.141.166:46172, remote endpoint 185.199.109.133:443
+2026/12/30 09:08:34.984624 [Info] [386741826] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:35.075371 [Info] [1577220294] proxy/shadowsocks_2022: tunnelling request to tcp:telegram.org:443
+2026/12/30 09:08:35.075383 [Info] [1577220294] app/dispatcher: default route for tcp:telegram.org:443
+2026/12/30 09:08:35.075429 from 127.0.0.1:58262 accepted telegram.org:443 [direct]
+2026/12/30 09:08:35.075434 [Info] [1577220294] transport/internet/tcp: dialing TCP to tcp:telegram.org:443
+2026/12/30 09:08:35.075436 [Debug] [1577220294] transport/internet: dialing to tcp:telegram.org:443
+2026/12/30 09:08:35.233811 [Info] [1577220294] proxy/freedom: connection opened to tcp:telegram.org:443, local endpoint 10.0.141.166:47964, remote endpoint 149.154.167.99:443
+2026/12/30 09:08:35.233838 [Info] [1577220294] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:08:35.556846 [Info] [160142279] proxy/shadowsocks_2022: tunnelling request to tcp:td.telegram.org:443
+2026/12/30 09:08:35.556863 [Info] [160142279] app/dispatcher: default route for tcp:td.telegram.org:443
+2026/12/30 09:08:35.556929 [Info] [160142279] transport/internet/tcp: dialing TCP to tcp:td.telegram.org:443
+2026/12/30 09:08:35.556941 [Debug] [160142279] transport/internet: dialing to tcp:td.telegram.org:443
+2026/12/30 09:08:35.556946 from 127.0.0.1:58272 accepted td.telegram.org:443 [direct]
+2026/12/30 09:08:36.778920 [Info] [160142279] proxy/freedom: connection opened to tcp:td.telegram.org:443, local endpoint 10.0.141.166:43172, remote endpoint 149.154.167.220:443
+2026/12/30 09:08:36.778956 [Info] [160142279] proxy: CopyRawConn (maybe) readv
