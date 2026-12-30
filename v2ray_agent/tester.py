@@ -282,9 +282,13 @@ def _outbound(cfg: Config) -> dict:
                 "streamSettings": stream}
 
     if cfg.protocol == "ss":
+        # Modern shape (xray >= v1.8, required by the 2022-* methods): the server
+        # list is explicit.  The legacy inline address/port form makes xray exit
+        # with "0 Shadowsocks server configured" for 2022-blake3-* methods.
         return {"tag": "proxy", "protocol": "shadowsocks",
-                "settings": {"address": address, "port": port,
-                             "method": cfg.method, "password": cfg.uuid},
+                "settings": {"servers": [{"address": address, "port": port,
+                                          "method": cfg.method,
+                                          "password": cfg.uuid}]},
                 "streamSettings": stream}
 
     if cfg.protocol == "hysteria2":

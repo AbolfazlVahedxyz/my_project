@@ -155,6 +155,8 @@ def main() -> int:
         print(f"[{idx}/{len(configs)}] {cfg.protocol:<6} {cfg.address}:{cfg.port}  {label}",
               end="  ", flush=True)
         started = time.time()
+        if os.environ.get("XRAY_DEBUG"):
+            os.environ["XRAY_LOG"] = f"/tmp/client-{idx}-{cfg.protocol}.log"
         info, reason = test_config_sites(bin_path, cfg, timeout=args.timeout,
                                          min_mbps=args.min_mbps)
         took = time.time() - started

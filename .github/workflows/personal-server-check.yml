@@ -65,6 +65,28 @@ jobs:
           test -s /tmp/st/config.json
           test "$(wc -l < /tmp/sb/sub.txt)" -ge 2
 
+      - name: validate the client configs xray builds from the sub
+        working-directory: v2ray_agent
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, subprocess, tempfile, pathlib
+          from parser import parse_subscription
+          from tester import build_xray_config
+          cfgs = parse_subscription(pathlib.Path('/tmp/sb/sub.txt').read_text())
+          print(f"{len(cfgs)} config(s) parsed")
+          bad = 0
+          for cfg in cfgs:
+              conf = build_xray_config(cfg, 10801)
+              with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as fh:
+                  json.dump(conf, fh); path = fh.name
+              r = subprocess.run(['/tmp/st/xray', 'run', '-test', '-c', path],
+                                 capture_output=True, text=True)
+              print(f"  {cfg.protocol:<6} test rc={r.returncode} {(r.stderr or r.stdout).strip()[:200]}")
+              bad += r.returncode != 0
+          raise SystemExit(1 if bad else 0)
+          PY
+
       - name: start that server and tunnel through it
         working-directory: v2ray_agent
         env:
@@ -101,6 +123,7 @@ jobs:
           cp /tmp/sb/sub.txt ci-results/personal_selftest/sub.txt 2>/dev/null
           cp /tmp/mine.json ci-results/personal_selftest/mine.json 2>/dev/null
           cp /tmp/xray-client.log ci-results/personal_selftest/client.log 2>/dev/null
+          cp /tmp/client-*.log ci-results/personal_selftest/ 2>/dev/null
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
           git add -f ci-results/personal_selftest/
