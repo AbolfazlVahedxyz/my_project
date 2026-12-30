@@ -385,7 +385,7 @@ jobs:
             yes | avdmanager create avd -n gametest -k "system-images;android-33;google_apis_playstore;arm64-v8a" -d pixel_6 2>&1 || { rm -rf "$HOME/.android/avd/gametest.avd" "$HOME/.android/avd/gametest.ini"; yes | avdmanager create avd -n gametest -k "system-images;android-33;google_apis_playstore;arm64-v8a" 2>&1; }
           } >> game-test-artifacts/report.txt 2>&1
           CFG="$HOME/.android/avd/gametest.avd/config.ini"
-          sed -i '' 's/^disk.dataPartition.size=.*/disk.dataPartition.size=6G/' "$CFG" 2>/dev/null
+          sed -i.bak 's/^disk.dataPartition.size=.*/disk.dataPartition.size=6G/' "$CFG" 2>/dev/null; rm -f "$CFG.bak"
           grep -q '^disk.dataPartition.size=' "$CFG" 2>/dev/null || echo "disk.dataPartition.size=6G" >> "$CFG"
           echo "AVD config disk size: $(grep '^disk.dataPartition.size=' "$CFG" 2>/dev/null)" >> game-test-artifacts/report.txt
           launch_emu() {
@@ -471,6 +471,225 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: game-emulator-test-arm
+          path: game-test-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  game-test-arm-linux:
+    name: Brawl Stars on ARM64 Linux emulator (native)
+    needs: download-game
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      REPORT_FILE: docs/GAME_TEST_REPORT_ARMLINUX.md
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.2'
+
+      - name: Install Android SDK packages (34)
+        run: |
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            for c in "${ANDROID_HOME:-}/cmdline-tools/latest/bin/sdkmanager" "${ANDROID_SDK_ROOT:-}/cmdline-tools/latest/bin/sdkmanager" "$HOME/Library/Android/sdk/cmdline-tools/latest/bin/sdkmanager"; do
+              if [ -x "$c" ]; then SDKMANAGER="$c"; break; fi
+            done
+          fi
+          echo "sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools" "emulator" "system-images;android-33;google_apis_playstore;arm64-v8a"
+
+      - name: Build BrawlDNS debug APK (debug build keeps diagnostic logs)
+        run: |
+          if ! ./gradlew testDebugUnitTest assembleDebug --no-daemon > build.log 2>&1; then
+            grep -E "^e: |error:|FAILED" build.log | head -3 | while IFS= read -r line; do echo "::error::$line"; done
+            tail -60 build.log
+            exit 1
+          fi
+          mkdir -p release
+          cp app/build/outputs/apk/debug/app-debug.apk release/BrawlDNS.apk
+          ls -lh release/
+
+      - name: Download arm64 game artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: game-apks-arm64
+          path: game-download-arm64
+
+      - name: Download x86_64 fallback artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: game-apks-x64
+          path: game-download-x64
+
+      - name: Download universal artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: game-apks-uni
+          path: game-download-uni
+
+      - name: Flatten game splits (handle .xapk/.apks bundles) into per-arch dirs
+        run: |
+          python3 - <<'PY'
+          import os, zipfile, shutil
+
+          def flatten(src, dst):
+              os.makedirs(dst, exist_ok=True)
+              if not os.path.isdir(src):
+                  print(f"missing dir {src} (skipped)")
+                  return
+              for root, _dirs, files in os.walk(src):
+                  for f in files:
+                      p = os.path.join(root, f)
+                      print("found:", p, os.path.getsize(p))
+                      if f.lower().endswith((".xapk", ".apks", ".zip")):
+                          with zipfile.ZipFile(p) as z:
+                              z.extractall(dst)
+                      elif f.lower().endswith(".apk"):
+                          shutil.copy(p, os.path.join(dst, f))
+              # Bundles sometimes nest another zip layer inside; unpack once more.
+              for root, _dirs, files in os.walk(dst):
+                  for f in list(files):
+                      if f.lower().endswith((".xapk", ".apks")):
+                          p = os.path.join(root, f)
+                          print("nested bundle:", p)
+                          with zipfile.ZipFile(p) as z:
+                              z.extractall(dst)
+                          os.remove(p)
+              for root, _dirs, files in os.walk(dst):
+                  for f in files:
+                      if f.lower().endswith(".apk"):
+                          print("game apk:", os.path.join(root, f))
+
+          flatten("game-download-arm64", "game-apks-arm64")
+          flatten("game-download-x64", "game-apks-x64")
+          flatten("game-download-uni", "game-apks-uni")
+          PY
+          echo "arm64 apks: $(find game-apks-arm64 -name '*.apk' 2>/dev/null | wc -l)"
+          echo "x64 apks:   $(find game-apks-x64 -name '*.apk' 2>/dev/null | wc -l)"
+          echo "uni apks:   $(find game-apks-uni -name '*.apk' 2>/dev/null | wc -l)"
+
+      - name: Enable KVM if available (hardware acceleration for the emulator)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules || true
+          sudo udevadm control --reload-rules || true
+          sudo udevadm trigger --name-match=kvm || true
+          ls -l /dev/kvm || echo "no /dev/kvm (emulator will fall back to software accel)"
+
+      - name: Create AVD, boot ARM64 emulator (native, manual launch), run full game test
+        run: |
+          set +e
+          SDKROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"
+          export ANDROID_SDK_ROOT="$SDKROOT" ANDROID_HOME="$SDKROOT"
+          export PATH="$SDKROOT/emulator:$SDKROOT/cmdline-tools/latest/bin:$SDKROOT/platform-tools:$PATH"
+          mkdir -p game-test-artifacts
+          {
+            echo "=== manual ARM64 emulator launch (v6 self-healing) ==="
+            echo "sdkroot=$SDKROOT"
+            echo "emulator_bin=$(command -v emulator) avdmanager_bin=$(command -v avdmanager) adb_bin=$(command -v adb)"
+            emulator -version 2>&1 | head -3
+            ls "$SDKROOT/system-images/android-33/google_apis_playstore/arm64-v8a/" 2>&1 | head -8
+            yes | avdmanager create avd -n gametest -k "system-images;android-33;google_apis_playstore;arm64-v8a" -d pixel_6 2>&1 || { rm -rf "$HOME/.android/avd/gametest.avd" "$HOME/.android/avd/gametest.ini"; yes | avdmanager create avd -n gametest -k "system-images;android-33;google_apis_playstore;arm64-v8a" 2>&1; }
+          } >> game-test-artifacts/report.txt 2>&1
+          CFG="$HOME/.android/avd/gametest.avd/config.ini"
+          sed -i.bak 's/^disk.dataPartition.size=.*/disk.dataPartition.size=6G/' "$CFG" 2>/dev/null; rm -f "$CFG.bak"
+          grep -q '^disk.dataPartition.size=' "$CFG" 2>/dev/null || echo "disk.dataPartition.size=6G" >> "$CFG"
+          echo "AVD config disk size: $(grep '^disk.dataPartition.size=' "$CFG" 2>/dev/null)" >> game-test-artifacts/report.txt
+          launch_emu() {
+            emulator -avd gametest -no-window -gpu "$1" -no-snapshot -noaudio -no-boot-anim -cores 4 -memory 3072 -writable-system -prop ro.kernel.qemu=0 -prop qemu.hw.mainkeys=0 -prop ro.debuggable=0 -prop ro.secure=1 -prop ro.build.type=user -prop ro.build.tags=release-keys -prop ro.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.bootimage.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.product.model=Pixel6 -prop ro.product.name=pixel_6 -prop ro.product.device=oriole -prop ro.product.manufacturer=Google -prop ro.product.brand=google > "$2" 2>&1 &
+            echo $!
+          }
+          wait_emu_boot() {
+            local pid="$1" end=$(( $(date +%s) + $2 ))
+            while [ "$(date +%s)" -lt "$end" ]; do
+              kill -0 "$pid" 2>/dev/null || return 2
+              [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && return 0
+              sleep 5
+            done
+            return 1
+          }
+          BOOTED=0
+          emu_pid=$(launch_emu swiftshader_indirect emulator-boot.log)
+          echo "launched swiftshader_indirect pid=$emu_pid at $(date -u +%T)" >> game-test-artifacts/report.txt
+          if wait_emu_boot "$emu_pid" 600; then
+            BOOTED=1
+            echo "swiftshader boot OK" >> game-test-artifacts/report.txt
+          else
+            echo "swiftshader boot FAILED rc=$?" >> game-test-artifacts/report.txt
+            { echo "--- emulator-boot.log (swiftshader failed) ---"; tail -60 emulator-boot.log; } >> game-test-artifacts/report.txt 2>&1
+            kill "$emu_pid" 2>/dev/null; sleep 3; kill -9 "$emu_pid" 2>/dev/null
+            adb kill-server >/dev/null 2>&1
+            emu_pid=$(launch_emu host emulator-boot2.log)
+            echo "launched host gpu pid=$emu_pid at $(date -u +%T)" >> game-test-artifacts/report.txt
+            if wait_emu_boot "$emu_pid" 600; then
+              BOOTED=1
+              echo "host gpu boot OK" >> game-test-artifacts/report.txt
+            else
+              echo "host gpu boot FAILED rc=$?" >> game-test-artifacts/report.txt
+              { echo "--- emulator-boot2.log (host failed) ---"; tail -60 emulator-boot2.log; } >> game-test-artifacts/report.txt 2>&1
+            fi
+          fi
+          ( while true; do sleep 45; { echo "--- emu log snapshot $(date -u +%T) ---"; tail -12 emulator-boot.log emulator-boot2.log 2>/dev/null; } >> game-test-artifacts/report.txt 2>&1; done ) &
+          WD=$!
+          if [ "$BOOTED" = "1" ]; then
+            bash scripts/game_emulator_test.sh
+            rc=$?
+          else
+            echo "EMULATOR_BOOT_FAILED both GPU modes - skipping game script" >> game-test-artifacts/report.txt
+            rc=1
+          fi
+          kill $WD 2>/dev/null
+          { echo "--- final emu logs ---"; tail -40 emulator-boot.log 2>/dev/null; tail -40 emulator-boot2.log 2>/dev/null; } >> game-test-artifacts/report.txt 2>&1
+          exit $rc
+
+      - name: Commit game test report to repo
+        if: always()
+        run: |
+          if [ ! -f game-test-artifacts/report.txt ]; then
+            echo "no report to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          mkdir -p "$(dirname "$REPORT_FILE")"
+          {
+            echo ""
+            echo "---"
+            echo "## Run ${{ github.run_id }} (${{ runner.os }}/${{ runner.arch }}) — $(date -u +%FT%TZ) — sha ${GITHUB_SHA:0:7}"
+            cat game-test-artifacts/report.txt
+          } >> "$REPORT_FILE"
+          git add "$REPORT_FILE"
+          if git diff --cached --quiet; then
+            echo "no report changes"
+            exit 0
+          fi
+          git commit -m "Game test report (run ${{ github.run_id }}, ${{ runner.os }})"
+          for attempt in 1 2 3; do
+            if git fetch origin "${{ github.ref_name }}" && git rebase FETCH_HEAD && git push origin "HEAD:${{ github.ref_name }}"; then
+              echo "report pushed on attempt $attempt"
+              break
+            fi
+            echo "push attempt $attempt failed; retrying"
+            sleep 5
+          done
+
+      - name: Upload game test artifacts (ARM)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-emulator-test-armlinux
           path: game-test-artifacts/
           retention-days: 7
           if-no-files-found: ignore
