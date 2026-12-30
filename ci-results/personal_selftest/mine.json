@@ -1,12 +1,12 @@
 [
   {
-    "link": "vless://12581fb6-726f-4b16-be47-e03e611dc67f@127.0.0.1:24443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.microsoft.com&fp=chrome&pbk=Y3kVVh91ChzuV8r_IcviFmu7j7Lzoefr5uGQIpFRNRE&sid=c1c8ffe777fb3738&type=tcp#MY-REALITY",
+    "link": "vless://3192fdca-d41e-4d82-8702-9c5de7f2c440@127.0.0.1:24443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.microsoft.com&fp=chrome&pbk=foe-fa9kYDZz6XKznoo0gpGmWh1buXxp6EB81JjwQE4&sid=c23865dbb42c2491&type=tcp#MY-REALITY",
     "ok": false,
     "reason": "no_latency",
-    "seconds": 4.2
+    "seconds": 4.3
   },
   {
-    "link": "ss://MjAyMi1ibGFrZTMtYWVzLTI1Ni1nY206NnkwL0RZVVNHd0xCKzk4VzdlTGc0WTFqeEQyVmN6RnpDUlM5dk9pZncrZz0@127.0.0.1:24444#MY-SS2022",
+    "link": "ss://MjAyMi1ibGFrZTMtYWVzLTI1Ni1nY206VG5pU0M0OFJNeVhDN3o2TTNRdU9JeUNxbTRzUm9zV3BGWkw0blBSYVVKST0@127.0.0.1:24444#MY-SS2022",
     "ok": false,
     "reason": "xray_start",
     "seconds": 6.0
