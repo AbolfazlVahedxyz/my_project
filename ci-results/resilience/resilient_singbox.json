@@ -841,7 +841,7 @@
         "vless-46.250.231.137-443-39"
       ],
       "url": "https://www.gstatic.com/generate_204",
-      "interval": "3m",
+      "interval": "30s",
       "tolerance": 50
     },
     {
