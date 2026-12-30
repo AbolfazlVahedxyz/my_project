@@ -232,7 +232,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm || true
 
-      - name: Install google_apis API35 image + boot emulator manually (v38)
+      - name: Install google_apis API35 image + boot emulator manually (v39)
         run: |
           set +e
           mkdir -p game-test-artifacts
