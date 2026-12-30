@@ -90,6 +90,7 @@ jobs:
         working-directory: v2ray_agent/free_server
         run: |
           set +e
+          exec > >(tee /tmp/wgtest.log) 2>&1
           sudo apt-get update -qq >/dev/null 2>&1
           sudo apt-get install -y -qq wireguard-tools >/dev/null 2>&1
           cp warp.conf /tmp/wgtest.conf
@@ -133,7 +134,7 @@ jobs:
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
           mkdir -p v2ray_agent/free_server/logs
-          cp /tmp/warp_gen.log /tmp/warp_scan.log /tmp/warp_verify.log /tmp/warp_client.log \
+          cp /tmp/warp_gen.log /tmp/warp_scan.log /tmp/warp_verify.log /tmp/warp_client.log /tmp/wgtest.log \
              v2ray_agent/free_server/logs/ 2>/dev/null
           git add -f v2ray_agent/free_server/
           git commit -q -m "ci: free WARP endpoint scan [skip ci]" || true
