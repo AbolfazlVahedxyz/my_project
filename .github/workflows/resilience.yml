@@ -1,0 +1,92 @@
+name: Resilience (anti-drop profile)
+
+# «همش قطع» → یک پروفایل با failover خودکار:
+#   * resilient_singbox.json را از لیست ضدـفلیک می‌سازد (برای Hiddify)
+#   * با sing-box اعتبارش را چک می‌کند
+#   * ۳۰ درخواست پشت سر هم از داخلش می‌فرستد و درصد قطعی/پرش را گزارش می‌دهد
+#   * resilient_xray.json را با xray -test اعتبارسنجی می‌کند
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 */3 * * *"
+  push:
+    paths:
+      - "v2ray_agent/build_resilient.py"
+      - "v2ray_agent/resilience_check.py"
+      - ".github/workflows/resilience.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: resilience
+  cancel-in-progress: false
+
+jobs:
+  resilience:
+    name: build → check → 30 continuous requests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/7b375255-my-project
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: deps
+        run: pip install -q -r v2ray_agent/requirements.txt
+
+      - name: download sing-box + xray
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/bin
+          SB=$(curl -fsSL https://api.github.com/repos/SagerNet/sing-box/releases/latest \
+               | python3 -c 'import json,sys;print(json.load(sys.stdin)["tag_name"])')
+          echo "sing-box $SB"
+          curl -fsSL -o /tmp/sb.tar.gz "https://github.com/SagerNet/sing-box/releases/download/${SB}/sing-box-${SB#v}-linux-amd64.tar.gz"
+          tar -xzf /tmp/sb.tar.gz -C /tmp
+          install -m755 "$(find /tmp -name sing-box -type f | head -1)" /tmp/bin/sing-box
+          /tmp/bin/sing-box version | head -2
+          for TAG in v26.12.22 v25.9.11; do
+            if curl -fsSL -o /tmp/xray.zip "https://github.com/XTLS/Xray-core/releases/download/${TAG}/Xray-linux-64.zip"; then
+              unzip -o -j /tmp/xray.zip xray -d /tmp/bin >/dev/null && chmod +x /tmp/bin/xray && break
+            fi
+          done
+          /tmp/bin/xray version | head -1
+
+      - name: build the profiles
+        working-directory: v2ray_agent
+        run: |
+          set -euo pipefail
+          python3 build_resilient.py --sub sub_stable.txt --sub sub.txt --limit 40 --xray
+
+      - name: sing-box check + xray -test
+        working-directory: v2ray_agent
+        run: |
+          set +e
+          /tmp/bin/sing-box check -c resilient_singbox.json; echo "sing-box check rc=$?"
+          /tmp/bin/xray run -test -c resilient_xray.json >/tmp/xray_test.log 2>&1; echo "xray -test rc=$?"
+          tail -3 /tmp/xray_test.log
+
+      - name: 30 continuous requests through the failover profile
+        working-directory: v2ray_agent
+        run: |
+          set +e
+          python3 resilience_check.py --bin /tmp/bin/sing-box \
+            --config resilient_singbox.json --requests 30 --interval 3 2>&1 | tee /tmp/resilience.log
+          echo "resilience rc=${PIPESTATUS[0]}"
+          exit 0
+
+      - name: publish results to the branch
+        run: |
+          set +e
+          mkdir -p ci-results/resilience
+          cp /tmp/resilience.log /tmp/xray_test.log ci-results/resilience/ 2>/dev/null
+          cp v2ray_agent/resilient_singbox.json v2ray_agent/resilient_xray.json ci-results/resilience/ 2>/dev/null
+          git config user.email "agent@arena.local"
+          git config user.name "Arena Agent"
+          git add -f ci-results/resilience/ v2ray_agent/resilient_singbox.json v2ray_agent/resilient_xray.json
+          git commit -q -m "ci: resilience profile + failover measurement [skip ci]" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
