@@ -15,7 +15,15 @@ echo Using interpreter:
 %PYEXE% --version
 echo Installing LinguaMaster dependencies (one time only, needs internet)...
 %PYEXE% -m pip install -r requirements.txt --retries 10 --timeout 60
+if not errorlevel 1 goto VERIFY
+echo.
+echo First attempt failed -- on flaky connections this is usually ONE
+echo corrupted cache file from a dropped download. Purging the large
+echo cache entries and retrying once (everything else stays cached)...
+%PYEXE% -m pip cache remove pymupdf numpy onnxruntime opencv-python >nul 2>&1
+%PYEXE% -m pip install -r requirements.txt --retries 10 --timeout 60
 if errorlevel 1 goto FAIL
+:VERIFY
 echo.
 echo Verifying the OCR engine can actually start...
 %PYEXE% -c "import rapidocr_onnxruntime, onnxruntime, cv2; print('OCR engine OK')"
