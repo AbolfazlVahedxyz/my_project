@@ -71,8 +71,8 @@ for needle, label in [
     ("compileSdk 34", "compileSdk 34"),
     ("targetSdk 34", "targetSdk 34 (Android 14)"),
     ("minSdk 21", "minSdk 21 (wide Xiaomi compatibility)"),
-    ("versionCode 12", "versionCode 12"),
-    ('versionName "12.0"', 'versionName "12.0"'),
+    ("versionCode 13", "versionCode 13"),
+    ('versionName "13.0"', 'versionName "13.0"'),
     ("signingConfigs", "signing config present (A2)"),
     ("KEYSTORE_FILE", "release signing from CI secrets/env (A2)"),
     ("minifyEnabled true", "release minification on"),
@@ -136,6 +136,15 @@ check("B Presets", "preset catalog with DoH endpoints", has(
     "app/src/main/java/com/brawldns/app/DnsPreset.kt", "cloudflare-dns.com"))
 check("B6 Cache", "TTL-aware DNS cache exists", read(
     "app/src/main/java/com/brawldns/app/DnsCache.kt") is not None)
+check("B Presets v13", "403/Radar/XoDNS Iranian preset catalog", has(
+    "app/src/main/java/com/brawldns/app/DnsPreset.kt", "dns.403.online")
+    and has("app/src/main/java/com/brawldns/app/DnsPreset.kt", "10.202.10.10")
+    and has("app/src/main/java/com/brawldns/app/DnsPreset.kt", "85.208.255.182"))
+check("B Race v13", "parallel primary+secondary racing upstream + benchmark", has(
+    svc, "secondaryDns")
+    and has("app/src/main/java/com/brawldns/app/DnsBenchmark.kt", "pingBestOf"))
+check("B Cache v13", "steered answers served from cache (no re-probe lag)",
+      not has(svc, "&& !steer"))
 check("B7 DoT/TCP", "DNS-over-TLS client (port 853)", has(
     "app/src/main/java/com/brawldns/app/TcpDns.kt", "queryDot"))
 check("B7 DoT/TCP", "TCP framing helpers", has(

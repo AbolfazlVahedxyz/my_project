@@ -57,6 +57,7 @@ class DnsVpnService : VpnService() {
         const val EXTRA_LABEL = "extra_label"
         const val EXTRA_DOH_URL = "extra_doh_url"
         const val EXTRA_DOT_HOST = "extra_dot_host"
+        const val EXTRA_SECONDARY_DNS = "extra_secondary_dns"
         const val EXTRA_PRESET_ID = "extra_preset_id"
         const val EXTRA_MODE = "extra_mode"
         const val EXTRA_FILTER = "extra_filter"
@@ -88,7 +89,7 @@ class DnsVpnService : VpnService() {
 
         /** Fallback order for the watchdog (fastest/most reliable first). */
         private val FALLBACK_ORDER = listOf(
-            "cloudflare", "google", "quad9", "shecan", "electro", "adguard", "begzar", "radar"
+            "cloudflare", "google", "quad9", "shecan", "electro", "dns403", "adguard", "begzar", "radar", "xodns"
         )
     }
 
@@ -97,6 +98,7 @@ class DnsVpnService : VpnService() {
         val label: String,
         val dohUrl: String?,
         val dotHost: String?,
+        val secondaryDns: String = "",
         val mode: DnsMode,
         val filterEnabled: Boolean,
         val cacheEnabled: Boolean = true,
@@ -131,6 +133,10 @@ class DnsVpnService : VpnService() {
             label = intent?.getStringExtra(EXTRA_LABEL) ?: preset?.label ?: "DNS",
             dohUrl = intent?.getStringExtra(EXTRA_DOH_URL) ?: preset?.dohUrl,
             dotHost = intent?.getStringExtra(EXTRA_DOT_HOST) ?: preset?.dotHost,
+            secondaryDns = intent?.getStringExtra(EXTRA_SECONDARY_DNS)
+                ?: preset?.secondaryIp
+                ?: DnsPresets.byIp(intent?.getStringExtra(EXTRA_DNS))?.secondaryIp
+                ?: "",
             mode = runCatching {
                 DnsMode.valueOf(intent?.getStringExtra(EXTRA_MODE) ?: Prefs.getMode(this).name)
             }.getOrDefault(DnsMode.UDP),
@@ -240,17 +246,19 @@ class DnsVpnService : VpnService() {
 
     /** Resolve game/service hostnames into the cache right after connect (best-effort). */
     private fun startPrefetch(cfg: Cfg, gen: Int) {
-        Thread {
-            for (domain in PREFETCH_DOMAINS) {
-                if (!running || generation.get() != gen) break
+        // v13: warm every domain in parallel (was a sequential loop where one
+        // dead upstream stalled all remaining warmups behind its timeouts).
+        for (domain in PREFETCH_DOMAINS) {
+            Thread {
+                if (!running || generation.get() != gen) return@Thread
                 try {
                     val payload = DnsPacket.buildQuery(domain, DnsPacket.TYPE_A, Random().nextInt(65536))
-                    val resp = upstreamQuery(payload, cfg) ?: continue
+                    val resp = upstreamQuery(payload, cfg) ?: return@Thread
                     cache.put(domain, DnsPacket.TYPE_A, DnsPacket.CLASS_IN, resp)
                 } catch (_: Exception) {
                 }
-            }
-        }.also { it.isDaemon = true; it.start() }
+            }.also { it.isDaemon = true; it.start() }
+        }
     }
 
     /** Probe upstream; after repeated failures switch to the next fallback preset (B8). */
@@ -356,18 +364,19 @@ class DnsVpnService : VpnService() {
     /** Warm game-host steering right after boost connect so the game opens instantly. */
     private fun startBoostWarmup(cfg: Cfg, gen: Int) {
         val game = GameCatalog.byId(cfg.boostGameId) ?: return
-        Thread {
-            for (host in game.warmHosts) {
-                if (!running || generation.get() != gen) break
+        // v13: warm all game hosts in parallel.
+        for (host in game.warmHosts) {
+            Thread {
+                if (!running || generation.get() != gen) return@Thread
                 try {
                     val payload = DnsPacket.buildQuery(host, DnsPacket.TYPE_A, Random().nextInt(65536))
-                    val resp = upstreamQuery(payload, cfg) ?: continue
+                    val resp = upstreamQuery(payload, cfg) ?: return@Thread
                     val steered = steerAnswer(resp, host) ?: resp
                     cache.put(host, DnsPacket.TYPE_A, DnsPacket.CLASS_IN, steered)
                 } catch (_: Exception) {
                 }
-            }
-        }.also { it.isDaemon = true; it.start() }
+            }.also { it.isDaemon = true; it.start() }
+        }
     }
 
     /** One-shot health probe in the configured mode. Returns RTT ms or null. */
@@ -381,19 +390,47 @@ class DnsVpnService : VpnService() {
     }
 
     /**
-     * Upstream resolution with mode-aware fallbacks (B3/B7):
-     * UDP -> TCP -> DoH;  DoH -> UDP -> TCP;  DoT -> UDP -> TCP.
+     * Upstream resolution — v13 RACING (Intra/Nebulo technique): every leg
+     * fires at once and the first valid answer wins, replacing the old
+     * sequential UDP(4.5s) -> TCP -> DoH chain. Inside Iran UDP/53 is often
+     * throttled per-operator, so the chain added seconds of artificial lag
+     * to each lookup; racing secondary-IP and TCP legs answers within
+     * ~1 RTT whenever UDP is dead. Losing legs are daemon threads that
+     * expire at their own socket timeout and simply discard results.
      */
-    private fun upstreamQuery(payload: ByteArray, cfg: Cfg, timeoutMs: Int = 4500): ByteArray? {
-        fun udp() = queryUdp(payload, cfg.dns, timeoutMs)
-        fun tcp() = TcpDns.queryTcp(cfg.dns, payload, timeoutMs) { s -> protectSocket(s) }
-        fun doh() = cfg.dohUrl?.let { DohClient.query(it, payload, timeoutMs) }
-        fun dot() = cfg.dotHost?.let { TcpDns.queryDot(it, payload, timeoutMs) { s -> protectSocket(s) } }
-        return when (cfg.mode) {
-            DnsMode.DOH -> doh() ?: udp() ?: tcp()
-            DnsMode.DOT -> dot() ?: udp() ?: tcp()
-            DnsMode.UDP -> udp() ?: tcp() ?: doh()
+    private fun upstreamQuery(payload: ByteArray, cfg: Cfg, timeoutMs: Int = 3000): ByteArray? {
+        val legs = ArrayList<() -> ByteArray?>()
+        fun udp(ip: String) { legs.add { queryUdp(payload, ip, timeoutMs) } }
+        fun tcp(ip: String) { legs.add { TcpDns.queryTcp(ip, payload, timeoutMs) { s -> protectSocket(s) } } }
+        fun doh() { legs.add { cfg.dohUrl?.let { DohClient.query(it, payload, timeoutMs) } } }
+        fun dot() { legs.add { cfg.dotHost?.let { TcpDns.queryDot(it, payload, timeoutMs) { s -> protectSocket(s) } } } }
+        when (cfg.mode) {
+            DnsMode.DOH -> { doh(); udp(cfg.dns) }
+            DnsMode.DOT -> { dot(); udp(cfg.dns) }
+            DnsMode.UDP -> {
+                udp(cfg.dns)
+                if (cfg.secondaryDns.isNotBlank()) udp(cfg.secondaryDns)
+                tcp(cfg.dns)
+            }
         }
+        if (legs.size == 1) return legs[0]()
+        val winner = java.util.concurrent.atomic.AtomicReference<ByteArray?>()
+        val done = java.util.concurrent.CountDownLatch(1)
+        for (leg in legs) {
+            Thread {
+                try {
+                    val r = leg()
+                    if (r != null && winner.compareAndSet(null, r)) done.countDown()
+                } catch (_: Exception) {
+                }
+            }.apply { isDaemon = true }.start()
+        }
+        try {
+            done.await(timeoutMs + 700L, java.util.concurrent.TimeUnit.MILLISECONDS)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
+        return winner.get()
     }
 
     private fun queryUdp(payload: ByteArray, ip: String, timeoutMs: Int): ByteArray? {
@@ -567,8 +604,11 @@ class DnsVpnService : VpnService() {
             val steer = boostGame != null && question != null &&
                 qtype == DnsPacket.TYPE_A && GameCatalog.matches(boostGame, domain)
 
-            // 2) Cache (v11 B6).
-            if (cfg.cacheEnabled && question != null && !steer) {
+            // 2) Cache (v11 B6). v13: steered game answers are cached too —
+            //    the stored payload already carries the fastest endpoint IP,
+            //    so repeat game queries answer locally with zero lag instead
+            //    of re-probing every candidate on every single query.
+            if (cfg.cacheEnabled && question != null) {
                 val hit = cache.get(domain, qtype, qclass, DnsPacket.messageId(payload) ?: 0)
                 if (hit != null) {
                     respond(hit)

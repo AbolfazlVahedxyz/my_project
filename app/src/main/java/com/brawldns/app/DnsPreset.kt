@@ -32,8 +32,9 @@ object DnsPresets {
             id = "shecan",
             name = "شکن Shecan",
             ip = "178.22.122.100",
-            secondaryIp = "178.22.122.101",
-            dohUrl = null,
+            secondaryIp = "185.51.200.2",
+            dohUrl = "https://free.shecan.ir/dns-query",
+            dotHost = "free.shecan.ir",
             category = "بازی • ایران",
             note = "پیش‌فرض بازی Brawl Stars"
         ),
@@ -50,17 +51,38 @@ object DnsPresets {
             id = "begzar",
             name = "بگذر Begzar",
             ip = "185.55.226.26",
+            secondaryIp = "185.55.225.25",
             dohUrl = null,
             category = "ایران",
             note = "DNS ایرانی"
         ),
         DnsPreset(
-            id = "radar",
-            name = "رادار Radar",
+            id = "dns403",
+            name = "۴۰۳ آنلاین 403",
             ip = "10.202.10.202",
+            secondaryIp = "10.202.10.102",
+            dohUrl = "https://dns.403.online/dns-query",
+            dotHost = "dns.403.online",
+            category = "ایران • رفع تحریم",
+            note = "فقط داخل ایران؛ DoH و DoT دارد"
+        ),
+        DnsPreset(
+            id = "radar",
+            name = "رادار گیم Radar",
+            ip = "10.202.10.10",
+            secondaryIp = "10.202.10.11",
             dohUrl = null,
             category = "بازی • ایران",
-            note = "سرور داخلی رادار"
+            note = "مخصوص گیمرها؛ فقط داخل ایران"
+        ),
+        DnsPreset(
+            id = "xodns",
+            name = "XoDNS",
+            ip = "85.208.255.182",
+            secondaryIp = "85.208.255.71",
+            dohUrl = null,
+            category = "بازی • ایران",
+            note = "نیاز به ثبت IP در پنل XoDNS"
         ),
         DnsPreset(
             id = "cloudflare",

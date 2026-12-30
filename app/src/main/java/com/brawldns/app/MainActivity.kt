@@ -34,7 +34,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private val benchmarkPool = Executors.newFixedThreadPool(4)
+    private val benchmarkPool = Executors.newFixedThreadPool(32)
     private val latencyById = HashMap<String, Long?>()
     private val latencyViews = HashMap<String, TextView>()
 
@@ -260,7 +260,7 @@ class MainActivity : AppCompatActivity() {
         val remaining = AtomicInteger(DnsPresets.ALL.size)
         for (preset in DnsPresets.ALL) {
             benchmarkPool.execute {
-                val ms = DnsBenchmark.pingUdp(preset.ip)
+                val ms = DnsBenchmark.pingBestOf(preset.ip, preset.secondaryIp)
                 runOnUiThread {
                     latencyById[preset.id] = ms
                     latencyViews[preset.id]?.text =

@@ -34,4 +34,23 @@ object DnsBenchmark {
             socket.close()
         }
     }
+
+    /**
+     * v13: probe primary + secondary in parallel, return the fastest RTT.
+     * Inside Iran one of the pair is often throttled/blocked per-operator,
+     * so racing both (Nebulo/Intra-style) picks the live one instantly
+     * instead of waiting out a full timeout on the dead address.
+     */
+    fun pingBestOf(vararg ips: String?, timeoutMs: Int = 1500): Long? {
+        val targets = ips.filterNotNull().filter { it.isNotBlank() }.distinct()
+        if (targets.isEmpty()) return null
+        if (targets.size == 1) return pingUdp(targets[0], timeoutMs)
+        val results = java.util.concurrent.CopyOnWriteArrayList<Long>()
+        val threads = targets.map { ip ->
+            Thread { pingUdp(ip, timeoutMs)?.let { results.add(it) } }.apply { isDaemon = true }
+        }
+        threads.forEach { it.start() }
+        threads.forEach { it.join(timeoutMs + 300L) }
+        return results.minOrNull()
+    }
 }
