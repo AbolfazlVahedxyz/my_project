@@ -102,14 +102,19 @@ jobs:
             echo
             echo "## لاگ‌ها"
             echo '```'
-            tail -25 /tmp/warp_gen.log 2>/dev/null
-            tail -25 /tmp/warp_scan.log 2>/dev/null
-            tail -25 /tmp/warp_verify.log 2>/dev/null
+            cat /tmp/warp_gen.log 2>/dev/null | tail -12
+            echo '--- scan ---'
+            cat /tmp/warp_scan.log 2>/dev/null | tail -30
+            echo '--- verify ---'
+            cat /tmp/warp_verify.log 2>/dev/null | tail -20
             echo '```'
           } > warp_report.md
           cd "$GITHUB_WORKSPACE"
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
+          mkdir -p v2ray_agent/free_server/logs
+          cp /tmp/warp_gen.log /tmp/warp_scan.log /tmp/warp_verify.log /tmp/warp_client.log \
+             v2ray_agent/free_server/logs/ 2>/dev/null
           git add -f v2ray_agent/free_server/
           git commit -q -m "ci: free WARP endpoint scan [skip ci]" || true
           git push origin "HEAD:${GITHUB_REF_NAME}" || true
