@@ -146,49 +146,37 @@ boot_test() { # $1 = label, $2 = timeout seconds, $3 = avd, $4 = keep|kill
 mkdir -p "$ANDROID_AVD_HOME"
 yes | avdmanager create avd -n probe -k "system-images;android-35;google_apis_playstore;x86_64" -d pixel_6 --force >> "$REPORT" 2>&1 || true
 
-raw "=== ROUND5 ==="
-{ echo "--- VerifiedBootParams playstore"; cat "$IMG_DIR/VerifiedBootParams.textproto" 2>&1
-  echo "--- google_apis IMG_DIR"; ls "$SDK_ROOT/system-images/android-35/google_apis/x86_64" 2>&1
-  echo "--- VerifiedBootParams google_apis"; cat "$SDK_ROOT/system-images/android-35/google_apis/x86_64/VerifiedBootParams.textproto" 2>&1
+raw "=== ROUND6: emulator flags for serialno/bootimage/camera/qemu ==="
+{ echo "--- kernel_cmdline.txt playstore"; cat "$IMG_DIR/kernel_cmdline.txt" 2>&1
+  echo "--- kernel_cmdline.txt google_apis"; cat "$SDK_ROOT/system-images/android-35/google_apis/x86_64/kernel_cmdline.txt" 2>&1
 } >> "$REPORT" 2>&1 || true
 
-restore; apply_super vendor; boot_test V6_super_vendoronly 240
+dump_flag_props() { # $1 = tag
+  for gp in ro.boot.serialno ro.serialno ro.bootimage.build.fingerprint vendor.qemu.sf.fake_camera vendor.qemu.timezone ro.kernel.qemu ro.hardware; do
+    echo "$1 $gp=$(adb shell getprop $gp 2>/dev/null | tr -d '\r')" >> "$REPORT" || true
+  done
+  { echo "$1 cmdline: $(adb shell cat /proc/cmdline 2>/dev/null | tr -d '\r' | cut -c1-600)"
+    adb root >/dev/null 2>&1; sleep 2; adb wait-for-device
+    echo "$1 bootconfig:"; adb shell cat /proc/bootconfig 2>/dev/null | head -40
+    echo "$1 abilist sources:"; adb shell "grep -R 'cpu.abilist' /system/etc /vendor/etc 2>/dev/null | head -8"
+  } >> "$REPORT" 2>&1 || true
+}
 
-raw "=== G1d google_apis single-session combined edit ==="
 yes | avdmanager create avd -n probe2 -k "system-images;android-35;google_apis;x86_64" -d pixel_6 --force >> "$REPORT" 2>&1 || true
 restore
-boot_test G1d_boot 300 probe2 keep
-if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
-  adb root >> "$REPORT" 2>&1 || true
-  sleep 2; adb wait-for-device
-  adb remount >> "$REPORT" 2>&1 || true
-  adb reboot >/dev/null 2>&1 || true
-  sleep 8; adb wait-for-device
-  _w=0; while [ $_w -lt 180 ]; do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5; _w=$((_w + 5)); done
-  raw "G1d after remount-reboot boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
-  adb root >> "$REPORT" 2>&1 || true
-  sleep 2; adb wait-for-device
-  adb remount >> "$REPORT" 2>&1 || true
-  PROPFILES="$(adb shell "find /system /vendor /product /system_ext /odm /vendor_dlkm /system_dlkm /odm_dlkm -maxdepth 2 -name '*.prop' 2>/dev/null" | tr -d '\r')"
-  raw "G1d prop files: $PROPFILES"
-  SED_ALL='s/sdk_gphone64_x86_64/Pixel_6/g; s/emu64xa/oriole_/g; s/sdk_gphone64/Pixel_6/g; s/^ro.debuggable=1/ro.debuggable=0/; s/userdebug/user/g; s/dev-keys/rel-keys/g; s/\(abilist64=\)x86_64,arm64-v8a/\1arm64-v8a/g; s/x86_64,arm64-v8a/arm64-v8a,armeabi-v7a,armeabi/g; s/\.cpu\.abi=x86_64/.cpu.abi=arm64-v8a/g; s/^vendor\.qemu\.sf\.fake_camera/vendor.qemu.sf.fake_camerz/; s/^qemu\.hw\.mainkeys/qemu.hw.mainkeyz/; s/^vendor\.qemu\.timezone/vendor.qemu.timezonz/'
-  for f in $PROPFILES; do
-    adb shell "sed '$SED_ALL' $f > /data/local/tmp/bp_all && cat /data/local/tmp/bp_all > $f && echo G1d-edited $f" >> "$REPORT" 2>&1 || true
-  done
-  adb reboot >/dev/null 2>&1 || true
-  sleep 8; adb wait-for-device
-  _w=0; while [ $_w -lt 180 ]; do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5; _w=$((_w + 5)); done
-  raw "G1d final boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
-  for gp in ro.build.fingerprint ro.system.build.fingerprint ro.vendor.build.fingerprint ro.product.build.fingerprint ro.system_ext.build.fingerprint ro.bootimage.build.fingerprint ro.product.model ro.product.device ro.product.name ro.build.type ro.build.tags ro.debuggable ro.secure ro.boot.serialno ro.serialno qemu.hw.mainkeys vendor.qemu.sf.fake_camera vendor.qemu.timezone ro.kernel.qemu ro.hardware ro.product.cpu.abi ro.product.cpu.abilist ro.product.cpu.abilist64 ro.dalvik.vm.native.bridge ro.boot.verifiedbootstate; do
-    echo "G1d $gp=$(adb shell getprop $gp 2>/dev/null | tr -d '\r')" >> "$REPORT" || true
-  done
-  adb emu kill >/dev/null 2>&1 || true
-  sleep 3; pkill -9 -f qemu-system >/dev/null 2>&1 || true; adb kill-server >/dev/null 2>&1 || true
-else
-  raw "G1d google_apis did not boot - skipping"
-  pkill -9 -f qemu-system >/dev/null 2>&1 || true
-  adb kill-server >/dev/null 2>&1 || true
-fi
+EXTRA_EMU_OPTS="-android-serialno 1A2B3C4D5E6F -camera-back none -camera-front none -append-userspace-opt androidboot.bootimage.build.fingerprint=google/Pixel_6/oriole:15/AE3A.240806.043/12960925:user/release-keys -append-userspace-opt androidboot.qemu.timezone=UTC"
+boot_test F1_flags_androidbootform 300 probe2 keep
+dump_flag_props F1
+adb emu kill >/dev/null 2>&1 || true
+sleep 3; pkill -9 -f qemu-system >/dev/null 2>&1 || true; adb kill-server >/dev/null 2>&1 || true
+sleep 2
+
+EXTRA_EMU_OPTS="-append-userspace-opt ro.bootimage.build.fingerprint=google/Pixel_6/oriole:15/AE3A.240806.043/12960925:user/release-keys -append-userspace-opt qemu=0 -append-userspace-opt androidboot.kernel.qemu=0"
+boot_test F2_flags_directform 300 probe2 keep
+dump_flag_props F2
+adb emu kill >/dev/null 2>&1 || true
+sleep 3; pkill -9 -f qemu-system >/dev/null 2>&1 || true; adb kill-server >/dev/null 2>&1 || true
+unset EXTRA_EMU_OPTS
 restore
 
 raw "=== BOOTRESULT SUMMARY ==="
