@@ -131,8 +131,22 @@ jobs:
             echo "sdkmanager fallback search result: ${SDKMANAGER:-none}"
           fi
           if [ -z "$SDKMANAGER" ]; then
+            echo "bootstrapping Android cmdline-tools into $HOME/android-sdk (runner image has no SDK)"
+            BT_SDK="$HOME/android-sdk"
+            export ANDROID_HOME="$BT_SDK" ANDROID_SDK_ROOT="$BT_SDK"
+            echo "ANDROID_HOME=$BT_SDK" >> "$GITHUB_ENV"
+            echo "ANDROID_SDK_ROOT=$BT_SDK" >> "$GITHUB_ENV"
+            mkdir -p "$BT_SDK/cmdline-tools"
+            ( cd /tmp \
+              && curl -fsSL -o cmdtools.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" \
+              && rm -rf cmdtools-unzip && mkdir cmdtools-unzip \
+              && unzip -q cmdtools.zip -d cmdtools-unzip \
+              && rm -rf "$BT_SDK/cmdline-tools/latest" \
+              && mv cmdtools-unzip/cmdline-tools "$BT_SDK/cmdline-tools/latest" )
+            SDKMANAGER="$BT_SDK/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
             echo "ANDROID_HOME=${ANDROID_HOME:-} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-}"
-            ls -la "${ANDROID_HOME:-/nonexistent}" 2>&1 | head -20
             echo "::error::sdkmanager not found on this runner"
             exit 1
           fi
@@ -308,8 +322,22 @@ jobs:
             echo "sdkmanager fallback search result: ${SDKMANAGER:-none}"
           fi
           if [ -z "$SDKMANAGER" ]; then
+            echo "bootstrapping Android cmdline-tools into $HOME/android-sdk (runner image has no SDK)"
+            BT_SDK="$HOME/android-sdk"
+            export ANDROID_HOME="$BT_SDK" ANDROID_SDK_ROOT="$BT_SDK"
+            echo "ANDROID_HOME=$BT_SDK" >> "$GITHUB_ENV"
+            echo "ANDROID_SDK_ROOT=$BT_SDK" >> "$GITHUB_ENV"
+            mkdir -p "$BT_SDK/cmdline-tools"
+            ( cd /tmp \
+              && curl -fsSL -o cmdtools.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" \
+              && rm -rf cmdtools-unzip && mkdir cmdtools-unzip \
+              && unzip -q cmdtools.zip -d cmdtools-unzip \
+              && rm -rf "$BT_SDK/cmdline-tools/latest" \
+              && mv cmdtools-unzip/cmdline-tools "$BT_SDK/cmdline-tools/latest" )
+            SDKMANAGER="$BT_SDK/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
             echo "ANDROID_HOME=${ANDROID_HOME:-} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-}"
-            ls -la "${ANDROID_HOME:-/nonexistent}" 2>&1 | head -20
             echo "::error::sdkmanager not found on this runner"
             exit 1
           fi
