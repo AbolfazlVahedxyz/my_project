@@ -40,10 +40,15 @@ jobs:
       - name: xray
         run: |
           set -euo pipefail
-          TAG=$(curl -fsSL https://api.github.com/repos/XTLS/Xray-core/releases/latest | python3 -c 'import json,sys;print(json.load(sys.stdin)["tag_name"])')
-          curl -fsSL -o /tmp/xray.zip "https://github.com/XTLS/Xray-core/releases/download/${TAG}/Xray-linux-64.zip"
-          mkdir -p /tmp/xbin && unzip -o -j /tmp/xray.zip xray -d /tmp/xbin >/dev/null
-          chmod +x /tmp/xbin/xray
+          mkdir -p /tmp/xbin
+          ok=0
+          for TAG in v26.12.22 v25.9.11 v25.3.6; do
+            if curl -fsSL --retry 2 --max-time 240 -o /tmp/xray.zip \
+                 "https://github.com/XTLS/Xray-core/releases/download/${TAG}/Xray-linux-64.zip"; then
+              unzip -o -j /tmp/xray.zip xray -d /tmp/xbin >/dev/null && chmod +x /tmp/xbin/xray && ok=1 && break
+            fi
+          done
+          if [ "$ok" != "1" ]; then echo "xray download failed" >&2; exit 1; fi
           /tmp/xbin/xray version | head -1
 
       - name: gen key (no account, no card)
