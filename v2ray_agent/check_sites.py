@@ -241,6 +241,11 @@ def _exit_country(port: int, timeout: int = 8) -> tuple[str, str]:
 def test_config_sites(bin_path: str, cfg: Config, timeout: int = 8,
                       min_mbps: float = 1.0) -> tuple[dict | None, str]:
     """Test one config.  Returns (result, reason) — reason is '' on success."""
+    # xray-core فاقد outbound برای hysteria2/tuic است؛ ساختن کانفیگ برایشان
+    # فقط client را می‌کشد پایین و آمار xray_start را الکی بالا می‌برد.
+    if cfg.protocol in ("hysteria2", "tuic"):
+        return None, f"unsupported:{cfg.protocol}"
+
     port = _free_port()
     try:
         conf = build_xray_config(cfg, port)
@@ -260,7 +265,7 @@ def test_config_sites(bin_path: str, cfg: Config, timeout: int = 8,
                                 stdout=sink, stderr=sink)
         try:
             if not _wait_port(port, timeout=6):
-                return None, "xray_start"
+                return None, f"xray_start:{cfg.protocol}"
 
             lat_ms, jitter = _latency(port, samples=2, timeout=timeout)
             if lat_ms <= 0:
