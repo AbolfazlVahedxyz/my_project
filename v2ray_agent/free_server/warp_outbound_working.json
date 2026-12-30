@@ -1,0 +1,21 @@
+{
+  "tag": "proxy",
+  "protocol": "wireguard",
+  "settings": {
+    "secretKey": "4PiXyB4f5KEh/uB0uoeTAtbYbZy0/OcZ9PAvoaeEyFE=",
+    "address": [
+      "172.16.0.2/32"
+    ],
+    "peers": [
+      {
+        "publicKey": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+        "endpoint": "162.159.192.1:2408",
+        "allowedIPs": [
+          "0.0.0.0/0"
+        ],
+        "persistentKeepalive": 25
+      }
+    ],
+    "mtu": 1280
+  }
+}
