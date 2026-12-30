@@ -16024,3 +16024,1044 @@ INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 440x440
 INFO         | setDisplayActiveConfig: id:0, 1080x2400
 INFO         | emulatorSetupEnvironment: Environment scene is not required
 USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+
+---
+## Run 52814726416 (Linux/X64) — 2026-12-30T19:36:34Z — sha 2355aaf
+--- v24 manual boot diag ---
+ANDROID_HOME=/usr/local/lib/android/sdk ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
+Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+SDK_ROOT=/usr/local/lib/android/sdk
+MISSING BINARY: emulator
+binary ok: avdmanager=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/avdmanager
+binary ok: adb=/usr/local/lib/android/sdk/platform-tools/adb
+binary ok: sdkmanager=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
+installing google_apis x86_64 API35 image...
+Loading package information...                                                  Loading local repository...                                                     [                                       ] 3% Loading local repository...        [                                       ] 3% Fetch remote repository...         [=                                      ] 3% Fetch remote repository...         [=                                      ] 4% Fetch remote repository...         [=                                      ] 5% Fetch remote repository...         [==                                     ] 5% Fetch remote repository...         [==                                     ] 6% Fetch remote repository...         [==                                     ] 7% Fetch remote repository...         [==                                     ] 7% Computing updates...               [===                                    ] 8% Computing updates...               [===                                    ] 10% Computing updates...              [===                                    ] 10% Installing Android Emulator       [===                                    ] 10% Downloading emulator-linux_x64-169[====                                   ] 10% Downloading emulator-linux_x64-169[====                                   ] 11% Downloading emulator-linux_x64-169[====                                   ] 12% Downloading emulator-linux_x64-169[=====                                  ] 13% Downloading emulator-linux_x64-169[=====                                  ] 14% Downloading emulator-linux_x64-169[=====                                  ] 15% Downloading emulator-linux_x64-169[======                                 ] 15% Downloading emulator-linux_x64-169[======                                 ] 16% Downloading emulator-linux_x64-169[======                                 ] 17% Downloading emulator-linux_x64-169[=======                                ] 18% Downloading emulator-linux_x64-169[=======                                ] 19% Downloading emulator-linux_x64-169[=======                                ] 20% Downloading emulator-linux_x64-169[========                               ] 20% Downloading emulator-linux_x64-169[========                               ] 21% Downloading emulator-linux_x64-169[========                               ] 21% Unzipping...                      [========                               ] 21% Unzipping... emulator/            [========                               ] 21% Unzipping... emulator/resources/  [========                               ] 21% Unzipping... emulator/qsn         [========                               ] 21% Unzipping... emulator/emulator    [========                               ] 21% Unzipping... emulator/netsimd     [========                               ] 22% Unzipping... emulator/netsimd     [========                               ] 22% Unzipping... emulator/bin64/      [========                               ] 22% Unzipping... emulator/qemu/       [========                               ] 22% Unzipping... emulator/NOTICE.txt  [========                               ] 22% Unzipping... emulator/crashpad_han[========                               ] 22% Unzipping... emulator/source.prope[========                               ] 22% Unzipping... emulator/nimble_bridg[========                               ] 22% Unzipping... emulator/LICENSE     [========                               ] 22% Unzipping... emulator/lib/        [========                               ] 22% Unzipping... emulator/qemu-img    [========                               ] 22% Unzipping... emulator/include/    [========                               ] 22% Unzipping... emulator/NOTICE.csv  [========                               ] 22% Unzipping... emulator/lib64/      [========                               ] 22% Unzipping... emulator/emulator-che[========                               ] 22% Unzipping... emulator/crashreport [========                               ] 22% Unzipping... emulator/mksdcard    [========                               ] 22% Unzipping... emulator/resources/To[========                               ] 22% Unzipping... emulator/resources/de[========                               ] 22% Unzipping... emulator/resources/To[========                               ] 22% Unzipping... emulator/resources/de[========                               ] 22% Unzipping... emulator/resources/To[========                               ] 22% Unzipping... emulator/resources/ma[========                               ] 22% Unzipping... emulator/resources/de[========                               ] 22% Unzipping... emulator/resources/sk[========                               ] 22% Unzipping... emulator/resources/de[========                               ] 22% Unzipping... emulator/resources/ma[========                               ] 22% Unzipping... emulator/resources/po[========                               ] 22% Unzipping... emulator/resources/ma[=========                              ] 23% Unzipping... emulator/resources/ma[=========                              ] 23% Unzipping... emulator/resources/sk[=========                              ] 23% Unzipping... emulator/resources/ma[=========                              ] 23% Unzipping... emulator/bin64/e2fsck[=========                              ] 23% Unzipping... emulator/bin64/fsck.e[=========                              ] 23% Unzipping... emulator/bin64/tune2f[=========                              ] 23% Unzipping... emulator/bin64/resize[=========                              ] 23% Unzipping... emulator/bin64/mkfs.e[=========                              ] 23% Unzipping... emulator/qemu/linux-x[=========                              ] 24% Unzipping... emulator/qemu/linux-x[=========                              ] 25% Unzipping... emulator/qemu/linux-x[==========                             ] 25% Unzipping... emulator/qemu/linux-x[==========                             ] 26% Unzipping... emulator/qemu/linux-x[==========                             ] 26% Unzipping... emulator/lib/emulator[==========                             ] 26% Unzipping... emulator/lib/rtc_serv[==========                             ] 26% Unzipping... emulator/lib/advanced[==========                             ] 26% Unzipping... emulator/lib/cmake/  [==========                             ] 26% Unzipping... emulator/lib/emulator[==========                             ] 26% Unzipping... emulator/lib/control_[==========                             ] 26% Unzipping... emulator/lib/emulated[==========                             ] 26% Unzipping... emulator/lib/rtc_serv[==========                             ] 26% Unzipping... emulator/lib/emu-orig[==========                             ] 26% Unzipping... emulator/lib/hardware[==========                             ] 26% Unzipping... emulator/lib/pkgconfi[==========                             ] 26% Unzipping... emulator/lib/pc-bios/[==========                             ] 26% Unzipping... emulator/lib/snapshot[==========                             ] 26% Unzipping... emulator/lib/adb_serv[==========                             ] 26% Unzipping... emulator/lib/hostapd.[==========                             ] 26% Unzipping... emulator/lib/grpc_end[==========                             ] 26% Unzipping... emulator/lib/ca-bundl[==========                             ] 26% Unzipping... emulator/lib/ui_contr[==========                             ] 26% Unzipping... emulator/lib/snapshot[==========                             ] 26% Unzipping... emulator/lib/ice_conf[==========                             ] 26% Unzipping... emulator/lib/libflatb[==========                             ] 26% Unzipping... emulator/lib/emulator[==========                             ] 26% Unzipping... emulator/lib/waterfal[==========                             ] 26% Unzipping... emulator/lib/emulated[==========                             ] 26% Unzipping... emulator/lib/cmake/fl[==========                             ] 26% Unzipping... emulator/lib/pkgconfi[==========                             ] 26% Unzipping... emulator/lib/pc-bios/[==========                             ] 26% Unzipping... emulator/include/flat[==========                             ] 26% Unzipping... emulator/lib64/libgli[==========                             ] 26% Unzipping... emulator/lib64/libpro[==========                             ] 26% Unzipping... emulator/lib64/qt/   [==========                             ] 26% Unzipping... emulator/lib64/liband[==========                             ] 26% Unzipping... emulator/lib64/libgfx[==========                             ] 26% Unzipping... emulator/lib64/gles_l[==========                             ] 26% Unzipping... emulator/lib64/liband[==========                             ] 26% Unzipping... emulator/lib64/vulkan[==========                             ] 26% Unzipping... emulator/lib64/gles_s[==========                             ] 26% Unzipping... emulator/lib64/libemu[==========                             ] 26% Unzipping... emulator/lib64/libpro[==========                             ] 26% Unzipping... emulator/lib64/liband[==========                             ] 26% Unzipping... emulator/lib64/libtcm[==========                             ] 26% Unzipping... emulator/lib64/libima[==========                             ] 26% Unzipping... emulator/lib64/libc++[==========                             ] 26% Unzipping... emulator/lib64/liband[==========                             ] 26% Unzipping... emulator/lib64/libabs[==========                             ] 26% Unzipping... emulator/lib64/gles_a[==========                             ] 26% Unzipping... emulator/lib64/libsha[==========                             ] 26% Unzipping... emulator/lib64/libc++[==========                             ] 26% Unzipping... emulator/lib64/qt/res[==========                             ] 26% Unzipping... emulator/lib64/qt/lib[==========                             ] 26% Unzipping... emulator/lib64/qt/tra[==========                             ] 26% Unzipping... emulator/lib64/qt/plu[==========                             ] 26% Unzipping... emulator/lib64/qt/res[==========                             ] 27% Unzipping... emulator/lib64/qt/res[==========                             ] 27% Unzipping... emulator/lib64/qt/lib[===========                            ] 28% Unzipping... emulator/lib64/qt/lib[===========                            ] 29% Unzipping... emulator/lib64/qt/lib[===========                            ] 30% Unzipping... emulator/lib64/qt/lib[============                           ] 30% Unzipping... emulator/lib64/qt/lib[============                           ] 30% Unzipping... emulator/lib64/qt/tra[============                           ] 30% Unzipping... emulator/lib64/qt/plu[============                           ] 30% Unzipping... emulator/lib64/gles_l[============                           ] 31% Unzipping... emulator/lib64/gles_l[============                           ] 31% Unzipping... emulator/lib64/vulkan[============                           ] 32% Unzipping... emulator/lib64/vulkan[============                           ] 32% Unzipping... emulator/lib64/gles_s[============                           ] 32% Unzipping... emulator/lib64/gles_a[=============                          ] 33% Unzipping... emulator/lib64/gles_a[=====================                  ] 55% Unzipping... emulator/lib64/gles_a[=====================                  ] 55% Installing Google APIs Intel x86_6[=====================                  ] 55% Downloading x86_64-35_r09.zip... e[======================                 ] 55% Downloading x86_64-35_r09.zip... e[======================                 ] 56% Downloading x86_64-35_r09.zip... e[======================                 ] 57% Downloading x86_64-35_r09.zip... e[=======================                ] 58% Downloading x86_64-35_r09.zip... e[=======================                ] 59% Downloading x86_64-35_r09.zip... e[=======================                ] 60% Downloading x86_64-35_r09.zip... e[========================               ] 60% Downloading x86_64-35_r09.zip... e[========================               ] 61% Downloading x86_64-35_r09.zip... e[========================               ] 62% Downloading x86_64-35_r09.zip... e[=========================              ] 63% Downloading x86_64-35_r09.zip... e[=========================              ] 64% Downloading x86_64-35_r09.zip... e[=========================              ] 65% Downloading x86_64-35_r09.zip... e[==========================             ] 65% Downloading x86_64-35_r09.zip... e[==========================             ] 66% Downloading x86_64-35_r09.zip... e[==========================             ] 66% Unzipping... emulator/lib64/gles_a[==========================             ] 66% Unzipping... x86_64/NOTICE.txt    [==========================             ] 66% Unzipping... x86_64/VerifiedBootPa[==========================             ] 66% Unzipping... x86_64/advancedFeatur[==========================             ] 66% Unzipping... x86_64/build.prop    [==========================             ] 66% Unzipping... x86_64/encryptionkey.[==========================             ] 66% Unzipping... x86_64/kernel-ranchu [==========================             ] 66% Unzipping... x86_64/kernel_cmdline[==========================             ] 66% Unzipping... x86_64/ramdisk.img   [==========================             ] 66% Unzipping... x86_64/source.propert[==========================             ] 66% Unzipping... x86_64/system.img    [==========================             ] 67% Unzipping... x86_64/system.img    [===========================            ] 68% Unzipping... x86_64/system.img    [===========================            ] 69% Unzipping... x86_64/system.img    [===========================            ] 70% Unzipping... x86_64/system.img    [============================           ] 70% Unzipping... x86_64/system.img    [============================           ] 71% Unzipping... x86_64/system.img    [============================           ] 72% Unzipping... x86_64/system.img    [=============================          ] 73% Unzipping... x86_64/system.img    [=============================          ] 74% Unzipping... x86_64/system.img    [=============================          ] 75% Unzipping... x86_64/system.img    [==============================         ] 75% Unzipping... x86_64/system.img    [==============================         ] 76% Unzipping... x86_64/system.img    [==============================         ] 77% Unzipping... x86_64/system.img    [==============================         ] 77% Unzipping... x86_64/vendor.img    [==============================         ] 77% Unzipping... x86_64/data/empty_dat[==============================         ] 77% Unzipping... x86_64/data/local.pro[==============================         ] 77% Unzipping... x86_64/data/misc/Gold[==============================         ] 77% Unzipping... x86_64/data/misc/apns[==============================         ] 77% Unzipping... x86_64/data/misc/emul[==============================         ] 77% Unzipping... x86_64/data/misc/mode[==============================         ] 77% Unzipping... x86_64/data/misc/pixe[==============================         ] 78% Unzipping... x86_64/data/misc/pixe[=======================================] 100% Unzipping... x86_64/data/misc/pix
+
+IMG_DIR=/usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64
+total 3666676
+drwxr-xr-x 3 runner runner       4096 Dec 30 18:43 .
+drwxr-xr-x 3 runner runner       4096 Dec 30 18:43 ..
+-rw-r--r-- 1 runner runner   20115976 Dec 30 18:43 NOTICE.txt
+-rw-r--r-- 1 runner runner        356 Dec 30 18:43 VerifiedBootParams.textproto
+-rw-r--r-- 1 runner runner        758 Dec 30 18:43 advancedFeatures.ini
+-rw-r--r-- 1 runner runner       5113 Dec 30 18:43 build.prop
+drwxr-xr-x 3 runner runner       4096 Dec 30 18:43 data
+-rw-r--r-- 1 runner runner   18874368 Dec 30 18:43 encryptionkey.img
+-rw-r--r-- 1 runner runner   20374528 Dec 30 18:43 kernel-ranchu
+-rw-r--r-- 1 runner runner         32 Dec 30 18:43 kernel_cmdline.txt
+-rw-r--r-- 1 runner runner      19303 Dec 30 18:43 package.xml
+-rw-r--r-- 1 runner runner    2154591 Dec 30 18:43 ramdisk.img
+-rw-r--r-- 1 runner runner        357 Dec 30 18:43 source.properties
+-rw-r--r-- 1 runner runner 3576692736 Dec 30 18:43 system.img
+-rw-r--r-- 1 runner runner  116391936 Dec 30 18:43 vendor.img
+--- ramdisk bootimage patch (v28) ---
+/usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64/ramdisk.img: LZ4 compressed data (v0.1-v0.9)
+Decompressed : 3 MiB                                                                                 /usr/local/lib/android/sdk/sys : decoded 4445184 bytes 
+ramdisk decompress ok size=4445184
+4134570:bootimage
+4134604:bootimage
+4134640:bootimage
+4134681:bootimage
+4134728:bootimage
+4134766:bootimage
+4134819:bootimage
+4134858:bootimage
+4134971:bootimage
+4135009:bootimage
+ramdisk patch sdk_gphone64_x86_64 count= 3
+ramdisk patch sdk_gphone64 count= 0
+ramdisk patch emu64xa count= 2
+ramdisk patch userdebug count= 4
+ramdisk patch dev-keys count= 2
+ramdisk patch x86_64,arm64-v8a count= 0
+ramdisk patch vendor.qemu.sf.fake_camera count= 0
+ramdisk patch vendor.qemu.timezone count= 0
+ramdisk patch qemu.hw.mainkeys count= 0
+Read : 0 MiB   ==> inf%                                                                                  Compressed 4445184 bytes into 2611384 bytes ==> 58.75% 
+ramdisk recompress (legacy) ok size=2611384
+/usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64/ramdisk.img: LZ4 compressed data (v0.1-v0.9)
+ANDROID_AVD_HOME=/home/runner/.android/avd
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+avdmanager create rc=0
+82:hw.lcd.backlight=yes
+83:hw.lcd.circular=false
+84:hw.lcd.density=420
+85:hw.lcd.depth=32
+86:hw.lcd.height=2400
+87:hw.lcd.transparent=false
+88:hw.lcd.vsync=60
+89:hw.lcd.width=1080
+--- config.ini lcd after sed ---
+82:hw.lcd.backlight=yes
+83:hw.lcd.circular=false
+84:hw.lcd.density = 440
+85:hw.lcd.depth=32
+86:hw.lcd.height=2400
+87:hw.lcd.transparent=false
+88:hw.lcd.vsync=60
+89:hw.lcd.width=1080
+--- avd list ---
+Available Android Virtual Devices:
+    Name: game35
+  Device: pixel_6 (Google)
+    Path: /home/runner/.android/avd/game35.avd
+  Target: Google APIs (Google Inc.)
+          Based on: Android 15.0 ("VanillaIceCream") Tag/ABI: google_apis/x86_64
+  Sdcard: 512 MB
+total 16
+drwxr-xr-x 3 runner runner 4096 Dec 30 18:43 .
+drwxr-xr-x 3 runner runner 4096 Dec 30 18:43 ..
+drwxr-xr-x 2 runner runner 4096 Dec 30 18:43 game35.avd
+-rw-r--r-- 1 runner runner   83 Dec 30 18:43 game35.ini
+--- phase1 boot (spoof only, no green) ---
+phase1 boot completed=1 bootimage_fp=google/Pixel_6____________/oriole_:15/AE3A.240806.043/12960925:user     /rel-keys
+GAME_TEST_SCRIPT v23 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=2026-12-30T18:44:28Z
+==> waiting for boot_completed (up to 600s, bounded polling)...
+sys.boot_completed=1
+libndk_translation_lib: -rw-r--r-- 1 root root 3612288 2025-01-23 20:54 /system/lib64/libndk_translation.so ls: /system/lib/libndk_translation.so: No such file or directory 
+==> device: sdk_gphone64_x86_64 Android 15 abi=x86_64 abis=x86_64,arm64-v8a native_bridge=libndk_translation.so screen=1080x2400
+==> installing BrawlDNS from release/BrawlDNS.apk
+brawldns version:     versionName=13.0
+==> spoofing emulator identity via build.prop rewrite + reboot
+--- indicator props (before) ---
+[qemu.sf.lcd_density]: [440]
+[ro.boot.hardware]: [ranchu]
+[ro.boot.hardware.gltransport]: [pipe]
+[ro.boot.hardware.vulkan]: [ranchu]
+[ro.boot.qemu]: [0]
+[ro.boot.qemu.adb.pubkey]: [QAAAAL/+yQrBjtcgQVbFWIIX1OSD6xJIVpHDc5Rovqwv9WtDs5h4ZRq8MSOKuGsyJZbrcJMxB5RC145zRkULjAlb2WKsg0JJOXQWOXNUf//FOBMsfQvshdRL5o61R4w8m1pnOcr5wScDwffPtDgrl+2jf8slgAomqW/MpecEcGa86yIm1wQmK+aH6j9RUcnqeVCwxKjkeyu7ai6v2ykmjNJN+uzJ/crysM+COTLxl88NGrXgbuvxY2ussultKqn8+4I6Vj/QAk3Fwa5ym+arun39B1Mihoz74/tDC/TbB1ojk/Y0MQxwjWWQsuR9949xz/Zt9Fhvqm3LdmJAHkqqnBMvY1PXAJ3SVTaIDok2Iv3T0dl/syuhXmqoAFnfb34FVosgJi35yAvF4nWgI8sbcqlGhcSDZKrkvRNJ9U9AFtlEck6YhoEOF7YXFpmlYRzTxQTtxHfC61+sHKhPEP/4TV8UlijuRqpH12qByYGSZDwySGO1Etpr5El2JXL1/SKntawA3lf8OCyLrPNPDMWQs+kxY04opHnyr7J+zwLCQth4z0WP/3e0pfxWX/eqE1tmrijjlKV7/G+Pl9AlTNd//i+BvzfC4SVHJDogQZ52kfDQpp7Ap36XU9Ducj5dPxUmSJxojjWkI7rPdP6UOo/ThwtgmCMUBmJSBfNTxJEJ8IauF9hZhDGtzQEAAQA= runner@unknown]
+[ro.boot.qemu.avd_name]: [game35]
+[ro.boot.qemu.camera_hq_edge_processing]: [0]
+[ro.boot.qemu.camera_protocol_ver]: [1]
+[ro.boot.qemu.cpuvulkan.version]: [4206592]
+[ro.boot.qemu.gltransport.drawFlushInterval]: [800]
+[ro.boot.qemu.gltransport.name]: [pipe]
+[ro.boot.qemu.hwcodec.avcdec]: [2]
+[ro.boot.qemu.hwcodec.hevcdec]: [2]
+[ro.boot.qemu.hwcodec.vpxdec]: [2]
+[ro.boot.qemu.settings.system.screen_off_timeout]: [2147483647]
+[ro.boot.qemu.skin]: [1080x2400]
+[ro.boot.qemu.virtiowifi]: [1]
+[ro.boot.qemu.vsync]: [60]
+[ro.boot.serialno]: [1A2B3C4D5E6F]
+[ro.boot.verifiedbootstate]: [orange]
+[ro.boot.veritymode]: [enforcing]
+[ro.bootimage.build.fingerprint]: [google/Pixel_6____________/oriole_:15/AE3A.240806.043/12960925:user     /rel-keys]
+[ro.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys]
+[ro.build.id]: [AE3A.240806.043]
+[ro.build.tags]: [dev-keys]
+[ro.build.type]: [userdebug]
+[ro.dalvik.vm.native.bridge]: [libndk_translation.so]
+[ro.debuggable]: [1]
+[ro.hardware]: [ranchu]
+[ro.hardware.egl]: [emulation]
+[ro.hardware.gralloc]: [ranchu]
+[ro.hardware.power]: [ranchu]
+[ro.hardware.vulkan]: [ranchu]
+[ro.kernel.qemu]: [1]
+[ro.odm.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys]
+[ro.product.brand]: [google]
+[ro.product.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys]
+[ro.product.cpu.abi]: [x86_64]
+[ro.product.cpu.abilist]: [x86_64,arm64-v8a]
+[ro.product.cpu.abilist32]: []
+[ro.product.cpu.abilist64]: [x86_64,arm64-v8a]
+[ro.product.device]: [emu64xa]
+[ro.product.manufacturer]: [Google]
+[ro.product.model]: [sdk_gphone64_x86_64]
+[ro.product.name]: [sdk_gphone64_x86_64]
+[ro.product.system.model]: [mainline]
+[ro.product.vendor.model]: [sdk_gphone64_x86_64]
+[ro.secure]: [1]
+[ro.serialno]: [1A2B3C4D5E6F]
+[ro.system.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys]
+[ro.system_dlkm.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys]
+[ro.system_ext.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys]
+[ro.vendor.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys]
+[ro.vendor_dlkm.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys]
+[vendor.qemu.sf.fake_camera]: [none]
+[vendor.qemu.timezone]: [Asia/Tehran]
+[vendor.qemu.vport.bluetooth]: [/dev/vport7p2]
+[vendor.qemu.vport.modem]: [/dev/vport8p1]
+selinux_enforce=Enforcing uname_m=x86_64
+cpuinfo_head: processor	: 0 vendor_id	: AuthenticAMD cpu family	: 6 model		: 6 model name	: Android virtual processor 
+cmdline: 
+cpuinfo_hw: 
+adb_root_out=
+uid_after_adb_root=0 su_probe=su: invalid uid/gid '-c' 
+adb_remount_out=Successfully disabled verity virtual bool android::fiemap::ImageManagerBinder::MapImageDevice(const std::string &, const std::chrono::milliseconds &, std::string *) binder returned: Failed to map [libfs_mgr] could not map scratch image Fail
+rebooting to activate remount (overlayfs needs it on google_apis)...
+boot_completed after 35s
+uid_after_root2=0 adb_remount2_out=Successfully disabled verity Remounted /system as RW Remounted /vendor as RW Remounted /product as RW Remounted /system_dlkm as RW Remounted /system_ext as RW Remount succeeded 
+adb_remount_try1_out=Successfully disabled verity Remounted /system as RW Remounted /vendor as RW Remounted /product as RW Remounted /system_dlkm as RW Remounted /system_ext as RW Remount succeeded  vbmeta_device_state= boot_vbmeta_state=
+--- bootimage fingerprint source hunt ---
+metadata
+super
+vbmeta
+vda
+vdd
+/vendor/build.prop
+/system_ext/etc/build.prop
+/system_dlkm/etc/build.prop
+/product/etc/build.prop
+/system/build.prop
+console=ttynull stack_depot_disable=on cgroup_disable=pressure bootconfig 8250.nr_uarts=1 clocksource=pit no_timer_check console=0 loop.max_part=7 ramoops.mem_address=0xff018000 ramoops.mem_size=0x10000 memmap=0x10000$0xff018000 printk.devkmsg=on bootconfig mac80211_hwsim.radios=0
+--- bootconfig ---
+androidboot.boot_devices = "pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0"
+androidboot.build.characteristics = "phone"
+androidboot.dalvik.vm.heapsize = "576m"
+androidboot.debug.hwui.renderer = "skiagl"
+androidboot.debug.sf.nobootanimation = "1"
+androidboot.hardware = "ranchu"
+androidboot.hardware.gltransport = "pipe"
+androidboot.hardware.vulkan = "ranchu"
+androidboot.logcat = "*:V"
+androidboot.opengles.version = "196608"
+androidboot.qemu = "0"
+androidboot.qemu.adb.pubkey = "QAAAAL/+yQrBjtcgQVbFWIIX1OSD6xJIVpHDc5Rovqwv9WtDs5h4ZRq8MSOKuGsyJZbrcJMxB5RC145zRkULjAlb2WKsg0JJOXQWOXNUf//FOBMsfQvshdRL5o61R4w8m1pnOcr5wScDwffPtDgrl+2jf8slgAomqW/MpecEcGa86yIm1wQmK+aH6j9RUcnqeVCwxKjkeyu7ai6v2ykmjNJN+uzJ/crysM+COTLxl88NGrXgbuvxY2ussultKqn8+4I6Vj/QAk3Fwa5ym+arun39B1Mihoz74/tDC/TbB1ojk/Y0MQxwjWWQsuR9949xz/Zt9Fhvqm3LdmJAHkqqnBMvY1PXAJ3SVTaIDok2Iv3T0dl/syuhXmqoAFnfb34FVosgJi35yAvF4nWgI8sbcqlGhcSDZKrkvRNJ9U9AFtlEck6YhoEOF7YXFpmlYRzTxQTtxHfC61+sHKhPEP/4TV8UlijuRqpH12qByYGSZDwySGO1Etpr5El2JXL1/SKntawA3lf8OCyLrPNPDMWQs+kxY04opHnyr7J+zwLCQth4z0WP/3e0pfxWX/eqE1tmrijjlKV7/G+Pl9AlTNd//i+BvzfC4SVHJDogQZ52kfDQpp7Ap36XU9Ducj5dPxUmSJxojjWkI7rPdP6UOo/ThwtgmCMUBmJSBfNTxJEJ8IauF9hZhDGtzQEAAQA= runner@unknown"
+androidboot.qemu.avd_name = "game35"
+androidboot.qemu.camera_hq_edge_processing = "0"
+androidboot.qemu.camera_protocol_ver = "1"
+androidboot.qemu.cpuvulkan.version = "4206592"
+androidboot.qemu.gltransport.drawFlushInterval = "800"
+androidboot.qemu.gltransport.name = "pipe"
+androidboot.qemu.hwcodec.avcdec = "2"
+androidboot.qemu.hwcodec.hevcdec = "2"
+androidboot.qemu.hwcodec.vpxdec = "2"
+androidboot.qemu.settings.system.screen_off_timeout = "2147483647"
+androidboot.qemu.skin = "1080x2400"
+androidboot.qemu.virtiowifi = "1"
+androidboot.qemu.vsync = "60"
+androidboot.serialno = "1A2B3C4D5E6F"
+androidboot.vbmeta.digest = "b3271ba499104f4631ae3723913d5c12574e01715fce5b82d60beed097ead264"
+androidboot.vbmeta.hash_alg = "sha256"
+androidboot.vbmeta.size = "6720"
+androidboot.verifiedbootstate = "orange"
+androidboot.veritymode = "enforcing"
+prop files: /system/build.prop
+/vendor/vendor_dlkm/etc/build.prop
+/vendor/build.prop
+/vendor/odm/etc/build.prop
+/vendor/odm_dlkm/etc/build.prop
+/product/etc/build.prop
+/system_ext/etc/build.prop
+/system_dlkm/etc/build.prop
+--- characteristics/isa source hunt ---
+/system/build.prop: 122:ro.dalvik.vm.isa.arm64=x86_64
+/system/build.prop: 123:ro.dalvik.vm.isa.arm=x86
+/vendor/build.prop: 34:dalvik.vm.isa.x86_64.variant=x86_64
+/vendor/build.prop: 35:dalvik.vm.isa.x86_64.features=default
+/product/etc/build.prop: 60:ro.build.characteristics=emulator
+--- identity source hunt (pre-edit) ---
+/system/build.prop: 10:ro.system.product.cpu.abilist=x86_64,arm64-v8a
+/system/build.prop: 11:ro.system.product.cpu.abilist32=
+/system/build.prop: 12:ro.system.product.cpu.abilist64=x86_64,arm64-v8a
+/system/build.prop: 15:ro.system.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/system/build.prop: 24:# from out/target/product/emu64xa/obj/ETC/buildinfo.prop_intermediates/buildinfo.prop
+/system/build.prop: 29:ro.build.display.id=sdk_gphone64_x86_64-userdebug 15 AE3A.240806.043 12960925 dev-keys
+/system/build.prop: 49:ro.build.flavor=sdk_gphone64_x86_64-userdebug
+/system/build.prop: 50:# ro.product.cpu.abi and ro.product.cpu.abi2 are obsolete,
+/system/build.prop: 51:# use ro.product.cpu.abilist instead.
+/system/build.prop: 52:ro.product.cpu.abi=x86_64
+/system/build.prop: 56:ro.build.product=emu64xa
+/system/build.prop: 58:ro.build.description=sdk_gphone64_x86_64-userdebug 15 AE3A.240806.043 12960925 dev-keys
+/vendor/vendor_dlkm/etc/build.prop: 6:ro.product.vendor_dlkm.device=emu64xa
+/vendor/vendor_dlkm/etc/build.prop: 8:ro.product.vendor_dlkm.model=sdk_gphone64_x86_64
+/vendor/vendor_dlkm/etc/build.prop: 9:ro.product.vendor_dlkm.name=sdk_gphone64_x86_64
+/vendor/vendor_dlkm/etc/build.prop: 12:ro.vendor_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/vendor/build.prop: 6:ro.product.vendor.device=emu64xa
+/vendor/build.prop: 8:ro.product.vendor.model=sdk_gphone64_x86_64
+/vendor/build.prop: 9:ro.product.vendor.name=sdk_gphone64_x86_64
+/vendor/build.prop: 10:ro.vendor.product.cpu.abilist=x86_64,arm64-v8a
+/vendor/build.prop: 11:ro.vendor.product.cpu.abilist32=
+/vendor/build.prop: 12:ro.vendor.product.cpu.abilist64=x86_64,arm64-v8a
+/vendor/build.prop: 15:ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/vendor/build.prop: 24:# from out/target/product/emu64xa/obj/ETC/android_info_prop_intermediates/android_info.prop
+/vendor/odm/etc/build.prop: 6:ro.product.odm.device=emu64xa
+/vendor/odm/etc/build.prop: 8:ro.product.odm.model=sdk_gphone64_x86_64
+/vendor/odm/etc/build.prop: 9:ro.product.odm.name=sdk_gphone64_x86_64
+/vendor/odm/etc/build.prop: 10:ro.odm.product.cpu.abilist=x86_64,arm64-v8a
+/vendor/odm/etc/build.prop: 11:ro.odm.product.cpu.abilist32=
+/vendor/odm/etc/build.prop: 12:ro.odm.product.cpu.abilist64=x86_64,arm64-v8a
+/vendor/odm/etc/build.prop: 15:ro.odm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/vendor/odm_dlkm/etc/build.prop: 6:ro.product.odm_dlkm.device=emu64xa
+/vendor/odm_dlkm/etc/build.prop: 8:ro.product.odm_dlkm.model=sdk_gphone64_x86_64
+/vendor/odm_dlkm/etc/build.prop: 9:ro.product.odm_dlkm.name=sdk_gphone64_x86_64
+/vendor/odm_dlkm/etc/build.prop: 12:ro.odm_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/product/etc/build.prop: 6:ro.product.product.device=emu64xa
+/product/etc/build.prop: 8:ro.product.product.model=sdk_gphone64_x86_64
+/product/etc/build.prop: 9:ro.product.product.name=sdk_gphone64_x86_64
+/product/etc/build.prop: 12:ro.product.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/system_ext/etc/build.prop: 6:ro.product.system_ext.device=emu64xa
+/system_ext/etc/build.prop: 8:ro.product.system_ext.model=sdk_gphone64_x86_64
+/system_ext/etc/build.prop: 9:ro.product.system_ext.name=sdk_gphone64_x86_64
+/system_ext/etc/build.prop: 12:ro.system_ext.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/system_dlkm/etc/build.prop: 6:ro.product.system_dlkm.device=emu64xa
+/system_dlkm/etc/build.prop: 8:ro.product.system_dlkm.model=sdk_gphone64_x86_64
+/system_dlkm/etc/build.prop: 9:ro.product.system_dlkm.name=sdk_gphone64_x86_64
+/system_dlkm/etc/build.prop: 12:ro.system_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+--- all .prop files under partition roots (maxdepth 4) ---
+/system/build.prop
+/vendor/vendor_dlkm/etc/build.prop
+/vendor/build.prop
+/vendor/odm/etc/build.prop
+/vendor/odm_dlkm/etc/build.prop
+/product/etc/build.prop
+/system_ext/etc/build.prop
+/system_dlkm/etc/build.prop
+--- grep sdk_gphone across /system/etc /vendor/etc (abilist source?) ---
+/product/etc/build.prop:8:ro.product.product.model=sdk_gphone64_x86_64
+/product/etc/build.prop:9:ro.product.product.name=sdk_gphone64_x86_64
+/product/etc/build.prop:12:ro.product.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+--- mount info for odm/vendor_dlkm ---
+/dev/block/dm-1 on /system_dlkm type erofs (ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround)
+overlay on /system_dlkm type overlay (rw,seclabel,noatime,lowerdir=/system_dlkm,upperdir=/mnt/scratch/overlay/system_dlkm/upper,workdir=/mnt/scratch/overlay/system_dlkm/work,redirect_dir=nofollow,uuid=on,userxattr)
+/system/build.prop: ro.system.product.cpu.abilist=x86_64,arm64-v8a
+/system/build.prop: ro.system.product.cpu.abilist32=
+/system/build.prop: ro.system.product.cpu.abilist64=x86_64,arm64-v8a
+/system/build.prop: ro.system.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/system/build.prop: # from out/target/product/emu64xa/obj/ETC/buildinfo.prop_intermediates/buildinfo.prop
+/system/build.prop: ro.build.display.id=sdk_gphone64_x86_64-userdebug 15 AE3A.240806.043 12960925 dev-keys
+/system/build.prop: ro.build.flavor=sdk_gphone64_x86_64-userdebug
+/system/build.prop: # ro.product.cpu.abi and ro.product.cpu.abi2 are obsolete,
+/system/build.prop: # use ro.product.cpu.abilist instead.
+/system/build.prop: ro.product.cpu.abi=x86_64
+/system/build.prop: ro.build.product=emu64xa
+/system/build.prop: ro.build.description=sdk_gphone64_x86_64-userdebug 15 AE3A.240806.043 12960925 dev-keys
+/vendor/vendor_dlkm/etc/build.prop: ro.product.vendor_dlkm.device=emu64xa
+/vendor/vendor_dlkm/etc/build.prop: ro.product.vendor_dlkm.model=sdk_gphone64_x86_64
+/vendor/vendor_dlkm/etc/build.prop: ro.product.vendor_dlkm.name=sdk_gphone64_x86_64
+/vendor/vendor_dlkm/etc/build.prop: ro.vendor_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/vendor/build.prop: ro.product.vendor.device=emu64xa
+/vendor/build.prop: ro.product.vendor.model=sdk_gphone64_x86_64
+/vendor/build.prop: ro.product.vendor.name=sdk_gphone64_x86_64
+/vendor/build.prop: ro.vendor.product.cpu.abilist=x86_64,arm64-v8a
+/vendor/build.prop: ro.vendor.product.cpu.abilist32=
+/vendor/build.prop: ro.vendor.product.cpu.abilist64=x86_64,arm64-v8a
+/vendor/build.prop: ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/vendor/build.prop: # from out/target/product/emu64xa/obj/ETC/android_info_prop_intermediates/android_info.prop
+/vendor/odm/etc/build.prop: ro.product.odm.device=emu64xa
+/vendor/odm/etc/build.prop: ro.product.odm.model=sdk_gphone64_x86_64
+/vendor/odm/etc/build.prop: ro.product.odm.name=sdk_gphone64_x86_64
+/vendor/odm/etc/build.prop: ro.odm.product.cpu.abilist=x86_64,arm64-v8a
+/vendor/odm/etc/build.prop: ro.odm.product.cpu.abilist32=
+/vendor/odm/etc/build.prop: ro.odm.product.cpu.abilist64=x86_64,arm64-v8a
+/vendor/odm/etc/build.prop: ro.odm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/vendor/odm_dlkm/etc/build.prop: ro.product.odm_dlkm.device=emu64xa
+/vendor/odm_dlkm/etc/build.prop: ro.product.odm_dlkm.model=sdk_gphone64_x86_64
+/vendor/odm_dlkm/etc/build.prop: ro.product.odm_dlkm.name=sdk_gphone64_x86_64
+/vendor/odm_dlkm/etc/build.prop: ro.odm_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/product/etc/build.prop: ro.product.product.device=emu64xa
+/product/etc/build.prop: ro.product.product.model=sdk_gphone64_x86_64
+/product/etc/build.prop: ro.product.product.name=sdk_gphone64_x86_64
+/product/etc/build.prop: ro.product.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/system_ext/etc/build.prop: ro.product.system_ext.device=emu64xa
+/system_ext/etc/build.prop: ro.product.system_ext.model=sdk_gphone64_x86_64
+/system_ext/etc/build.prop: ro.product.system_ext.name=sdk_gphone64_x86_64
+/system_ext/etc/build.prop: ro.system_ext.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/system_dlkm/etc/build.prop: ro.product.system_dlkm.device=emu64xa
+/system_dlkm/etc/build.prop: ro.product.system_dlkm.model=sdk_gphone64_x86_64
+/system_dlkm/etc/build.prop: ro.product.system_dlkm.name=sdk_gphone64_x86_64
+/system_dlkm/etc/build.prop: ro.system_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+edited /system/build.prop OK
+edited /vendor/vendor_dlkm/etc/build.prop OK
+edited /vendor/build.prop OK
+edited /vendor/odm/etc/build.prop OK
+edited /vendor/odm_dlkm/etc/build.prop OK
+edited /product/etc/build.prop OK
+edited /system_ext/etc/build.prop OK
+edited /system_dlkm/etc/build.prop OK
+build.prop files edited: 8
+rebooting to apply spoofed identity...
+boot_completed after 35s
+post-spoof screen=1080x2400
+--- identity source re-dump (post-spoof) ---
+--- indicator props (after) ---
+[qemu.sf.lcd_density]: [440]
+[ro.boot.hardware]: [ranchu]
+[ro.boot.hardware.gltransport]: [pipe]
+[ro.boot.hardware.vulkan]: [ranchu]
+[ro.boot.qemu]: [0]
+[ro.boot.qemu.adb.pubkey]: [QAAAAL/+yQrBjtcgQVbFWIIX1OSD6xJIVpHDc5Rovqwv9WtDs5h4ZRq8MSOKuGsyJZbrcJMxB5RC145zRkULjAlb2WKsg0JJOXQWOXNUf//FOBMsfQvshdRL5o61R4w8m1pnOcr5wScDwffPtDgrl+2jf8slgAomqW/MpecEcGa86yIm1wQmK+aH6j9RUcnqeVCwxKjkeyu7ai6v2ykmjNJN+uzJ/crysM+COTLxl88NGrXgbuvxY2ussultKqn8+4I6Vj/QAk3Fwa5ym+arun39B1Mihoz74/tDC/TbB1ojk/Y0MQxwjWWQsuR9949xz/Zt9Fhvqm3LdmJAHkqqnBMvY1PXAJ3SVTaIDok2Iv3T0dl/syuhXmqoAFnfb34FVosgJi35yAvF4nWgI8sbcqlGhcSDZKrkvRNJ9U9AFtlEck6YhoEOF7YXFpmlYRzTxQTtxHfC61+sHKhPEP/4TV8UlijuRqpH12qByYGSZDwySGO1Etpr5El2JXL1/SKntawA3lf8OCyLrPNPDMWQs+kxY04opHnyr7J+zwLCQth4z0WP/3e0pfxWX/eqE1tmrijjlKV7/G+Pl9AlTNd//i+BvzfC4SVHJDogQZ52kfDQpp7Ap36XU9Ducj5dPxUmSJxojjWkI7rPdP6UOo/ThwtgmCMUBmJSBfNTxJEJ8IauF9hZhDGtzQEAAQA= runner@unknown]
+[ro.boot.qemu.avd_name]: [game35]
+[ro.boot.qemu.camera_hq_edge_processing]: [0]
+[ro.boot.qemu.camera_protocol_ver]: [1]
+[ro.boot.qemu.cpuvulkan.version]: [4206592]
+[ro.boot.qemu.gltransport.drawFlushInterval]: [800]
+[ro.boot.qemu.gltransport.name]: [pipe]
+[ro.boot.qemu.hwcodec.avcdec]: [2]
+[ro.boot.qemu.hwcodec.hevcdec]: [2]
+[ro.boot.qemu.hwcodec.vpxdec]: [2]
+[ro.boot.qemu.settings.system.screen_off_timeout]: [2147483647]
+[ro.boot.qemu.skin]: [1080x2400]
+[ro.boot.qemu.virtiowifi]: [1]
+[ro.boot.qemu.vsync]: [60]
+[ro.boot.serialno]: [1A2B3C4D5E6F]
+[ro.boot.verifiedbootstate]: [orange]
+[ro.boot.veritymode]: [enforcing]
+[ro.bootimage.build.fingerprint]: [google/Pixel_6____________/oriole_:15/AE3A.240806.043/12960925:user     /rel-keys]
+[ro.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.build.id]: [AE3A.240806.043]
+[ro.build.tags]: [rel-keys]
+[ro.build.type]: [user]
+[ro.dalvik.vm.native.bridge]: [libndk_translation.so]
+[ro.debuggable]: [0]
+[ro.hardware]: [ranchu]
+[ro.hardware.egl]: [emulation]
+[ro.hardware.gralloc]: [ranchu]
+[ro.hardware.power]: [ranchu]
+[ro.hardware.vulkan]: [ranchu]
+[ro.kernel.qemu]: [1]
+[ro.odm.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.product.brand]: [google]
+[ro.product.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.product.cpu.abi]: [arm64-v8a]
+[ro.product.cpu.abilist]: [x86_64,arm64-v8a]
+[ro.product.cpu.abilist32]: []
+[ro.product.cpu.abilist64]: [x86_64,arm64-v8a]
+[ro.product.device]: [oriole_]
+[ro.product.manufacturer]: [Google]
+[ro.product.model]: [Pixel_6]
+[ro.product.name]: [Pixel_6]
+[ro.product.system.model]: [Pixel_6]
+[ro.product.vendor.model]: [Pixel_6]
+[ro.secure]: [1]
+[ro.serialno]: [1A2B3C4D5E6F]
+[ro.system.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.system_dlkm.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.system_ext.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.vendor.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.vendor_dlkm.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[vendor.qemu.sf.fake_camera]: [none]
+[vendor.qemu.timezone]: [Asia/Tehran]
+[vendor.qemu.vport.bluetooth]: [/dev/vport7p2]
+[vendor.qemu.vport.modem]: [/dev/vport8p1]
+selinux_enforce=Enforcing uname_m=x86_64
+cpuinfo_head: processor	: 0 vendor_id	: AuthenticAMD cpu family	: 6 model		: 6 model name	: Android virtual processor 
+cmdline: 
+cpuinfo_hw: 
+--- full getprop (after spoof, v30) ---
+[apex.all.ready]: [true]
+[bluetooth.device.class_of_device]: [90,2,12]
+[bluetooth.profile.a2dp.source.enabled]: [true]
+[bluetooth.profile.avrcp.target.enabled]: [true]
+[bluetooth.profile.bap.broadcast.assist.enabled]: [false]
+[bluetooth.profile.bap.unicast.client.enabled]: [false]
+[bluetooth.profile.bas.client.enabled]: [false]
+[bluetooth.profile.ccp.server.enabled]: [false]
+[bluetooth.profile.csip.set_coordinator.enabled]: [false]
+[bluetooth.profile.gatt.enabled]: [true]
+[bluetooth.profile.hap.client.enabled]: [false]
+[bluetooth.profile.hfp.ag.enabled]: [true]
+[bluetooth.profile.hid.device.enabled]: [true]
+[bluetooth.profile.hid.host.enabled]: [true]
+[bluetooth.profile.map.server.enabled]: [true]
+[bluetooth.profile.mcp.server.enabled]: [true]
+[bluetooth.profile.opp.enabled]: [true]
+[bluetooth.profile.pan.nap.enabled]: [true]
+[bluetooth.profile.pan.panu.enabled]: [true]
+[bluetooth.profile.pbap.server.enabled]: [true]
+[bluetooth.profile.vcp.controller.enabled]: [false]
+[bootreceiver.enable]: [1]
+[build.version.extensions.ad_services]: [13]
+[build.version.extensions.r]: [13]
+[build.version.extensions.s]: [13]
+[build.version.extensions.t]: [13]
+[build.version.extensions.u]: [13]
+[build.version.extensions.v]: [13]
+[cache_key.bluetooth.bluetooth_adapter_get_connection_state]: [2582531617113212506]
+[cache_key.bluetooth.bluetooth_adapter_get_profile_connection_state]: [2582531617113212507]
+[cache_key.bluetooth.bluetooth_adapter_get_state]: [2582531617113212508]
+[cache_key.bluetooth.bluetooth_adapter_is_offloaded_filtering_supported]: [2582531617113212502]
+[cache_key.bluetooth.bluetooth_device_get_bond_state]: [2582531617113212499]
+[cache_key.bluetooth.bluetooth_map_get_connection_state]: [2582531617113212505]
+[cache_key.bluetooth.bluetooth_sap_get_connection_state]: [2582531617113212501]
+[cache_key.display_info]: [2116155453709771207]
+[cache_key.get_packages_for_uid]: [2116155453709771301]
+[cache_key.has_system_feature]: [2116155453709771173]
+[cache_key.is_compat_change_enabled]: [2116155453709771289]
+[cache_key.is_interactive]: [2116155453709771160]
+[cache_key.is_power_save_mode]: [2116155453709771190]
+[cache_key.is_user_unlocked]: [2116155453709771302]
+[cache_key.location_enabled]: [2116155453709771188]
+[cache_key.package_info]: [2116155453709771290]
+[cache_key.system_server.accounts_data]: [2116155453709771277]
+[cache_key.system_server.device_policy_manager_caches]: [2116155453709771186]
+[cache_key.system_server.get_credential_type]: [2116155453709771189]
+[cache_key.system_server.get_night_mode]: [2116155453709771184]
+[cache_key.telephony.phone_account_to_subid]: [-6084187401272044447]
+[cache_key.telephony.subscription_manager_service]: [-6084187401272044448]
+[camera.enable_landscape_to_portrait]: [true]
+[dalvik.vm.appimageformat]: [lz4]
+[dalvik.vm.dex2oat-Xms]: [64m]
+[dalvik.vm.dex2oat-Xmx]: [512m]
+[dalvik.vm.dex2oat-max-image-block-size]: [524288]
+[dalvik.vm.dex2oat-minidebuginfo]: [true]
+[dalvik.vm.dex2oat-resolve-startup-strings]: [true]
+[dalvik.vm.dex2oat64.enabled]: [true]
+[dalvik.vm.dexopt.secondary]: [true]
+[dalvik.vm.dexopt.thermal-cutoff]: [2]
+[dalvik.vm.enable_pr_dexopt]: [true]
+[dalvik.vm.heapgrowthlimit]: [192m]
+[dalvik.vm.heapmaxfree]: [8m]
+[dalvik.vm.heapminfree]: [512k]
+[dalvik.vm.heapsize]: [576m]
+[dalvik.vm.heapstartsize]: [8m]
+[dalvik.vm.heaptargetutilization]: [0.75]
+[dalvik.vm.image-dex2oat-Xms]: [64m]
+[dalvik.vm.image-dex2oat-Xmx]: [64m]
+[dalvik.vm.isa.x86_6z.features]: [default]
+[dalvik.vm.isa.x86_6z.variant]: [x86_64]
+[dalvik.vm.lockprof.threshold]: [500]
+[dalvik.vm.madvise.artfile.size]: [4294967295]
+[dalvik.vm.madvise.odexfile.size]: [104857600]
+[dalvik.vm.madvise.vdexfile.size]: [104857600]
+[dalvik.vm.minidebuginfo]: [true]
+[dalvik.vm.usap_pool_enabled]: [false]
+[dalvik.vm.usap_pool_refill_delay_ms]: [3000]
+[dalvik.vm.usap_pool_size_max]: [3]
+[dalvik.vm.usap_pool_size_min]: [1]
+[dalvik.vm.usap_refill_threshold]: [1]
+[dalvik.vm.useartservice]: [true]
+[dalvik.vm.usejit]: [true]
+[debug.atrace.tags.enableflags]: [0]
+[debug.force_rtl]: [false]
+[debug.hwui.renderer]: [skiagl]
+[debug.hwui.skia_tracing_enabled]: [false]
+[debug.hwui.skia_use_perfetto_track_events]: [false]
+[debug.perfetto.sdk_sysprop_guard_generation]: [0]
+[debug.renderengine.backend]: [skiaglthreaded]
+[debug.renderengine.skia_tracing_enabled]: [false]
+[debug.renderengine.skia_use_perfetto_track_events]: [false]
+[debug.sf.nobootanimation]: [1]
+[debug.sf.vsync_reactor_ignore_present_fences]: [true]
+[debug.stagefright.c2inputsurface]: [-1]
+[debug.stagefright.ccodec]: [4]
+[debug.tracing.battery_status]: [2]
+[debug.tracing.device_state]: [0:DEFAULT]
+[debug.tracing.mcc]: [310]
+[debug.tracing.mnc]: [260]
+[debug.tracing.plug_type]: [1]
+[debug.tracing.screen_brightness]: [0.39763778]
+[dev.bootcomplete]: [1]
+[dev.mnt.blk.metadata]: [vdd1]
+[dev.mnt.blk.mnt.scratch]: [vda2]
+[dev.mnt.blk.product]: [vda2]
+[dev.mnt.blk.root]: [vda2]
+[dev.mnt.blk.system_dlkm]: [vda2]
+[dev.mnt.blk.system_ext]: [vda2]
+[dev.mnt.blk.vendor]: [vda2]
+[dev.mnt.dev.metadata]: [vdd1]
+[dev.mnt.dev.mnt.scratch]: [dm-5]
+[dev.mnt.dev.product]: [dm-3]
+[dev.mnt.dev.root]: [dm-0]
+[dev.mnt.dev.system_dlkm]: [dm-1]
+[dev.mnt.dev.system_ext]: [dm-2]
+[dev.mnt.dev.vendor]: [dm-4]
+[dev.mnt.rootdisk.metadata]: [vdd]
+[dev.mnt.rootdisk.mnt.scratch]: [vda]
+[dev.mnt.rootdisk.product]: [vda]
+[dev.mnt.rootdisk.root]: [vda]
+[dev.mnt.rootdisk.system_dlkm]: [vda]
+[dev.mnt.rootdisk.system_ext]: [vda]
+[dev.mnt.rootdisk.vendor]: [vda]
+[graphics.gpu.profiler.support]: [false]
+[gsm.current.phone-type]: [1]
+[gsm.network.type]: [HSPA]
+[gsm.operator.alpha]: [T-Mobile]
+[gsm.operator.iso-country]: [us]
+[gsm.operator.isroaming]: [false]
+[gsm.operator.numeric]: [310260]
+[gsm.sim.operator.alpha]: [T-Mobile]
+[gsm.sim.operator.iso-country]: [us]
+[gsm.sim.operator.numeric]: [310260]
+[gsm.sim.state]: [LOADED]
+[gsm.version.baseband]: [1.0.0.0]
+[gsm.version.ril-impl]: [android reference-ril 1.0]
+[hwservicemanager.ready]: [true]
+[init.svc.aconfigd]: [stopped]
+[init.svc.aconfigd-mainline-init]: [stopped]
+[init.svc.aconfigd-platform-init]: [stopped]
+[init.svc.adbd]: [running]
+[init.svc.android-hardware-media-c2-goldfish-hal-1-0]: [running]
+[init.svc.apexd]: [running]
+[init.svc.apexd-bootstrap]: [stopped]
+[init.svc.apexd-snapshotde]: [stopped]
+[init.svc.art_boot]: [stopped]
+[init.svc.artd]: [running]
+[init.svc.audioserver]: [running]
+[init.svc.bootanim]: [stopped]
+[init.svc.boringssl_self_test64]: [stopped]
+[init.svc.boringssl_self_test64_vendor]: [stopped]
+[init.svc.boringssl_self_test_apex64]: [stopped]
+[init.svc.bpfloader]: [stopped]
+[init.svc.bt_vhci_forwarder]: [running]
+[init.svc.cameraserver]: [running]
+[init.svc.credstore]: [running]
+[init.svc.derive_classpath]: [stopped]
+[init.svc.derive_sdk]: [stopped]
+[init.svc.dhcpclient_wifi]: [running]
+[init.svc.dmesgd]: [stopped]
+[init.svc.drm]: [running]
+[init.svc.gatekeeperd]: [running]
+[init.svc.goldfish-logcat]: [running]
+[init.svc.gpu]: [running]
+[init.svc.heapprofd]: [stopped]
+[init.svc.hidl_memory]: [running]
+[init.svc.hwservicemanager]: [running]
+[init.svc.idmap2d]: [stopped]
+[init.svc.incidentd]: [running]
+[init.svc.installd]: [running]
+[init.svc.keystore2]: [running]
+[init.svc.lmkd]: [running]
+[init.svc.logd]: [running]
+[init.svc.logd-auditctl]: [stopped]
+[init.svc.logd-reinit]: [stopped]
+[init.svc.mdnsd]: [running]
+[init.svc.media]: [running]
+[init.svc.media.swcodec]: [running]
+[init.svc.mediadrm]: [running]
+[init.svc.mediaextractor]: [running]
+[init.svc.mediametrics]: [running]
+[init.svc.misctrl]: [stopped]
+[init.svc.netd]: [running]
+[init.svc.neuralnetworks_hal_service_aidl_sample_all]: [running]
+[init.svc.neuralnetworks_hal_service_aidl_sample_limited]: [running]
+[init.svc.neuralnetworks_hal_service_shim_sample]: [running]
+[init.svc.odsign]: [stopped]
+[init.svc.perfetto_persistent_sysui_tracing_for_bugreport]: [stopped]
+[init.svc.prng_seeder]: [running]
+[init.svc.qemu-device-state]: [stopped]
+[init.svc.qemu-props]: [running]
+[init.svc.qemu-props-bootcomplete]: [stopped]
+[init.svc.ranchu-adb-setup]: [stopped]
+[init.svc.ranchu-net]: [stopped]
+[init.svc.ranchu-setup]: [stopped]
+[init.svc.servicemanager]: [running]
+[init.svc.statsd]: [running]
+[init.svc.storaged]: [running]
+[init.svc.surfaceflinger]: [running]
+[init.svc.system_suspend]: [running]
+[init.svc.tombstoned]: [running]
+[init.svc.traced]: [running]
+[init.svc.traced_perf]: [stopped]
+[init.svc.traced_probes]: [running]
+[init.svc.ueventd]: [running]
+[init.svc.update_verifier]: [stopped]
+[init.svc.usbd]: [stopped]
+[init.svc.vold]: [running]
+[init.svc.wificond]: [running]
+[init.svc.wpa_supplicant]: [running]
+[init.svc.zygote]: [running]
+[log.tag.APM_AudioPolicyManager]: [D]
+[log.tag.stats_log]: [I]
+[logd.logpersistd.enable]: [true]
+[logd.ready]: [true]
+[media.mediadrmservice.enable]: [true]
+[net.bt.name]: [Android]
+[odsign.key.done]: [1]
+[odsign.verification.done]: [1]
+[odsign.verification.success]: [1]
+[persist.debug.dalvik.vm.core_platform_api_policy]: [just-warn]
+[persist.radio.is_vonr_enabled_0]: [false]
+[persist.sys.boot.reason]: []
+[persist.sys.boot.reason.history]: [reboot,shell,1798656379
+reboot,shell,1798656305
+reboot,factory_reset,1798656267]
+[persist.sys.dalvik.vm.lib.2]: [libart.so]
+[persist.sys.disable_rescue]: [true]
+[persist.sys.displayinset.top]: [0]
+[persist.sys.fuse]: [true]
+[persist.sys.gps.lpp]: [2]
+[persist.sys.lmk.reportkills]: [true]
+[persist.sys.time.offset]: [12600000]
+[persist.sys.timezone]: [Asia/Tehran]
+[persist.sys.usb.config]: [adb]
+[persist.traced.enable]: [1]
+[persist.wm.extensions.activity_embedding_guard_with_android_15]: [false]
+[persist.wm.extensions.enabled]: [true]
+[pm.dexopt.ab-ota]: [speed-profile]
+[pm.dexopt.bg-dexopt]: [speed-profile]
+[pm.dexopt.boot-after-mainline-update]: [verify]
+[pm.dexopt.boot-after-ota]: [verify]
+[pm.dexopt.cmdline]: [verify]
+[pm.dexopt.first-boot]: [verify]
+[pm.dexopt.inactive]: [verify]
+[pm.dexopt.install]: [speed-profile]
+[pm.dexopt.install-bulk]: [speed-profile]
+[pm.dexopt.install-bulk-downgraded]: [verify]
+[pm.dexopt.install-bulk-secondary]: [verify]
+[pm.dexopt.install-bulk-secondary-downgraded]: [verify]
+[pm.dexopt.install-fast]: [skip]
+[pm.dexopt.post-boot]: [verify]
+[pm.dexopt.shared]: [speed]
+[qemu.sf.lcd_density]: [440]
+[remote_provisioning.enable_rkpd]: [true]
+[remote_provisioning.hostname]: [remoteprovisioning.googleapis.com]
+[ro.actionable_compatible_property.enabled]: [true]
+[ro.adb.secure]: [0]
+[ro.allow.mock.location]: [0]
+[ro.apex.updatable]: [true]
+[ro.baseband]: [unknown]
+[ro.berberis.flags]: [accurate-sigsegv]
+[ro.berberis.version]: [0.2.3]
+[ro.board.api_frozen]: [true]
+[ro.board.api_level]: [202404]
+[ro.board.platform]: []
+[ro.boot.avb_version]: [1.3]
+[ro.boot.boot_devices]: [pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0]
+[ro.boot.bootreason]: [reboot,shell]
+[ro.boot.build.characteristics]: [phone]
+[ro.boot.dalvik.vm.heapsize]: [576m]
+[ro.boot.debug.hwui.renderer]: [skiagl]
+[ro.boot.debug.sf.nobootanimation]: [1]
+[ro.boot.dynamic_partitions]: [true]
+[ro.boot.hardware]: [ranchu]
+[ro.boot.hardware.gltransport]: [pipe]
+[ro.boot.hardware.vulkan]: [ranchu]
+[ro.boot.logcat]: [*:V]
+[ro.boot.opengles.version]: [196608]
+[ro.boot.qemu]: [0]
+[ro.boot.qemu.adb.pubkey]: [QAAAAL/+yQrBjtcgQVbFWIIX1OSD6xJIVpHDc5Rovqwv9WtDs5h4ZRq8MSOKuGsyJZbrcJMxB5RC145zRkULjAlb2WKsg0JJOXQWOXNUf//FOBMsfQvshdRL5o61R4w8m1pnOcr5wScDwffPtDgrl+2jf8slgAomqW/MpecEcGa86yIm1wQmK+aH6j9RUcnqeVCwxKjkeyu7ai6v2ykmjNJN+uzJ/crysM+COTLxl88NGrXgbuvxY2ussultKqn8+4I6Vj/QAk3Fwa5ym+arun39B1Mihoz74/tDC/TbB1ojk/Y0MQxwjWWQsuR9949xz/Zt9Fhvqm3LdmJAHkqqnBMvY1PXAJ3SVTaIDok2Iv3T0dl/syuhXmqoAFnfb34FVosgJi35yAvF4nWgI8sbcqlGhcSDZKrkvRNJ9U9AFtlEck6YhoEOF7YXFpmlYRzTxQTtxHfC61+sHKhPEP/4TV8UlijuRqpH12qByYGSZDwySGO1Etpr5El2JXL1/SKntawA3lf8OCyLrPNPDMWQs+kxY04opHnyr7J+zwLCQth4z0WP/3e0pfxWX/eqE1tmrijjlKV7/G+Pl9AlTNd//i+BvzfC4SVHJDogQZ52kfDQpp7Ap36XU9Ducj5dPxUmSJxojjWkI7rPdP6UOo/ThwtgmCMUBmJSBfNTxJEJ8IauF9hZhDGtzQEAAQA= runner@unknown]
+[ro.boot.qemu.avd_name]: [game35]
+[ro.boot.qemu.camera_hq_edge_processing]: [0]
+[ro.boot.qemu.camera_protocol_ver]: [1]
+[ro.boot.qemu.cpuvulkan.version]: [4206592]
+[ro.boot.qemu.gltransport.drawFlushInterval]: [800]
+[ro.boot.qemu.gltransport.name]: [pipe]
+[ro.boot.qemu.hwcodec.avcdec]: [2]
+[ro.boot.qemu.hwcodec.hevcdec]: [2]
+[ro.boot.qemu.hwcodec.vpxdec]: [2]
+[ro.boot.qemu.settings.system.screen_off_timeout]: [2147483647]
+[ro.boot.qemu.skin]: [1080x2400]
+[ro.boot.qemu.virtiowifi]: [1]
+[ro.boot.qemu.vsync]: [60]
+[ro.boot.serialno]: [1A2B3C4D5E6F]
+[ro.boot.vbmeta.digest]: [b3271ba499104f4631ae3723913d5c12574e01715fce5b82d60beed097ead264]
+[ro.boot.vbmeta.hash_alg]: [sha256]
+[ro.boot.vbmeta.size]: [6720]
+[ro.boot.verifiedbootstate]: [orange]
+[ro.boot.veritymode]: [enforcing]
+[ro.bootimage.build.date]: [Thu Jan 23 17:05:06 UTC 2025]
+[ro.bootimage.build.date.utc]: [1737651906]
+[ro.bootimage.build.fingerprint]: [google/Pixel_6____________/oriole_:15/AE3A.240806.043/12960925:user     /rel-keys]
+[ro.bootimage.build.id]: [AE3A.240806.043]
+[ro.bootimage.build.tags]: [rel-keys]
+[ro.bootimage.build.type]: [user]
+[ro.bootimage.build.version.incremental]: [12960925]
+[ro.bootimage.build.version.release]: [15]
+[ro.bootimage.build.version.release_or_codename]: [15]
+[ro.bootimage.build.version.sdk]: [35]
+[ro.bootloader]: [unknown]
+[ro.bootmode]: [unknown]
+[ro.build.ab_update]: [false]
+[ro.build.characteristics]: [phone]
+[ro.build.date]: [Thu Jan 23 17:05:06 UTC 2025]
+[ro.build.date.utc]: [1737651906]
+[ro.build.description]: [Pixel_6-user 15 AE3A.240806.043 12960925 rel-keys]
+[ro.build.display.id]: [AE3A.240806.043]
+[ro.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.build.flavor]: [Pixel_6-user]
+[ro.build.host]: [r-493e2f23732658be-h61l]
+[ro.build.id]: [AE3A.240806.043]
+[ro.build.product]: [oriole_]
+[ro.build.tags]: [rel-keys]
+[ro.build.type]: [user]
+[ro.build.user]: [android-build]
+[ro.build.version.all_codenames]: [REL]
+[ro.build.version.base_os]: []
+[ro.build.version.codename]: [REL]
+[ro.build.version.incremental]: [12960925]
+[ro.build.version.known_codenames]: [Base,Base11,Cupcake,Donut,Eclair,Eclair01,EclairMr1,Froyo,Gingerbread,GingerbreadMr1,Honeycomb,HoneycombMr1,HoneycombMr2,IceCreamSandwich,IceCreamSandwichMr1,JellyBean,JellyBeanMr1,JellyBeanMr2,Kitkat,KitkatWatch,Lollipop,LollipopMr1,M,N,NMr1,O,OMr1,P,Q,R,S,Sv2,Tiramisu,UpsideDownCake,VanillaIceCream]
+[ro.build.version.min_supported_target_sdk]: [28]
+[ro.build.version.preview_sdk]: [0]
+[ro.build.version.preview_sdk_fingerprint]: [REL]
+[ro.build.version.release]: [15]
+[ro.build.version.release_or_codename]: [15]
+[ro.build.version.release_or_preview_display]: [15]
+[ro.build.version.sdk]: [35]
+[ro.build.version.security_patch]: [2024-09-05]
+[ro.carrier]: [unknown]
+[ro.com.android.dataroaming]: [true]
+[ro.com.google.acsa]: [true]
+[ro.config.alarm_alert]: [Alarm_Classic.ogg]
+[ro.config.isolated_compilation_enabled]: [true]
+[ro.config.notification_sound]: [pixiedust.ogg]
+[ro.config.ringtone]: [Ring_Synth_04.ogg]
+[ro.control_privapp_permissions]: [enforce]
+[ro.cp_system_other_odex]: [0]
+[ro.cpuvulkan.version]: [4206592]
+[ro.crypto.dm_default_key.options_format.version]: [2]
+[ro.crypto.metadata.enabled]: [true]
+[ro.crypto.state]: [encrypted]
+[ro.crypto.type]: [file]
+[ro.crypto.volume.filenames_mode]: [aes-256-cts]
+[ro.dalvik.vm.enable_uffd_gc]: [true]
+[ro.dalvik.vm.isa.arm]: [arm]
+[ro.dalvik.vm.isa.arm64]: [arm64]
+[ro.dalvik.vm.native.bridge]: [libndk_translation.so]
+[ro.debuggable]: [0]
+[ro.enable.native.bridge.exec]: [1]
+[ro.force.debuggable]: [0]
+[ro.hardware]: [ranchu]
+[ro.hardware.egl]: [emulation]
+[ro.hardware.gralloc]: [ranchu]
+[ro.hardware.power]: [ranchu]
+[ro.hardware.vulkan]: [ranchu]
+[ro.hwui.use_vulkan]: []
+[ro.kernel.qemu]: [1]
+[ro.kernel.version]: [6.6]
+[ro.llndk.api_level]: [202404]
+[ro.logd.size]: [1M]
+[ro.logd.size.stats]: [64K]
+[ro.ndk_translation.version]: [0.2.3]
+[ro.nnapi.extensions.deny_on_product]: [true]
+[ro.odm.build.date]: [Thu Jan 23 17:05:06 UTC 2025]
+[ro.odm.build.date.utc]: [1737651906]
+[ro.odm.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.odm.build.version.incremental]: [12960925]
+[ro.opengles.version]: [196608]
+[ro.postinstall.fstab.prefix]: [/system]
+[ro.product.board]: [goldfish_x86_64]
+[ro.product.bootimage.brand]: [google]
+[ro.product.bootimage.device]: [oriole_]
+[ro.product.bootimage.manufacturer]: [Google]
+[ro.product.bootimage.model]: [Pixel_6____________]
+[ro.product.bootimage.name]: [Pixel_6____________]
+[ro.product.brand]: [google]
+[ro.product.build.date]: [Thu Jan 23 17:05:06 UTC 2025]
+[ro.product.build.date.utc]: [1737651906]
+[ro.product.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.product.build.id]: [AE3A.240806.043]
+[ro.product.build.no_bionic_page_size_macro]: [true]
+[ro.product.build.tags]: [rel-keys]
+[ro.product.build.type]: [user]
+[ro.product.build.version.incremental]: [12960925]
+[ro.product.build.version.release]: [15]
+[ro.product.build.version.release_or_codename]: [15]
+[ro.product.build.version.sdk]: [35]
+[ro.product.cpu.abi]: [arm64-v8a]
+[ro.product.cpu.abilist]: [x86_64,arm64-v8a]
+[ro.product.cpu.abilist32]: []
+[ro.product.cpu.abilist64]: [x86_64,arm64-v8a]
+[ro.product.cpu.pagesize.max]: [16384]
+[ro.product.device]: [oriole_]
+[ro.product.first_api_level]: [35]
+[ro.product.locale]: [en-US]
+[ro.product.manufacturer]: [Google]
+[ro.product.model]: [Pixel_6]
+[ro.product.name]: [Pixel_6]
+[ro.product.odm.brand]: [google]
+[ro.product.odm.device]: [oriole_]
+[ro.product.odm.manufacturer]: [Google]
+[ro.product.odm.model]: [Pixel_6]
+[ro.product.odm.name]: [Pixel_6]
+[ro.product.product.brand]: [google]
+[ro.product.product.device]: [oriole_]
+[ro.product.product.manufacturer]: [Google]
+[ro.product.product.model]: [Pixel_6]
+[ro.product.product.name]: [Pixel_6]
+[ro.product.system.brand]: [google]
+[ro.product.system.device]: [oriole_]
+[ro.product.system.manufacturer]: [Google]
+[ro.product.system.model]: [Pixel_6]
+[ro.product.system.name]: [Pixel_6]
+[ro.product.system_dlkm.brand]: [google]
+[ro.product.system_dlkm.device]: [oriole_]
+[ro.product.system_dlkm.manufacturer]: [Google]
+[ro.product.system_dlkm.model]: [Pixel_6]
+[ro.product.system_dlkm.name]: [Pixel_6]
+[ro.product.system_ext.brand]: [google]
+[ro.product.system_ext.device]: [oriole_]
+[ro.product.system_ext.manufacturer]: [Google]
+[ro.product.system_ext.model]: [Pixel_6]
+[ro.product.system_ext.name]: [Pixel_6]
+[ro.product.vendor.brand]: [google]
+[ro.product.vendor.device]: [oriole_]
+[ro.product.vendor.manufacturer]: [Google]
+[ro.product.vendor.model]: [Pixel_6]
+[ro.product.vendor.name]: [Pixel_6]
+[ro.product.vendor_dlkm.brand]: [google]
+[ro.product.vendor_dlkm.device]: [oriole_]
+[ro.product.vendor_dlkm.manufacturer]: [Google]
+[ro.product.vendor_dlkm.model]: [Pixel_6]
+[ro.product.vendor_dlkm.name]: [Pixel_6]
+[ro.property_service.version]: [2]
+[ro.revision]: [0]
+[ro.secure]: [1]
+[ro.serialno]: [1A2B3C4D5E6F]
+[ro.soc.manufacturer]: [Google]
+[ro.soc.model]: [Pixel_6]
+[ro.surface_flinger.game_default_frame_rate_override]: [60]
+[ro.surface_flinger.has_HDR_display]: [false]
+[ro.surface_flinger.has_wide_color_display]: [false]
+[ro.surface_flinger.protected_contents]: [false]
+[ro.surface_flinger.supports_background_blur]: [1]
+[ro.surface_flinger.use_color_management]: [false]
+[ro.system.build.date]: [Thu Jan 23 17:05:06 UTC 2025]
+[ro.system.build.date.utc]: [1737651906]
+[ro.system.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.system.build.id]: [AE3A.240806.043]
+[ro.system.build.tags]: [rel-keys]
+[ro.system.build.type]: [user]
+[ro.system.build.version.incremental]: [12960925]
+[ro.system.build.version.release]: [15]
+[ro.system.build.version.release_or_codename]: [15]
+[ro.system.build.version.sdk]: [35]
+[ro.system.product.cpu.abilist]: [x86_64,arm64-v8a]
+[ro.system.product.cpu.abilist32]: []
+[ro.system.product.cpu.abilist64]: [x86_64,arm64-v8a]
+[ro.system_dlkm.build.date]: [Thu Jan 23 17:05:06 UTC 2025]
+[ro.system_dlkm.build.date.utc]: [1737651906]
+[ro.system_dlkm.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.system_dlkm.build.id]: [AE3A.240806.043]
+[ro.system_dlkm.build.tags]: [rel-keys]
+[ro.system_dlkm.build.type]: [user]
+[ro.system_dlkm.build.version.incremental]: [12960925]
+[ro.system_dlkm.build.version.release]: [15]
+[ro.system_dlkm.build.version.release_or_codename]: [15]
+[ro.system_dlkm.build.version.sdk]: [35]
+[ro.system_ext.build.date]: [Thu Jan 23 17:05:06 UTC 2025]
+[ro.system_ext.build.date.utc]: [1737651906]
+[ro.system_ext.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.system_ext.build.id]: [AE3A.240806.043]
+[ro.system_ext.build.tags]: [rel-keys]
+[ro.system_ext.build.type]: [user]
+[ro.system_ext.build.version.incremental]: [12960925]
+[ro.system_ext.build.version.release]: [15]
+[ro.system_ext.build.version.release_or_codename]: [15]
+[ro.system_ext.build.version.sdk]: [35]
+[ro.treble.enabled]: [true]
+[ro.vendor.api_level]: [202404]
+[ro.vendor.build.date]: [Thu Jan 23 17:05:06 UTC 2025]
+[ro.vendor.build.date.utc]: [1737651906]
+[ro.vendor.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.vendor.build.id]: [AE3A.240806.043]
+[ro.vendor.build.security_patch]: [2024-09-05]
+[ro.vendor.build.tags]: [rel-keys]
+[ro.vendor.build.type]: [user]
+[ro.vendor.build.version.incremental]: [12960925]
+[ro.vendor.build.version.release]: [15]
+[ro.vendor.build.version.release_or_codename]: [15]
+[ro.vendor.build.version.sdk]: [35]
+[ro.vendor.product.cpu.abilist]: [x86_64,arm64-v8a]
+[ro.vendor.product.cpu.abilist32]: []
+[ro.vendor.product.cpu.abilist64]: [x86_64,arm64-v8a]
+[ro.vendor_dlkm.build.date]: [Thu Jan 23 17:05:06 UTC 2025]
+[ro.vendor_dlkm.build.date.utc]: [1737651906]
+[ro.vendor_dlkm.build.fingerprint]: [google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys]
+[ro.vendor_dlkm.build.id]: [AE3A.240806.043]
+[ro.vendor_dlkm.build.tags]: [rel-keys]
+[ro.vendor_dlkm.build.type]: [user]
+[ro.vendor_dlkm.build.version.incremental]: [12960925]
+[ro.vendor_dlkm.build.version.release]: [15]
+[ro.vendor_dlkm.build.version.release_or_codename]: [15]
+[ro.vendor_dlkm.build.version.sdk]: [35]
+[ro.wifi.channels]: []
+[ro.zygote]: [zygote64]
+[ro.zygote.disable_gl_preload]: [1]
+[security.perf_harden]: [1]
+[selinux.restorecon_recursive]: [/data/misc_ce/0]
+[service.sf.present_timestamp]: [0]
+[servicemanager.ready]: [true]
+[setupwizard.feature.deferred_setup_notification]: [false]
+[setupwizard.feature.deferred_setup_suggestion]: [false]
+[sys.boot.reason]: [reboot,shell]
+[sys.boot.reason.last]: [reboot,shell]
+[sys.boot_completed]: [1]
+[sys.bootstat.first_boot_completed]: [1]
+[sys.fuse.transcode_enabled]: [true]
+[sys.init.perf_lsm_hooks]: [1]
+[sys.sysctl.extra_free_kbytes]: [30375]
+[sys.system_server.start_count]: [1]
+[sys.system_server.start_elapsed]: [10008]
+[sys.system_server.start_uptime]: [10008]
+[sys.usb.config]: [adb]
+[sys.usb.configfs]: [0]
+[sys.usb.controller]: [dummy_udc.0]
+[sys.usb.state]: [adb]
+[sys.use_memfd]: [false]
+[sys.user.0.ce_available]: [true]
+[sys.wifitracing.started]: [1]
+[vendor.qemu.sf.fake_camera]: [none]
+[vendor.qemu.timezone]: [Asia/Tehran]
+[vendor.qemu.vport.bluetooth]: [/dev/vport7p2]
+[vendor.qemu.vport.modem]: [/dev/vport8p1]
+[vold.has_adoptable]: [1]
+[vold.has_compress]: [0]
+[vold.has_quota]: [1]
+[vold.has_reserved]: [1]
+flavor=Pixel_6-user description=Pixel_6-user 15 AE3A.240806.043 12960925 rel-keys
+Failed to set property 'ro.bootimage.build.fingerprint' to 'testvalue'.
+See dmesg for error reason.
+bootimage_fp_after_setprop_attempt=google/Pixel_6____________/oriole_:15/AE3A.240806.043/12960925:user     /rel-keys
+STOP_AFTER_SPOOF=1 (phase1): exiting so workflow relaunches emulator with green bootconfig
+phase1 done - killing emulator, relaunching phase2 (green bootconfig; userdata+overlay persist, NO wipe)
+--- phase2 boot (verifiedbootstate=green + vbmeta locked + flash locked, skip spoof) ---
+phase2 boot completed=0 vbstate= vbmeta_device_state= flash_locked= bootimage_fp= kernel_qemu= model=
+--- emulator log tail (phase2 boot failed) ---
+INFO         |     useVulkanComposition: false
+INFO         |     useVulkanNativeSwapchain: false
+INFO         |     enable guestRenderDoc: false
+INFO         |     enable Ycbcr emulation: false
+INFO         |     guestVulkanOnly: false
+INFO         |     useDedicatedAllocations: false
+INFO         |     guestVulkanMaxApiVersion: 1.3.0
+INFO         |     enableProtectedMemoryEmulation: false
+INFO         |     VulkanDisableShaderFloatControls2: disabled ((vk_util::extensionSupported(mDeviceInfo.extensions, VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME) || mDeviceInfo.physdevProps.apiVersion >= VK_API_VERSION_1_4) && mDeviceInfo.physdevProps.vendorID == 0x1010)
+INFO         | Graphics Adapter Vendor Google (Google Inc.)
+INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Google SwiftShader)
+INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+INFO         | Graphics Device Extensions N/A
+INFO         | Disabling sparse binding feature support
+INFO         | Sending adb public key [QAAAAL/+yQrBjtcgQVbFWIIX1OSD6xJIVpHDc5Rovqwv9WtDs5h4ZRq8MSOKuGsyJZbrcJMxB5RC145zRkULjAlb2WKsg0JJOXQWOXNUf//FOBMsfQvshdRL5o61R4w8m1pnOcr5wScDwffPtDgrl+2jf8slgAomqW/MpecEcGa86yIm1wQmK+aH6j9RUcnqeVCwxKjkeyu7ai6v2ykmjNJN+uzJ/crysM+COTLxl88NGrXgbuvxY2ussultKqn8+4I6Vj/QAk3Fwa5ym+arun39B1Mihoz74/tDC/TbB1ojk/Y0MQxwjWWQsuR9949xz/Zt9Fhvqm3LdmJAHkqqnBMvY1PXAJ3SVTaIDok2Iv3T0dl/syuhXmqoAFnfb34FVosgJi35yAvF4nWgI8sbcqlGhcSDZKrkvRNJ9U9AFtlEck6YhoEOF7YXFpmlYRzTxQTtxHfC61+sHKhPEP/4TV8UlijuRqpH12qByYGSZDwySGO1Etpr5El2JXL1/SKntawA3lf8OCyLrPNPDMWQs+kxY04opHnyr7J+zwLCQth4z0WP/3e0pfxWX/eqE1tmrijjlKV7/G+Pl9AlTNd//i+BvzfC4SVHJDogQZ52kfDQpp7Ap36XU9Ducj5dPxUmSJxojjWkI7rPdP6UOo/ThwtgmCMUBmJSBfNTxJEJ8IauF9hZhDGtzQEAAQA= runner@unknown]
+WARNING      | found new value '1A2B3C4D5E6F' for option 'androidboot.serialno', override previous value 'EMULATOR37X3X10X0'
+WARNING      | found new value '0' for option 'androidboot.qemu', override previous value '1'
+WARNING      | found new value 'green' for option 'androidboot.verifiedbootstate', override previous value 'orange'
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.build.characteristics=phone
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.flash.locked=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=0
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAL/+yQrBjtcgQVbFWIIX1OSD6xJIVpHDc5Rovqwv9WtDs5h4ZRq8MSOKuGsyJZbrcJMxB5RC145zRkULjAlb2WKsg0JJOXQWOXNUf//FOBMsfQvshdRL5o61R4w8m1pnOcr5wScDwffPtDgrl+2jf8slgAomqW/MpecEcGa86yIm1wQmK+aH6j9RUcnqeVCwxKjkeyu7ai6v2ykmjNJN+uzJ/crysM+COTLxl88NGrXgbuvxY2ussultKqn8+4I6Vj/QAk3Fwa5ym+arun39B1Mihoz74/tDC/TbB1ojk/Y0MQxwjWWQsuR9949xz/Zt9Fhvqm3LdmJAHkqqnBMvY1PXAJ3SVTaIDok2Iv3T0dl/syuhXmqoAFnfb34FVosgJi35yAvF4nWgI8sbcqlGhcSDZKrkvRNJ9U9AFtlEck6YhoEOF7YXFpmlYRzTxQTtxHfC61+sHKhPEP/4TV8UlijuRqpH12qByYGSZDwySGO1Etpr5El2JXL1/SKntawA3lf8OCyLrPNPDMWQs+kxY04opHnyr7J+zwLCQth4z0WP/3e0pfxWX/eqE1tmrijjlKV7/G+Pl9AlTNd//i+BvzfC4SVHJDogQZ52kfDQpp7Ap36XU9Ducj5dPxUmSJxojjWkI7rPdP6UOo/ThwtgmCMUBmJSBfNTxJEJ8IauF9hZhDGtzQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=game35
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=1A2B3C4D5E6F
+INFO         |   androidboot.vbmeta.digest=b3271ba499104f4631ae3723913d5c12574e01715fce5b82d60beed097ead264
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6720
+INFO         |   androidboot.verifiedbootstate=green
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f8641a01000 as it is in the protected range from 0x7f85a1a00000 to 0x7f8641c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 440x440 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+--- adb diag after phase2 boot timeout ---
+adb: device offline
+adb: device offline
+- waiting for device -
