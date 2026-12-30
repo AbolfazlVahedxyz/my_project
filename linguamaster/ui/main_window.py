@@ -222,7 +222,7 @@ class MainWindow(QMainWindow):
         self.reader.zoomChanged.connect(lambda z: self._save_setting("zoom", round(float(z), 3)))
         self.reader.searchHit.connect(self._on_search_hit)
         self.reader.pdfDropped.connect(self.open_pdf)
-        self.reader.notice.connect(lambda msg: self.statusBar().showMessage(msg, 6000))
+        self.reader.notice.connect(self._show_notice)
         self.reader.searchProgress.connect(self._on_search_progress)
 
         self.lesson_panel.saveWord.connect(self._save_current_vocab)
@@ -458,6 +458,21 @@ class MainWindow(QMainWindow):
     def _on_search_hit(self, sentence: str, page: int) -> None:
         self.focus_page = page
         self._show_sentence(sentence, page)
+
+    def _show_notice(self, msg: str) -> None:
+        self.statusBar().showMessage(msg, 8000)
+        # The status bar is easy to miss (and may be off-screen); when OCR
+        # is simply not installed, say so in a dialog exactly once.
+        if "rapidocr-onnxruntime" in msg and not getattr(self, "_ocr_hint_shown", False):
+            self._ocr_hint_shown = True
+            QMessageBox.information(
+                self, "OCR برای PDF اسکن‌شده",
+                "این کتاب اسکن تصویری است و متن قابل‌استخراج ندارد؛ برای اینکه کلیک روی "
+                "کلمه‌ها و انتخاب متن کار کند، موتور OCR لازم است.\n\n"
+                "یک‌بار در پوشه‌ی برنامه (cmd) این دستور را بزنید:\n"
+                "py -m pip install -r requirements.txt\n\n"
+                "بعد برنامه را دوباره باز کنید. تشخیص متن هر صفحه چند ثانیه طول می‌کشد "
+                "و در پس‌زمینه انجام می‌شود.")
 
     def _on_search_progress(self, scanned: int, total: int, found: int) -> None:
         if total <= 0:

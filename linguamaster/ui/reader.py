@@ -109,6 +109,7 @@ class PdfPageView(QWidget):
     regionSelected = Signal(str, int, tuple, list)  # text, page, rect_pt, word rects
     pdfDropped = Signal(str)
     clickMissed = Signal(int, float, float)  # page + PDF point with no word (scanned page?)
+    regionMissed = Signal(int, tuple)        # page + PDF rect dragged over a scanned page
 
     def __init__(self, book: PdfBook, page: int, zoom: float = 1.2, parent=None):
         super().__init__(parent)
@@ -208,7 +209,7 @@ class PdfPageView(QWidget):
             if text:
                 self.regionSelected.emit(text, self.page, rect, word_rects)
             else:
-                self.clickMissed.emit(self.page, end_pt[0], end_pt[1])
+                self.regionMissed.emit(self.page, rect)
         except Exception:
             self.clickMissed.emit(self.page, end_pt[0], end_pt[1])
 
@@ -291,6 +292,7 @@ class ReaderWidget(QWidget):
         self._ocr_pending: set[int] = set()
         self._ocr_retries: dict[int, int] = {}
         self._pending_click: tuple[int, float, float] | None = None
+        self._pending_region: tuple[int, tuple] | None = None
         self._ocr_signals = _OcrSignals(self)
         self._ocr_signals.done.connect(self._on_ocr_done)
 
@@ -347,6 +349,10 @@ class ReaderWidget(QWidget):
         self._scroll.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         self._content = QWidget()
         self._content.setAcceptDrops(True)
+        # Neutral grey around pages (like other PDF viewers) instead of the
+        # platform default, which renders near-black on some Windows setups.
+        self._content.setStyleSheet("background-color: #5a5e63;")
+        self._scroll.viewport().setStyleSheet("background-color: #5a5e63;")
         # Pages are positioned manually (virtualised); no layout manager.
         self._scroll.setWidget(self._content)
         self._empty = QLabel(
@@ -489,6 +495,7 @@ class ReaderWidget(QWidget):
         view.regionSelected.connect(self.regionSelected.emit)
         view.pdfDropped.connect(self.pdfDropped.emit)
         view.clickMissed.connect(self._on_click_missed)
+        view.regionMissed.connect(self._on_region_missed)
         pending = self._pending_overlays.get(page)
         if pending:
             view.overlays = list(pending)
@@ -562,6 +569,8 @@ class ReaderWidget(QWidget):
         if not words:
             if self._pending_click and self._pending_click[0] == page:
                 self._pending_click = None
+            if self._pending_region and self._pending_region[0] == page:
+                self._pending_region = None
             # Transient failures (e.g. engine still warming up) get a
             # limited retry for pages the user is actually looking at.
             retries = self._ocr_retries.get(page, 0)
@@ -589,6 +598,36 @@ class ReaderWidget(QWidget):
                     view.selection_rect_pt = hit.rect
                     view.update()
                 self.wordSelected.emit(hit)
+        pending_region = self._pending_region
+        if pending_region is not None and pending_region[0] == page:
+            self._pending_region = None
+            rect = pending_region[1]
+            try:
+                text, hits = self.book.words_in_rect(page, rect)
+            except Exception:
+                text, hits = "", []
+            if text:
+                word_rects = [(float(h[0]), float(h[1]), float(h[2]), float(h[3])) for h in hits]
+                self.regionSelected.emit(text, page, rect, word_rects)
+
+    def _on_region_missed(self, page: int, rect: tuple) -> None:
+        """A drag-selection over a page with no recognised words yet:
+        remember the rectangle and replay it once OCR finishes."""
+        if self.book is None or self.book.ocr_words(page) is not None:
+            return
+        if ocr_module.is_available():
+            self._pending_region = (page, tuple(rect))
+            already = page in self._ocr_pending
+            self._schedule_ocr(page)
+            if not already:
+                self.notice.emit(
+                    "این صفحه اسکن تصویری است؛ در حال تشخیص متن (OCR)… "
+                    "بعد از آماده‌شدن، انتخاب ناحیه‌ی شما اعمال می‌شود.")
+        else:
+            self.notice.emit(
+                "این صفحه اسکن تصویری است و لایه‌ی متن ندارد. برای فعال‌شدن انتخاب متن "
+                "یک‌بار این دستور را اجرا کنید و برنامه را دوباره باز کنید: "
+                "py -m pip install rapidocr-onnxruntime")
 
     def _on_click_missed(self, page: int, x_pt: float = 0.0, y_pt: float = 0.0) -> None:
         if self.book is None:
@@ -648,6 +687,7 @@ class ReaderWidget(QWidget):
         self._ocr_pending.clear()
         self._ocr_retries.clear()
         self._pending_click = None
+        self._pending_region = None
         for page in list(self._pages):
             self._destroy_view(page)
         self._pages.clear()

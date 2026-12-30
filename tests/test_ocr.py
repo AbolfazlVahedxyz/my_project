@@ -48,6 +48,8 @@ def test_ocr_recovers_words_sentences_and_selection(tmp_path):
         words = book.ocr_page(0, engine)
         texts = [str(w[4]).strip(".,").lower() for w in words]
         assert "achieve" in texts, texts
+        # Glued-token regression: "achieve your" must not stay one token.
+        assert "achieveyour" not in texts and "your" in texts, texts
 
         achieve = next(w for w in words if str(w[4]).strip(".,").lower() == "achieve")
         hit = book.word_at(0, ((achieve[0] + achieve[2]) / 2, (achieve[1] + achieve[3]) / 2))

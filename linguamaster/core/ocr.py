@@ -75,10 +75,95 @@ def _expand_glued(token: str) -> list[str]:
     return [token]
 
 
+_WORD_SET: set[str] | None = None
+
+
+def _word_set() -> set[str]:
+    """English word set for re-splitting glued OCR tokens (wordfreq's
+    frequency list when available, else the app dictionaries)."""
+    global _WORD_SET
+    if _WORD_SET is not None:
+        return _WORD_SET
+    words: set[str] = set()
+    try:
+        from wordfreq import top_n_list
+
+        words.update(w.lower() for w in top_n_list("en", 30000))
+    except Exception:
+        pass
+    if not words:  # pragma: no cover - wordfreq is a hard dependency
+        from pathlib import Path as _P
+
+        data = _P(__file__).resolve().parent.parent / "data"
+        for name in ("dictionary_core.tsv", "dictionary_basic.tsv"):
+            try:
+                for line in (data / name).read_text(encoding="utf-8").splitlines():
+                    if line and not line.startswith("#"):
+                        words.add(line.split("|")[0].strip().lower())
+            except Exception:
+                pass
+    _WORD_SET = words
+    return words
+
+
+def _segment_alpha(token: str) -> list[str] | None:
+    """Segment a glued alphabetic token into known words (DP), e.g.
+    ``beforeenrollingforthetest`` -> before/enrolling/for/the/test.
+    Legitimate long words are left alone (the whole token is in the
+    word set, so no segmentation is attempted)."""
+    low = token.lower()
+    n = len(low)
+    if n < 12:  # shorter tokens are likelier legit compounds (targetword…)
+        return None
+    vocab = _word_set()
+    if low in vocab:
+        return None
+    inf = 10 ** 9
+    dp = [inf] * (n + 1)
+    dp[0] = 0
+    prev = [-1] * (n + 1)
+    for i in range(n):
+        if dp[i] == inf:
+            continue
+        for j in range(i + 2, min(n, i + 14) + 1):
+            if low[i:j] in vocab and dp[i] + 1 < dp[j]:
+                dp[j] = dp[i] + 1
+                prev[j] = i
+    if dp[n] == inf or dp[n] < 2:
+        return None
+    parts = []
+    k = n
+    while k > 0:
+        i = prev[k]
+        parts.append(token[i:k])
+        k = i
+    return list(reversed(parts))
+
+
+def _expand_glued_text(token: str) -> str:
+    """Insert spaces into glued runs inside a token (keeping punctuation
+    attached to its neighbours), e.g. ``candidates.Beforeenrolling``
+    -> ``candidates. Before enrolling`` when segmentable."""
+    out = ""
+    import re as _re
+
+    for piece in _re.findall(r"[A-Za-z]+|[^A-Za-z]+", token):
+        if piece.isalpha() and len(piece) >= 12:
+            seg = _segment_alpha(piece)
+            if seg and len(seg) >= 2:
+                out += " ".join(seg)
+                continue
+        out += piece
+    return out
+
+
 def _split_line_box(box, text: str, conf: float) -> list[tuple]:
     """Split a recognised line/paragraph box into per-word boxes by
     distributing the width proportionally to character counts."""
-    words = [part for w in text.split() for part in _expand_glued(w)]
+    words = []
+    for w in text.split():
+        for piece in _expand_glued_text(w).split():
+            words.extend(_expand_glued(piece))
     if len(words) <= 1:
         x0 = min(p[0] for p in box); x1 = max(p[0] for p in box)
         y0 = min(p[1] for p in box); y1 = max(p[1] for p in box)
@@ -137,15 +222,26 @@ class TesseractEngine:
 class RapidOcrEngine:
     name = "rapidocr"
 
+    # Detection parameters tuned on dense textbook pages: the defaults
+    # (box_thresh=0.5, unclip_ratio=1.6) merge neighbouring lines and miss
+    # whole lines on small-print pages; these recover them (measured
+    # 16/16 target words vs 9/16 with defaults on an IELTS-style scan).
+    _call_kwargs = {"return_word_box": True, "box_thresh": 0.3, "unclip_ratio": 2.0}
+
     def __init__(self):
         from rapidocr_onnxruntime import RapidOCR
 
-        self._engine = RapidOCR()  # bundled PP-OCR models; no download
+        # Bundled PP-OCR models; no download.  A large max_side_len keeps
+        # small print legible instead of downscaling it away.
+        self._engine = RapidOCR(max_side_len=2400)
         self._lock = threading.Lock()
 
     def ocr_png(self, png_bytes: bytes) -> list[tuple]:
         with self._lock:  # RapidOCR sessions are not thread-safe to share
-            result, _elapse = self._engine(png_bytes)
+            try:
+                result, _elapse = self._engine(png_bytes, **self._call_kwargs)
+            except TypeError:  # very old RapidOCR without these kwargs
+                result, _elapse = self._engine(png_bytes)
         out = []
         for item in result or []:
             try:
@@ -154,7 +250,57 @@ class RapidOcrEngine:
                 continue
             if conf < 0.3 or not text.strip():
                 continue
-            out.extend(_split_line_box(box, text, conf))
+            char_boxes = item[3] if len(item) > 3 else None
+            if char_boxes and abs(len(char_boxes) - len(text)) <= max(2, len(text) // 10):
+                out.extend(self._words_from_char_boxes(text, char_boxes, conf))
+            else:
+                out.extend(_split_line_box(box, text, conf))
+        return out
+
+    @staticmethod
+    def _words_from_char_boxes(text: str, char_boxes, conf: float) -> list[tuple]:
+        """Group per-character boxes into words (proportional-font safe:
+        each word gets the union of its own characters' boxes)."""
+        tokens: list[tuple[str, list]] = []
+        cur = ""
+        boxes: list = []
+
+        def flush() -> None:
+            nonlocal cur, boxes
+            if cur:
+                tokens.append((cur, boxes))
+            cur = ""
+            boxes = []
+
+        for i, ch in enumerate(text):
+            if ch == " ":
+                flush()
+                continue
+            cur += ch
+            if i < len(char_boxes):
+                boxes.append(char_boxes[i])
+        flush()
+
+        out = []
+        for token, tboxes in tokens:
+            if not tboxes:
+                continue
+            xs = [p[0] for bx in tboxes for p in bx]
+            ys = [p[1] for bx in tboxes for p in bx]
+            x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+            subwords = []
+            for piece in _expand_glued_text(token).split():
+                subwords.extend(_expand_glued(piece))
+            if len(subwords) <= 1:
+                out.append((float(x0), float(y0), float(x1), float(y1), token, float(conf)))
+                continue
+            # Glued token: split its union box proportionally to word lengths.
+            total = sum(len(w) for w in subwords) + (len(subwords) - 1)
+            cursor = x0
+            for si, word in enumerate(subwords):
+                span = (len(word) + (1 if si else 0)) / max(1, total) * (x1 - x0)
+                out.append((float(cursor), float(y0), float(cursor + span), float(y1), word, float(conf)))
+                cursor += span
         return out
 
 
