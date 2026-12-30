@@ -384,8 +384,12 @@ jobs:
             ls "$SDKROOT/system-images/android-33/google_apis_playstore/arm64-v8a/" 2>&1 | head -8
             yes | avdmanager create avd -n gametest -k "system-images;android-33;google_apis_playstore;arm64-v8a" -d pixel_6 2>&1 || { rm -rf "$HOME/.android/avd/gametest.avd" "$HOME/.android/avd/gametest.ini"; yes | avdmanager create avd -n gametest -k "system-images;android-33;google_apis_playstore;arm64-v8a" 2>&1; }
           } >> game-test-artifacts/report.txt 2>&1
+          CFG="$HOME/.android/avd/gametest.avd/config.ini"
+          sed -i '' 's/^disk.dataPartition.size=.*/disk.dataPartition.size=6G/' "$CFG" 2>/dev/null
+          grep -q '^disk.dataPartition.size=' "$CFG" 2>/dev/null || echo "disk.dataPartition.size=6G" >> "$CFG"
+          echo "AVD config disk size: $(grep '^disk.dataPartition.size=' "$CFG" 2>/dev/null)" >> game-test-artifacts/report.txt
           launch_emu() {
-            emulator -avd gametest -no-window -gpu "$1" -no-snapshot -noaudio -no-boot-anim -cores 4 -memory 3072 -disk-size 6G -sdcard 1G -writable-system -prop ro.kernel.qemu=0 -prop qemu.hw.mainkeys=0 -prop ro.debuggable=0 -prop ro.secure=1 -prop ro.build.type=user -prop ro.build.tags=release-keys -prop ro.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.bootimage.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.product.model=Pixel6 -prop ro.product.name=pixel_6 -prop ro.product.device=oriole -prop ro.product.manufacturer=Google -prop ro.product.brand=google > "$2" 2>&1 &
+            emulator -avd gametest -no-window -gpu "$1" -no-snapshot -noaudio -no-boot-anim -cores 4 -memory 3072 -writable-system -prop ro.kernel.qemu=0 -prop qemu.hw.mainkeys=0 -prop ro.debuggable=0 -prop ro.secure=1 -prop ro.build.type=user -prop ro.build.tags=release-keys -prop ro.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.bootimage.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.product.model=Pixel6 -prop ro.product.name=pixel_6 -prop ro.product.device=oriole -prop ro.product.manufacturer=Google -prop ro.product.brand=google > "$2" 2>&1 &
             echo $!
           }
           wait_emu_boot() {
@@ -397,9 +401,11 @@ jobs:
             done
             return 1
           }
+          BOOTED=0
           emu_pid=$(launch_emu swiftshader_indirect emulator-boot.log)
           echo "launched swiftshader_indirect pid=$emu_pid at $(date -u +%T)" >> game-test-artifacts/report.txt
           if wait_emu_boot "$emu_pid" 420; then
+            BOOTED=1
             echo "swiftshader boot OK" >> game-test-artifacts/report.txt
           else
             echo "swiftshader boot FAILED rc=$?" >> game-test-artifacts/report.txt
@@ -409,6 +415,7 @@ jobs:
             emu_pid=$(launch_emu host emulator-boot2.log)
             echo "launched host gpu pid=$emu_pid at $(date -u +%T)" >> game-test-artifacts/report.txt
             if wait_emu_boot "$emu_pid" 420; then
+              BOOTED=1
               echo "host gpu boot OK" >> game-test-artifacts/report.txt
             else
               echo "host gpu boot FAILED rc=$?" >> game-test-artifacts/report.txt
@@ -417,8 +424,13 @@ jobs:
           fi
           ( while true; do sleep 45; { echo "--- emu log snapshot $(date -u +%T) ---"; tail -12 emulator-boot.log emulator-boot2.log 2>/dev/null; } >> game-test-artifacts/report.txt 2>&1; done ) &
           WD=$!
-          bash scripts/game_emulator_test.sh
-          rc=$?
+          if [ "$BOOTED" = "1" ]; then
+            bash scripts/game_emulator_test.sh
+            rc=$?
+          else
+            echo "EMULATOR_BOOT_FAILED both GPU modes - skipping game script" >> game-test-artifacts/report.txt
+            rc=1
+          fi
           kill $WD 2>/dev/null
           { echo "--- final emu logs ---"; tail -40 emulator-boot.log 2>/dev/null; tail -40 emulator-boot2.log 2>/dev/null; } >> game-test-artifacts/report.txt 2>&1
           exit $rc
