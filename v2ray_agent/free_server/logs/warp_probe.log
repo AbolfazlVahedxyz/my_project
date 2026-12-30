@@ -1,4 +1,4 @@
-endpoint: 162.159.192.1:2408
+endpoint: 162.159.192.1:859
 keys: priv=4PiXyB4f5K… peer=bmXOC+F1Fx…
 FAIL  1-std-v4v6-v4allowed     http=000
 PASS  2-std-v4only             http=204
