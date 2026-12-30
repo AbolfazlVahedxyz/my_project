@@ -6,6 +6,7 @@
 #      sudo bash setup.sh            # نصب + ساخت کلیدها + لینک ساب
 #      sudo bash setup.sh rotate     # چرخاندن کلیدها (لینک ثابت می‌ماند)
 #      sudo bash setup.sh show       # نمایش لینک فعلی
+#      sudo bash setup.sh uninstall  # حذف سرویس‌ها (PURGE=1 کلیدها را هم پاک می‌کند)
 #
 #  چه می‌سازد:
 #      • VLESS + REALITY روی پورت ۴۴۳ (UUID و کلید X25519 تازه)
@@ -18,6 +19,7 @@
 #      SERVER_IP=1.2.3.4        آی‌پی عمومی سرور (پیش‌فرض: تشخیص خودکار)
 #      REALITY_PORT=443  SS_PORT=8443  SUB_PORT=8080
 #      DRY_RUN=1                فقط فایل‌ها را بساز (بدون نصب سرویس/فایروال)
+#      DEST=auto                بهترین سایت برای پنهان‌شدن Reality را خودش پیدا کند
 # ─────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
@@ -102,8 +104,10 @@ gen_credentials() {
     UUID="$("$bin" uuid | tr -d '\r\n')"
     local keys
     keys="$("$bin" x25519)"
-    REALITY_PRIVATE="$(printf '%s\n' "$keys" | grep -i '^PrivateKey' | awk '{print $2}' | tr -d '\r')"
-    REALITY_PUBLIC="$(printf '%s\n' "$keys" | grep -i '^PublicKey' | awk '{print $2}' | tr -d '\r')"
+    # xray >= 24.10 نام‌ها را عوض کرده: PublicKey → Password (همان کلید عمومی
+    # برای REALITY/pbk). هر دو شکل را می‌پذیریم تا روی هر نسخه‌ای درست کار کند.
+    REALITY_PRIVATE="$(printf '%s\n' "$keys" | grep -iE '^(private ?key)' | head -n1 | awk '{print $2}' | tr -d '\r')"
+    REALITY_PUBLIC="$(printf '%s\n' "$keys" | grep -iE '^(public ?key|password)' | head -n1 | awk '{print $2}' | tr -d '\r')"
     SHORT_ID="$(openssl rand -hex 8)"
     SS_PASSWORD="$(openssl rand -base64 32 | tr -d '\n')"
     [[ -n "$UUID" && -n "$REALITY_PRIVATE" && -n "$REALITY_PUBLIC" ]] \
@@ -215,6 +219,79 @@ PY
     log "ساب نوشته شد: $SUB_FILE"
 }
 
+enable_bbr() {
+    # BBR روی مسیرهای پرافت‌وخیز ایران تفاوت محسوسی در سرعت و پایداری می‌دهد.
+    if [[ "$DRY_RUN" == "1" ]]; then
+        log "DRY_RUN: BBR فعال نشد"
+        return 0
+    fi
+    local conf=/etc/sysctl.d/99-personal-xray.conf
+    mkdir -p /etc/sysctl.d
+    {
+        printf 'net.core.default_qdisc=fq\n'
+        printf 'net.ipv4.tcp_congestion_control=bbr\n'
+        printf 'net.ipv4.tcp_fastopen=3\n'
+        printf 'net.core.rmem_max=16777216\n'
+        printf 'net.core.wmem_max=16777216\n'
+    } > "$conf"
+    sysctl --system >/dev/null 2>&1 || true
+    local cc
+    cc="$(sysctl -n net.ipv4.tcp_congestion_control 2>/dev/null || echo '?')"
+    log "کنترل ازدحام: $cc (هدف: bbr)"
+}
+
+pick_dest() {
+    # Reality باید خودش را جای سایتی جا بزند که (۱) از این سرور در دسترس است و
+    # (۲) TLS 1.3 + HTTP/2 دارد؛ وگرنه دست‌دادن TLS لو می‌رود.
+    local cands=() c
+    if [[ "$DEST" != "auto" ]]; then
+        cands=("$DEST")
+    fi
+    cands+=("www.microsoft.com" "www.bing.com" "www.samsung.com" "dl.google.com" "www.apple.com")
+    for c in "${cands[@]}"; do
+        if python3 - "$c" <<'PYDEST' 2>/dev/null
+import socket, ssl, sys
+host = sys.argv[1]
+ctx = ssl.create_default_context()
+ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+ctx.set_alpn_protocols(["h2"])
+with socket.create_connection((host, 443), timeout=6) as raw:
+    with ctx.wrap_socket(raw, server_hostname=host) as tls:
+        sys.exit(0 if tls.selected_alpn_protocol() == "h2" else 1)
+PYDEST
+        then
+            echo "$c"
+            return 0
+        fi
+    done
+    echo "www.microsoft.com"
+}
+
+open_firewall() {
+    if [[ "$DRY_RUN" == "1" ]]; then
+        return 0
+    fi
+    if command -v ufw >/dev/null 2>&1; then
+        ufw allow "$REALITY_PORT/tcp" >/dev/null 2>&1 || true
+        ufw allow "$SS_PORT/tcp" >/dev/null 2>&1 || true
+        ufw allow "$SS_PORT/udp" >/dev/null 2>&1 || true
+        ufw allow "$SUB_PORT/tcp" >/dev/null 2>&1 || true
+        log "ufw: پورت‌های $REALITY_PORT $SS_PORT $SUB_PORT باز شدند"
+        return 0
+    fi
+    if command -v iptables >/dev/null 2>&1; then
+        local item port proto
+        for item in "$REALITY_PORT:tcp" "$SS_PORT:tcp" "$SS_PORT:udp" "$SUB_PORT:tcp"; do
+            port="${item%%:*}"
+            proto="${item##*:}"
+            iptables -C INPUT -p "$proto" --dport "$port" -j ACCEPT 2>/dev/null \
+                || iptables -I INPUT 1 -p "$proto" --dport "$port" -j ACCEPT 2>/dev/null || true
+        done
+        command -v netfilter-persistent >/dev/null 2>&1 && netfilter-persistent save >/dev/null 2>&1 || true
+        log "iptables: پورت‌های $REALITY_PORT $SS_PORT $SUB_PORT باز شدند"
+    fi
+}
+
 install_services() {
     if [[ "$DRY_RUN" == "1" ]]; then
         log "DRY_RUN: سرویس ساخته نمی‌شود (STATE_DIR=$STATE_DIR SUB_DIR=$SUB_DIR)"
@@ -231,6 +308,8 @@ After=network.target
 ExecStart=$bin run -c $CONFIG_FILE
 Restart=on-failure
 RestartSec=3
+LimitNOFILE=65535
+NoNewPrivileges=true
 [Install]
 WantedBy=multi-user.target
 EOF
@@ -256,13 +335,7 @@ EOF
         nohup python3 -m http.server "$SUB_PORT" --bind 0.0.0.0 \
             --directory "$SUB_DIR" >"$STATE_DIR/sub.log" 2>&1 &
     fi
-    if command -v ufw >/dev/null 2>&1; then
-        ufw allow "$REALITY_PORT/tcp" >/dev/null || true
-        ufw allow "$SS_PORT/tcp" >/dev/null || true
-        ufw allow "$SS_PORT/udp" >/dev/null || true
-        ufw allow "$SUB_PORT/tcp" >/dev/null || true
-        log "ufw: پورت‌های $REALITY_PORT $SS_PORT $SUB_PORT باز شدند"
-    fi
+    open_firewall
 }
 
 print_links() {
@@ -277,8 +350,9 @@ print_links() {
     echo "  در اپ: Subscription ← این لینک. اگر وصل نشد:"
     echo "  ۱) فایروال ابری (پنل VPS) پورت‌های $REALITY_PORT/$SS_PORT/$SUB_PORT را باز کن"
     echo "     - در Oracle/Vultr/Hetzner از پنل Security List هم باید باز شود."
-    echo "  ۲) تست از خط خودت:  python3 verify_mine.py --build یا --check"
-    echo "     (از پوشه v2ray_agent) — باید MY-REALITY سبز شود."
+    echo "  ۲) تست از خط خودت (همان گیتِ ۶ سایت + تیک‌تاک/اینستا):"
+    echo "     python3 verify_mine.py --sub http://$ip:$SUB_PORT/sub.txt"
+    echo "  ۳) اگر می‌خواهی من هم از بیرون تست کنم، همین لینک را بفرست."
 }
 
 main() {
@@ -290,6 +364,9 @@ main() {
         install|rotate)
             install_deps
             mkdir -p "$STATE_DIR" "$SUB_DIR"
+            DEST="$(pick_dest)"
+            log "Reality پشت: $DEST"
+            enable_bbr
             install_xray
             local bin ip
             bin="$(xray_bin)"
@@ -301,6 +378,24 @@ main() {
             write_sub "$ip"
             install_services
             print_links "$ip"
+            ;;
+        uninstall)
+            if command -v systemctl >/dev/null 2>&1; then
+                systemctl disable --now personal-xray personal-sub >/dev/null 2>&1 || true
+                rm -f /etc/systemd/system/personal-xray.service \
+                      /etc/systemd/system/personal-sub.service
+                systemctl daemon-reload || true
+            else
+                pkill -f "personal-xray" >/dev/null 2>&1 || true
+                pkill -f "http.server" >/dev/null 2>&1 || true
+            fi
+            if [[ "${PURGE:-0}" == "1" ]]; then
+                rm -rf "$STATE_DIR" "$SUB_DIR"
+                log "کلیدها و ساب پاک شدند"
+            else
+                log "سرویس‌ها حذف شدند؛ کلیدها ماندند در $STATE_DIR (PURGE=1 برای حذف کامل)"
+            fi
+            exit 0
             ;;
         show)
             load_credentials

@@ -1,0 +1,116 @@
+name: Personal server check
+
+# دو کار انجام می‌دهد:
+#  1) setup-selftest  — ثابت می‌کند personal_server/setup.sh واقعاً یک سرور سالم
+#     می‌سازد: با همان اسکریپت سرور را می‌سازد، بالا می‌آورد و از یک تونل واقعی
+#     محتوای گوگل/یوتیوب/تلگرام/جمینای/تیک‌تاک/اینستاگرام را می‌گیرد.
+#  2) verify-sub      — اگر لینک ساب سرور خودت را بدهی (Actions → Run workflow)،
+#     همان گیت سخت روی سرور تو و از بیرون ایران اجرا می‌شود.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sub:
+        description: "لینک ساب یا لینک کانفیگ سرور خودت (خالی = فقط تست خود اسکریپت)"
+        required: false
+        default: ""
+      min_mbps:
+        description: "حداقل سرعت واقعی (Mbps)"
+        required: false
+        default: "3"
+  push:
+    paths:
+      - "v2ray_agent/personal_server/**"
+      - "v2ray_agent/verify_mine.py"
+      - ".github/workflows/personal-server-check.yml"
+
+concurrency:
+  group: personal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  setup-selftest:
+    name: setup.sh → working server
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: deps
+        run: pip install -q -r v2ray_agent/requirements.txt
+
+      - name: build a server with setup.sh (real xray, no systemd)
+        working-directory: v2ray_agent
+        env:
+          STATE_DIR: /tmp/st
+          SUB_DIR: /tmp/sb
+          SERVER_IP: 127.0.0.1
+          REALITY_PORT: "24443"
+          SS_PORT: "24444"
+          SUB_PORT: "28080"
+          DEST: auto
+          DRY_RUN: "1"
+        run: |
+          set -euo pipefail
+          bash personal_server/setup.sh
+          echo "----- generated config -----"
+          python3 -m json.tool /tmp/st/config.json | head -40
+          echo "----- generated subscription -----"
+          cat /tmp/sb/sub.txt
+          test -s /tmp/st/config.json
+          test "$(wc -l < /tmp/sb/sub.txt)" -ge 2
+
+      - name: start that server and tunnel through it
+        working-directory: v2ray_agent
+        env:
+          XRAY_BIN: /tmp/st/xray
+          MIN_MBPS: "2"
+          TIMEOUT: "12"
+        run: |
+          set -euo pipefail
+          /tmp/st/xray run -c /tmp/st/config.json > /tmp/st/server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          sleep 4
+          echo "----- server log -----"
+          tail -5 /tmp/st/server.log || true
+          python3 verify_mine.py --sub-file /tmp/sb/sub.txt --json /tmp/mine.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest
+          path: |
+            /tmp/mine.json
+            /tmp/st/server.log
+          if-no-files-found: ignore
+
+  verify-sub:
+    name: verify MY server from outside Iran
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.sub != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: deps
+        run: pip install -q -r v2ray_agent/requirements.txt
+      - name: verify
+        working-directory: v2ray_agent
+        env:
+          SUB: ${{ inputs.sub }}
+          MIN_MBPS: ${{ inputs.min_mbps }}
+          TIMEOUT: "12"
+        run: |
+          set -euo pipefail
+          python3 verify_mine.py --sub "$SUB" --json /tmp/mine.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: my-server-result
+          path: /tmp/mine.json
+          if-no-files-found: ignore
