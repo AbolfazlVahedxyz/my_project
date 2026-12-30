@@ -4,6 +4,27 @@
 از API عمومی Cloudflare گرفته — **هیچ ثبت‌نامی، ایمیلی، کارتی یا احراز هویتی
 لازم نبود**. هزینهٔ ماهانه: صفر.
 
+
+## ۰) خودت تست کن (بدون خرید، روی خط خودت)
+
+```bash
+git clone https://github.com/AbolfazlVahedxyz/my_project.git
+cd my_project/v2ray_agent && pip install requests
+python3 verify_mine.py --wg free_server/warp.conf
+```
+
+همان گیت سخت روی خط خودت اجرا می‌شود: خروج را چک می‌کند و بعد محتوای واقعی
+گوگل/یوتیوب/تلگرام/جمینای/تیک‌تاک/اینستاگرام را (تیک‌تاک و اینستا دو بار)
+دانلود می‌کند. اگر endpoint اول وصل نشد، خودش دو-سه آدرس بعدی از
+`warp_endpoints.txt` را امتحان می‌کند. نمونهٔ خروجی موفق:
+
+```
+== free_server/warp.conf → 162.159.192.1:500 ==
+خروج: US  (104.28.248.161)
+  ✔ tiktok  88796B      ✔ tiktok (بار دوم)  88610B
+  ✔ instagram  102608B  ✔ instagram (بار دوم)  102577B
+```
+
 ## ۱) استفاده (۳۰ ثانیه)
 
 **فایل `warp.conf` را دانلود/کپی کن و در اپ import کن:**

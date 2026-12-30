@@ -54,7 +54,29 @@ curl -fsSL https://raw.githubusercontent.com/AbolfazlVahedxyz/my_project/arena/7
 
 ---
 
-## ۴) ابزار تست (اختیاری ولی مفید)
+## ۴) خودت تست کن (بدون خرید)
+
+**کانفیگ رایگان، روی خط خودت — با همان گیت تیک‌تاک/اینستا:**
+```bash
+git clone https://github.com/AbolfazlVahedxyz/my_project.git
+cd my_project/v2ray_agent && pip install requests
+python3 verify_mine.py --wg free_server/warp.conf
+```
+
+**سرور ۳ دلاری، بدون خرید (روی کامپیوتر خودت ساخته و تست می‌شود):**
+```bash
+python3 personal_server/selftest.py
+```
+
+**روی سرور واقعی، وقتی خریدی:**
+```bash
+python3 verify_mine.py --sub http://IP-سرور:8080/sub.txt
+```
+
+**یا با یک کلیک در گیت‌هاب:** Actions → *Personal server check* → Run workflow —
+نتیجه در `ci-results/personal_selftest/` ذخیره می‌شود.
+
+### ابزار تست
 
 هر کانفیگ یا لینک ساب را با همان گیت سخت روی خط خودت امتحان می‌کند:
 
