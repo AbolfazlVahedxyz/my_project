@@ -249,6 +249,7 @@ jobs:
           echo "SDK_ROOT=$SDK_ROOT" >> "$REPORT"
           export ANDROID_HOME="$SDK_ROOT" ANDROID_SDK_ROOT="$SDK_ROOT"
           export PATH="$SDK_ROOT/emulator:$SDK_ROOT/platform-tools:$SDK_ROOT/cmdline-tools/latest/bin:$PATH"
+          export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
           for bin in emulator avdmanager adb sdkmanager; do
             if command -v "$bin" >/dev/null 2>&1; then echo "binary ok: $bin=$(command -v $bin)" >> "$REPORT"; else echo "MISSING BINARY: $bin" >> "$REPORT"; fi
           done
@@ -261,7 +262,20 @@ jobs:
           echo "IMG_DIR=$IMG_DIR" >> "$REPORT"
           ls -la "$IMG_DIR" >> "$REPORT" 2>&1
           if [ ! -f "$IMG_DIR/system.img" ]; then echo "FATAL: google_apis image missing after install" >> "$REPORT"; exit 1; fi
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$REPORT"
           yes | avdmanager create avd -n game35 -k "system-images;android-35;google_apis;x86_64" -d pixel_6 --force >> "$REPORT" 2>&1
+          AVD_RC=$?
+          echo "avdmanager create rc=$AVD_RC" >> "$REPORT"
+          if [ ! -f "$ANDROID_AVD_HOME/game35.ini" ]; then
+            echo "game35.ini missing after create - retrying without -d device flag" >> "$REPORT"
+            yes | avdmanager create avd -n game35 -k "system-images;android-35;google_apis;x86_64" --force >> "$REPORT" 2>&1
+            echo "avdmanager create (no -d) rc=$?" >> "$REPORT"
+          fi
+          echo "--- avd list ---" >> "$REPORT"
+          avdmanager list avd >> "$REPORT" 2>&1 || true
+          ls -la "$ANDROID_AVD_HOME" >> "$REPORT" 2>&1
+          if [ ! -f "$ANDROID_AVD_HOME/game35.ini" ]; then echo "FATAL: AVD game35 was not created" >> "$REPORT"; exit 1; fi
           adb kill-server >/dev/null 2>&1 || true
           emulator @game35 -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -wipe-data > /tmp/emu_game.log 2>&1 &
           EMU_PID=$!
