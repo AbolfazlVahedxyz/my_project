@@ -1,2 +1,35 @@
-sing-box بالا نیامد:
-[31mFATAL[0m[0000] create service: initialize outbound[15]: unknown uTLS fingerprint: hellofirefox_120
+sing-box روی 127.0.0.1:10808 بالا آمد؛ 30 درخواست …
+
+  [01/30] code=204 OK
+  [02/30] code=204 OK
+  [03/30] code=204 OK
+  [04/30] code=204 OK
+  [05/30] code=204 OK exit=185.95.231.156
+  [06/30] code=204 OK
+  [07/30] code=204 OK
+  [08/30] code=204 OK
+  [09/30] code=204 OK
+  [10/30] code=204 OK exit=185.95.231.156
+  [11/30] code=204 OK
+  [12/30] code=204 OK
+  [13/30] code=204 OK
+  [14/30] code=204 OK
+  [15/30] code=204 OK exit=185.95.231.156
+  [16/30] code=204 OK
+  [17/30] code=204 OK
+  [18/30] code=204 OK
+  [19/30] code=204 OK
+  [20/30] code=204 OK exit=185.95.231.156
+  [21/30] code=204 OK
+  [22/30] code=204 OK
+  [23/30] code=204 OK
+  [24/30] code=204 OK
+  [25/30] code=204 OK exit=185.95.231.156
+  [26/30] code=204 OK
+  [27/30] code=204 OK
+  [28/30] code=204 OK
+  [29/30] code=204 OK
+  [30/30] code=204 OK exit=185.95.231.156
+
+موفق: 30/30 (100%) — ناموفق: 0 | بلندترین رشتهٔ قطعی: 0 درخواست
+خروج‌های دیده‌شده (1): 185.95.231.156

@@ -30,7 +30,11 @@
         "port": 443,
         "id": "06285b43-b428-4512-9e49-715154406d4a",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -41,10 +45,6 @@
           "shortId": "bf1e9d96359b4450",
           "serverName": "bl3-mwscloud.msemse.ru"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -55,7 +55,11 @@
         "port": 443,
         "id": "06285b43-b428-4512-9e49-715154406d4a",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -66,10 +70,6 @@
           "shortId": "bf1e9d96359b4450",
           "serverName": "bl3-mwscloud.msemse.ru"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -80,7 +80,11 @@
         "port": 858,
         "id": "fd2d497a-8aa5-4786-a0ef-5ac778d249f3",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -91,10 +95,6 @@
           "shortId": "b25fad35f7a026d8",
           "serverName": "mobile.telekom.ro"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -105,7 +105,11 @@
         "port": 23576,
         "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -116,10 +120,6 @@
           "shortId": "01",
           "serverName": "fuck.rkn"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -129,7 +129,11 @@
         "address": "104.21.46.87",
         "port": 443,
         "id": "1bcc3093-5dc5-45a1-becc-4bf133cb1267",
-        "encryption": "none"
+        "encryption": "none",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "ws",
@@ -148,10 +152,6 @@
             "Host": "lunex.zonexbest.xyz"
           }
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -162,7 +162,11 @@
         "port": 443,
         "id": "06285b43-b428-4512-9e49-715154406d4a",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -173,10 +177,6 @@
           "shortId": "56cf3d9448b626bf",
           "serverName": "fi-outgress.cdn.msemse.ru"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -187,7 +187,11 @@
         "port": 443,
         "id": "a9516e9e-dda7-42d0-8e6d-0ec3f0a514d5",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -198,32 +202,20 @@
           "shortId": "b76dcf9e1183fe1b",
           "serverName": "media.receptnik.com"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
       "tag": "ss-82.38.31.186-8080-7",
       "protocol": "shadowsocks",
       "settings": {
-        "servers": [
-          {
-            "address": "82.38.31.186",
-            "port": 8080,
-            "method": "chacha20-ietf-poly1305",
-            "password": "k1dBOmOB4oqi7Ump37a1bQ"
-          }
-        ]
+        "address": "82.38.31.186",
+        "port": 8080,
+        "method": "chacha20-ietf-poly1305",
+        "password": "k1dBOmOB4oqi7Ump37a1bQ"
       },
       "streamSettings": {
         "network": "tcp",
         "security": "none"
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -234,7 +226,11 @@
         "port": 23576,
         "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -245,10 +241,6 @@
           "shortId": "01",
           "serverName": "fuck.rkn"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -258,7 +250,11 @@
         "address": "pnldir.connectads.ir",
         "port": 2089,
         "id": "37d5517c-c793-4d5b-a0d4-52b7f0fc3d56",
-        "encryption": "none"
+        "encryption": "none",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -269,10 +265,6 @@
           "shortId": "f6a7b8c9",
           "serverName": "www.apple.com"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -283,7 +275,11 @@
         "port": 443,
         "id": "a4256f93-bffe-43e0-81ee-58139264e67f",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -293,32 +289,20 @@
           "fingerprint": "firefox",
           "serverName": "pola.amanservice.online"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
       "tag": "ss-52.215.207.87-443-11",
       "protocol": "shadowsocks",
       "settings": {
-        "servers": [
-          {
-            "address": "52.215.207.87",
-            "port": 443,
-            "method": "2022-blake3-chacha20-poly1305",
-            "password": "mwg8QeoTgFkvhHG5kuhIyR/tV7Y8eQ+r5NzNECIzaQ8="
-          }
-        ]
+        "address": "52.215.207.87",
+        "port": 443,
+        "method": "2022-blake3-chacha20-poly1305",
+        "password": "mwg8QeoTgFkvhHG5kuhIyR/tV7Y8eQ+r5NzNECIzaQ8="
       },
       "streamSettings": {
         "network": "tcp",
         "security": "none"
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -329,7 +313,11 @@
         "port": 23576,
         "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -340,10 +328,6 @@
           "shortId": "01",
           "serverName": "fuck.rkn"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -354,7 +338,11 @@
         "port": 443,
         "id": "0574bf4a-8d71-4eb0-898c-e0505d2bcd06",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -365,10 +353,6 @@
           "shortId": "91caff7495c0",
           "serverName": "www.cloudflare.com"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -379,7 +363,11 @@
         "port": 443,
         "id": "3950b45e-740d-4dca-ac95-505ec8534592",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -390,10 +378,6 @@
           "shortId": "19253fae84102271",
           "serverName": "www.cloudflare.com"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -403,7 +387,11 @@
         "address": "gdd-uk.ok-habits.xyz",
         "port": 443,
         "id": "f1dbff03-6b63-47aa-b7e9-9722beb5d9c6",
-        "encryption": "none"
+        "encryption": "none",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -414,10 +402,6 @@
           "shortId": "db04ce8bdb8900f1",
           "serverName": "1.1.1.1"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -428,7 +412,11 @@
         "port": 23576,
         "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -439,10 +427,6 @@
           "shortId": "01",
           "serverName": "fuck.rkn"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -452,7 +436,11 @@
         "address": "82.41.188.67",
         "port": 443,
         "id": "97095dcd-28c1-40c6-be6f-aa1679119586",
-        "encryption": "none"
+        "encryption": "none",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -463,10 +451,6 @@
           "shortId": "a617e095283c19d1",
           "serverName": "9adc8ft.pl14.hopnode.icu"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -477,7 +461,11 @@
         "port": 443,
         "id": "109bf263-84ae-4383-a535-9aa3afc41fea",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -487,10 +475,6 @@
           "fingerprint": "firefox",
           "allowInsecure": false
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -501,7 +485,11 @@
         "port": 443,
         "id": "1f8cf47a-b66a-4916-979f-26edfcf44eea",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -512,10 +500,6 @@
           "shortId": "a3a578ab",
           "serverName": "www.apple.com"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -526,7 +510,11 @@
         "port": 443,
         "id": "055a1ce8-2a16-4a0d-a2c2-22826c9b2413",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -536,10 +524,6 @@
           "fingerprint": "chrome",
           "serverName": "www.cloudflare.com"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -550,15 +534,15 @@
         "port": 18000,
         "id": "f8c8dc3d-0d37-46b0-8b34-a7232882fcfe",
         "alterId": 0,
-        "security": "auto"
+        "security": "auto",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
         "security": "none"
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -569,7 +553,11 @@
         "port": 443,
         "id": "ca52e2b6-fb9f-4dac-b6dc-49da9923f251",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -580,10 +568,6 @@
           "shortId": "f98843107912e782",
           "serverName": "www.cloudflare.com"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -593,7 +577,11 @@
         "address": "d-df.ok-habits.xyz",
         "port": 443,
         "id": "f1dbff03-6b63-47aa-b7e9-9722beb5d9c6",
-        "encryption": "none"
+        "encryption": "none",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -604,10 +592,6 @@
           "shortId": "db04ce8bdb8900f1",
           "serverName": "nvidia.com"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -618,7 +602,11 @@
         "port": 443,
         "id": "06285b43-b428-4512-9e49-715154406d4a",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -629,10 +617,6 @@
           "shortId": "58b281371fb21d07",
           "serverName": "plcdn-a1.msemse.ru"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -643,7 +627,11 @@
         "port": 443,
         "id": "3bdb9b1b-7d0f-4ec0-a9b5-e141ea66ce2d",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -654,10 +642,6 @@
           "shortId": "8a554f2a5bffb13f",
           "serverName": "11a3aet.al1.safetunn.shop"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -668,15 +652,15 @@
         "port": 18000,
         "id": "f8c8dc3d-0d37-46b0-8b34-a7232882fcfe",
         "alterId": 0,
-        "security": "auto"
+        "security": "auto",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
         "security": "none"
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -687,7 +671,11 @@
         "port": 443,
         "id": "a5173bc9-af65-4f61-a534-54f752d954b7",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -698,10 +686,6 @@
           "shortId": "95da9ade6dd928e7",
           "serverName": "clayfield.hobbybroken.com"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -712,7 +696,11 @@
         "port": 443,
         "id": "7e0bf8a1-f160-419a-bdb9-a6d3fd6431fa",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -723,10 +711,6 @@
           "shortId": "569eb4ca6edbd45f",
           "serverName": "rheinmode.rtxownerez.com"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -737,7 +721,11 @@
         "port": 443,
         "id": "bf52369e-108b-424a-b8fb-d6fd92bfd50f",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -747,10 +735,6 @@
           "fingerprint": "firefox",
           "serverName": "usa6.alpaca-community.com"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -761,15 +745,15 @@
         "port": 18000,
         "id": "f8c8dc3d-0d37-46b0-8b34-a7232882fcfe",
         "alterId": 0,
-        "security": "auto"
+        "security": "auto",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
         "security": "none"
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -780,7 +764,11 @@
         "port": 23576,
         "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -790,10 +778,6 @@
           "fingerprint": "chrome",
           "serverName": "fuck.rkn"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -804,7 +788,11 @@
         "port": 23576,
         "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -814,10 +802,6 @@
           "fingerprint": "random",
           "serverName": "fuck.rkn"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -827,7 +811,11 @@
         "address": "0592efg.us8.h1clayd.click",
         "port": 443,
         "id": "cda0862a-0f87-4be9-8ed8-1d0c9e382839",
-        "encryption": "none"
+        "encryption": "none",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "grpc",
@@ -841,10 +829,6 @@
         "grpcSettings": {
           "serviceName": "99f2107b03f8"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -854,7 +838,11 @@
         "address": "xinnusvpn.duckdns.org",
         "port": 8443,
         "id": "c90395e6-2140-47ad-a54d-9b166729d3ef",
-        "encryption": "none"
+        "encryption": "none",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "ws",
@@ -870,10 +858,6 @@
             "Host": "xinnusvpn.duckdns.org"
           }
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -884,7 +868,11 @@
         "port": 443,
         "id": "8380a294-f800-4fa1-aa02-fdaaf1e60316",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -895,10 +883,6 @@
           "shortId": "fc3c7dcee5b06c3b",
           "serverName": "www.ubuntu.com"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -909,7 +893,11 @@
         "port": 443,
         "id": "d74230f2-d6d0-40d2-9dbc-347dea437f24",
         "alterId": 0,
-        "security": "auto"
+        "security": "auto",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "ws",
@@ -924,10 +912,6 @@
             "Host": "ghus23.westmgreen.com"
           }
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -938,7 +922,11 @@
         "port": 443,
         "id": "e46e8f1a-4a09-4610-a4d6-d7c2d90b6d29",
         "alterId": 0,
-        "security": "auto"
+        "security": "auto",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "ws",
@@ -953,10 +941,6 @@
             "Host": "ghus21.westmgreen.com"
           }
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -966,7 +950,11 @@
         "address": "38.107.234.57",
         "port": 8443,
         "id": "2424febb-43cb-488d-bdd1-401e923c8e48",
-        "encryption": "none"
+        "encryption": "none",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "ws",
@@ -982,10 +970,6 @@
             "Host": "3h-kazakhstan1.09vpn.com"
           }
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
@@ -996,7 +980,11 @@
         "port": 443,
         "id": "34e9c1d1-46ff-4561-bb56-4eafa8d3f195",
         "encryption": "none",
-        "flow": "xtls-rprx-vision"
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -1007,10 +995,6 @@
           "shortId": "d073dd2e8fded097",
           "serverName": "www.ubuntu.com"
         }
-      },
-      "mux": {
-        "enabled": true,
-        "concurrency": 8
       }
     },
     {
