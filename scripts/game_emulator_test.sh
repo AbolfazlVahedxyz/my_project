@@ -107,6 +107,7 @@ for _ in $(seq 1 120); do
 done
 raw "sys.boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" 
 screen_wh
+raw "libndk_translation_lib: $(adb shell ls -la /system/lib64/libndk_translation.so /system/lib/libndk_translation.so 2>&1 | tr '\n' ' ' | tr -d '\r')"
 note "device: $(adb shell getprop ro.product.model | tr -d '\r') Android $(adb shell getprop ro.build.version.release | tr -d '\r') abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r') abis=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r') native_bridge=$(adb shell getprop ro.dalvik.vm.native.bridge | tr -d '\r') screen=${SCREEN_W}x${SCREEN_H}"
 
 # ---- install BrawlDNS ----------------------------------------------------------
