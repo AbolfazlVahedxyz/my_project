@@ -109,6 +109,13 @@ jobs:
           raise SystemExit(1 if bad else 0)
           PY
 
+      - name: probe shadowsocks outbound shapes
+        working-directory: v2ray_agent
+        run: |
+          set -uo pipefail
+          python3 probe_ss_shapes.py --xray /tmp/st/xray 2>&1 | tee /tmp/ss_shapes.log || true
+          cat /tmp/ss_shapes.log
+
       - name: probe REALITY variants (which combination carries traffic?)
         working-directory: v2ray_agent
         run: |
@@ -162,6 +169,7 @@ jobs:
           cp /tmp/client-*.log ci-results/personal_selftest/ 2>/dev/null
           cp /tmp/keys.log ci-results/personal_selftest/keys.log 2>/dev/null
           cp /tmp/reality_probe.log ci-results/personal_selftest/reality_probe.log 2>/dev/null
+          cp /tmp/ss_shapes.log ci-results/personal_selftest/ss_shapes.log 2>/dev/null
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
           git add -f ci-results/personal_selftest/

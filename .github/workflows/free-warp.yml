@@ -1,0 +1,94 @@
+name: Free server (Cloudflare WARP)
+
+# سرور رایگان بدون حساب: کلید WARP را از API عمومی Cloudflare می‌سازد،
+# endpoint‌های WARP را با دست‌دادن واقعی WireGuard اسکن می‌کند، از داخل تونل
+# محتوای واقعی تیک‌تاک/اینستاگرام را چک می‌کند و فایل آمادهٔ import می‌سازد.
+#
+# خروجی: v2ray_agent/free_server/warp.conf  (+ warp_best.json، warp_report.md)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    paths:
+      - "v2ray_agent/free_server/**"
+      - ".github/workflows/free-warp.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: free-warp
+  cancel-in-progress: false
+
+jobs:
+  warp:
+    name: WARP key → endpoint scan → content gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/7b375255-my-project
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: deps
+        run: pip install -q -r v2ray_agent/requirements.txt
+
+      - name: xray
+        run: |
+          set -euo pipefail
+          TAG=$(curl -fsSL https://api.github.com/repos/XTLS/Xray-core/releases/latest | python3 -c 'import json,sys;print(json.load(sys.stdin)["tag_name"])')
+          curl -fsSL -o /tmp/xray.zip "https://github.com/XTLS/Xray-core/releases/download/${TAG}/Xray-linux-64.zip"
+          mkdir -p /tmp/xbin && unzip -o -j /tmp/xray.zip xray -d /tmp/xbin >/dev/null
+          chmod +x /tmp/xbin/xray
+          /tmp/xbin/xray version | head -1
+
+      - name: gen key (no account, no card)
+        working-directory: v2ray_agent/free_server
+        env:
+          XRAY_BIN: /tmp/xbin/xray
+        run: python3 warp.py gen --force
+
+      - name: scan endpoints
+        working-directory: v2ray_agent/free_server
+        env:
+          XRAY_BIN: /tmp/xbin/xray
+          SCAN_MAX: "120"
+          SCAN_WORKERS: "20"
+          TIMEOUT: "7"
+        run: python3 warp.py scan || echo "no endpoint found"
+
+      - name: content gate (real TikTok/Instagram, twice)
+        working-directory: v2ray_agent/free_server
+        env:
+          XRAY_BIN: /tmp/xbin/xray
+          TIMEOUT: "12"
+        run: python3 warp.py verify || true
+
+      - name: export importable config
+        working-directory: v2ray_agent/free_server
+        run: python3 warp.py export || true
+
+      - name: report + publish
+        working-directory: v2ray_agent
+        run: |
+          set +e
+          cd free_server
+          {
+            echo "# سرور رایگان WARP"
+            echo
+            echo "* ساخته‌شده: $(date -u +%Y-%m-%dT%H:%MZ)"
+            echo "* endpoint: $(python3 -c 'import json;print(json.load(open("warp_best.json"))["endpoint"])' 2>/dev/null)"
+            echo "* endpoint‌های سالم: $(python3 -c 'import json;print(json.load(open("warp_best.json"))["found"])' 2>/dev/null)"
+            echo
+            echo "فایل‌های importable: \`warp.conf\` (Hiddify/WireGuard)، \`warp_xray.json\` (xray)."
+          } > warp_report.md
+          cd "$GITHUB_WORKSPACE"
+          git config user.email "agent@arena.local"
+          git config user.name "Arena Agent"
+          git add -f v2ray_agent/free_server/
+          git commit -q -m "ci: free WARP endpoint scan [skip ci]" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
