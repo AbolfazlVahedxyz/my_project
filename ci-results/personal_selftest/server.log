@@ -1,4 +1,21 @@
 Xray 25.9.11 (Xray, Penetrates Everything.) 3edfb0e (go1.25.1 linux/amd64)
 A unified platform for anti-censorship.
-2026/12/30 09:04:42.024928 [Info] infra/conf/serial: Reading config: &{Name:/tmp/st/config.json Format:json}
-2026/12/30 09:04:42.027001 [Warning] core: Xray 25.9.11 started
+2026/12/30 09:05:53.415127 [Info] infra/conf/serial: Reading config: &{Name:/tmp/st/config.json Format:json}
+2026/12/30 09:05:53.416619 [Warning] core: Xray 25.9.11 started
+2026/12/30 09:06:02.068408 from 127.0.0.1:47782 accepted www.gstatic.com:443 [direct]
+2026/12/30 09:06:02.111596 from 127.0.0.1:47790 accepted www.gstatic.com:443 [direct]
+2026/12/30 09:06:02.146701 from 127.0.0.1:47796 accepted www.google.com:443 [direct]
+2026/12/30 09:06:02.288404 from 127.0.0.1:47810 accepted www.youtube.com:443 [direct]
+2026/12/30 09:06:02.606380 from 127.0.0.1:47820 accepted telegram.org:443 [direct]
+2026/12/30 09:06:03.118984 from 127.0.0.1:47836 accepted gemini.google.com:443 [direct]
+2026/12/30 09:06:03.394932 from 127.0.0.1:47846 accepted www.tiktok.com:443 [direct]
+2026/12/30 09:06:03.687962 from 127.0.0.1:47848 accepted www.instagram.com:443 [direct]
+2026/12/30 09:06:04.272981 from 127.0.0.1:47864 accepted www.tiktok.com:443 [direct]
+2026/12/30 09:06:05.136571 from 127.0.0.1:47868 accepted www.instagram.com:443 [direct]
+2026/12/30 09:06:05.608750 from 127.0.0.1:47870 accepted i.instagram.com:443 [direct]
+2026/12/30 09:06:05.988571 from 127.0.0.1:47872 accepted api16-normal-c-useast1a.tiktokv.com:443 [direct]
+2026/12/30 09:06:06.673477 from 127.0.0.1:47882 accepted api.country.is:443 [direct]
+2026/12/30 09:06:07.409445 from 127.0.0.1:47888 accepted github.com:443 [direct]
+2026/12/30 09:06:07.524165 from 127.0.0.1:47898 accepted release-assets.githubusercontent.com:443 [direct]
+2026/12/30 09:06:07.612827 from 127.0.0.1:47912 accepted telegram.org:443 [direct]
+2026/12/30 09:06:08.117910 from 127.0.0.1:47926 accepted td.telegram.org:443 [direct]
