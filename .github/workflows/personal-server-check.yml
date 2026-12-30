@@ -24,6 +24,9 @@ on:
       - "v2ray_agent/verify_mine.py"
       - ".github/workflows/personal-server-check.yml"
 
+permissions:
+  contents: write
+
 concurrency:
   group: personal-${{ github.ref }}
   cancel-in-progress: true
@@ -75,8 +78,31 @@ jobs:
           trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
           sleep 4
           echo "----- server log -----"
-          tail -5 /tmp/st/server.log || true
-          python3 verify_mine.py --sub-file /tmp/sb/sub.txt --json /tmp/mine.json
+          tail -20 /tmp/st/server.log || true
+          echo "----- listeners -----"
+          (ss -ltnp || netstat -ltnp || true) | head -20
+          set +e
+          python3 verify_mine.py --sub-file /tmp/sb/sub.txt --json /tmp/mine.json 2>&1 | tee /tmp/verify.log
+          rc=${PIPESTATUS[0]}
+          echo "verify exit=$rc"
+          tail -40 /tmp/st/server.log > /tmp/server-tail.log || true
+          exit "$rc"
+
+      - name: publish diagnostics to the branch
+        if: always()
+        run: |
+          set +e
+          mkdir -p ci-results/personal_selftest
+          cp /tmp/verify.log ci-results/personal_selftest/verify.log 2>/dev/null
+          cp /tmp/server-tail.log ci-results/personal_selftest/server.log 2>/dev/null
+          cp /tmp/st/config.json ci-results/personal_selftest/config.json 2>/dev/null
+          cp /tmp/sb/sub.txt ci-results/personal_selftest/sub.txt 2>/dev/null
+          cp /tmp/mine.json ci-results/personal_selftest/mine.json 2>/dev/null
+          git config user.email "agent@arena.local"
+          git config user.name "Arena Agent"
+          git add -f ci-results/personal_selftest/
+          git commit -q -m "ci: personal-server selftest diagnostics [skip ci]" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
 
       - uses: actions/upload-artifact@v4
         if: always()
