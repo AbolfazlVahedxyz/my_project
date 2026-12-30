@@ -4647,3 +4647,154 @@ ro.system.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:u
 ro.build.version.preview_sdk_fingerprint=REL
 # ro.build.product is obsolete; use ro.product.device
 GPT build.prop patch done
+
+---
+## Run 52722245038 (Linux/X64) — 2026-12-30T09:56:10Z — sha 2019d6a
+=== host-side GPT partition build.prop patch (v17) ===
+debugfs=/usr/sbin/debugfs dump_erofs=MISSING mkfs_erofs=MISSING
+/home/runner/work/_temp/53631dce-bc00-4883-abcf-f3c2b7b3db31.sh: line 6: dump.erofs: command not found
+Selecting previously unselected package erofs-utils.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214874 files and directories currently installed.)
+Preparing to unpack .../erofs-utils_1.9.1-1_amd64v3.deb ...
+Unpacking erofs-utils (1.9.1-1) ...
+Setting up erofs-utils (1.9.1-1) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Not building database; man-db/auto-update is not 'true'.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+--- dump.erofs help ---
+Usage: dump.erofs [OPTIONS] IMAGE
+Dump erofs layout from IMAGE.
+
+General options:
+ -V, --version   print the version number of dump.erofs and exit
+ -h, --help      display this help and exit
+
+ -S              show statistic information of the image
+ -e              show extent info (INODE required)
+ -s              show information about superblock
+ --blkid-udev    print block device attributes for easy import into the udev environment
+ --device=X      specify an extra device to be used together
+ --ls            show directory contents (INODE required)
+ --cat           show file contents (INODE required)
+ --nid=#         show the target inode info of nid #
+ --offset=#      skip # bytes at the beginning of IMAGE
+ --path=X        show the target inode info of path X
+total 2213052
+drwxr-xr-x 3 runner runner       4096 Dec 30 09:44 .
+drwxr-xr-x 3 runner runner       4096 Dec 30 09:44 ..
+-rw-r--r-- 1 runner runner   20019141 Dec 30 09:44 NOTICE.txt
+-rw-r--r-- 1 runner runner        356 Dec 30 09:44 VerifiedBootParams.textproto
+-rw-r--r-- 1 runner runner        778 Dec 30 09:44 advancedFeatures.ini
+-rw-r--r-- 1 runner runner       4905 Dec 30 09:44 build.prop
+drwxr-xr-x 3 runner runner       4096 Dec 30 09:44 data
+-rw-r--r-- 1 runner runner   18874368 Dec 30 09:44 encryptionkey.img
+-rw-r--r-- 1 runner runner   19137536 Dec 30 09:44 kernel-ranchu
+-rw-r--r-- 1 runner runner         32 Dec 30 09:44 kernel_cmdline.txt
+-rw-r--r-- 1 runner runner      19323 Dec 30 09:44 package.xml
+-rw-r--r-- 1 runner runner    1860748 Dec 30 09:44 ramdisk.img
+-rw-r--r-- 1 runner runner        366 Dec 30 09:44 source.properties
+-rw-r--r-- 1 runner runner 2154823680 Dec 30 09:44 system.img
+-rw-r--r-- 1 runner runner   51380224 Dec 30 09:44 vendor.img
+# GPT system.img sector=512 name='vbmeta' start=2048 size=1048576
+# GPT system.img sector=512 name='super' start=4096 size=2151677952
+# GPT vendor.img sector=512 name='vendor' start=2048 size=49283072
+--- partition manifest ---
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/system.img	4096	2151677952	/tmp/part_system.img_super.img	super
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/vendor.img	2048	49283072	/tmp/part_vendor.img_vendor.img	vendor
+bytepatch super: target=b'sdk_gphone64' x1 line=b"ro.product.system.brand=google\x1f\x00\x00qdevice=\xab\x00/ic!\x00\x00\xefmanufacturer=GG\x00\x05\xdfmodel=mainlin!\x00\x01Iname \x00\x03\x18\x00\x04'\x00\xff\rcpu.abilist=x86_64,arm64-v8a/\x00\x0b?32=!\x00\x0b/64"
+bytepatch super: target=b'emu64xa' x1 line=b"ro.product.system.brand=google\x1f\x00\x00qdevice=\xab\x00/ic!\x00\x00\xefmanufacturer=GG\x00\x05\xdfmodel=mainlin!\x00\x01Iname \x00\x03\x18\x00\x04'\x00\xff\rcpu.abilist=x86_64,arm64-v8a/\x00\x0b?32=!\x00\x0b/64"
+bytepatch super: target=b'emu64xa' x1 line=b'ro.product.vendor.device=emu64xa'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.vendor.model=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.vendor.name=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: target=b'emu64xa' x1 line=b'ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: target=b'emu64xa' x1 line=b'ro.product.vendor_dlkm.device=emu64xa'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.vendor_dlkm.model=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.vendor_dlkm.name=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.vendor_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: target=b'emu64xa' x1 line=b'ro.vendor_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: target=b'emu64xa' x1 line=b'ro.product.odm.device=emu64xa'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.odm.model=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.odm.name=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.odm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: target=b'emu64xa' x1 line=b'ro.odm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: target=b'emu64xa' x1 line=b'ro.product.odm_dlkm.device=emu64xa'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.odm_dlkm.model=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.odm_dlkm.name=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.odm_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: target=b'emu64xa' x1 line=b'ro.odm_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: target=b'emu64xa' x1 line=b'ro.product.system_ext.device=emu64xa'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.system_ext.model=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.system_ext.name=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.system_ext.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: target=b'emu64xa' x1 line=b'ro.system_ext.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: target=b'emu64xa' x1 line=b'ro.product.product.device=emu64xa'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.product.model=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.product.name=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: target=b'emu64xa' x1 line=b'ro.product.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: target=b'emu64xa' x1 line=b'ro.product.system_dlkm.device=emu64xa'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.system_dlkm.model=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.system_dlkm.name=sdk_gphone64_x86_64'
+bytepatch super: target=b'sdk_gphone64_x86_64' x1 line=b'ro.system_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: target=b'emu64xa' x1 line=b'ro.system_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch super: total=37 size=2151677952
+wrote back super into /usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/system.img at sector 4096 newsize=2151677952 max=2151677952
+part vendor fs: EROFS filesystem, compat: SB_CHKSUM MTIME, blocksize=12, exslots=0, uuid=85F2141A-FC7D-835C-A87D-BAB510F4F30E, incompat: LZ4_0PADDING BIG_PCLUSTER
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.product.vendor.device=emu64xa'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.vendor.model=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.vendor.name=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.product.vendor_dlkm.device=emu64xa'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.vendor_dlkm.model=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.vendor_dlkm.name=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.vendor_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.vendor_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.product.odm.device=emu64xa'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.odm.model=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.odm.name=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.odm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.odm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.product.odm_dlkm.device=emu64xa'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.odm_dlkm.model=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.odm_dlkm.name=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.odm_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.odm_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: total=20 size=49283072
+wrote back vendor into /usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/vendor.img at sector 2048 newsize=49283072 max=49283072
+host build.prop after patch:
+ro.system.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys
+ro.build.version.preview_sdk_fingerprint=REL
+# ro.build.product is obsolete; use ro.product.device
+--- ramdisk.img format ---
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/ramdisk.img: LZ4 compressed data (v0.1-v0.9)
+-rw-r--r-- 1 runner runner 1860748 Dec 30 09:44 /usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/ramdisk.img
+--- erofs superblock sanity (vendor part copy) ---
+Filesystem magic number:                      0xE0F5E1E2
+Filesystem blocksize:                         4096
+Filesystem blocks:                            11656
+Filesystem inode metadata start block:        0
+Filesystem shared xattr metadata start block: 0
+Filesystem root nid:                          45
+Filesystem compr_algs:                        lz4
+Filesystem sb_size:                           128
+Filesystem inode count:                       785
+Filesystem created:                           Thu Jan  1 00:00:00 2009
+Filesystem compatible features:               sb_csum mtime xattr_filter 
+Filesystem incompatible features:             lz4_0padding compr_cfgs big_pcluster 
+Filesystem UUID:                              1a14f285-7dfc-5c83-a87d-bab510f4f30e
+Required upstream Linux kernel version:       5.13
+GPT build.prop patch done
