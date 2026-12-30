@@ -236,247 +236,46 @@ jobs:
         run: |
           set +e
           mkdir -p game-test-artifacts
+          IMG_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}/system-images/android-35/google_apis/x86_64"
           {
-            echo "=== host-side GPT partition build.prop patch (v17) ==="
-            echo "debugfs=$(command -v debugfs || echo MISSING) dump_erofs=$(command -v dump.erofs || echo MISSING) mkfs_erofs=$(command -v mkfs.erofs || echo MISSING)"
-            dump.erofs --help 2>&1 | head -25
+            echo "--- IMG_DIR (google_apis userdebug) ---"
+            ls -la "$IMG_DIR"
+            echo "--- kernel_cmdline.txt ---"; cat "$IMG_DIR/kernel_cmdline.txt" 2>&1
+            echo "--- VerifiedBootParams.textproto ---"; cat "$IMG_DIR/VerifiedBootParams.textproto" 2>&1
           } >> game-test-artifacts/report.txt 2>&1
-          command -v debugfs >/dev/null 2>&1 || { sudo apt-get update -qq && sudo apt-get install -y -qq e2fsprogs; }
-          sudo apt-get install -y -qq erofs-utils >> game-test-artifacts/report.txt 2>&1
-          { echo "--- dump.erofs help ---"; dump.erofs --help 2>&1 | head -60; } >> game-test-artifacts/report.txt 2>&1
-          IMG_DIR="$ANDROID_HOME/system-images/android-35/google_apis_playstore/x86_64"
-          SDKM="$(command -v sdkmanager || echo $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager)"
-          yes | "$SDKM" --licenses >/dev/null 2>&1
-          "$SDKM" --install "system-images;android-35;google_apis_playstore;x86_64" >/dev/null 2>&1
-          ls -la "$IMG_DIR" >> game-test-artifacts/report.txt 2>&1
-            python3 - "$IMG_DIR" > /tmp/part_manifest.tsv 2>> game-test-artifacts/report.txt <<'PYEOF'
-          import os, struct, sys
-          img_dir = sys.argv[1]
-          WANT = ("system", "vendor", "product", "system_ext", "odm", "super")
-          def try_sector(path, f, sector):
-              f.seek(sector)
-              hdr = f.read(512)
-              if hdr[0:8] != b"EFI PART":
-                  return None
-              first_lba, = struct.unpack_from("<Q", hdr, 72)
-              num, entsz = struct.unpack_from("<II", hdr, 80)
-              out = []
-              for i in range(num):
-                  f.seek(first_lba * sector + i * entsz)
-                  e = f.read(entsz)
-                  if len(e) < 128: break
-                  if e[0:16] == b"\x00" * 16: continue
-                  start, end = struct.unpack_from("<QQ", e, 32)
-                  name = e[56:128].decode("utf-16le", "ignore").rstrip("\x00")
-                  out.append((name, start, end))
-              return out
-          def parts(path):
-              with open(path, "rb") as f:
-                  got = None
-                  for sector in (512, 4096):
-                      got = try_sector(path, f, sector)
-                      if got is not None:
-                          break
-                  if got is None:
-                      print(f"# not GPT (512/4096): {path}", file=sys.stderr); return
-                  for name, start, end in got:
-                      size = (end - start + 1) * sector
-                      print(f"# GPT {os.path.basename(path)} sector={sector} name={name!r} start={start} size={size}", file=sys.stderr)
-                      base = name.rstrip("_ab") if name.endswith(("_a", "_b")) else name
-                      if base in WANT or name in WANT:
-                          pf = f"/tmp/part_{os.path.basename(path)}_{name}.img"
-                          with open(path, "rb") as src, open(pf, "wb") as dst:
-                              src.seek(start * sector); remaining = size
-                              while remaining > 0:
-                                  chunk = src.read(min(1 << 20, remaining))
-                                  if not chunk: break
-                                  dst.write(chunk); remaining -= len(chunk)
-                          print(f"{path}\t{start * sector // 512}\t{size}\t{pf}\t{name}")
-          for n in ("system.img", "vendor.img"):
-              p = os.path.join(img_dir, n)
-              if os.path.exists(p): parts(p)
-          PYEOF
-          { echo "--- partition manifest ---"; cat /tmp/part_manifest.tsv; } >> game-test-artifacts/report.txt 2>&1
-          SED_EXPRS="-e 's|^\([a-z._]*\.build\.fingerprint\)=.*|\1=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys|' -e 's|^ro\.build\.id=.*|ro.build.id=TQ3A.230805.001|' -e 's|^ro\.build\.display\.id=.*|ro.build.display.id=TQ3A.230805.001|' -e 's|^ro\.build\.description=.*|ro.build.description=pixel_6-user 13 TQ3A.230805.001 10316587 release-keys|' -e 's|^ro\.product\.model=.*|ro.product.model=Pixel 6|' -e 's|^ro\.product\.system\.model=.*|ro.product.system.model=Pixel 6|' -e 's|^ro\.product\.vendor\.model=.*|ro.product.vendor.model=Pixel 6|' -e 's|^ro\.product\.product\.model=.*|ro.product.product.model=Pixel 6|' -e 's|^ro\.vendor\.product\.model=.*|ro.vendor.product.model=Pixel 6|' -e 's|^ro\.product\.name=.*|ro.product.name=pixel_6|' -e 's|^ro\.product\.system\.name=.*|ro.product.system.name=pixel_6|' -e 's|^ro\.product\.vendor\.name=.*|ro.product.vendor.name=pixel_6|' -e 's|^ro\.product\.device=.*|ro.product.device=oriole|' -e 's|^ro\.product\.system\.device=.*|ro.product.system.device=oriole|' -e 's|^ro\.product\.vendor\.device=.*|ro.product.vendor.device=oriole|' -e 's|^ro\.product\.manufacturer=.*|ro.product.manufacturer=Google|' -e 's|^ro\.product\.vendor\.manufacturer=.*|ro.product.vendor.manufacturer=Google|' -e 's|^ro\.product\.brand=.*|ro.product.brand=google|' -e 's|^ro\.product\.vendor\.brand=.*|ro.product.vendor.brand=google|' -e 's|^ro\.build\.product=.*|ro.build.product=pixel_6|' -e 's|^ro\.kernel\.qemu=.*|ro.kernel.qemu=0|' -e 's|^qemu\.hw\.mainkeys=.*|qemu.hw.mainkeys=0|' -e 's|^ro\.sf\.lcd_density=.*|ro.sf.lcd_density=440|' -e '/^vendor\.qemu\.sf\.fake_camera=/d' -e '/^vendor\.qemu\.timezone=/d' -e '/^vendor\.qemu\.sf\.lcd_density=/d' -e 's|^ro\.debuggable=.*|ro.debuggable=0|' -e 's|^ro\.build\.type=.*|ro.build.type=user|' -e 's|^ro\.build\.tags=.*|ro.build.tags=release-keys|'"
-          patch_one_bp() {
-            local bp="$1"
-            eval "sed -i $SED_EXPRS "\$bp""
-          }
-          super_patch() {
-            local PF="$1"
-            local LPDUMP LPUNPACK LPMAKE SU="$PF.superwork"
-            LPDUMP=$(find "$ANDROID_HOME/build-tools" -name lpdump -type f 2>/dev/null | head -1)
-            LPUNPACK=$(find "$ANDROID_HOME/build-tools" -name lpunpack -type f 2>/dev/null | head -1)
-            LPMAKE=$(find "$ANDROID_HOME/build-tools" -name lpmake -type f 2>/dev/null | head -1)
-            echo "super tools: lpdump=$LPDUMP lpunpack=$LPUNPACK lpmake=$LPMAKE" >> game-test-artifacts/report.txt
-            [ -n "$LPUNPACK" ] && [ -n "$LPDUMP" ] && [ -n "$LPMAKE" ] || { echo "super tools missing - skip" >> game-test-artifacts/report.txt; return; }
-            rm -rf "$SU"; mkdir -p "$SU"
-            "$LPDUMP" "$PF" > "$SU/layout.txt" 2>> game-test-artifacts/report.txt
-            { echo "--- lpdump layout (head) ---"; head -80 "$SU/layout.txt"; } >> game-test-artifacts/report.txt 2>&1
-            "$LPUNPACK" --slot=0 "$PF" "$SU" >> game-test-artifacts/report.txt 2>&1
-            echo "lpunpack rc=$? files=$(find "$SU" -name '*.img' | wc -l)" >> game-test-artifacts/report.txt
-            find "$SU" -name '*.img' >> game-test-artifacts/report.txt 2>&1
-            for limg in $(find "$SU" -name '*.img' 2>/dev/null); do
-              cp "$limg" "$limg.orig"
-              local OSZ NSZ
-              OSZ=$(stat -c%s "$limg")
-              patch_part "$limg" "super:$(basename "$limg")"
-              NSZ=$(stat -c%s "$limg")
-              if [ "$NSZ" -gt "$OSZ" ]; then echo "logical size guard: $limg new=$NSZ orig=$OSZ - restoring orig" >> game-test-artifacts/report.txt; cp "$limg.orig" "$limg"; fi
-            done
-            NEWIMG="$PF.super.new"
-            python3 - "$SU/layout.txt" "$SU" "$NEWIMG" "$LPMAKE" <<'PYEOF2' >> game-test-artifacts/report.txt 2>&1
-          import os, re, subprocess, sys
-          layout, su, out, lpmake = sys.argv[1:5]
-          txt = open(layout).read()
-          def grab(pat, default=None):
-              m = re.search(pat, txt); return m.group(1) if m else default
-          meta_max = grab(r"Metadata max size:\s*(\d+)\s*bytes", "131072")
-          meta_slots = grab(r"Metadata slot count:\s*(\d+)", "2")
-          dev = re.search(r"Block device table:.*?Partition name:\s*(\S+).*?Size:\s*(\d+)\s*bytes.*?Alignment:\s*(\d+)", txt, re.S)
-          super_name, dev_size, align = (dev.group(1), dev.group(2), dev.group(3)) if dev else ("super", "0", "4096")
-          groups = re.findall(r"Name:\s*(\S+)\s*\n\s*Maximum size:\s*(\d+)\s*bytes", txt)
-          parts = []
-          for m in re.finditer(r"Name:\s*(\S+)\s*\n\s*Group:\s*(\S+)\s*\n\s*Attributes:\s*(\S+)", txt):
-              nm, grp, attr = m.group(1), m.group(2), m.group(3)
-              f = os.path.join(su, nm + ".img")
-              if not os.path.exists(f): f = os.path.join(su, nm)
-              if os.path.exists(f): parts.append((nm, grp, attr, f))
-          print(f"lpmake plan: meta_max={meta_max} slots={meta_slots} dev={super_name}:{dev_size}:{align} groups={groups} parts={[(p[0], os.path.getsize(p[3])) for p in parts]}")
-          cmd = [lpmake, "--metadata-size", meta_max, "--metadata-slots", meta_slots, "--super-name", super_name, "--device", f"{super_name}:{dev_size}:{align}"]
-          for gname, gmax in groups:
-              cmd += ["--group", f"{gname}:{gmax}"]
-          for nm, grp, attr, f in parts:
-              a = "readonly" if "readonly" in attr else "none"
-              cmd += ["--partition", f"{nm}:{a}:{os.path.getsize(f)}:{grp}", "--image", f"{nm}={f}"]
-          cmd += ["--output", out]
-          print("CMD:", " ".join(cmd))
-          r = subprocess.run(cmd, capture_output=True, text=True)
-          print("lpmake rc:", r.returncode); print(r.stdout[-2000:]); print(r.stderr[-2000:])
-          PYEOF2
-            echo "lpmake done rc=$? newimg=$NEWIMG size=$(stat -c%s "$NEWIMG" 2>/dev/null)" >> game-test-artifacts/report.txt
-            if [ -s "$NEWIMG" ]; then cp "$NEWIMG" "$PF"; echo "super repacked into part file" >> game-test-artifacts/report.txt; fi
-            rm -rf "$SU" "$PF.super.new"
-          }
-          byte_patch() { # $1=file $2=label : same-length replacements ONLY inside key=value lines (build.prop safety)
-            python3 - "$1" "$2" >> game-test-artifacts/report.txt 2>&1 <<'PYEOF'
-          import re, sys
-          path, label = sys.argv[1], sys.argv[2]
-          data = bytearray(open(path, "rb").read())
-          targets = [b"sdk_gphone64_x86_64", b"sdk_gphone64", b"emulator64_x86_64", b"emulator64", b"emu64xa", b"user/dev-keys"]
-          def repl(old):
-              if old.startswith(b"sdk_gphone64"): return b"Pixel_6".ljust(len(old), b"_")
-              if old.startswith(b"emulator64"): return b"pixel_6".ljust(len(old), b"_")
-              if old == b"emu64xa": return b"oriole_"
-              if old == b"user/dev-keys": return b"user/rel-keys"
-              return old
-          total = 0
-          for m in re.finditer(rb"(?m)^([A-Za-z0-9_.]+=[^\r\n]{0,300})$", bytes(data)):
-              line = m.group(0)
-              # v21 STRICT: full printable-ASCII line bounded by newlines only. The v20
-              # regex also matched key=value fragments inside compressed EROFS
-              # clusters (binary garbage lines) and corrupting them broke boot.
-              if any(c < 0x20 or c > 0x7e for c in line):
-                  continue
-              new = line
-              for tg in targets:
-                  if tg in new:
-                      n = new.count(tg); new = new.replace(tg, repl(tg)); total += n
-                      print(f"bytepatch {label}: target={tg!r} x{n} line={line[:140]!r}")
-              key = line.split(b"=", 1)[0]
-              if key in (b"qemu.hw.mainkeys", b"vendor.qemu.sf.fake_camera", b"vendor.qemu.timezone"):
-                  new = key[:-1] + b"z" + new[len(key):]; total += 1
-                  print(f"bytepatch {label}: keyrename {key!r} line={line[:140]!r}")
-              if new != line:
-                  data[m.start():m.end()] = new
-          if total:
-              open(path, "wb").write(bytes(data))
-          print(f"bytepatch {label}: total={total} size={len(data)}")
-          PYEOF
-          }
-          patch_part() {
-            local PF="$1" PNAME="$2"
-            case "$PNAME" in
-              *_a|*_b|super|super_a|super_b) byte_patch "$PF" "$PNAME"; return ;;
-            esac
-            local fstype; fstype=$(file -b "$PF" 2>/dev/null)
-            echo "part $PNAME fs: $fstype" >> game-test-artifacts/report.txt
-            case "$fstype" in
-              *ext4*|*ext2*|*ext3*)
-                for cand in /build.prop /system/build.prop /vendor/build.prop /product/build.prop /system_ext/build.prop; do
-                  BP="/tmp/bp_part.txt"; rm -f "$BP"
-                  debugfs -R "dump $cand $BP" "$PF" >/dev/null 2>&1
-                  [ -s "$BP" ] || continue
-                  patch_one_bp "$BP"
-                  debugfs -w -R "rm $cand" "$PF" >/dev/null 2>&1
-                  debugfs -w -R "write $BP $cand" "$PF" >/dev/null 2>&1
-                  { echo "patched ext $PNAME:$cand"; debugfs -R "cat $cand" "$PF" 2>/dev/null | grep -iE 'build\.fingerprint|product\.model' | head -3; } >> game-test-artifacts/report.txt 2>&1
-                done ;;              *EROFS*|*erofs*)
-                byte_patch "$PF" "$PNAME" ;;
-              *)
-                echo "part $PNAME unknown fs (skip)" >> game-test-artifacts/report.txt ;;
-            esac
-          }
-          for img in system.img vendor.img; do
-            [ -f "$IMG_DIR/$img" ] && cp "$IMG_DIR/$img" "$IMG_DIR/$img.bak" 2>/dev/null
-          done
-          while IFS="$(printf '	')" read -r IMGPATH START SIZE PF PNAME; do
-            [ -n "$PF" ] || continue
-            patch_part "$PF" "$PNAME"
-            NEWSIZE=$(stat -c%s "$PF" 2>/dev/null || echo 0)
-            if [ "$NEWSIZE" -le "$SIZE" ] && [ "$NEWSIZE" -gt 0 ]; then
-              dd if="$PF" of="$IMGPATH" bs=512 seek="$START" conv=notrunc status=none 2>> game-test-artifacts/report.txt
-              echo "wrote back $PNAME into $IMGPATH at sector $START newsize=$NEWSIZE max=$SIZE" >> game-test-artifacts/report.txt
-            else
-              echo "SIZE GUARD refused $PNAME newsize=$NEWSIZE max=$SIZE" >> game-test-artifacts/report.txt
-            fi
-          done < /tmp/part_manifest.tsv
-          if [ -f "$IMG_DIR/build.prop" ]; then
-            patch_one_bp "$IMG_DIR/build.prop"
-            { echo "host build.prop after patch:"; grep -iE 'fingerprint|product.model|product.device' "$IMG_DIR/build.prop" | head -5; } >> game-test-artifacts/report.txt 2>&1
-          fi
-          { echo "--- ramdisk.img format ---"; file "$IMG_DIR/ramdisk.img" 2>&1; ls -la "$IMG_DIR/ramdisk.img"; echo "--- erofs superblock sanity (vendor part copy) ---"; dump.erofs -s /tmp/part_vendor.img_vendor.img 2>&1 | head -15; } >> game-test-artifacts/report.txt 2>&1
-          echo "--- plaintext probe-key scan (carved parts + images) ---" >> game-test-artifacts/report.txt
-          python3 - /tmp/part_manifest.tsv "$IMG_DIR" >> game-test-artifacts/report.txt 2>&1 <<'PYEOF'
+          python3 - "$IMG_DIR" >> game-test-artifacts/report.txt 2>&1 <<'PYEOF'
           import os, sys
-          keys = [b"ro.bootimage.build.fingerprint", b"ro.boot.serialno", b"qemu.hw.mainkeys",
-                  b"qemu.sf.lcd_density", b"vendor.qemu.sf.fake_camera", b"vendor.qemu.timezone",
-                  b"ro.kernel.qemu", b"sdk_gphone64_x86_64", b"cpu.abilist", b"lcd_density"]
-          files = []
-          man = sys.argv[1]
-          if os.path.isfile(man):
-              for ln in open(man, encoding="utf-8", errors="ignore"):
-                  parts = ln.rstrip("\n").split("\t")
-                  if len(parts) >= 3 and parts[2]:
-                      files.append(parts[2])
-          imgdir = sys.argv[2]
-          for fn in sorted(os.listdir(imgdir)):
-              if fn.endswith(".img"):
-                  files.append(os.path.join(imgdir, fn))
-          seen = set()
-          for f in files:
-              if f in seen or not os.path.isfile(f):
+          imgdir = sys.argv[1]
+          # Same-length identity scrub of loose aux files the emulator may parse
+          # (build.prop / package.xml / source.properties). EROFS partitions in
+          # super are dm-verity protected (boot-probe matrix rounds 1-2); the
+          # guest-side overlayfs edit in the test script does the real spoofing.
+          pairs = [(b"sdk_gphone64_x86_64", b"Pixel_6".ljust(19, b"_")),
+                   (b"sdk_gphone64", b"Pixel_6".ljust(12, b"_")),
+                   (b"emu64xa", b"oriole_"),
+                   (b"userdebug", b"user     "),
+                   (b"dev-keys", b"rel-keys")]
+          for fn in ("build.prop", "package.xml", "source.properties"):
+              path = os.path.join(imgdir, fn)
+              if not os.path.isfile(path):
+                  print(fn, "absent")
                   continue
-              seen.add(f)
-              try:
-                  data = open(f, "rb").read()
-              except Exception as e:
-                  print(f, "ERR", e)
-                  continue
-              print(f, {k.decode(): data.count(k) for k in keys})
+              data = open(path, "rb").read()
+              before = {old.decode(): data.count(old) for old, _ in pairs}
+              new = data
+              for old, newb in pairs:
+                  assert len(old) == len(newb), (old, newb)
+                  new = new.replace(old, newb)
+              if new != data:
+                  open(path, "wb").write(new)
+              print(fn, "counts_before=", before, "patched=", new != data)
           PYEOF
-          echo "--- ramdisk decompress scan ---" >> game-test-artifacts/report.txt
-          (sudo apt-get update -qq && sudo apt-get install -y -qq lz4) >> game-test-artifacts/report.txt 2>&1 || true
-          if command -v lz4 >/dev/null 2>&1; then lz4 -dc "$IMG_DIR/ramdisk.img" > /tmp/ramdisk.raw 2>/dev/null || true; fi
-          if [ -s /tmp/ramdisk.raw ]; then { echo "ramdisk.raw size=$(stat -c%s /tmp/ramdisk.raw)"; grep -aob "sdk_gphone64_x86_64" /tmp/ramdisk.raw | head -5; grep -ao ".\{0,50\}sdk_gphone64_x86_64.\{0,50\}" /tmp/ramdisk.raw | head -5; grep -aoE "[A-Za-z0-9_.]+(fingerprint|serialno|qemu[A-Za-z0-9_.]*)=[^ ]{0,80}" /tmp/ramdisk.raw | head -20; } >> game-test-artifacts/report.txt 2>&1; fi
-          { echo "--- emulator -help (serial opts) ---"; emulator -help 2>&1 | grep -iE "serial|skin|camera" | head -25; } >> game-test-artifacts/report.txt 2>&1 || true
-          echo "GPT build.prop patch done" >> game-test-artifacts/report.txt
-
+          echo "host aux-file scrub done (super/vendor EROFS untouched: dm-verity; guest overlay spoof in test script)" >> game-test-artifacts/report.txt
       - name: Boot x86_64 emulator, install BrawlDNS + Brawl Stars, test per preset
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35  # v12 experiment B: google_apis_playstore x86_64 API35 - check native bridge presence + translation version
-          target: google_apis_playstore
+          # v23: google_apis x86_64 API35 (userdebug: native bridge present, adb root + overlayfs remount allows guest-side build.prop spoof; playstore user image is dm-verity locked - boot-probe matrix)
+          target: google_apis
           arch: x86_64
           profile: Nexus 5X
           cores: 4
@@ -484,7 +283,7 @@ jobs:
           disk-size: 8G
           sdcard-path-or-size: 1G
           emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -append-userspace-opt androidboot.verifiedbootstate=green -append-userspace-opt androidboot.vbmeta.device_state=locked
           script: bash scripts/game_emulator_test.sh
 
       - name: Commit game test report to repo

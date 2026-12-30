@@ -44,7 +44,7 @@ raw() { echo "$@" >> "$REPORT"; }
 screenshot() {
   adb exec-out screencap -p > "$ART/$1" 2>/dev/null && raw "screenshot: $ART/$1" || true
 }
-raw "GAME_TEST_SCRIPT v9 (strict identity patch + qemu key renames, plain emulator opts) host_date=$(date -u +%FT%TZ 2>/dev/null)"
+raw "GAME_TEST_SCRIPT v10 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
 fail_summary() {
   echo "::error::GAME_TEST_FAILED $1"
   echo "GAME_TEST_FAILED $1" >> "$REPORT"
@@ -149,46 +149,25 @@ spoof_props() {
   adb_wait || true
   raw "uid_after_adb_root=$(adb shell id -u 2>/dev/null | tr -d '\r') su_probe=$(adb shell 'su -c id' 2>&1 | tr '\n' ' ' | cut -c1-160)"
   raw "adb_remount_out=$(adb remount 2>&1 | tr '\n' ' ' | cut -c1-240)"
-  local bp edited=0
-  for bp in /system/build.prop /vendor/build.prop /product/build.prop /system_ext/build.prop /odm/build.prop; do
-    if adb shell "[ -f $bp ]" >/dev/null 2>&1; then
-      sed_out=$(adb shell "sed -i \
-        -e 's|^\([a-z._]*\.build\.fingerprint\)=.*|\1=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys|' \
-        -e 's|^ro\.build\.id=.*|ro.build.id=TQ3A.230805.001|' \
-        -e 's|^ro\.build\.display\.id=.*|ro.build.display.id=TQ3A.230805.001|' \
-        -e 's|^ro\.build\.description=.*|ro.build.description=pixel_6-user 13 TQ3A.230805.001 10316587 release-keys|' \
-        -e 's|^ro\.product\.model=.*|ro.product.model=Pixel 6|' \
-        -e 's|^ro\.product\.system\.model=.*|ro.product.system.model=Pixel 6|' \
-        -e 's|^ro\.product\.vendor\.model=.*|ro.product.vendor.model=Pixel 6|' \
-        -e 's|^ro\.product\.product\.model=.*|ro.product.product.model=Pixel 6|' \
-        -e 's|^ro\.vendor\.product\.model=.*|ro.vendor.product.model=Pixel 6|' \
-        -e 's|^ro\.product\.name=.*|ro.product.name=pixel_6|' \
-        -e 's|^ro\.product\.system\.name=.*|ro.product.system.name=pixel_6|' \
-        -e 's|^ro\.product\.vendor\.name=.*|ro.product.vendor.name=pixel_6|' \
-        -e 's|^ro\.product\.device=.*|ro.product.device=oriole|' \
-        -e 's|^ro\.product\.system\.device=.*|ro.product.system.device=oriole|' \
-        -e 's|^ro\.product\.vendor\.device=.*|ro.product.vendor.device=oriole|' \
-        -e 's|^ro\.product\.manufacturer=.*|ro.product.manufacturer=Google|' \
-        -e 's|^ro\.product\.vendor\.manufacturer=.*|ro.product.vendor.manufacturer=Google|' \
-        -e 's|^ro\.product\.brand=.*|ro.product.brand=google|' \
-        -e 's|^ro\.product\.vendor\.brand=.*|ro.product.vendor.brand=google|' \
-        -e 's|^ro\.build\.product=.*|ro.build.product=pixel_6|' \
-        -e 's|^ro\.kernel\.qemu=.*|ro.kernel.qemu=0|' \
-        -e 's|^qemu\.hw\.mainkeys=.*|qemu.hw.mainkeys=0|' \
-        -e 's|^ro\.sf\.lcd_density=.*|ro.sf.lcd_density=440|' \
-        -e '/^vendor\.qemu\.sf\.fake_camera=/d' \
-        -e '/^vendor\.qemu\.timezone=/d' \
-        -e '/^vendor\.qemu\.sf\.lcd_density=/d' \
-        -e 's|^ro\.debuggable=.*|ro.debuggable=0|' \
-        -e 's|^ro\.build\.type=.*|ro.build.type=user|' \
-        -e 's|^ro\.build\.tags=.*|ro.build.tags=release-keys|' \
-        $bp" 2>&1 | head -3 | tr -d '\r')
-      if [ -z "$(printf '%s' "$sed_out" | tr -d ' ')" ]; then
-        edited=$((edited + 1))
-        raw "edited $bp OK"
-      else
-        raw "sed $bp output: $sed_out"
-      fi
+  raw "rebooting to activate remount (overlayfs needs it on google_apis)..."
+  adb reboot >/dev/null 2>&1 || true
+  wait_boot_completed 300 || true
+  adb root >/dev/null 2>&1 || true
+  sleep 2
+  adb_wait || true
+  raw "uid_after_root2=$(adb shell id -u 2>/dev/null | tr -d '\r') adb_remount2_out=$(adb remount 2>&1 | tr '\n' ' ' | cut -c1-240)"
+  local bp edited=0 propfiles=""
+  propfiles=$(adb shell "find /system /vendor /product /system_ext /odm /vendor_dlkm /system_dlkm /odm_dlkm -maxdepth 2 -name '*.prop' 2>/dev/null" | tr -d '\r')
+  raw "prop files: $propfiles"
+  for bp in $propfiles; do
+    adb shell "grep -E 'sdk_gphone|emu64xa|cpu\.abi' $bp" 2>/dev/null | sed "s|^|$bp: |" >> "$REPORT" || true
+  done
+  local SED_ALL='s/sdk_gphone64_x86_64/Pixel_6/g; s/emu64xa/oriole_/g; s/sdk_gphone64/Pixel_6/g; s/^ro.debuggable=1/ro.debuggable=0/; s/userdebug/user/g; s/dev-keys/rel-keys/g; s/\(abilist64=\)x86_64,arm64-v8a/\1arm64-v8a/g; s/x86_64,arm64-v8a/arm64-v8a,armeabi-v7a,armeabi/g; s/\.cpu\.abi=x86_64/.cpu.abi=arm64-v8a/g; s/^vendor\.qemu\.sf\.fake_camera/vendor.qemu.sf.fake_camerz/; s/^qemu\.hw\.mainkeys/qemu.hw.mainkeyz/; s/^vendor\.qemu\.timezone/vendor.qemu.timezonz/'
+  for bp in $propfiles; do
+    if adb shell "sed '$SED_ALL' $bp > /data/local/tmp/bp_spoof && cat /data/local/tmp/bp_spoof > $bp" >/dev/null 2>&1; then
+      edited=$((edited + 1)); raw "edited $bp OK"
+    else
+      raw "edit FAILED $bp"
     fi
   done
   raw "build.prop files edited: $edited"
@@ -197,11 +176,9 @@ spoof_props() {
     raw "rebooting to apply spoofed identity..."
     adb reboot >/dev/null 2>&1 || true
     wait_boot_completed 300 || true
-    adb root >/dev/null 2>&1 || true
-    sleep 2
     adb_wait || true
     screen_wh
-    raw "post-reboot screen=${SCREEN_W}x${SCREEN_H}"
+    raw "post-spoof screen=${SCREEN_W}x${SCREEN_H}"
   fi
   dump_indicator_props after
 }
