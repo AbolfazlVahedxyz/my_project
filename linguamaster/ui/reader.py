@@ -842,9 +842,9 @@ class ReaderWidget(QWidget):
             return
         if not ocr_module.is_available():
             self.notice.emit(
-                "این صفحه اسکن تصویری است و لایه‌ی متن ندارد. برای فعال‌شدن انتخاب متن "
-                "یک‌بار این دستور را اجرا کنید و برنامه را دوباره باز کنید: "
-                "py -m pip install rapidocr-onnxruntime")
+                "این صفحه اسکن تصویری است و موتور OCR (rapidocr-onnxruntime) نصب نیست؛ "
+                "توی پوشه‌ی برنامه install.bat را اجرا کنید یا این دستور را بزنید و برنامه "
+                "را دوباره باز کنید: py -3.12 -m pip install -r requirements.txt")
             return
         self._pending_region = (page, tuple(rect))
         x0, y0, x1, y1 = (float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3]))
@@ -868,9 +868,9 @@ class ReaderWidget(QWidget):
             return
         if not ocr_module.is_available():
             self.notice.emit(
-                "این صفحه اسکن تصویری است و لایه‌ی متن ندارد. برای فعال‌شدن کلیک روی کلمه‌ها "
-                "یک‌بار این دستور را اجرا کنید و برنامه را دوباره باز کنید: "
-                "py -m pip install rapidocr-onnxruntime")
+                "این صفحه اسکن تصویری است و موتور OCR (rapidocr-onnxruntime) نصب نیست؛ "
+                "توی پوشه‌ی برنامه install.bat را اجرا کنید یا این دستور را بزنید و برنامه "
+                "را دوباره باز کنید: py -3.12 -m pip install -r requirements.txt")
             return
         self._pending_click = (page, x, y)
         # Fast path first: OCR only the band around the click and answer

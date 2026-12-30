@@ -334,7 +334,8 @@ def get_engine():
             _ENGINE = RapidOcrEngine()
             return _ENGINE
     raise RuntimeError(
-        "No OCR backend: install tesseract or `pip install rapidocr-onnxruntime`")
+        "No OCR backend: run install.bat, or `py -3.12 -m pip install -r "
+        "requirements.txt` (Python 3.12 recommended; 3.15 has no wheels)")
 
 
 _CROP_ENGINE = None
