@@ -68,6 +68,7 @@ jobs:
       - name: inspect the REALITY keys
         run: |
           set -uo pipefail
+          exec > >(tee /tmp/keys.log) 2>&1
           echo "----- xray x25519 (fresh pair) -----"
           /tmp/st/xray x25519
           echo "----- xray x25519 -i <stored private> -----"
@@ -137,7 +138,7 @@ jobs:
           python3 verify_mine.py --sub-file /tmp/sb/sub.txt --json /tmp/mine.json 2>&1 | tee /tmp/verify.log
           rc=${PIPESTATUS[0]}
           echo "verify exit=$rc"
-          tail -40 /tmp/st/server.log > /tmp/server-tail.log || true
+          tail -400 /tmp/st/server.log > /tmp/server-tail.log || true
           exit "$rc"
 
       - name: publish diagnostics to the branch
@@ -152,6 +153,7 @@ jobs:
           cp /tmp/mine.json ci-results/personal_selftest/mine.json 2>/dev/null
           cp /tmp/xray-client.log ci-results/personal_selftest/client.log 2>/dev/null
           cp /tmp/client-*.log ci-results/personal_selftest/ 2>/dev/null
+          cp /tmp/keys.log ci-results/personal_selftest/keys.log 2>/dev/null
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
           git add -f ci-results/personal_selftest/
