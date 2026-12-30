@@ -2,12 +2,25 @@
 
 Pages are rendered to images, so click coordinates map exactly to PDF
 points: a click picks the word under the cursor, a double-click picks its
-sentence and dragging selects every word inside the rectangle.  Rendering is
-lazy — only pages near the viewport are rasterised.
+sentence and dragging selects every word inside the rectangle.
+
+Performance design (learned from similar open-source viewers):
+* **Viewport virtualisation** — only the pages near the visible area are
+  real widgets; far pages exist only as geometry (offset + height), so a
+  2000-page book costs the same few widgets as a 10-page one.
+* **Raw-sample rendering** — pages are rasterised straight into a QImage
+  from PyMuPDF pixmap samples (no PNG encode/decode round-trip), with a
+  small bounded LRU pixmap cache.
+* **Incremental search** — full-text search scans a few pages per event
+  loop tick and navigates to hits progressively, never blocking the UI.
+* **Drag & drop** — dropping a PDF file anywhere on the reader opens it.
 """
 from __future__ import annotations
 
+import bisect
 import math
+import time
+from collections import OrderedDict
 from pathlib import Path
 
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
@@ -26,11 +39,48 @@ from PySide6.QtWidgets import (
 from ..core.pdf_text import PdfBook
 from ..core.text_utils import normalize_text, sentence_around
 
+# Layout constants (pixels, at zoom 1 independent values where noted).
+_MARGIN = 18
+_SPACING = 18
+_BUFFER_PAGES = 2          # extra page views kept materialised on each side
+_PIXMAP_CACHE_SIZE = 10    # bounded LRU of rendered pages
+_SEARCH_TICK_SECONDS = 0.008
+
+
+def pdf_paths_from_mime(mime) -> list[str]:
+    """Extract local .pdf file paths from a drag-and-drop mime object."""
+    paths: list[str] = []
+    try:
+        urls = mime.urls()
+    except Exception:
+        urls = []
+    for url in urls or []:
+        try:
+            local = url.toLocalFile()
+        except Exception:
+            local = ""
+        if local and local.lower().endswith(".pdf"):
+            paths.append(local)
+    if not paths:
+        try:
+            text = mime.text() or ""
+        except Exception:
+            text = ""
+        for line in text.replace("\r\n", "\n").splitlines():
+            candidate = line.strip()
+            if candidate.lower().startswith("file://"):
+                candidate = candidate[len("file://"):]
+            if candidate.lower().endswith(".pdf") and Path(candidate).exists():
+                paths.append(candidate)
+    return paths
+
 
 class PdfPageView(QWidget):
     wordClicked = Signal(object)          # WordHit
     sentenceClicked = Signal(object)      # WordHit with .sentence filled
     regionSelected = Signal(str, int, tuple, list)  # text, page, rect_pt, word rects
+    pdfDropped = Signal(str)
+    clickMissed = Signal(int)             # page with no word under the cursor
 
     def __init__(self, book: PdfBook, page: int, zoom: float = 1.2, parent=None):
         super().__init__(parent)
@@ -45,6 +95,7 @@ class PdfPageView(QWidget):
         self.setMinimumSize(10, 10)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setCursor(Qt.CursorShape.CrossCursor)
+        self.setAcceptDrops(True)
         self.apply_zoom(zoom)
 
     # -- geometry -----------------------------------------------------------
@@ -109,31 +160,67 @@ class PdfPageView(QWidget):
         start, end = self._press, event.position()
         self._press = None
         dist = math.hypot(end.x() - start.x(), end.y() - start.y())
-        if dist < 5:
-            hit = self.book.word_at(self.page, self.to_pdf(end))
-            if hit is not None:
-                self.selection_rect_pt = hit.rect
-                self.update()
-                self.wordClicked.emit(hit)
-            return
-        p0, p1 = self.to_pdf(start), self.to_pdf(end)
-        rect = (min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1]))
-        text, hits = self.book.words_in_rect(self.page, rect)
-        word_rects = [(float(h[0]), float(h[1]), float(h[2]), float(h[3])) for h in hits]
-        self.selection_rect_pt = rect
-        self.update()
-        if text:
-            self.regionSelected.emit(text, self.page, rect, word_rects)
+        try:
+            if dist < 5:
+                hit = self.book.word_at(self.page, self.to_pdf(end))
+                if hit is not None:
+                    self.selection_rect_pt = hit.rect
+                    self.update()
+                    self.wordClicked.emit(hit)
+                else:
+                    self.clickMissed.emit(self.page)
+                return
+            p0, p1 = self.to_pdf(start), self.to_pdf(end)
+            rect = (min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1]))
+            text, hits = self.book.words_in_rect(self.page, rect)
+            word_rects = [(float(h[0]), float(h[1]), float(h[2]), float(h[3])) for h in hits]
+            self.selection_rect_pt = rect
+            self.update()
+            if text:
+                self.regionSelected.emit(text, self.page, rect, word_rects)
+            else:
+                self.clickMissed.emit(self.page)
+        except Exception:
+            self.clickMissed.emit(self.page)
 
     def mouseDoubleClickEvent(self, event):  # noqa: N802
-        hit = self.book.word_at(self.page, self.to_pdf(event.position()))
+        try:
+            hit = self.book.word_at(self.page, self.to_pdf(event.position()))
+        except Exception:
+            hit = None
         if hit is None:
+            self.clickMissed.emit(self.page)
             return
-        sentence = self.book.sentence_at(self.page, self.to_pdf(event.position())) or hit.sentence
+        sentence = hit.sentence
+        try:
+            sentence = self.book.sentence_at(self.page, self.to_pdf(event.position())) or hit.sentence
+        except Exception:
+            pass
         hit.sentence = sentence
         self.selection_rect_pt = hit.rect
         self.update()
         self.sentenceClicked.emit(hit)
+
+    # -- drag & drop ---------------------------------------------------------------
+    def dragEnterEvent(self, event):  # noqa: N802
+        if pdf_paths_from_mime(event.mimeData()):
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+    def dragMoveEvent(self, event):  # noqa: N802
+        if pdf_paths_from_mime(event.mimeData()):
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+    def dropEvent(self, event):  # noqa: N802
+        paths = pdf_paths_from_mime(event.mimeData())
+        if paths:
+            event.acceptProposedAction()
+            self.pdfDropped.emit(paths[0])
+        else:
+            event.ignore()
 
 
 class ReaderWidget(QWidget):
@@ -143,34 +230,41 @@ class ReaderWidget(QWidget):
     currentPageChanged = Signal(int)
     zoomChanged = Signal(float)
     searchHit = Signal(str, int)  # sentence, page
+    searchProgress = Signal(int, int, int)  # scanned, total, found
+    pdfDropped = Signal(str)
+    notice = Signal(str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.book: PdfBook | None = None
         self.book_path = ""
-        self._pages: list[PdfPageView] = []
-        self._rendered_zoom: dict[int, float] = {}
+        # Virtualised page views: page -> widget, only near the viewport.
+        self._pages: dict[int, PdfPageView] = {}
+        self._page_sizes: list[tuple[float, float]] = []
+        self._offsets: list[int] = []
+        self._heights: list[int] = []
+        self._total_height = 0
+        self._pending_overlays: dict[int, list[tuple]] = {}
+        self._pixmap_cache: "OrderedDict[tuple[int, int, int], QPixmap]" = OrderedDict()
         self._current_page = 0
         self.zoom = 1.15
+        # Incremental search state.
         self._matches: list[tuple[int, int]] = []
         self._match_index = -1
         self._query = ""
-        # Lazy, chunked page construction + deferred rendering.  Building a
-        # widget for every page of a big book in one synchronous pass used to
-        # freeze the UI thread (Windows "Not Responding"); pages are now
-        # created in small idle batches and rasterised off the scroll path.
-        self._next_page_to_create = 0
-        self._pending_target: int | None = None
-        self._loading_book = False
+        self._scan_page = 0
+        self._scanning = False
+        self._pending_steps = 0
         self._announced_page = -1
-        self._create_timer = QTimer(self)
-        self._create_timer.setSingleShot(True)
-        self._create_timer.setInterval(0)
-        self._create_timer.timeout.connect(self._create_batch)
+
         self._render_timer = QTimer(self)
         self._render_timer.setSingleShot(True)
         self._render_timer.setInterval(0)
         self._render_timer.timeout.connect(self._render_visible_step)
+        self._search_timer = QTimer(self)
+        self._search_timer.setSingleShot(True)
+        self._search_timer.setInterval(0)
+        self._search_timer.timeout.connect(self._search_step)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(6, 6, 6, 6)
@@ -194,7 +288,7 @@ class ReaderWidget(QWidget):
         for w in (self._prev_btn, self._next_btn, self._zoom_out, self._zoom_in, self._fit_btn):
             w.setObjectName("secondary")
             w.setProperty("class", "secondary")
-            w.setStyleSheet("")  # class-based styling handled by QPushButton.secondary in QSS object name? keep default
+            w.setStyleSheet("")
         header.addWidget(self._prev_btn)
         header.addWidget(self._page_spin)
         header.addWidget(self._page_label)
@@ -215,15 +309,20 @@ class ReaderWidget(QWidget):
         self._scroll.setWidgetResizable(False)
         self._scroll.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         self._content = QWidget()
-        self._content_layout = QVBoxLayout(self._content)
-        self._content_layout.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        self._content_layout.setSpacing(18)
-        self._content_layout.setContentsMargins(18, 18, 18, 18)
+        self._content.setAcceptDrops(True)
+        # Pages are positioned manually (virtualised); no layout manager.
         self._scroll.setWidget(self._content)
-        self._empty = QLabel("کتابی باز نشده است.\nبا «باز کردن PDF» یک کتاب زبان را انتخاب کنید؛\nروی هر کلمه کلیک کنید تا درس همان‌جا باز شود.")
+        self._empty = QLabel(
+            "کتابی باز نشده است.\n"
+            "فایل PDF را همین‌جا رها کنید (Drag & Drop) یا با «باز کردن PDF» یک کتاب زبان را انتخاب کنید؛\n"
+            "روی هر کلمه کلیک کنید تا درس همان‌جا باز شود.")
         self._empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._content_layout.addWidget(self._empty)
+        self._empty.setWordWrap(True)
+        self._empty.setAcceptDrops(True)
+        self._empty.setParent(self._content)
+        self._empty.show()
         root.addWidget(self._scroll, 1)
+        self.setAcceptDrops(True)
 
         self._prev_btn.clicked.connect(lambda: self.go_to_page(self._current_page - 1))
         self._next_btn.clicked.connect(lambda: self.go_to_page(self._current_page + 1))
@@ -236,6 +335,7 @@ class ReaderWidget(QWidget):
         self._find_prev.clicked.connect(lambda: self.find_text(self._find_edit.text(), False, advance=True))
         self._scroll.verticalScrollBar().valueChanged.connect(self._on_scroll)
         self._set_header_enabled(False)
+        self._place_empty()
 
     # -- helpers ---------------------------------------------------------------
     def _set_header_enabled(self, enabled: bool) -> None:
@@ -266,50 +366,153 @@ class ReaderWidget(QWidget):
             parts.append(self.book.page_text(p))
         return "\n".join(parts)
 
-    # -- open / close -------------------------------------------------------------
-    def _make_page_view(self, page: int) -> PdfPageView:
+    @property
+    def is_searching(self) -> bool:
+        return self._scanning
+
+    # -- geometry (virtualised page list) ---------------------------------------
+    def _compute_offsets(self) -> None:
+        self._offsets = []
+        self._heights = []
+        y = _MARGIN
+        for _w, h in self._page_sizes:
+            px_h = max(10, int(round(h * self.zoom)))
+            self._offsets.append(y)
+            self._heights.append(px_h)
+            y += px_h + _SPACING
+        self._total_height = (y - _SPACING + _MARGIN) if self._page_sizes else 0
+
+    def _update_content_size(self) -> None:
+        """Size the scroll content explicitly (widgetResizable is off)."""
+        viewport_w = max(200, self._scroll.viewport().width())
+        if self._page_sizes:
+            widest = max(int(round(w * self.zoom)) for w, _h in self._page_sizes)
+            width = max(widest + 2 * _MARGIN, viewport_w)
+            height = max(self._total_height, 200)
+        else:
+            width, height = viewport_w, max(300, self._scroll.viewport().height())
+        self._content.setFixedSize(int(width), int(height))
+
+    def _place_empty(self) -> None:
+        if self._page_sizes:
+            return
+        w = max(280, min(640, self._content.width() - 32))
+        self._empty.setFixedSize(w, 150)
+        self._empty.move(max(0, (self._content.width() - w) // 2),
+                         max(0, (self._content.height() - 150) // 2))
+
+    def _page_x(self, view: PdfPageView) -> int:
+        return max(_MARGIN, (self._content.width() - view.width()) // 2)
+
+    def _position_view(self, view: PdfPageView) -> None:
+        if 0 <= view.page < len(self._offsets):
+            view.move(self._page_x(view), self._offsets[view.page])
+
+    def _reposition_views(self) -> None:
+        for view in self._pages.values():
+            self._position_view(view)
+
+    def _page_y(self, page: int) -> int:
+        return self._offsets[page] if 0 <= page < len(self._offsets) else 0
+
+    def resizeEvent(self, event):  # noqa: N802
+        super().resizeEvent(event)
+        self._update_content_size()
+        if self.book is not None:
+            self._reposition_views()
+            self._materialize()
+            self._schedule_render()
+        else:
+            self._place_empty()
+
+    # -- materialisation ---------------------------------------------------------
+    def _visible_range(self) -> tuple[float, float]:
+        bar = self._scroll.verticalScrollBar()
+        top = float(bar.value())
+        return top, top + float(max(1, self._scroll.viewport().height()))
+
+    def _visible_pages(self) -> tuple[int, int]:
+        n = len(self._offsets)
+        if n == 0:
+            return (0, -1)
+        top, bottom = self._visible_range()
+        if bottom <= top + 1 or self._scroll.viewport().height() <= 1:
+            anchor = max(0, min(self._current_page, n - 1))
+            return (anchor, anchor)
+        lo = bisect.bisect_right(self._offsets, top) - 1
+        hi = bisect.bisect_left(self._offsets, bottom) - 1
+        lo = max(0, min(lo, n - 1))
+        hi = max(lo, min(hi, n - 1))
+        return (lo, hi)
+
+    def _make_view(self, page: int) -> PdfPageView:
         view = PdfPageView(self.book, page, self.zoom, self._content)
         view.wordClicked.connect(self.wordSelected.emit)
         view.sentenceClicked.connect(self.sentenceSelected.emit)
         view.regionSelected.connect(self.regionSelected.emit)
-        self._content_layout.addWidget(view)
+        view.pdfDropped.connect(self.pdfDropped.emit)
+        view.clickMissed.connect(self._on_click_missed)
+        pending = self._pending_overlays.get(page)
+        if pending:
+            view.overlays = list(pending)
+        cached = self._pixmap_cache.get(self._cache_key(page))
+        if cached is not None:
+            view.pixmap = cached
+            self._pixmap_cache.move_to_end(self._cache_key(page))
+        self._position_view(view)
+        view.show()
         return view
 
-    def _create_batch(self, first: bool = False) -> None:
-        """Create the next chunk of page views (keeps the UI responsive)."""
+    def _destroy_view(self, page: int) -> None:
+        view = self._pages.pop(page, None)
+        if view is None:
+            return
+        pix = view.pixmap
+        view.setParent(None)
+        view.deleteLater()
+        if pix is not None and not pix.isNull():
+            key = self._cache_key(page)
+            self._pixmap_cache[key] = pix
+            self._pixmap_cache.move_to_end(key)
+            while len(self._pixmap_cache) > _PIXMAP_CACHE_SIZE:
+                self._pixmap_cache.popitem(last=False)
+
+    def _materialize(self) -> None:
+        """Create views for pages near the viewport, drop the rest."""
+        if self.book is None or not self._offsets:
+            return
+        lo, hi = self._visible_pages()
+        lo = max(0, min(lo - _BUFFER_PAGES, self._current_page))
+        hi = min(len(self._offsets) - 1, max(hi + _BUFFER_PAGES, self._current_page))
+        for page in list(self._pages):
+            if page < lo or page > hi:
+                self._destroy_view(page)
+        for page in range(lo, hi + 1):
+            if page not in self._pages:
+                self._pages[page] = self._make_view(page)
+
+    def page_view(self, page: int) -> PdfPageView | None:
+        """Return the widget for a page, navigating to it if needed."""
+        if self.book is None:
+            return None
+        page = max(0, min(int(page), self.page_count - 1))
+        if page not in self._pages:
+            self.go_to_page(page)
+        return self._pages.get(page)
+
+    def _on_click_missed(self, page: int) -> None:
         if self.book is None:
             return
-        batch = 20 if first else 25
-        layout = self._content_layout
         try:
-            layout.setEnabled(False)
+            has_words = bool(self.book.page_words(page))
         except Exception:
-            pass
-        self._content.setUpdatesEnabled(False)
-        try:
-            created = 0
-            while self._next_page_to_create < self.book.page_count and created < batch:
-                self._pages.append(self._make_page_view(self._next_page_to_create))
-                self._next_page_to_create += 1
-                created += 1
-        finally:
-            self._content.setUpdatesEnabled(True)
-            try:
-                layout.setEnabled(True)
-            except Exception:
-                pass
-            layout.activate()
-        self._update_content_size()
-        if self._pending_target is not None and self._pending_target < len(self._pages):
-            target = self._pending_target
-            self._pending_target = None
-            self.go_to_page(target)
-        if self._next_page_to_create < self.book.page_count:
-            if not self._create_timer.isActive():
-                self._create_timer.start()
-        else:
-            self._loading_book = False
+            has_words = True
+        if not has_words:
+            self.notice.emit(
+                "این صفحه لایه‌ی متن قابل‌استخراج ندارد (احتمالاً اسکن تصویری است)؛ "
+                "کلیک روی کلمه در این صفحه ممکن نیست.")
 
+    # -- open / close -------------------------------------------------------------
     def open_book(self, book_or_path, start_page: int = 0, zoom: float | None = None) -> bool:
         self.close_book()
         if isinstance(book_or_path, PdfBook):
@@ -320,146 +523,114 @@ class ReaderWidget(QWidget):
             self.book = PdfBook(self.book_path)
         if zoom is not None:
             self.zoom = float(zoom)
-        self._empty.hide()
-        self._pages = []
-        self._next_page_to_create = 0
-        self._pending_target = int(start_page or 0)
+        # Page sizes are cheap (no rendering); everything else is virtual.
+        self._page_sizes = [self.book.page_size_pt(i) for i in range(self.book.page_count)]
+        self._compute_offsets()
+        self._reset_search("")
+        self._pending_overlays.clear()
+        self._pixmap_cache.clear()
         self._announced_page = -1
-        self._loading_book = True
+        self._current_page = max(0, min(int(start_page or 0), max(0, self.book.page_count - 1)))
+        self._empty.hide()
         self._page_spin.setMaximum(max(1, self.book.page_count))
         self._page_label.setText(f"از {self.book.page_count}")
         self._set_header_enabled(True)
         self._update_zoom_label()
-        # First chunk synchronously so the reader is usable immediately;
-        # the rest is built in idle batches by _create_batch.
-        self._create_batch(first=True)
-        if self._next_page_to_create < self.book.page_count:
-            if not self._create_timer.isActive():
-                self._create_timer.start()
-        else:
-            self._loading_book = False
-        target = self._pending_target
-        if target is not None and target < len(self._pages):
-            self._pending_target = None
-            self.go_to_page(target)
+        self._update_content_size()
+        self.go_to_page(self._current_page)
         return True
 
     def close_book(self) -> None:
-        self._create_timer.stop()
         self._render_timer.stop()
-        self._next_page_to_create = 0
-        self._pending_target = None
-        self._loading_book = False
-        self._announced_page = -1
-        for view in self._pages:
-            self._content_layout.removeWidget(view)
-            view.deleteLater()
-        self._pages = []
-        self._content.setFixedSize(400, 200)
-        self._rendered_zoom.clear()
-        self._matches = []
-        self._match_index = -1
+        self._search_timer.stop()
+        self._scanning = False
+        for page in list(self._pages):
+            self._destroy_view(page)
+        self._pages.clear()
+        self._pixmap_cache.clear()
+        self._pending_overlays.clear()
+        self._page_sizes = []
+        self._offsets = []
+        self._heights = []
+        self._total_height = 0
+        self._reset_search("")
         self._current_page = 0
+        self._announced_page = -1
+        self.book = None
+        self.book_path = ""
+        self._update_content_size()
         self._empty.show()
+        self._place_empty()
         self._set_header_enabled(False)
         self._page_label.setText("—")
-        # The PdfBook itself is owned by the caller (MainWindow); do not close here.
 
     # -- rendering ------------------------------------------------------------------
-    def _update_content_size(self) -> None:
-        """Size the scroll content explicitly (widgetResizable is off)."""
-        if not self._pages:
-            return
-        max_w = max(v.width() for v in self._pages)
-        total_h = sum(v.height() for v in self._pages) + self._content_layout.spacing() * (len(self._pages) - 1)
-        margins = self._content_layout.contentsMargins()
-        width = max(max_w + margins.left() + margins.right(), self._scroll.viewport().width())
-        height = total_h + margins.top() + margins.bottom()
-        self._content.setFixedSize(int(width), int(height))
+    def _zoom_bucket(self) -> int:
+        return int(round(self.zoom * 100))
 
-    def resizeEvent(self, event):  # noqa: N802
-        super().resizeEvent(event)
-        self._update_content_size()
-
-    def _visible_range(self) -> tuple[float, float]:
-        bar = self._scroll.verticalScrollBar()
-        top = float(bar.value())
-        return top, top + float(self._scroll.viewport().height())
-
-    def _page_offsets(self) -> list[int]:
-        """Deterministic Y offset of each created page inside the content.
-
-        Newly created page views have y == 0 until the layout polish runs, so
-        navigation/scroll maths must not rely on QWidget.y() while a book is
-        still being built in batches.
-        """
-        offsets: list[int] = []
-        y = self._content_layout.contentsMargins().top()
-        spacing = self._content_layout.spacing()
-        for view in self._pages:
-            offsets.append(y)
-            y += view.height() + spacing
-        return offsets
-
-    def _page_y(self, page: int) -> int:
-        offsets = self._page_offsets()
-        return offsets[page] if 0 <= page < len(offsets) else 0
+    def _cache_key(self, page: int) -> tuple[int, int, int]:
+        return (page, self._zoom_bucket(), 100)
 
     def _render(self, view: PdfPageView) -> None:
         if self.book is None:
             return
-        if self._rendered_zoom.get(view.page) == round(self.zoom, 4) and view.pixmap is not None:
+        key = self._cache_key(view.page)
+        cached = self._pixmap_cache.get(key)
+        if cached is not None:
+            view.set_pixmap(cached)
+            self._pixmap_cache.move_to_end(key)
             return
-        # Render close to display size; PdfPageView.paintEvent stretches the
-        # pixmap to the widget rect, so a costly SmoothTransformation
-        # down-scale here is unnecessary (and was a freeze source on big
-        # scanned pages).
-        zoom_render = max(0.5, min(3.0, self.zoom * 1.25))
+        if view.pixmap is not None:
+            return
+        dpr = view.devicePixelRatioF() or 1.0
+        zoom_render = self.zoom * max(1.0, min(2.0, dpr))
         try:
-            png = self.book.render_png(view.page, zoom_render)
-            image = QImage.fromData(png)
+            width, height, channels, stride, data = self.book.render_rgb(view.page, zoom_render)
         except Exception:
             return
+        if width <= 0 or height <= 0 or not data:
+            return
+        fmt = {1: QImage.Format.Format_Grayscale8,
+               3: QImage.Format.Format_RGB888,
+               4: QImage.Format.Format_RGBA8888}.get(channels)
+        if fmt is None:
+            return
+        image = QImage(data, width, height, stride, fmt)
         if image.isNull():
             return
-        pix = QPixmap.fromImage(image)
+        pix = QPixmap.fromImage(image.copy())  # copy detaches from raw buffer
+        self._pixmap_cache[key] = pix
+        self._pixmap_cache.move_to_end(key)
+        while len(self._pixmap_cache) > _PIXMAP_CACHE_SIZE:
+            self._pixmap_cache.popitem(last=False)
         view.set_pixmap(pix)
-        self._rendered_zoom[view.page] = round(self.zoom, 4)
 
     def _schedule_render(self) -> None:
         if not self._render_timer.isActive():
             self._render_timer.start()
 
     def _render_visible_step(self) -> None:
-        """Rasterise at most two visible pages per tick (keeps UI alive)."""
+        """Rasterise at most two unrendered materialised pages per tick."""
         if self.book is None or not self._pages:
             return
-        top, bottom = self._visible_range()
-        offsets = self._page_offsets()
-        pending = [
-            v for v, y0 in zip(self._pages, offsets)
-            if v.pixmap is None and y0 < bottom and y0 + v.height() > top
-        ]
+        pending = [v for v in self._pages.values() if v.pixmap is None]
         if not pending:
             return
-        pending.sort(key=lambda v: 0 if v.page == self._current_page else 1)
+        pending.sort(key=lambda v: (0 if v.page == self._current_page else 1, abs(v.page - self._current_page)))
         for view in pending[:2]:
             self._render(view)
-        if len(pending) > 2 and not self._render_timer.isActive():
-            self._render_timer.start()
+        if len(pending) > 2:
+            self._schedule_render()
 
     def _on_scroll(self, _value: int = 0) -> None:
-        if not self._pages:
+        if not self._offsets:
             return
         top, bottom = self._visible_range()
         center = (top + bottom) / 2.0
-        nearest, nearest_dist = self._current_page, 1e18
-        for view, y0 in zip(self._pages, self._page_offsets()):
-            y1 = y0 + view.height()
-            dist = abs((y0 + y1) / 2.0 - center)
-            if dist < nearest_dist:
-                nearest, nearest_dist = view.page, dist
-        self._set_current(nearest, announce=True)
+        idx = bisect.bisect_right(self._offsets, center) - 1
+        page = max(0, min(idx, len(self._offsets) - 1))
+        self._set_current(page, announce=True)
+        self._materialize()
         self._schedule_render()
 
     def _set_current(self, page: int, announce: bool = True) -> None:
@@ -482,41 +653,40 @@ class ReaderWidget(QWidget):
         if self.book is None or self.page_count == 0:
             return
         page = max(0, min(int(page), self.page_count - 1))
-        if page >= len(self._pages):
-            # Page view not built yet (book still loading in batches);
-            # navigate as soon as its batch is created.
-            self._pending_target = page
-            if not self._create_timer.isActive():
-                self._create_timer.start()
-            return
         bar = self._scroll.verticalScrollBar()
         bar.setValue(max(0, self._page_y(page) - 16))
         self._set_current(page)
-        self._on_scroll()
+        self._materialize()
         self._schedule_render()
 
     def set_zoom(self, zoom: float) -> None:
         zoom = max(0.5, min(3.0, float(zoom)))
-        if abs(zoom - self.zoom) < 1e-6:
+        if abs(zoom - self.zoom) < 1e-6 and self._offsets:
             return
+        old_page_y_ratio = 0.0
+        if self._offsets and 0 <= self._current_page < len(self._offsets):
+            bar = self._scroll.verticalScrollBar()
+            denom = max(1.0, float(self._heights[self._current_page]))
+            old_page_y_ratio = (bar.value() - self._offsets[self._current_page]) / denom
         self.zoom = zoom
         self._update_zoom_label()
-        for view in self._pages:
+        self._compute_offsets()
+        self._pixmap_cache.clear()
+        for view in self._pages.values():
             view.apply_zoom(zoom)
             view.set_pixmap(None)
-        self._rendered_zoom.clear()
-        self.zoomChanged.emit(zoom)
         self._update_content_size()
-        # keep the current page in view
-        if self._pages:
-            view = self._pages[self._current_page]
-            self._scroll.verticalScrollBar().setValue(max(0, self._page_y(self._current_page) - 16))
+        self._reposition_views()
+        if self._offsets and 0 <= self._current_page < len(self._heights):
+            y = self._offsets[self._current_page] + int(old_page_y_ratio * self._heights[self._current_page])
+            self._scroll.verticalScrollBar().setValue(max(0, y - 16))
         self._on_scroll()
+        self.zoomChanged.emit(zoom)
 
     def fit_width(self) -> None:
-        if not self._pages or self.book is None:
+        if not self._page_sizes or self.book is None:
             return
-        width_pt, _ = self.book.page_size_pt(self._current_page)
+        width_pt, _ = self._page_sizes[self._current_page]
         available = max(200, self._scroll.viewport().width() - 48)
         self.set_zoom(available / max(1.0, width_pt))
 
@@ -525,52 +695,155 @@ class ReaderWidget(QWidget):
 
     # -- overlays ------------------------------------------------------------------------
     def set_overlays(self, page: int, rects: list[tuple]) -> None:
-        if 0 <= page < len(self._pages):
-            self._pages[page].set_overlays(list(rects or []))
+        rects = list(rects or [])
+        if rects:
+            self._pending_overlays[page] = rects
+        else:
+            self._pending_overlays.pop(page, None)
+        view = self._pages.get(page)
+        if view is not None:
+            view.set_overlays(rects)
 
     def highlight_text_on_page(self, page: int, text: str) -> None:
-        if self.book is None or not (0 <= page < len(self._pages)):
+        if self.book is None or not (0 <= page < self.page_count):
             return
         wanted = [w.lower() for w in normalize_text(text).replace(".", " ").replace(",", " ").split() if w]
         rects = []
         for w in self.book.page_words(page):
             if str(w[4]).lower() in wanted:
                 rects.append((float(w[0]), float(w[1]), float(w[2]), float(w[3])))
-        self._pages[page].set_overlays(rects)
+        self.set_overlays(page, rects)
 
-    # -- search ----------------------------------------------------------------------------
+    # -- incremental search -----------------------------------------------------------------
+    def _reset_search(self, query: str) -> None:
+        self._query = query
+        self._matches = []
+        self._match_index = -1
+        self._scan_page = 0
+        self._scanning = False
+        self._pending_steps = 0
+        self._search_timer.stop()
+
     def find_text(self, query: str, forward: bool = True, advance: bool = False) -> bool:
-        if self.book is None:
+        """Find text; scans the book incrementally in the background.
+
+        Returns True when a match is already available and current.
+        Repeated calls while scanning queue navigation steps, applied as
+        soon as matching pages have been scanned.
+        """
+        if self.book is None or self.page_count == 0:
             return False
         query = normalize_text(query).strip()
         if not query:
+            self._reset_search("")
             return False
-        if query != self._query or not self._matches:
-            q = query.lower()
-            self._matches = []
-            for page in range(self.book.page_count):
-                hay = self.book.page_text(page).lower()
-                start = 0
-                while True:
-                    idx = hay.find(q, start)
-                    if idx < 0:
-                        break
-                    self._matches.append((page, idx))
-                    start = idx + max(1, len(q))
-            self._match_index = -1
-            self._query = query
-        if not self._matches:
-            return False
+        if query != self._query:
+            self._reset_search(query)
+            self._scanning = True
+            self._pending_steps = 1 if forward else -1
+            self._search_step()  # bounded first slice: instant nearby hits
+            return self._match_index >= 0
         if advance:
-            step = 1 if forward else -1
-            self._match_index = (self._match_index + step) % len(self._matches)
-        elif self._match_index < 0:
-            self._match_index = 0
+            self._pending_steps += 1 if forward else -1
+        elif self._match_index < 0 and self._pending_steps == 0:
+            self._pending_steps = 1 if forward else -1
+        if self._scanning:
+            if not self._search_timer.isActive():
+                self._search_timer.start()
+            self._apply_pending_steps()
+        else:
+            self._apply_pending_steps()
+        return self._match_index >= 0
+
+    def _apply_pending_steps(self) -> None:
+        applied = False
+        while self._pending_steps > 0:
+            if not self._matches:
+                break
+            nxt = self._match_index + 1
+            if nxt < len(self._matches):
+                self._match_index = nxt
+            elif self._scanning:
+                break  # more matches may still appear further in the book
+            else:
+                self._match_index = 0
+            self._pending_steps -= 1
+            applied = True
+        while self._pending_steps < 0:
+            if not self._matches:
+                break
+            prv = self._match_index - 1
+            if prv >= 0:
+                self._match_index = prv
+            elif self._scanning:
+                break
+            else:
+                self._match_index = len(self._matches) - 1
+            self._pending_steps -= 1
+            applied = True
+        if applied and 0 <= self._match_index < len(self._matches):
+            self._navigate_to_match()
+
+    def _navigate_to_match(self) -> None:
+        if self.book is None or not (0 <= self._match_index < len(self._matches)):
+            return
         page, idx = self._matches[self._match_index]
         self.go_to_page(page)
         sentence = sentence_around(self.book.page_text(page), idx)
         self.searchHit.emit(sentence, page)
-        return True
+
+    def _search_step(self) -> None:
+        if not self._scanning or self.book is None or not self._query:
+            return
+        q = self._query.lower()
+        total = self.book.page_count
+        deadline = time.perf_counter() + _SEARCH_TICK_SECONDS
+        while self._scan_page < total and time.perf_counter() < deadline:
+            page = self._scan_page
+            hay = self.book.page_text(page).lower()
+            start = 0
+            while True:
+                idx = hay.find(q, start)
+                if idx < 0:
+                    break
+                self._matches.append((page, idx))
+                start = idx + max(1, len(q))
+            self._scan_page += 1
+        self.searchProgress.emit(self._scan_page, total, len(self._matches))
+        self._apply_pending_steps()
+        if self._scan_page >= total:
+            self._scanning = False
+            self.searchProgress.emit(total, total, len(self._matches))
+            self._apply_pending_steps()
+        elif not self._search_timer.isActive():
+            self._search_timer.start()
+
+    # -- drag & drop --------------------------------------------------------------------------
+    def dragEnterEvent(self, event):  # noqa: N802
+        if pdf_paths_from_mime(event.mimeData()):
+            event.acceptProposedAction()
+            self._scroll.setStyleSheet("QScrollArea { border: 2px dashed #0f766e; }")
+        else:
+            event.ignore()
+
+    def dragMoveEvent(self, event):  # noqa: N802
+        if pdf_paths_from_mime(event.mimeData()):
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+    def dragLeaveEvent(self, event):  # noqa: N802
+        self._scroll.setStyleSheet("")
+        super().dragLeaveEvent(event)
+
+    def dropEvent(self, event):  # noqa: N802
+        self._scroll.setStyleSheet("")
+        paths = pdf_paths_from_mime(event.mimeData())
+        if paths:
+            event.acceptProposedAction()
+            self.pdfDropped.emit(paths[0])
+        else:
+            event.ignore()
 
     def keyPressEvent(self, event):  # noqa: N802
         key = event.key()

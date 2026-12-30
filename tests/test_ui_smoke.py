@@ -75,21 +75,90 @@ def test_big_book_loads_in_batches_without_blocking(qapp, tmp_path):
         qapp.processEvents()
         assert window.reader.is_open()
         assert window.reader.page_count == 60
-        # Jump to the last page before its view exists: must become pending,
-        # not crash, and complete once the creation batches run.
+        # Virtualised reader: only pages near the viewport are real widgets,
+        # never one widget per page (that froze big books on Windows).
+        assert len(window.reader._pages) <= 12
+        # Jumping to the last page is immediate: its offset is pure geometry.
         window.reader.go_to_page(59)
-        for _ in range(200):
-            qapp.processEvents()
-            if len(window.reader._pages) >= 60 and window.reader.current_page == 59:
-                break
-            qapp.sendPostedEvents(None, 0)
-        assert len(window.reader._pages) == 60
+        qapp.processEvents()
         assert window.reader.current_page == 59
+        view = window.reader.page_view(59)
+        assert view is not None
         # Visible pages eventually rasterise via the deferred render timer.
         for _ in range(50):
             qapp.processEvents()
-            if window.reader._pages[59].pixmap is not None:
+            if view.pixmap is not None:
                 break
-        assert window.reader._pages[59].pixmap is not None
+        assert view.pixmap is not None
+    finally:
+        window.close()
+
+
+def _drop_event_for(path):
+    from types import SimpleNamespace
+
+    from PySide6.QtCore import QMimeData, QUrl
+
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(path))])
+    return SimpleNamespace(
+        mimeData=lambda: mime,
+        acceptProposedAction=lambda: None,
+        ignore=lambda: None,
+    ), mime
+
+
+def test_drag_and_drop_pdf_opens_book(qapp, tmp_path):
+    """Dropping a PDF file on the reader/window must open it."""
+    sample = _make_sample_pdf(tmp_path / "dropped.pdf")
+    window = MainWindow(db_path=str(tmp_path / "drop.db"))
+    try:
+        assert not window.reader.is_open()
+        event, _mime = _drop_event_for(sample)
+        window.reader.dropEvent(event)
+        qapp.processEvents()
+        assert window.reader.is_open()
+        assert window.reader.page_count == 1
+        # Dropping on the main window works too.
+        sample2 = _make_sample_pdf(tmp_path / "dropped2.pdf")
+        event2, _ = _drop_event_for(sample2)
+        window.dropEvent(event2)
+        qapp.processEvents()
+        assert window.reader.is_open()
+        assert window.reader.book_path.endswith("dropped2.pdf")
+    finally:
+        window.close()
+
+
+def test_incremental_search_reaches_last_page(qapp, tmp_path):
+    """Search must scan in slices and eventually navigate to a last-page hit
+    without blocking (previously a synchronous full-book scan froze the UI)."""
+    import time
+
+    fitz = pytest.importorskip("pymupdf")
+    path = tmp_path / "search.pdf"
+    doc = fitz.open()
+    for i in range(30):
+        page = doc.new_page(width=595, height=842)
+        text = f"Page {i + 1} about reading books."
+        if i == 29:
+            text += " The elusive targetword is here."
+        page.insert_textbox(fitz.Rect(48, 48, 547, 200), text, fontsize=12)
+    doc.save(str(path))
+    doc.close()
+
+    window = MainWindow(db_path=str(tmp_path / "search.db"), open_path=str(path))
+    try:
+        window.show()
+        qapp.processEvents()
+        window.reader.find_text("targetword", True)
+        for _ in range(200):
+            qapp.processEvents()
+            time.sleep(0.01)
+            if window.reader.current_page == 29:
+                break
+        assert window.reader.current_page == 29
+        assert "targetword" in window.focus_sentence
+        assert (29, window.reader._matches[0][1]) in window.reader._matches
     finally:
         window.close()

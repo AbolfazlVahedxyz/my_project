@@ -58,3 +58,10 @@ def test_words_in_rect_and_render(sample_pdf):
         assert "Learning" in text and hits
         png = book.render_png(0, 1.0)
         assert png[:4] == b"\x89PNG"
+        # Raw-sample rendering (the fast path used by the reader) must agree
+        # with the page geometry at zoom 1.
+        width, height, channels, stride, data = book.render_rgb(0, 1.0)
+        page_w, page_h = book.page_size_pt(0)
+        assert (width, height) == (round(page_w), round(page_h))
+        assert channels == 3
+        assert len(data) == stride * height

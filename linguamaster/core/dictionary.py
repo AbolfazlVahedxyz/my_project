@@ -20,21 +20,62 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-try:
-    import pronouncing
-except ImportError:  # pragma: no cover
-    pronouncing = None
+# The optional pronunciation/frequency libraries are heavy at import time
+# (pronouncing parses the ~130k-entry CMU dictionary, wordfreq loads its
+# corpus table).  Importing them lazily on first actual use keeps app
+# startup fast; every feature still works without them installed.
+pronouncing = None
+lemminflect = None
+_zipf_frequency = None
+_pronouncing_tried = False
+_lemminflect_tried = False
+_zipf_tried = False
 
-try:
-    import lemminflect
-except ImportError:  # pragma: no cover
-    lemminflect = None
 
-try:
-    from wordfreq import zipf_frequency
-except ImportError:  # pragma: no cover
-    def zipf_frequency(word: str, lang: str = "en") -> float:
+def _get_pronouncing():
+    global pronouncing, _pronouncing_tried
+    if not _pronouncing_tried:
+        _pronouncing_tried = True
+        try:
+            import pronouncing as _mod
+
+            pronouncing = _mod
+        except Exception:  # pragma: no cover
+            pronouncing = None
+    return pronouncing
+
+
+def _get_lemminflect():
+    global lemminflect, _lemminflect_tried
+    if not _lemminflect_tried:
+        _lemminflect_tried = True
+        try:
+            import lemminflect as _mod
+
+            lemminflect = _mod
+        except Exception:  # pragma: no cover
+            lemminflect = None
+    return lemminflect
+
+
+def _get_zipf():
+    global _zipf_frequency, _zipf_tried
+    if not _zipf_tried:
+        _zipf_tried = True
+        try:
+            from wordfreq import zipf_frequency as _fn
+
+            _zipf_frequency = _fn
+        except Exception:  # pragma: no cover
+            _zipf_frequency = None
+    return _zipf_frequency
+
+
+def zipf_frequency(word: str, lang: str = "en") -> float:
+    fn = _get_zipf()
+    if fn is None:
         return 0.0
+    return fn(word, lang)
 
 from .text_utils import normalize_text
 
@@ -62,23 +103,39 @@ def arpa_to_ipa(phones: str) -> str:
     return "".join(out)
 
 
+_IPA_CACHE: dict[str, str] = {}
+
+
 def cmu_ipa(word: str) -> str:
-    if pronouncing is None:
-        return ""
-    try:
-        phones = pronouncing.phones_for_word(word.lower())
-    except Exception:
-        return ""
-    if not phones:
-        return ""
-    return arpa_to_ipa(phones[0])
+    key = word.lower()
+    if key in _IPA_CACHE:
+        return _IPA_CACHE[key]
+    mod = _get_pronouncing()
+    result = ""
+    if mod is not None:
+        try:
+            phones = mod.phones_for_word(key)
+        except Exception:
+            phones = None
+        if phones:
+            result = arpa_to_ipa(phones[0])
+    _IPA_CACHE[key] = result
+    return result
+
+
+_FREQ_CACHE: dict[str, float] = {}
 
 
 def frequency(word: str) -> float:
+    key = word.lower()
+    if key in _FREQ_CACHE:
+        return _FREQ_CACHE[key]
     try:
-        return zipf_frequency(word.lower(), "en")
+        result = float(zipf_frequency(key, "en"))
     except Exception:
-        return 0.0
+        result = 0.0
+    _FREQ_CACHE[key] = result
+    return result
 
 
 def cefr_from_zipf(z: float) -> str:
@@ -180,12 +237,15 @@ class Dictionary:
             note = row[10] if len(row) > 10 else ""
             ipa = row[11].strip() if len(row) > 11 else ""
             w = normalize_text(word).lower()
+            # freq/IPA/CEFR enrichment is deferred to first lookup (see
+            # _enrich): computing them for all ~3200 entries up front used
+            # to slow startup noticeably on Windows.
             self.core[w] = Entry(
                 word=w, pos=pos.strip(), ipa=ipa.strip(), cefr=cefr.strip(),
                 en_def=en_def.strip(), fa_def=fa_def.strip(),
                 en_ex=en_ex.strip(), fa_ex=fa_ex.strip(), syn=syn, ant=ant,
                 family=family, note=note.strip(), source="core",
-                freq=frequency(w),
+                freq=0.0,
             )
         for row in _read_tsv(self.data_dir / "dictionary_basic.tsv"):
             if len(row) < 3:
@@ -195,17 +255,24 @@ class Dictionary:
             w = normalize_text(word).lower()
             self.basic[w] = Entry(
                 word=w, pos=pos.strip(), fa_def=fa.strip(),
-                cefr=cefr or cefr_from_zipf(frequency(w)),
-                source="basic", freq=frequency(w),
+                cefr=cefr,
+                source="basic", freq=0.0,
             )
-        # fill phonetics + cefr for core entries that lack them
-        for e in self.core.values():
-            if not e.ipa:
-                e.ipa = cmu_ipa(e.word)
-            if not e.cefr:
-                e.cefr = cefr_from_zipf(e.freq)
 
     # -- lookup -----------------------------------------------------------
+    def _enrich(self, e: Entry | None) -> Entry | None:
+        """Fill IPA/frequency/CEFR for one entry on first use (cached on
+        the shared Entry object, so each word pays this cost only once)."""
+        if e is None:
+            return e
+        if not e.ipa:
+            e.ipa = cmu_ipa(e.word)
+        if not e.freq:
+            e.freq = frequency(e.word)
+        if not e.cefr:
+            e.cefr = cefr_from_zipf(e.freq)
+        return e
+
     def lookup_raw(self, word: str) -> Entry | None:
         w = normalize_text(word).strip().lower()
         w = re.sub(r"^[^\w]+|[^\w]+$", "", w)
@@ -213,18 +280,29 @@ class Dictionary:
             return None
         e = self.core.get(w)
         if e is not None:
-            return e
+            return self._enrich(e)
         e = self.basic.get(w)
         if e is not None:
-            return e
+            return self._enrich(e)
         return None
 
     def lemma(self, word: str) -> str:
         w = word.lower()
-        if lemminflect is None:
+        cache = getattr(self, "_lemma_cache", None)
+        if cache is None:
+            cache = self._lemma_cache = {}
+        if w in cache:
+            return cache[w]
+        result = self._lemma_uncached(w)
+        cache[w] = result
+        return result
+
+    def _lemma_uncached(self, w: str) -> str:
+        mod = _get_lemminflect()
+        if mod is None:
             return w
         try:
-            forms = lemminflect.getAllLemmas(w)
+            forms = mod.getAllLemmas(w)
         except Exception:
             return w
         if not forms:

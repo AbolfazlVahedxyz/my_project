@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
 
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
+    QApplication,
     QDialog,
     QFileDialog,
     QLabel,
@@ -28,7 +30,7 @@ from ..core.grammar import GrammarAnalyzer
 from ..core.lesson import Lesson, LessonEngine
 from ..core.pdf_text import PdfBook
 from ..core.speech import SpeechService
-from ..core.text_utils import detect_language, normalize_text, words as text_words
+from ..core.text_utils import detect_language, normalize_text, sentence_around, words as text_words
 from ..core.translator import Translator
 from ..core.tutor import OfflineTutor
 from .panels import (
@@ -41,7 +43,7 @@ from .panels import (
     TutorPanel,
     VocabPanel,
 )
-from .reader import ReaderWidget
+from .reader import ReaderWidget, pdf_paths_from_mime
 from .styles import stylesheet
 
 
@@ -65,7 +67,14 @@ class MainWindow(QMainWindow):
         self.grammar = GrammarAnalyzer(self.dictionary)
         self.lessons = LessonEngine(self.dictionary, self.translator, self.grammar)
         self.tutor = OfflineTutor(self.dictionary)
-        self.speech = SpeechService(rate=self.settings["tts_rate"])
+        # Text-to-speech engine/plugin loading can take seconds on Windows;
+        # create it lazily on first use instead of at startup.
+        self._speech: SpeechService | None = None
+        self._vocab_search_pending: tuple[str, int] | None = None
+        self._vocab_timer = QTimer(self)
+        self._vocab_timer.setInterval(0)
+        self._vocab_timer.timeout.connect(self._vocab_search_step)
+        self.setAcceptDrops(True)
 
         self.current_book: PdfBook | None = None
         self.current_book_row: dict | None = None
@@ -81,6 +90,9 @@ class MainWindow(QMainWindow):
         self.reading_timer.setInterval(30000)
         self.reading_timer.timeout.connect(self._tick_reading_seconds)
         self.reading_timer.start()
+        # Warm the lazily-loaded dictionary libraries (lemminflect/CMU/
+        # wordfreq) off the startup path so the first click stays instant.
+        QTimer.singleShot(600, self._warm_caches)
 
         initial = open_path or self.db.get_setting("last_book", "")
         if initial and Path(initial).exists():
@@ -100,6 +112,29 @@ class MainWindow(QMainWindow):
     def _save_setting(self, key: str, value) -> None:
         self.db.set_setting(key, str(value))
         self.settings[key] = value
+
+    @property
+    def speech(self) -> SpeechService:
+        if self._speech is None:
+            self._speech = SpeechService(rate=self.settings.get("tts_rate", 0.0))
+        return self._speech
+
+    @speech.setter
+    def speech(self, value: SpeechService | None) -> None:
+        self._speech = value
+
+    def _warm_caches(self) -> None:
+        import threading
+
+        def _warm() -> None:
+            try:
+                self.dictionary.lookup("books")
+                self.dictionary.phonetics("hello")
+                self.translator.reverse_lookup("کتاب")
+            except Exception:
+                pass
+
+        threading.Thread(target=_warm, name="linguamaster-warmup", daemon=True).start()
 
     # -- UI construction ----------------------------------------------------------
     def _build_ui(self) -> None:
@@ -186,6 +221,9 @@ class MainWindow(QMainWindow):
         self.reader.currentPageChanged.connect(self._on_page_changed)
         self.reader.zoomChanged.connect(lambda z: self._save_setting("zoom", round(float(z), 3)))
         self.reader.searchHit.connect(self._on_search_hit)
+        self.reader.pdfDropped.connect(self.open_pdf)
+        self.reader.notice.connect(lambda msg: self.statusBar().showMessage(msg, 6000))
+        self.reader.searchProgress.connect(self._on_search_progress)
 
         self.lesson_panel.saveWord.connect(self._save_current_vocab)
         self.lesson_panel.speakText.connect(self._speak)
@@ -207,6 +245,29 @@ class MainWindow(QMainWindow):
         if path:
             self.open_pdf(path)
 
+    # -- drag & drop: drop a PDF file anywhere on the window to open it --------
+    def dragEnterEvent(self, event):  # noqa: N802
+        if pdf_paths_from_mime(event.mimeData()):
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+    def dragMoveEvent(self, event):  # noqa: N802
+        if pdf_paths_from_mime(event.mimeData()):
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+    def dropEvent(self, event):  # noqa: N802
+        paths = pdf_paths_from_mime(event.mimeData())
+        if paths:
+            event.acceptProposedAction()
+            if len(paths) > 1:
+                self.statusBar().showMessage("فقط اولین فایل PDF باز شد.", 4000)
+            self.open_pdf(paths[0])
+        else:
+            event.ignore()
+
     def open_pdf(self, path: str | Path, start_page: int | None = None) -> bool:
         path = Path(path)
         if not path.exists():
@@ -227,6 +288,7 @@ class MainWindow(QMainWindow):
         self.current_book = book
         self.current_book_row = row
         self.statusBar().showMessage("در حال بارگذاری کتاب…", 8000)
+        QApplication.processEvents()  # let the status message paint first
         self.reader.open_book(book, start_page=int(page or 0), zoom=self.settings["zoom"])
         self._save_setting("last_book", str(path))
         self.focus_sentence = ""
@@ -339,7 +401,11 @@ class MainWindow(QMainWindow):
         return rects([texts.index(tokens[0])]) if tokens[0] in texts else []
 
     def _show_word(self, word: str, context_sentence: str = "", page: int | None = None) -> None:
-        lesson = self.lessons.word_lesson(word, context_sentence)
+        try:
+            lesson = self.lessons.word_lesson(word, context_sentence)
+        except Exception as exc:  # never fail silently (invisible on Windows)
+            self.statusBar().showMessage(f"ساخت درس کلمه ناموفق بود: {exc}", 6000)
+            return
         self.current_lesson = lesson
         self.focus_word = lesson.entry.word if lesson.entry else word
         self.focus_sentence = context_sentence
@@ -352,7 +418,11 @@ class MainWindow(QMainWindow):
         sentence = normalize_text(sentence).strip()
         if not sentence:
             return
-        lesson = self.lessons.sentence_lesson(sentence, focus_word or self.focus_word)
+        try:
+            lesson = self.lessons.sentence_lesson(sentence, focus_word or self.focus_word)
+        except Exception as exc:
+            self.statusBar().showMessage(f"ساخت درس جمله ناموفق بود: {exc}", 6000)
+            return
         self.current_lesson = lesson
         self.focus_sentence = sentence
         if focus_word:
@@ -389,6 +459,15 @@ class MainWindow(QMainWindow):
         self.focus_page = page
         self._show_sentence(sentence, page)
 
+    def _on_search_progress(self, scanned: int, total: int, found: int) -> None:
+        if total <= 0:
+            return
+        if scanned < total:
+            self.statusBar().showMessage(
+                f"در حال جست‌وجو در کتاب… {scanned} از {total} صفحه • {found} نتیجه", 2500)
+        elif found == 0:
+            self.statusBar().showMessage("نتیجه‌ای در کتاب پیدا نشد.", 4000)
+
     def _lookup_word(self, word: str) -> None:
         word = (word or "").strip()
         if word:
@@ -396,19 +475,44 @@ class MainWindow(QMainWindow):
 
     def _activate_vocab_word(self, word: str) -> None:
         self.tabs.setCurrentIndex(0)
-        context = ""
-        if self.current_book is not None:
-            for page in range(self.current_book.page_count):
-                m = re.search(r"\b" + re.escape(word) + r"\b", self.current_book.page_text(page), re.I)
-                if m:
-                    context = normalize_text(self.current_book.page_text(page))[max(0, m.start() - 5):]
-                    # use the sentence containing the match
-                    from ..core.text_utils import sentence_around
+        if self.current_book is None:
+            self._show_word(word, "")
+            return
+        # Scan incrementally (a few pages per tick) instead of freezing on
+        # the whole book when the word is absent or near the end.
+        self._vocab_search_pending = (word, 0)
+        if not self._vocab_timer.isActive():
+            self._vocab_timer.start()
+        self._vocab_search_step()
 
-                    context = sentence_around(self.current_book.page_text(page), m.start())
-                    self.reader.go_to_page(page)
-                    break
-        self._show_word(word, context)
+    def _vocab_search_step(self) -> None:
+        pending = self._vocab_search_pending
+        if pending is None or self.current_book is None:
+            self._vocab_timer.stop()
+            return
+        word, page = pending
+        pattern = re.compile(r"\b" + re.escape(word) + r"\b", re.I)
+        deadline = time.perf_counter() + 0.008
+        total = self.current_book.page_count
+        while page < total and time.perf_counter() < deadline:
+            text = self.current_book.page_text(page)
+            m = pattern.search(text)
+            if m:
+                self._vocab_search_pending = None
+                self._vocab_timer.stop()
+                context = sentence_around(text, m.start())
+                self.reader.go_to_page(page)
+                self._show_word(word, context, page)
+                return
+            page += 1
+        if page >= total:
+            self._vocab_search_pending = None
+            self._vocab_timer.stop()
+            self._show_word(word, "")
+            return
+        self._vocab_search_pending = (word, page)
+        if not self._vocab_timer.isActive():
+            self._vocab_timer.start()
 
     # -- saving / speaking / highlighting ------------------------------------------------------
     def _save_current_vocab(self, status: str = "learning") -> None:
@@ -470,8 +574,11 @@ class MainWindow(QMainWindow):
 
     # -- tutor -----------------------------------------------------------------------------------
     def _ask_tutor(self, text: str) -> None:
-        answer = self.tutor.respond(
-            text, context_sentence=self.focus_sentence, focus_word=self.focus_word)
+        try:
+            answer = self.tutor.respond(
+                text, context_sentence=self.focus_sentence, focus_word=self.focus_word)
+        except Exception as exc:
+            answer = f"پاسخ ساخته نشد: {exc}"
         self.tutor_panel.append_exchange(text, answer)
 
     # -- page / settings ---------------------------------------------------------------------------
@@ -499,8 +606,6 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("ترجمه آنلاین " + ("فعال" if value else "غیرفعال") + " شد.", 3000)
 
     def _apply_theme(self, theme: str) -> None:
-        from PySide6.QtWidgets import QApplication
-
         QApplication.instance().setStyleSheet(stylesheet(theme))
 
     def _apply_settings(self) -> None:
@@ -514,7 +619,8 @@ class MainWindow(QMainWindow):
         self.dictionary.online = bool(values["online"])
         self.translator.online = bool(values["online"])
         self.translator_panel.set_online(bool(values["online"]))
-        self.speech.set_rate(float(values["tts_rate"]))
+        if self._speech is not None:
+            self._speech.set_rate(float(values["tts_rate"]))
         self._apply_theme(values["theme"])
         if self.reader.is_open():
             self.reader.set_zoom(float(values["zoom"]))
@@ -527,19 +633,22 @@ class MainWindow(QMainWindow):
             self.vocab_panel.refresh()
         except Exception:
             pass
+        stats = None
         try:
-            self.stats_panel.refresh(self.db.stats(), int(self.settings.get("daily_goal", 20)))
+            stats = self.db.stats()
+            self.stats_panel.refresh(stats, int(self.settings.get("daily_goal", 20)))
         except Exception:
             pass
         try:
             self.notes_panel.refresh()
         except Exception:
             pass
-        self._update_status_stats()
+        self._update_status_stats(stats)
 
-    def _update_status_stats(self) -> None:
+    def _update_status_stats(self, stats: dict | None = None) -> None:
         try:
-            stats = self.db.stats()
+            if stats is None:
+                stats = self.db.stats()
             self.status_stats.setText(
                 f"🔥 {stats['streak']} روز  •  XP {stats['xp']}  •  سررسید: {stats['due']}")
         except Exception:
@@ -552,7 +661,7 @@ class MainWindow(QMainWindow):
     def _show_help(self) -> None:
         text = (
             "راهنمای سریع LinguaMaster\n\n"
-            "۱) با «باز کردن PDF» (Ctrl+O) کتاب انگلیسی‌تان را باز کنید.\n"
+            "۱) با «باز کردن PDF» (Ctrl+O) کتاب انگلیسی‌تان را باز کنید، یا فایل PDF را از Explorer روی پنجره برنامه بکشید و رها کنید (Drag & Drop).\n"
             "۲) روی یک کلمه کلیک کنید: معنی فارسی (دوزبانه)، تعریف انگلیسی (تک‌زبانه)، تلفظ، مثال، مترادف/متضاد و خانواده‌ی کلمه همان‌جا نمایش داده می‌شود.\n"
             "۳) روی یک جمله دابل‌کلیک کنید: ترجمه، جدول کلمه‌به‌کلمه و تحلیل گرامری جمله نمایش داده می‌شود.\n"
             "۴) با کشیدن موس روی صفحه چند کلمه/جمله را انتخاب کنید.\n"

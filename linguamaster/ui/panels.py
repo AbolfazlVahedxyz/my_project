@@ -121,8 +121,10 @@ class LessonPanel(QWidget):
             QApplication.clipboard().setText(self.lesson.to_text())
 
     def _gloss_activated(self, index) -> None:
+        if self.lesson is None:
+            return
         row = index.row()
-        if 0 <= row < len(self.lesson.glosses) if self.lesson else False:
+        if 0 <= row < len(self.lesson.glosses):
             self.lookupWord.emit(self.lesson.glosses[row].get("token", ""))
 
     def show_lesson(self, lesson: Lesson) -> None:

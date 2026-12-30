@@ -31,6 +31,17 @@ class PdfBook:
         if not self.path.exists():
             raise FileNotFoundError(str(path))
         self.doc = fitz.open(str(self.path))
+        try:
+            if self.doc.needs_pass:
+                self.doc.close()
+                raise ValueError("این PDF رمزگذاری شده است و بدون رمز باز نمی‌شود.")
+            if int(self.doc.page_count) <= 0:
+                self.doc.close()
+                raise ValueError("این PDF هیچ صفحه‌ای ندارد یا خراب است.")
+        except ValueError:
+            raise
+        except Exception:
+            pass
         self._text_cache: dict[int, str] = {}
         self._words_cache: dict[int, list[tuple]] = {}
         self._flow_cache: dict[int, tuple[str, list[int]]] = {}
@@ -175,16 +186,31 @@ class PdfBook:
         text = " ".join(str(w[4]) for w in hits)
         return normalize_text(text), hits
 
-    def render_png(self, page: int, zoom: float = 1.5) -> bytes:
-        if not (0 <= page < self.page_count):
-            return b""
+    def _capped_zoom(self, page: int, zoom: float) -> float:
         # Cap the raster size: huge scanned pages at high zoom otherwise
         # produce multi-megapixel pixmaps that stall the UI for seconds.
         rect = self.doc[page].rect
-        zoom = float(zoom)
         max_dim = max(float(rect.width), float(rect.height), 1.0)
-        zoom = min(zoom, 2800.0 / max_dim)
-        zoom = max(0.2, zoom)
+        return max(0.2, min(float(zoom), 2800.0 / max_dim))
+
+    def render_rgb(self, page: int, zoom: float = 1.5) -> tuple[int, int, int, int, bytes]:
+        """Render a page to raw pixel samples: (width, height, channels,
+        stride, bytes).  Feeding these straight into a QImage avoids the
+        PNG encode + decode round-trip (several times slower than the
+        rasterisation itself for large pages)."""
+        if not (0 <= page < self.page_count):
+            return (0, 0, 3, 0, b"")
+        zoom = self._capped_zoom(page, zoom)
+        matrix = fitz.Matrix(zoom, zoom)
+        pix = self.doc[page].get_pixmap(matrix=matrix, alpha=False)
+        channels = max(1, int(getattr(pix, "n", 3) or 3))
+        stride = int(getattr(pix, "stride", 0) or pix.width * channels)
+        return (int(pix.width), int(pix.height), channels, stride, bytes(pix.samples))
+
+    def render_png(self, page: int, zoom: float = 1.5) -> bytes:
+        if not (0 <= page < self.page_count):
+            return b""
+        zoom = self._capped_zoom(page, zoom)
         matrix = fitz.Matrix(zoom, zoom)
         pix = self.doc[page].get_pixmap(matrix=matrix, alpha=False)
         return pix.tobytes("png")
