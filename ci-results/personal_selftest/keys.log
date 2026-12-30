@@ -1,17 +1,17 @@
 ----- xray x25519 (fresh pair) -----
-PrivateKey: UFaUwss-pvoU6NJ8NFlhJ24pzFUBK4iPAaferN5wvkw
-Password: UYZ1Ju6dqJkaSb70gBuujlbkKQ3pI0uuAJS9YQyfRCQ
-Hash32: 4pr8VBxedWAL4zzTeIbYY6m18ssddfQI6Po1e4K_0-A
+PrivateKey: 8LdSnvu15sBqPxfXuyrfcVbgR4jR_8XR0hBwfZX_Kn0
+Password: _q-xpNVIwAQ8s8-XThZDnGinJ65SfPnrhdAlWVQVZ08
+Hash32: PIp4jRZGsxDLwozGzFwDsQXryOSoYVw-3__08CwOQeU
 ----- xray x25519 -i <stored private> -----
-PrivateKey: aCoD89VBsTBWZpvujiJ6It3A9r-lIk8P4C6T-wZlfVU
-Password: S_EEWcDpHjBz3ajQZWKyxrFElrHXQDHFMKIUGxyRAh8
-Hash32: gOiHPNzp-sG9AB70-4njxDvDcTU3_G9IfZVomXnFh24
+PrivateKey: aCx2UOJ4IH75rxfQQcD0wf9gL6O5xPf6Vz85xyOSsko
+Password: N8vrn4A2rZUXbsSf6PkTIbOpI6mJ0N-herFBP7MQwQw
+Hash32: 4k6Ql29yTUmY9Pdg7A9nJq-4BUBo3NMyFD36nqge17o
 ----- stored credentials -----
-UUID=70e476b0-dbf1-488a-ad34-097c7102985b
-REALITY_PRIVATE=aCoD89VBsTBWZpvujiJ6It3A9r-lIk8P4C6T-wZlfVU
-REALITY_PUBLIC=S_EEWcDpHjBz3ajQZWKyxrFElrHXQDHFMKIUGxyRAh8
-SHORT_ID=3628123fb2c076e8
-SS_PASSWORD=fADvRAPxKqJ2OGEVuz4PEjkT13jRBuRIXaiKoHBOxz0=
+UUID=3acb18b2-9643-4ac9-8b77-3723c08e3ff7
+REALITY_PRIVATE=aCx2UOJ4IH75rxfQQcD0wf9gL6O5xPf6Vz85xyOSsko
+REALITY_PUBLIC=N8vrn4A2rZUXbsSf6PkTIbOpI6mJ0N-herFBP7MQwQw
+SHORT_ID=ec9b7e671a1da331
+SS_PASSWORD=RYW+VPeyhTR6brYKv0kFCMjXCxcEt3/7Q5Y6uk3Q6mU=
 DEST=www.bing.com
 ----- what the client would send -----
 {
@@ -20,7 +20,7 @@ DEST=www.bing.com
   "settings": {
     "address": "127.0.0.1",
     "port": 24443,
-    "id": "70e476b0-dbf1-488a-ad34-097c7102985b",
+    "id": "3acb18b2-9643-4ac9-8b77-3723c08e3ff7",
     "encryption": "none",
     "flow": "xtls-rprx-vision"
   },
@@ -28,9 +28,9 @@ DEST=www.bing.com
     "network": "tcp",
     "security": "reality",
     "realitySettings": {
-      "publicKey": "S_EEWcDpHjBz3ajQZWKyxrFElrHXQDHFMKIUGxyRAh8",
+      "publicKey": "N8vrn4A2rZUXbsSf6PkTIbOpI6mJ0N-herFBP7MQwQw",
       "fingerprint": "chrome",
-      "shortId": "3628123fb2c076e8",
+      "shortId": "ec9b7e671a1da331",
       "serverName": "www.bing.com"
     }
   }
