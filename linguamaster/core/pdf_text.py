@@ -1,0 +1,189 @@
+"""PDF access through PyMuPDF: text, word geometry and page rendering."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+try:  # PyMuPDF >= 1.24 exposes `pymupdf`; older builds expose `fitz`
+    import pymupdf as fitz
+except ImportError:  # pragma: no cover
+    import fitz  # type: ignore
+
+from .text_utils import normalize_text, sentence_around, split_sentences
+
+Rect = tuple[float, float, float, float]
+
+
+@dataclass
+class WordHit:
+    word: str
+    page: int
+    rect: Rect
+    sentence: str = ""
+    char_index: int = -1
+
+
+class PdfBook:
+    """Thin, testable wrapper around a PyMuPDF document."""
+
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+        if not self.path.exists():
+            raise FileNotFoundError(str(path))
+        self.doc = fitz.open(str(self.path))
+        self._text_cache: dict[int, str] = {}
+        self._words_cache: dict[int, list[tuple]] = {}
+        self._flow_cache: dict[int, tuple[str, list[int]]] = {}
+
+    def close(self) -> None:
+        try:
+            self.doc.close()
+        except Exception:
+            pass
+
+    def __enter__(self) -> "PdfBook":
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()
+
+    @property
+    def page_count(self) -> int:
+        return int(self.doc.page_count)
+
+    @property
+    def metadata(self) -> dict:
+        try:
+            md = self.doc.metadata or {}
+        except Exception:
+            md = {}
+        return {
+            "title": (md.get("title") or self.path.stem or "").strip(),
+            "author": (md.get("author") or "").strip(),
+        }
+
+    def page_size_pt(self, page: int) -> tuple[float, float]:
+        rect = self.doc[page].rect
+        return float(rect.width), float(rect.height)
+
+    def page_text(self, page: int) -> str:
+        if page in self._text_cache:
+            return self._text_cache[page]
+        if not (0 <= page < self.page_count):
+            return ""
+        text = self.doc[page].get_text("text") or ""
+        text = normalize_text(text)
+        self._text_cache[page] = text
+        return text
+
+    def page_words(self, page: int) -> list[tuple]:
+        """PyMuPDF words: (x0,y0,x1,y1,word,block,line,word_no)."""
+        if page in self._words_cache:
+            return self._words_cache[page]
+        if not (0 <= page < self.page_count):
+            return []
+        try:
+            words = list(self.doc[page].get_text("words") or [])
+        except Exception:
+            words = []
+        self._words_cache[page] = words
+        return words
+
+    def _flow_text(self, page: int) -> tuple[str, list[int]]:
+        """Reading-order text rebuilt from word geometry (offsets per word).
+
+        Using the same word list for geometry and sentence lookup matters:
+        repeated words (``the``, ``book``) must resolve to *their* sentence,
+        not the first sentence on the page that mentions them.
+        """
+        if page in self._flow_cache:
+            return self._flow_cache[page]
+        parts: list[str] = []
+        offsets: list[int] = []
+        pos = 0
+        prev_y = None
+        for w in self.page_words(page):
+            y = float(w[1])
+            if prev_y is not None and abs(y - prev_y) > 3:
+                parts.append("\n")
+                pos += 1
+            prev_y = y
+            offsets.append(pos)
+            word = str(w[4])
+            parts.append(word)
+            pos += len(word)
+            parts.append(" ")
+            pos += 1
+        result = ("".join(parts), offsets)
+        self._flow_cache[page] = result
+        return result
+
+    def word_at(self, page: int, point_pt: tuple[float, float]) -> WordHit | None:
+        x, y = point_pt
+        words = self.page_words(page)
+        best_index: int | None = None
+        best_dist = 1e18
+        for index, w in enumerate(words):
+            x0, y0, x1, y1 = w[0], w[1], w[2], w[3]
+            if x0 - 2 <= x <= x1 + 2 and y0 - 2 <= y <= y1 + 2:
+                return self._hit_for_word(page, w, index)
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            dist = (x - cx) ** 2 + (y - cy) ** 2
+            if dist < best_dist:
+                best_dist = dist
+                best_index = index
+        # accept nearest word only if reasonably close (e.g. in the margin)
+        if best_index is not None and best_dist <= 60 ** 2:
+            return self._hit_for_word(page, words[best_index], best_index)
+        return None
+
+    def _hit_for_word(self, page: int, w: tuple, index: int | None = None) -> WordHit:
+        text = str(w[4])
+        rect: Rect = (float(w[0]), float(w[1]), float(w[2]), float(w[3]))
+        flow_text, offsets = self._flow_text(page)
+        char_index = offsets[index] if index is not None and 0 <= index < len(offsets) else flow_text.find(text)
+        sentence = sentence_around(flow_text, char_index) if char_index >= 0 else ""
+        if not sentence or sentence.strip() == text:
+            page_text = self.page_text(page)
+            sentences = [s for s in split_sentences(page_text) if text.lower() in s.lower()]
+            # prefer a sentence that also contains neighbouring page words
+            if sentences:
+                sentence = sentences[0]
+        if not sentence:
+            sentence = text
+        return WordHit(word=text, page=page, rect=rect, sentence=sentence.strip(), char_index=char_index)
+
+    def sentence_at(self, page: int, point_pt: tuple[float, float]) -> str:
+        hit = self.word_at(page, point_pt)
+        if hit is None:
+            return ""
+        return hit.sentence or self.page_text(page)
+
+    def words_in_rect(self, page: int, rect_pt: Rect) -> tuple[str, list[tuple]]:
+        rx0, ry0, rx1, ry1 = rect_pt
+        if rx1 < rx0:
+            rx0, rx1 = rx1, rx0
+        if ry1 < ry0:
+            ry0, ry1 = ry1, ry0
+        hits: list[tuple] = []
+        for w in self.page_words(page):
+            cx, cy = (w[0] + w[2]) / 2, (w[1] + w[3]) / 2
+            if rx0 <= cx <= rx1 and ry0 <= cy <= ry1:
+                hits.append(w)
+        hits.sort(key=lambda w: (round(w[1] / 4), w[0]))
+        # join lines with spaces; keep simple flow text
+        text = " ".join(str(w[4]) for w in hits)
+        return normalize_text(text), hits
+
+    def render_png(self, page: int, zoom: float = 1.5) -> bytes:
+        if not (0 <= page < self.page_count):
+            return b""
+        matrix = fitz.Matrix(max(0.2, zoom), max(0.2, zoom))
+        pix = self.doc[page].get_pixmap(matrix=matrix, alpha=False)
+        return pix.tobytes("png")
+
+
+def extract_book_text(path: str | Path, max_pages: int | None = None) -> str:
+    with PdfBook(path) as book:
+        count = book.page_count if max_pages is None else min(max_pages, book.page_count)
+        return "\n".join(book.page_text(i) for i in range(count))

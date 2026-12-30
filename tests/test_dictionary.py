@@ -1,0 +1,53 @@
+import re
+from pathlib import Path
+
+import pytest
+
+from linguamaster.core.dictionary import Dictionary
+
+DATA = Path(__file__).resolve().parent.parent / "linguamaster" / "data"
+
+
+@pytest.fixture(scope="module")
+def dictionary():
+    return Dictionary()
+
+
+def test_core_file_well_formed():
+    fa_re = re.compile(r"[؀-ۿ]")
+    lat_re = re.compile(r"[A-Za-z]")
+    seen = set()
+    for line in (DATA / "dictionary_core.tsv").read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        fields = line.split("|")
+        assert len(fields) == 11, line
+        assert fields[0] not in seen
+        seen.add(fields[0])
+        assert not fa_re.search(fields[3]), line
+        assert not lat_re.search(fields[4]), line
+        assert not fa_re.search(fields[5]), line
+    assert len(seen) >= 1500
+
+
+def test_lookup_inflections(dictionary):
+    assert dictionary.lookup("books").word == "book"
+    assert dictionary.lookup("children").word == "child"
+    assert dictionary.lookup("running").word == "run"
+    assert dictionary.lookup("accepted").word == "accept"
+
+
+def test_function_words_present(dictionary):
+    for w in ["she", "it", "is", "was", "in", "on", "your", "my", "and", "achieve"]:
+        assert dictionary.lookup_raw(w) is not None, w
+
+
+def test_phonetics_and_cefr(dictionary):
+    assert dictionary.phonetics("book")
+    assert dictionary.lookup("book").cefr in {"A1", "A2", "B1", "B2", "C1", "C2"}
+
+
+def test_unknown_word_fallback(dictionary):
+    entry = dictionary.define("zzqqunknown")
+    assert entry.word == "zzqqunknown"
+    assert entry.source == "none"

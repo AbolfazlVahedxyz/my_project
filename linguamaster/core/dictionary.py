@@ -1,0 +1,375 @@
+"""Offline-first English dictionary with Persian translations.
+
+Data sources, in priority order:
+
+1. ``data/dictionary_core.tsv`` - hand written entries for the most useful
+   words: English definition, Persian meaning, examples, synonyms, CEFR band.
+2. ``data/dictionary_basic.tsv`` - a larger compact word -> Persian lexicon
+   used by the translator and as a fallback for words without a rich entry.
+3. ``pronouncing`` (CMUdict) for phonetics, ``lemminflect`` for lemmas and
+   ``wordfreq`` for corpus frequency / CEFR estimation.
+4. Optional on-line enrichment (Wiktionary definitions + MyMemory
+   translations), cached in the local database.
+"""
+from __future__ import annotations
+
+import json
+import re
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+
+try:
+    import pronouncing
+except ImportError:  # pragma: no cover
+    pronouncing = None
+
+try:
+    import lemminflect
+except ImportError:  # pragma: no cover
+    lemminflect = None
+
+try:
+    from wordfreq import zipf_frequency
+except ImportError:  # pragma: no cover
+    def zipf_frequency(word: str, lang: str = "en") -> float:
+        return 0.0
+
+from .text_utils import normalize_text
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+# ---------------------------------------------------------------------------
+# CMU ARPAbet -> IPA (enough coverage for a learner dictionary)
+# ---------------------------------------------------------------------------
+_ARPA_IPA = {
+    "AA": "ɑ", "AE": "æ", "AH": "ʌ", "AO": "ɔ", "AW": "aʊ", "AY": "aɪ",
+    "B": "b", "CH": "tʃ", "D": "d", "DH": "ð", "EH": "e", "ER": "ɜː",
+    "EY": "eɪ", "F": "f", "G": "ɡ", "HH": "h", "IH": "ɪ", "IY": "iː",
+    "JH": "dʒ", "K": "k", "L": "l", "M": "m", "N": "n", "NG": "ŋ",
+    "OW": "əʊ", "OY": "ɔɪ", "P": "p", "R": "r", "S": "s", "SH": "ʃ",
+    "T": "t", "TH": "θ", "UH": "ʊ", "UW": "uː", "V": "v", "W": "w",
+    "Y": "j", "Z": "z", "ZH": "ʒ",
+}
+
+
+def arpa_to_ipa(phones: str) -> str:
+    out = []
+    for ph in phones.split():
+        base = ph.rstrip("0123456789")
+        out.append(_ARPA_IPA.get(base, base.lower()))
+    return "".join(out)
+
+
+def cmu_ipa(word: str) -> str:
+    if pronouncing is None:
+        return ""
+    try:
+        phones = pronouncing.phones_for_word(word.lower())
+    except Exception:
+        return ""
+    if not phones:
+        return ""
+    return arpa_to_ipa(phones[0])
+
+
+def frequency(word: str) -> float:
+    try:
+        return zipf_frequency(word.lower(), "en")
+    except Exception:
+        return 0.0
+
+
+def cefr_from_zipf(z: float) -> str:
+    if z <= 0:
+        return "—"
+    if z >= 6.0:
+        return "A1"
+    if z >= 5.5:
+        return "A2"
+    if z >= 5.0:
+        return "B1"
+    if z >= 4.5:
+        return "B2"
+    if z >= 4.0:
+        return "C1"
+    return "C2"
+
+
+# ---------------------------------------------------------------------------
+# Entry
+# ---------------------------------------------------------------------------
+@dataclass
+class Entry:
+    word: str
+    pos: str = ""
+    ipa: str = ""
+    cefr: str = ""
+    en_def: str = ""
+    fa_def: str = ""
+    en_ex: str = ""
+    fa_ex: str = ""
+    syn: list[str] = field(default_factory=list)
+    ant: list[str] = field(default_factory=list)
+    family: list[str] = field(default_factory=list)
+    note: str = ""
+    source: str = "core"
+    freq: float = 0.0
+
+    @property
+    def has_rich(self) -> bool:
+        return bool(self.en_def)
+
+    def to_dict(self) -> dict:
+        return {
+            "word": self.word, "pos": self.pos, "ipa": self.ipa,
+            "cefr": self.cefr, "en_def": self.en_def, "fa_def": self.fa_def,
+            "en_ex": self.en_ex, "fa_ex": self.fa_ex, "syn": self.syn,
+            "ant": self.ant, "family": self.family, "note": self.note,
+            "source": self.source, "freq": round(self.freq, 2),
+        }
+
+
+def _split_list(value: str) -> list[str]:
+    value = (value or "").strip()
+    if not value:
+        return []
+    return [p.strip() for p in re.split(r"[,;|]", value) if p.strip()]
+
+
+def _read_tsv(path: Path) -> list[list[str]]:
+    """Read a ``|`` separated entry file (pipe avoids tab/space ambiguity)."""
+    if not path.exists():
+        return []
+    rows: list[list[str]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.rstrip("\n")
+        if not line or line.startswith("#"):
+            continue
+        rows.append(line.split("|"))
+    return rows
+
+
+# ---------------------------------------------------------------------------
+# Dictionary
+# ---------------------------------------------------------------------------
+class Dictionary:
+    """Thread-agnostic lookup service; construct one per process."""
+
+    def __init__(self, data_dir: Path | None = None,
+                 cache=None, online: bool = False):
+        self.data_dir = data_dir or DATA_DIR
+        self.cache = cache          # optional object with get_cache/set_cache
+        self.online = online
+        self.core: dict[str, Entry] = {}
+        self.basic: dict[str, Entry] = {}
+        self._load()
+
+    # -- loading ----------------------------------------------------------
+    def _load(self) -> None:
+        for row in _read_tsv(self.data_dir / "dictionary_core.tsv"):
+            # word|pos|cefr|en_def|fa_def|en_ex|fa_ex|syn|ant|family|note
+            if len(row) < 7:
+                continue
+            (word, pos, cefr, en_def, fa_def, en_ex) = row[:6]
+            fa_ex = row[6] if len(row) > 6 else ""
+            syn = _split_list(row[7]) if len(row) > 7 else []
+            ant = _split_list(row[8]) if len(row) > 8 else []
+            family = _split_list(row[9]) if len(row) > 9 else []
+            note = row[10] if len(row) > 10 else ""
+            ipa = row[11].strip() if len(row) > 11 else ""
+            w = normalize_text(word).lower()
+            self.core[w] = Entry(
+                word=w, pos=pos.strip(), ipa=ipa.strip(), cefr=cefr.strip(),
+                en_def=en_def.strip(), fa_def=fa_def.strip(),
+                en_ex=en_ex.strip(), fa_ex=fa_ex.strip(), syn=syn, ant=ant,
+                family=family, note=note.strip(), source="core",
+                freq=frequency(w),
+            )
+        for row in _read_tsv(self.data_dir / "dictionary_basic.tsv"):
+            if len(row) < 3:
+                continue
+            word, pos, fa = row[0], row[1], row[2]
+            cefr = row[3].strip() if len(row) > 3 else ""
+            w = normalize_text(word).lower()
+            self.basic[w] = Entry(
+                word=w, pos=pos.strip(), fa_def=fa.strip(),
+                cefr=cefr or cefr_from_zipf(frequency(w)),
+                source="basic", freq=frequency(w),
+            )
+        # fill phonetics + cefr for core entries that lack them
+        for e in self.core.values():
+            if not e.ipa:
+                e.ipa = cmu_ipa(e.word)
+            if not e.cefr:
+                e.cefr = cefr_from_zipf(e.freq)
+
+    # -- lookup -----------------------------------------------------------
+    def lookup_raw(self, word: str) -> Entry | None:
+        w = normalize_text(word).strip().lower()
+        w = re.sub(r"^[^\w]+|[^\w]+$", "", w)
+        if not w:
+            return None
+        e = self.core.get(w)
+        if e is not None:
+            return e
+        e = self.basic.get(w)
+        if e is not None:
+            return e
+        return None
+
+    def lemma(self, word: str) -> str:
+        w = word.lower()
+        if lemminflect is None:
+            return w
+        try:
+            forms = lemminflect.getAllLemmas(w)
+        except Exception:
+            return w
+        if not forms:
+            return w
+        # prefer verb, then noun, then adjective
+        for pos in ("VERB", "NOUN", "AUX", "ADJ", "ADV"):
+            if pos in forms:
+                vals = forms[pos]
+                if isinstance(vals, (list, tuple)):
+                    return vals[0]
+                return vals
+        vals = next(iter(forms.values()))
+        return vals[0] if isinstance(vals, (list, tuple)) else vals
+
+    def lookup(self, word: str) -> Entry | None:
+        """Lookup a word, trying inflections and simple morphology."""
+        raw = self.lookup_raw(word)
+        if raw is not None:
+            return raw
+        w = normalize_text(word).strip().lower()
+        if not w:
+            return None
+        lemma = self.lemma(w)
+        if lemma and lemma != w:
+            e = self.lookup_raw(lemma)
+            if e is not None:
+                return e
+        # strip a trailing 's / 's' / 'es'
+        for suf in ("'s", "s'", "es", "s", "ed", "ing", "ly", "er", "est"):
+            if w.endswith(suf) and len(w) > len(suf) + 2:
+                e = self.lookup_raw(w[: -len(suf)])
+                if e is not None:
+                    return e
+        return None
+
+    def phonetics(self, word: str) -> str:
+        e = self.lookup_raw(word)
+        if e and e.ipa:
+            return e.ipa
+        return cmu_ipa(word)
+
+    def define(self, word: str) -> Entry:
+        """Return an Entry, synthesising a structural fallback when unknown."""
+        e = self.lookup(word)
+        if e is not None:
+            return e
+        w = normalize_text(word).strip().lower()
+        if self.online:
+            online = self._online_entry(w)
+            if online is not None:
+                return online
+        return Entry(
+            word=w, pos=self._guess_pos(w),
+            ipa=cmu_ipa(w), cefr=cefr_from_zipf(frequency(w)),
+            en_def="", fa_def="", source="none", freq=frequency(w),
+        )
+
+    def _guess_pos(self, word: str) -> str:
+        w = word.lower()
+        if w.endswith(("tion", "sion", "ness", "ment", "ity", "ance", "ence")):
+            return "noun"
+        if w.endswith(("ly",)):
+            return "adverb"
+        if w.endswith(("ful", "ous", "ive", "able", "ible", "al", "ic")):
+            return "adjective"
+        if w.endswith(("ing", "ed", "ize", "ise", "ify", "ate")):
+            return "verb"
+        return ""
+
+    # -- online enrichment ------------------------------------------------
+    def _http_get(self, url: str, timeout: float = 6.0) -> str:
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "LinguaMaster/1.0 (language learner app)"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.read().decode("utf-8", "replace")
+
+    def _cache_get(self, key: str) -> str | None:
+        if self.cache is None:
+            return None
+        try:
+            return self.cache.get_lookup(key)
+        except Exception:
+            return None
+
+    def _cache_set(self, key: str, value: str) -> None:
+        if self.cache is None:
+            return
+        try:
+            self.cache.set_lookup(key, value)
+        except Exception:
+            pass
+
+    def _online_entry(self, word: str) -> Entry | None:
+        cached = self._cache_get("wikt:" + word)
+        if cached is not None:
+            try:
+                return Entry(**json.loads(cached))
+            except Exception:
+                pass
+        try:
+            raw = self._http_get(
+                "https://en.wiktionary.org/api/rest_v1/page/definition/"
+                + urllib.parse.quote(word))
+            data = json.loads(raw)
+        except Exception:
+            return None
+        en = data.get("en") or []
+        if not en:
+            return None
+        senses: list[str] = []
+        for block in en:
+            for d in block.get("definitions", []):
+                txt = (d.get("definition") or "").strip()
+                txt = re.sub(r"<[^>]+>", "", txt)
+                if txt and txt not in senses:
+                    senses.append(txt)
+        if not senses:
+            return None
+        e = Entry(word=word, en_def="; ".join(senses[:3]), source="wiktionary",
+                  ipa=cmu_ipa(word), cefr=cefr_from_zipf(frequency(word)),
+                  freq=frequency(word))
+        self._cache_set("wikt:" + word, json.dumps(e.to_dict(), ensure_ascii=False))
+        return e
+
+    def translate_online(self, text: str, target: str = "fa") -> str | None:
+        key = f"mm:{target}:{text[:200]}"
+        cached = self._cache_get(key)
+        if cached is not None:
+            return cached
+        try:
+            url = ("https://api.mymemory.translated.net/get?q="
+                   + urllib.parse.quote(text[:450])
+                   + f"&langpair=en|{target}")
+            data = json.loads(self._http_get(url))
+            out = data.get("responseData", {}).get("translatedText", "")
+            if out and "MYMEMORY WARNING" not in out.upper():
+                self._cache_set(key, out)
+                return out
+        except Exception:
+            return None
+        return None
+
+    # -- stats ------------------------------------------------------------
+    def __len__(self) -> int:
+        return len(self.core) + len(self.basic)
+
+    def coverage(self) -> dict:
+        return {"core": len(self.core), "basic": len(self.basic)}

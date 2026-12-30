@@ -1,0 +1,5 @@
+PySide6>=6.6,<7
+PyMuPDF>=1.24
+wordfreq>=3.0
+pronouncing>=0.2
+lemminflect>=0.2
