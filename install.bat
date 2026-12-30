@@ -1,10 +1,16 @@
 @echo off
 rem LinguaMaster one-time installer: dependencies + OCR engine check.
 cd /d "%~dp0"
-rem Prefer Python 3.12: on 3.15 the OCR stack has no wheels at all
-rem (onnxruntime / pyclipper), so the install cannot succeed there.
+rem The OCR stack (onnxruntime / pyclipper) has wheels only up to
+rem Python 3.12. Prefer 3.12, then 3.11; refuse 3.13+ fast.
 set "PYEXE=py"
 py -3.12 --version >nul 2>&1 && set "PYEXE=py -3.12"
+if "%PYEXE%"=="py" (py -3.11 --version >nul 2>&1 && set "PYEXE=py -3.11")
+%PYEXE% --version >nul 2>&1 || goto NO_PYTHON
+for /f "tokens=2" %%v in ('%PYEXE% --version 2^>nul') do set PYVER=%%v
+for /f "tokens=1,2 delims=." %%a in ("%PYVER%") do (set PYMAJ=%%a& set PYMIN=%%b)
+if not defined PYMIN goto NO_PYTHON
+if %PYMIN% GEQ 13 goto NEED312
 echo Using interpreter:
 %PYEXE% --version
 echo Installing LinguaMaster dependencies (one time only, needs internet)...
@@ -18,11 +24,27 @@ echo.
 echo Installation DONE. Close this window and double-click run.bat to start.
 pause
 exit /b 0
+:NEED312
+echo ============================================================
+echo  Python %PYVER% is too new for the OCR libraries:
+echo  onnxruntime and pyclipper have no builds for Python 3.13+.
+echo  Install Python 3.12 from https://www.python.org/downloads/
+echo  (choose a 3.12.x Windows installer, 64-bit), then run
+echo  install.bat again. Your Python 3.15 can stay installed.
+echo ============================================================
+pause
+exit /b 1
+:NO_PYTHON
+echo ERROR: Python was not found.
+echo Install Python 3.12 from https://www.python.org/downloads/
+echo and make sure the py launcher option is enabled, then retry.
+pause
+exit /b 1
 :FAIL
 echo.
 echo Installation FAILED (see the error above).
 echo Screenshot this whole window and send it to the developer.
-echo Tips: run "py -0" -- Python 3.12 must be listed. If the network
-echo timed out, just run install.bat again; pip resumes from its cache.
+echo If the network timed out, just run install.bat again;
+echo pip resumes from its cache.
 pause
 exit /b 1
