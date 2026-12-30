@@ -232,7 +232,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm || true
 
-      - name: Install google_apis API35 image + boot emulator manually (v34)
+      - name: Install google_apis API35 image + boot emulator manually (v35)
         run: |
           set +e
           mkdir -p game-test-artifacts
@@ -333,7 +333,7 @@ jobs:
           adb kill-server >/dev/null 2>&1 || true
           sleep 3
           echo "--- phase2 boot (verifiedbootstate=green + vbmeta locked + flash locked, skip spoof) ---" >> "$REPORT"
-          emulator @game35 -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -append-userspace-opt androidboot.qemu=0 -append-userspace-opt androidboot.build.characteristics=phone -timezone Asia/Tehran -append-userspace-opt androidboot.verifiedbootstate=green -append-userspace-opt androidboot.vbmeta.device_state=locked -append-userspace-opt androidboot.flash.locked=1 > /tmp/emu_p2.log 2>&1 &
+          emulator @game35 -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -append-userspace-opt androidboot.qemu=0 -append-userspace-opt androidboot.build.characteristics=phone -timezone Asia/Tehran -append-userspace-opt androidboot.verifiedbootstate=green -append-userspace-opt androidboot.flash.locked=1 > /tmp/emu_p2.log 2>&1 &
           EMU_PID=$!
           BOOTED=0
           for i in $(seq 1 90); do
@@ -346,6 +346,10 @@ jobs:
           if [ "$BOOTED" != "1" ]; then
             echo "--- emulator log tail (phase2 boot failed) ---" >> "$REPORT"
             tail -60 /tmp/emu_p2.log >> "$REPORT" 2>&1
+          echo "--- adb diag after phase2 boot timeout ---" >> "$REPORT"
+          adb shell getprop sys.boot_completed >> "$REPORT" 2>&1 || true
+          adb shell getprop ro.boot.verifiedbootstate >> "$REPORT" 2>&1 || true
+          adb logcat -d -t 120 >> "$REPORT" 2>&1 || true
             exit 1
           fi
           SKIP_SPOOF=1 bash scripts/game_emulator_test.sh
