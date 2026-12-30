@@ -40,7 +40,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from tester import download_xray, find_xray  # noqa: E402
+
 
 API_VERSIONS = ["v0a2158", "v0a1922", "v0a2090", "v0a737", "v0i190228", "v0a1980"]
 API_PATHS = ["reg", "registration"]
@@ -413,6 +413,8 @@ def _wait_port(port: int, timeout: float = 6.0) -> bool:
 
 
 def ensure_xray() -> str:
+    # import داخل تابع تا `export` بدون نصب requests/xray هم کار کند
+    from tester import download_xray, find_xray
     binary = find_xray(os.environ.get("XRAY_BIN", ""))
     if binary:
         return binary
