@@ -180,11 +180,14 @@ def candidates(max_n: int) -> list[tuple[str, int]]:
 
 
 def wireguard_outbound(key: dict, endpoint: str, mtu: int = 1280) -> dict:
+    # اندازه‌گیری‌شده (probe_warp_xray.py روی xray 26.12.22): اگر آدرس IPv6 داده
+    # شود ولی allowedIPs فقط 0.0.0.0/0 باشد، تونل هیچ بایتی رد نمی‌کند. یا هر دو
+    # آدرس/هر دو allowedIPs، یا فقط IPv4. اینجا هر دو را می‌دهیم.
     settings = {
         "secretKey": key["private_key"],
         "address": [f"{key['address_v4']}/32"],
         "peers": [{"publicKey": key["peer_public_key"], "endpoint": endpoint,
-                   "allowedIPs": ["0.0.0.0/0"]}],
+                   "allowedIPs": ["0.0.0.0/0", "::/0"]}],
         "mtu": mtu,
     }
     if key.get("address_v6"):
@@ -302,36 +305,50 @@ def cmd_verify(args) -> int:
     key = json.loads(KEY_FILE.read_text())
     best = json.loads(BEST_FILE.read_text())
     xray = ensure_xray()
-    endpoint = best["endpoint"]
-    socks = _free_port()
-    tmpdir = Path(tempfile.mkdtemp(prefix="warp-"))
-    (tmpdir / "config.json").write_text(json.dumps(_client_config(key, endpoint, socks)))
-    proc = subprocess.Popen([xray, "run", "-c", str(tmpdir / "config.json")],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        if not _wait_port(socks, 8):
-            print("xray بالا نیامد", flush=True)
-            return 1
+    endpoints = [best["endpoint"]] + [e for e in best.get("all", []) if e != best["endpoint"]]
+    endpoints = endpoints[: max(1, args.tries)]
+
+    ordered = [name for name, *_ in SITES]
+    for endpoint in endpoints:
+        socks = _free_port()
+        tmpdir = Path(tempfile.mkdtemp(prefix="warp-"))
+        (tmpdir / "config.json").write_text(json.dumps(_client_config(key, endpoint, socks)))
+        proc = subprocess.Popen([xray, "run", "-c", str(tmpdir / "config.json")],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         failures = 0
-        for name, url, markers, min_bytes in SITES:
-            rounds = (1, 2) if name in ("tiktok", "instagram") else (1,)
-            for attempt in rounds:
-                info = _check_site(socks, name if attempt == 1 else f"{name}_2",
-                                   url, markers, min_bytes, tmpdir, timeout=args.timeout)
-                ok = bool(info.get("ok"))
-                failures += 0 if ok else 1
-                print(f"  {'✔' if ok else '✘'} {name}"
-                      f"{'' if attempt == 1 else ' (بار دوم)'}  "
-                      f"{info.get('bytes', 0)}B  {info.get('error', '') or ''}", flush=True)
-        print("\n" + ("همهٔ سایت‌ها از داخل WARP باز شدند." if not failures
-                      else f"{failures} تست رد شد — این endpoint برای محتوای واقعی مناسب نیست."))
-        return 0 if not failures else 1
-    finally:
-        proc.terminate()
         try:
-            proc.wait(timeout=3)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+            if not _wait_port(socks, 8):
+                print(f"  {endpoint}: xray بالا نیامد", flush=True)
+                continue
+            print(f"\n== {endpoint} ==", flush=True)
+            for name, url, markers, min_bytes in SITES:
+                rounds = (1, 2) if name in ("tiktok", "instagram") else (1,)
+                for attempt in rounds:
+                    info = _check_site(socks, name if attempt == 1 else f"{name}_2",
+                                       url, markers, min_bytes, tmpdir, timeout=args.timeout)
+                    ok = bool(info.get("ok"))
+                    failures += 0 if ok else 1
+                    print(f"  {'✔' if ok else '✘'} {name}"
+                          f"{'' if attempt == 1 else ' (بار دوم)'}  "
+                          f"{info.get('bytes', 0)}B  {info.get('error', '') or ''}", flush=True)
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+
+        if failures == 0:
+            best["endpoint"] = endpoint
+            best["content_gate"] = "pass"
+            best["verified_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            BEST_FILE.write_text(json.dumps(best, indent=2))
+            print(f"\nهمهٔ سایت‌ها از داخل WARP باز شدند ({endpoint}) — همان‌جا ذخیره شد.")
+            return 0
+        print(f"  {failures} تست رد شد برای {endpoint} — endpoint بعدی …", flush=True)
+
+    print("\nهیچ endpoint‌ای گیت محتوا را پاس نکرد.")
+    return 1
 
 
 # --------------------------------------------------------------------------- #
@@ -407,6 +424,8 @@ def main() -> int:
     ap.add_argument("--max", type=int, default=int(os.environ.get("SCAN_MAX", "90")))
     ap.add_argument("--workers", type=int, default=int(os.environ.get("SCAN_WORKERS", "16")))
     ap.add_argument("--timeout", type=int, default=int(os.environ.get("TIMEOUT", "8")))
+    ap.add_argument("--tries", type=int, default=int(os.environ.get("VERIFY_TRIES", "3")),
+                    help="چند endpoint را برای گیت محتوا امتحان کند")
     args = ap.parse_args()
 
     if args.action == "all":
