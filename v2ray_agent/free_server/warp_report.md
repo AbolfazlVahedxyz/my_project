@@ -1,6 +1,6 @@
 # سرور رایگان WARP
 
-* ساخته‌شده: 2026-12-30T10:17Z
+* ساخته‌شده: 2026-12-30T10:19Z
 * endpoint: 
 * endpoint‌های سالم: 
 
@@ -8,6 +8,12 @@
 
 ## لاگ‌ها
 ```
+--- scan ---
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
       "protocol": "wireguard",
       "settings": {
         "secretKey": "4PiXyB4f5KEh/uB0uoeTAtbYbZy0/OcZ9PAvoaeEyFE=",
@@ -33,6 +39,7 @@
     }
   ]
 }
+--- verify ---
 Traceback (most recent call last):
   File "/home/runner/work/my_project/my_project/v2ray_agent/free_server/warp.py", line 403, in <module>
     raise SystemExit(main())

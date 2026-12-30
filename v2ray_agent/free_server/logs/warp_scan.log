@@ -1,0 +1,54 @@
+120 endpoint کاندید، 20 کارگر …
+هیچ endpoint‌ای جواب نداد — یک کاندید با لاگ کامل:
+  162.159.192.1:2408 -> False http=000
+----- client log -----
+Xray 26.12.22 (Xray, Penetrates Everything.) cb0b20e (go1.27.5 linux/amd64)
+A unified platform for anti-censorship.
+2026/12/30 10:18:57.083797 [Info] infra/conf/serial: Reading config: &{Name:/tmp/tmp8je7i7qp.json Format:json}
+2026/12/30 10:18:57.084391 [Warning] proxy/wireguard: Using built-in TCP/IP stack
+2026/12/30 10:18:57.084496 [Warning] core: Xray 26.12.22 started
+2026/12/30 10:18:57.231669 from tcp:127.0.0.1:57574 accepted tcp:www.gstatic.com:443 [proxy]
+----- what was sent -----
+{
+  "log": {
+    "loglevel": "warning"
+  },
+  "inbounds": [
+    {
+      "listen": "127.0.0.1",
+      "port": 1080,
+      "protocol": "socks",
+      "settings": {
+        "auth": "noauth",
+        "udp": false
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "protocol": "wireguard",
+      "settings": {
+        "secretKey": "4PiXyB4f5KEh/uB0uoeTAtbYbZy0/OcZ9PAvoaeEyFE=",
+        "address": [
+          "172.16.0.2/32",
+          "2606:4700:110:8886:fea1:4d7d:35a5:1269/128"
+        ],
+        "peers": [
+          {
+            "publicKey": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+            "endpoint": "162.159.192.1:2408",
+            "allowedIPs": [
+              "0.0.0.0/0"
+            ]
+          }
+        ],
+        "mtu": 1280
+      }
+    },
+    {
+      "protocol": "freedom",
+      "tag": "direct"
+    }
+  ]
+}
