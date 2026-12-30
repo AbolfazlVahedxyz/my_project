@@ -247,7 +247,7 @@ jobs:
             echo "IMG_DIR=$IMG_DIR"; ls -la "$IMG_DIR" 2>&1 | head -25
           } >> game-test-artifacts/report.txt 2>&1
           command -v debugfs >/dev/null 2>&1 || { sudo apt-get update -qq && sudo apt-get install -y -qq e2fsprogs; }
-          for img in system-qemu.img vendor-qemu.img product-qemu.img system_ext-qemu.img odm-qemu.img; do
+          for img in system.img vendor.img system-qemu.img vendor-qemu.img product.img system_ext.img; do
             F="$IMG_DIR/$img"
             [ -f "$F" ] || continue
             BP="/tmp/bp_${img}.txt"
@@ -289,6 +289,19 @@ jobs:
             debugfs -w -R "write $BP /build.prop" "$F" >> game-test-artifacts/report.txt 2>&1
             { echo "patched $img:"; debugfs -R "cat /build.prop" "$F" 2>/dev/null | grep -iE 'build\.fingerprint|product\.model|product\.device' | head -4; } >> game-test-artifacts/report.txt 2>&1
           done
+          if [ -f "$IMG_DIR/build.prop" ]; then
+            sed -i \
+              -e 's|^\([a-z._]*\.build\.fingerprint\)=.*|\1=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys|' \
+              -e 's|^ro\.build\.id=.*|ro.build.id=TQ3A.230805.001|' \
+              -e 's|^ro\.product\.model=.*|ro.product.model=Pixel 6|' \
+              -e 's|^ro\.product\.name=.*|ro.product.name=pixel_6|' \
+              -e 's|^ro\.product\.device=.*|ro.product.device=oriole|' \
+              -e 's|^ro\.product\.manufacturer=.*|ro.product.manufacturer=Google|' \
+              -e 's|^ro\.build\.type=.*|ro.build.type=user|' \
+              -e 's|^ro\.build\.tags=.*|ro.build.tags=release-keys|' \
+              "$IMG_DIR/build.prop"
+            { echo "host build.prop after patch:"; grep -iE 'fingerprint|product.model|product.device' "$IMG_DIR/build.prop" | head -5; } >> game-test-artifacts/report.txt 2>&1
+          fi
           echo "build.prop host patch done" >> game-test-artifacts/report.txt
 
       - name: Boot x86_64 emulator, install BrawlDNS + Brawl Stars, test per preset
