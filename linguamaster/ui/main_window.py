@@ -226,6 +226,7 @@ class MainWindow(QMainWindow):
         page = row.get("last_page", 0) if start_page is None else start_page
         self.current_book = book
         self.current_book_row = row
+        self.statusBar().showMessage("در حال بارگذاری کتاب…", 8000)
         self.reader.open_book(book, start_page=int(page or 0), zoom=self.settings["zoom"])
         self._save_setting("last_book", str(path))
         self.focus_sentence = ""

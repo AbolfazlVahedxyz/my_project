@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -155,6 +155,22 @@ class ReaderWidget(QWidget):
         self._matches: list[tuple[int, int]] = []
         self._match_index = -1
         self._query = ""
+        # Lazy, chunked page construction + deferred rendering.  Building a
+        # widget for every page of a big book in one synchronous pass used to
+        # freeze the UI thread (Windows "Not Responding"); pages are now
+        # created in small idle batches and rasterised off the scroll path.
+        self._next_page_to_create = 0
+        self._pending_target: int | None = None
+        self._loading_book = False
+        self._announced_page = -1
+        self._create_timer = QTimer(self)
+        self._create_timer.setSingleShot(True)
+        self._create_timer.setInterval(0)
+        self._create_timer.timeout.connect(self._create_batch)
+        self._render_timer = QTimer(self)
+        self._render_timer.setSingleShot(True)
+        self._render_timer.setInterval(0)
+        self._render_timer.timeout.connect(self._render_visible_step)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(6, 6, 6, 6)
@@ -251,6 +267,49 @@ class ReaderWidget(QWidget):
         return "\n".join(parts)
 
     # -- open / close -------------------------------------------------------------
+    def _make_page_view(self, page: int) -> PdfPageView:
+        view = PdfPageView(self.book, page, self.zoom, self._content)
+        view.wordClicked.connect(self.wordSelected.emit)
+        view.sentenceClicked.connect(self.sentenceSelected.emit)
+        view.regionSelected.connect(self.regionSelected.emit)
+        self._content_layout.addWidget(view)
+        return view
+
+    def _create_batch(self, first: bool = False) -> None:
+        """Create the next chunk of page views (keeps the UI responsive)."""
+        if self.book is None:
+            return
+        batch = 20 if first else 25
+        layout = self._content_layout
+        try:
+            layout.setEnabled(False)
+        except Exception:
+            pass
+        self._content.setUpdatesEnabled(False)
+        try:
+            created = 0
+            while self._next_page_to_create < self.book.page_count and created < batch:
+                self._pages.append(self._make_page_view(self._next_page_to_create))
+                self._next_page_to_create += 1
+                created += 1
+        finally:
+            self._content.setUpdatesEnabled(True)
+            try:
+                layout.setEnabled(True)
+            except Exception:
+                pass
+            layout.activate()
+        self._update_content_size()
+        if self._pending_target is not None and self._pending_target < len(self._pages):
+            target = self._pending_target
+            self._pending_target = None
+            self.go_to_page(target)
+        if self._next_page_to_create < self.book.page_count:
+            if not self._create_timer.isActive():
+                self._create_timer.start()
+        else:
+            self._loading_book = False
+
     def open_book(self, book_or_path, start_page: int = 0, zoom: float | None = None) -> bool:
         self.close_book()
         if isinstance(book_or_path, PdfBook):
@@ -263,22 +322,35 @@ class ReaderWidget(QWidget):
             self.zoom = float(zoom)
         self._empty.hide()
         self._pages = []
-        for page in range(self.book.page_count):
-            view = PdfPageView(self.book, page, self.zoom, self._content)
-            view.wordClicked.connect(self.wordSelected.emit)
-            view.sentenceClicked.connect(self.sentenceSelected.emit)
-            view.regionSelected.connect(self.regionSelected.emit)
-            self._content_layout.addWidget(view)
-            self._pages.append(view)
+        self._next_page_to_create = 0
+        self._pending_target = int(start_page or 0)
+        self._announced_page = -1
+        self._loading_book = True
         self._page_spin.setMaximum(max(1, self.book.page_count))
         self._page_label.setText(f"از {self.book.page_count}")
         self._set_header_enabled(True)
         self._update_zoom_label()
-        self._update_content_size()
-        self.go_to_page(start_page)
+        # First chunk synchronously so the reader is usable immediately;
+        # the rest is built in idle batches by _create_batch.
+        self._create_batch(first=True)
+        if self._next_page_to_create < self.book.page_count:
+            if not self._create_timer.isActive():
+                self._create_timer.start()
+        else:
+            self._loading_book = False
+        target = self._pending_target
+        if target is not None and target < len(self._pages):
+            self._pending_target = None
+            self.go_to_page(target)
         return True
 
     def close_book(self) -> None:
+        self._create_timer.stop()
+        self._render_timer.stop()
+        self._next_page_to_create = 0
+        self._pending_target = None
+        self._loading_book = False
+        self._announced_page = -1
         for view in self._pages:
             self._content_layout.removeWidget(view)
             view.deleteLater()
@@ -314,12 +386,35 @@ class ReaderWidget(QWidget):
         top = float(bar.value())
         return top, top + float(self._scroll.viewport().height())
 
+    def _page_offsets(self) -> list[int]:
+        """Deterministic Y offset of each created page inside the content.
+
+        Newly created page views have y == 0 until the layout polish runs, so
+        navigation/scroll maths must not rely on QWidget.y() while a book is
+        still being built in batches.
+        """
+        offsets: list[int] = []
+        y = self._content_layout.contentsMargins().top()
+        spacing = self._content_layout.spacing()
+        for view in self._pages:
+            offsets.append(y)
+            y += view.height() + spacing
+        return offsets
+
+    def _page_y(self, page: int) -> int:
+        offsets = self._page_offsets()
+        return offsets[page] if 0 <= page < len(offsets) else 0
+
     def _render(self, view: PdfPageView) -> None:
         if self.book is None:
             return
         if self._rendered_zoom.get(view.page) == round(self.zoom, 4) and view.pixmap is not None:
             return
-        zoom_render = min(3.2, self.zoom * 1.9)
+        # Render close to display size; PdfPageView.paintEvent stretches the
+        # pixmap to the widget rect, so a costly SmoothTransformation
+        # down-scale here is unnecessary (and was a freeze source on big
+        # scanned pages).
+        zoom_render = max(0.5, min(3.0, self.zoom * 1.25))
         try:
             png = self.book.render_png(view.page, zoom_render)
             image = QImage.fromData(png)
@@ -328,12 +423,30 @@ class ReaderWidget(QWidget):
         if image.isNull():
             return
         pix = QPixmap.fromImage(image)
-        target_w, target_h = view.width(), view.height()
-        if pix.width() != target_w or pix.height() != target_h:
-            pix = pix.scaled(target_w, target_h, Qt.AspectRatioMode.IgnoreAspectRatio,
-                             Qt.TransformationMode.SmoothTransformation)
         view.set_pixmap(pix)
         self._rendered_zoom[view.page] = round(self.zoom, 4)
+
+    def _schedule_render(self) -> None:
+        if not self._render_timer.isActive():
+            self._render_timer.start()
+
+    def _render_visible_step(self) -> None:
+        """Rasterise at most two visible pages per tick (keeps UI alive)."""
+        if self.book is None or not self._pages:
+            return
+        top, bottom = self._visible_range()
+        offsets = self._page_offsets()
+        pending = [
+            v for v, y0 in zip(self._pages, offsets)
+            if v.pixmap is None and y0 < bottom and y0 + v.height() > top
+        ]
+        if not pending:
+            return
+        pending.sort(key=lambda v: 0 if v.page == self._current_page else 1)
+        for view in pending[:2]:
+            self._render(view)
+        if len(pending) > 2 and not self._render_timer.isActive():
+            self._render_timer.start()
 
     def _on_scroll(self, _value: int = 0) -> None:
         if not self._pages:
@@ -341,37 +454,46 @@ class ReaderWidget(QWidget):
         top, bottom = self._visible_range()
         center = (top + bottom) / 2.0
         nearest, nearest_dist = self._current_page, 1e18
-        for view in self._pages:
-            y0, y1 = float(view.y()), float(view.y() + view.height())
-            if y0 < bottom and y1 > top:
-                self._render(view)
+        for view, y0 in zip(self._pages, self._page_offsets()):
+            y1 = y0 + view.height()
             dist = abs((y0 + y1) / 2.0 - center)
             if dist < nearest_dist:
                 nearest, nearest_dist = view.page, dist
         self._set_current(nearest, announce=True)
+        self._schedule_render()
 
     def _set_current(self, page: int, announce: bool = True) -> None:
         page = max(0, min(page, self.page_count - 1)) if self.page_count else 0
-        if page != self._current_page or announce:
+        if page != self._current_page:
             self._current_page = page
             if self._page_spin.value() != page + 1:
                 self._page_spin.blockSignals(True)
                 self._page_spin.setValue(page + 1)
                 self._page_spin.blockSignals(False)
-            if announce:
-                self.currentPageChanged.emit(page)
+        if announce and page != self._announced_page:
+            # Emit only on real page changes: _on_scroll fires on every
+            # scrollbar tick, and emitting each time made the main window
+            # write to SQLite continuously while scrolling.
+            self._announced_page = page
+            self.currentPageChanged.emit(page)
 
     # -- navigation -------------------------------------------------------------------
     def go_to_page(self, page: int) -> None:
-        if not self._pages:
+        if self.book is None or self.page_count == 0:
             return
-        page = max(0, min(int(page), len(self._pages) - 1))
-        view = self._pages[page]
-        self._render(view)
+        page = max(0, min(int(page), self.page_count - 1))
+        if page >= len(self._pages):
+            # Page view not built yet (book still loading in batches);
+            # navigate as soon as its batch is created.
+            self._pending_target = page
+            if not self._create_timer.isActive():
+                self._create_timer.start()
+            return
         bar = self._scroll.verticalScrollBar()
-        bar.setValue(max(0, view.y() - 16))
+        bar.setValue(max(0, self._page_y(page) - 16))
         self._set_current(page)
         self._on_scroll()
+        self._schedule_render()
 
     def set_zoom(self, zoom: float) -> None:
         zoom = max(0.5, min(3.0, float(zoom)))
@@ -388,7 +510,7 @@ class ReaderWidget(QWidget):
         # keep the current page in view
         if self._pages:
             view = self._pages[self._current_page]
-            self._scroll.verticalScrollBar().setValue(max(0, view.y() - 16))
+            self._scroll.verticalScrollBar().setValue(max(0, self._page_y(self._current_page) - 16))
         self._on_scroll()
 
     def fit_width(self) -> None:

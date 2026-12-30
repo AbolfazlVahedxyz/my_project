@@ -54,3 +54,42 @@ def test_main_window_opens_book_and_teaches(qapp, tmp_path):
         assert "achieve" in window.lesson_panel.title.text()
     finally:
         window.close()
+
+
+def test_big_book_loads_in_batches_without_blocking(qapp, tmp_path):
+    """Opening a many-page book must not require building every page widget
+    synchronously (that froze the UI: Windows reported "Not Responding")."""
+    fitz = pytest.importorskip("pymupdf")
+    path = tmp_path / "big.pdf"
+    doc = fitz.open()
+    for i in range(60):
+        page = doc.new_page(width=595, height=842)
+        page.insert_textbox(fitz.Rect(48, 48, 547, 200), f"Page {i + 1} about reading books.", fontsize=12)
+    doc.set_metadata({"title": "Big Book"})
+    doc.save(str(path))
+    doc.close()
+
+    window = MainWindow(db_path=str(tmp_path / "big.db"), open_path=str(path))
+    try:
+        window.show()
+        qapp.processEvents()
+        assert window.reader.is_open()
+        assert window.reader.page_count == 60
+        # Jump to the last page before its view exists: must become pending,
+        # not crash, and complete once the creation batches run.
+        window.reader.go_to_page(59)
+        for _ in range(200):
+            qapp.processEvents()
+            if len(window.reader._pages) >= 60 and window.reader.current_page == 59:
+                break
+            qapp.sendPostedEvents(None, 0)
+        assert len(window.reader._pages) == 60
+        assert window.reader.current_page == 59
+        # Visible pages eventually rasterise via the deferred render timer.
+        for _ in range(50):
+            qapp.processEvents()
+            if window.reader._pages[59].pixmap is not None:
+                break
+        assert window.reader._pages[59].pixmap is not None
+    finally:
+        window.close()

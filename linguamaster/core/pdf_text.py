@@ -178,7 +178,14 @@ class PdfBook:
     def render_png(self, page: int, zoom: float = 1.5) -> bytes:
         if not (0 <= page < self.page_count):
             return b""
-        matrix = fitz.Matrix(max(0.2, zoom), max(0.2, zoom))
+        # Cap the raster size: huge scanned pages at high zoom otherwise
+        # produce multi-megapixel pixmaps that stall the UI for seconds.
+        rect = self.doc[page].rect
+        zoom = float(zoom)
+        max_dim = max(float(rect.width), float(rect.height), 1.0)
+        zoom = min(zoom, 2800.0 / max_dim)
+        zoom = max(0.2, zoom)
+        matrix = fitz.Matrix(zoom, zoom)
         pix = self.doc[page].get_pixmap(matrix=matrix, alpha=False)
         return pix.tobytes("png")
 
