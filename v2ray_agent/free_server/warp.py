@@ -229,6 +229,26 @@ def _probe(xray: str, key: dict, ip: str, port: int, timeout: int = 8,
         conf_path.unlink(missing_ok=True)
 
 
+def udp_diagnostic() -> str:
+    """آیا اصلاً UDP از این شبکه بیرون می‌رود؟ WARP فقط UDP است."""
+    query = bytes.fromhex("abcd01000001000000000000") + b"\x07example\x03com\x00" + \
+            bytes.fromhex("00010001")
+    results = []
+    for host, port, label in (("1.1.1.1", 53, "DNS/1.1.1.1:53"),
+                              ("8.8.8.8", 53, "DNS/8.8.8.8:53")):
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.settimeout(4)
+        try:
+            sock.sendto(query, (host, port))
+            data, _ = sock.recvfrom(512)
+            results.append(f"{label}=OK({len(data)}B)")
+        except Exception as exc:                              # noqa: BLE001
+            results.append(f"{label}=FAIL({type(exc).__name__})")
+        finally:
+            sock.close()
+    return "  ".join(results)
+
+
 def cmd_scan(args) -> int:
     key = json.loads(KEY_FILE.read_text())
     xray = ensure_xray()
@@ -252,6 +272,7 @@ def cmd_scan(args) -> int:
                 reasons[detail] = reasons.get(detail, 0) + 1
     if not winners:
         print("هیچ endpoint‌ای جواب نداد — یک کاندید با لاگ کامل:", flush=True)
+        print("  UDP خروجی: " + udp_diagnostic(), flush=True)
         ip, port = pairs[0]
         ok, detail = _probe(xray, key, ip, port, args.timeout, debug=True)
         print(f"  {ip}:{port} -> {ok} {detail}")
