@@ -371,12 +371,24 @@ jobs:
               if old == b"user/dev-keys": return b"user/rel-keys"
               return old
           total = 0
-          for m in re.finditer(rb"[A-Za-z0-9_.]+=[^\n]{0,300}", bytes(data)):
-              line = m.group(0); new = line
+          abi_pairs = [(b"x86_64,arm64-v8a", b"arm64-v8a,arm64v"), (b"x86,armeabi-v7a,armeabi", b"armeabi-v7a,armeabi,arm")]
+          for m in re.finditer(rb"(?m)^([A-Za-z0-9_.]+=[^\r\n]{0,300})$", bytes(data)):
+              line = m.group(0)
+              # v21 STRICT: full printable-ASCII line bounded by newlines only. The v20
+              # regex also matched key=value fragments inside compressed EROFS
+              # clusters (binary garbage lines) and corrupting them broke boot.
+              if any(c < 0x20 or c > 0x7e for c in line):
+                  continue
+              new = line
               for tg in targets:
                   if tg in new:
                       n = new.count(tg); new = new.replace(tg, repl(tg)); total += n
                       print(f"bytepatch {label}: target={tg!r} x{n} line={line[:140]!r}")
+              if b"cpu.abilist" in line.split(b"=", 1)[0]:
+                  for old_a, new_a in abi_pairs:
+                      if old_a in new and len(old_a) == len(new_a):
+                          new = new.replace(old_a, new_a); total += 1
+                          print(f"bytepatch {label}: abilist {old_a!r} -> {new_a!r} line={line[:140]!r}")
               if new != line:
                   data[m.start():m.end()] = new
           if total:
@@ -426,6 +438,35 @@ jobs:
             { echo "host build.prop after patch:"; grep -iE 'fingerprint|product.model|product.device' "$IMG_DIR/build.prop" | head -5; } >> game-test-artifacts/report.txt 2>&1
           fi
           { echo "--- ramdisk.img format ---"; file "$IMG_DIR/ramdisk.img" 2>&1; ls -la "$IMG_DIR/ramdisk.img"; echo "--- erofs superblock sanity (vendor part copy) ---"; dump.erofs -s /tmp/part_vendor.img_vendor.img 2>&1 | head -15; } >> game-test-artifacts/report.txt 2>&1
+          echo "--- plaintext probe-key scan (carved parts + images) ---" >> game-test-artifacts/report.txt
+          python3 - /tmp/part_manifest.tsv "$IMG_DIR" >> game-test-artifacts/report.txt 2>&1 <<'PYEOF'
+          import os, sys
+          keys = [b"ro.bootimage.build.fingerprint", b"ro.boot.serialno", b"qemu.hw.mainkeys",
+                  b"qemu.sf.lcd_density", b"vendor.qemu.sf.fake_camera", b"vendor.qemu.timezone",
+                  b"ro.kernel.qemu", b"sdk_gphone64_x86_64", b"cpu.abilist"]
+          files = []
+          man = sys.argv[1]
+          if os.path.isfile(man):
+              for ln in open(man, encoding="utf-8", errors="ignore"):
+                  parts = ln.rstrip("\n").split("\t")
+                  if len(parts) >= 3 and parts[2]:
+                      files.append(parts[2])
+          imgdir = sys.argv[2]
+          for fn in sorted(os.listdir(imgdir)):
+              if fn.endswith(".img"):
+                  files.append(os.path.join(imgdir, fn))
+          seen = set()
+          for f in files:
+              if f in seen or not os.path.isfile(f):
+                  continue
+              seen.add(f)
+              try:
+                  data = open(f, "rb").read()
+              except Exception as e:
+                  print(f, "ERR", e)
+                  continue
+              print(f, {k.decode(): data.count(k) for k in keys})
+          PYEOF
           echo "GPT build.prop patch done" >> game-test-artifacts/report.txt
 
       - name: Boot x86_64 emulator, install BrawlDNS + Brawl Stars, test per preset
@@ -440,7 +481,7 @@ jobs:
           disk-size: 8G
           sdcard-path-or-size: 1G
           emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -prop ro.kernel.qemu=0 -prop qemu.hw.mainkeys=0 -prop ro.debuggable=0 -prop ro.secure=1 -prop ro.build.type=user -prop ro.build.tags=release-keys -prop ro.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.bootimage.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.product.model=Pixel6 -prop ro.product.name=pixel_6 -prop ro.product.device=oriole -prop ro.product.manufacturer=Google -prop ro.product.brand=google -prop ro.boot.serialno=1A2B3C4D5E6F -prop ro.serialno=1A2B3C4D5E6F -prop ro.boot.verifiedbootstate=green -prop ro.boot.vbmeta.device_state=locked -prop ro.boot.flash.locked=1 -prop ro.boot.veritymode=enforcing -prop ro.boot.hardware=oriole -prop ro.hardware=oriole -prop ro.boot.qemu=0 -prop ro.kernel.qemu=0
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none
           script: bash scripts/game_emulator_test.sh
 
       - name: Commit game test report to repo

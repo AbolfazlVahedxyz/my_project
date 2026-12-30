@@ -44,7 +44,7 @@ raw() { echo "$@" >> "$REPORT"; }
 screenshot() {
   adb exec-out screencap -p > "$ART/$1" 2>/dev/null && raw "screenshot: $ART/$1" || true
 }
-raw "GAME_TEST_SCRIPT v7 (session install with Play installer + deep qo.G death capture) host_date=$(date -u +%FT%TZ 2>/dev/null)"
+raw "GAME_TEST_SCRIPT v8 (strict-line identity+abilist patch, skin/camera opts, tells+cmdline dump) host_date=$(date -u +%FT%TZ 2>/dev/null)"
 fail_summary() {
   echo "::error::GAME_TEST_FAILED $1"
   echo "GAME_TEST_FAILED $1" >> "$REPORT"
@@ -127,6 +127,8 @@ dump_indicator_props() { # $1 = label
   adb shell getprop 2>/dev/null | grep -iE '\[(ro\.kernel\.qemu|qemu\.|vendor\.qemu|ro\.[a-z._]*build\.fingerprint|ro\.build\.(id|type|tags)|ro\.product\.(model|name|device|manufacturer|brand|cpu\.abi|vendor\.model|system\.model)|ro\.hardware|ro\.boot\.(hardware|serialno|verifiedbootstate|vbmeta\.device_state|flash\.locked|veritymode|selinux|qemu)|ro\.serialno|ro\.debuggable|ro\.secure|ro\.dalvik\.vm\.native\.bridge|ro\.sf\.lcd_density)' >> "$REPORT" 2>/dev/null || true
   raw "selinux_enforce=$(adb shell getenforce 2>/dev/null | tr -d '\r') uname_m=$(adb shell uname -m 2>/dev/null | tr -d '\r')"
   raw "cpuinfo_head: $(adb shell 'head -5 /proc/cpuinfo' 2>/dev/null | tr '\n' ' ' | cut -c1-300 | tr -d '\r')"
+  raw "cmdline: $(adb shell 'cat /proc/cmdline' 2>/dev/null | cut -c1-400 | tr -d '\r')"
+  raw "cpuinfo_hw: $(adb shell 'grep -m1 -E \"Hardware|model name\" /proc/cpuinfo' 2>/dev/null | tr -d '\r')"
 }
 wait_boot_completed() { # $1 = max seconds
   local max="${1:-240}" waited=0
