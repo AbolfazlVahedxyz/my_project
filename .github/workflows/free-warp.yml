@@ -72,6 +72,15 @@ jobs:
           python3 warp.py scan 2>&1 | tee /tmp/warp_scan.log
           echo "scan exit=${PIPESTATUS[0]}"; exit 0
 
+      - name: why does xray fail where wireguard works?
+        working-directory: v2ray_agent/free_server
+        env:
+          XRAY_BIN: /tmp/xbin/xray
+        run: |
+          set +e
+          python3 probe_warp_xray.py --xray /tmp/xbin/xray 2>&1 | tee /tmp/warp_probe.log
+          exit 0
+
       - name: content gate (real TikTok/Instagram, twice)
         working-directory: v2ray_agent/free_server
         env:
@@ -134,7 +143,7 @@ jobs:
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
           mkdir -p v2ray_agent/free_server/logs
-          cp /tmp/warp_gen.log /tmp/warp_scan.log /tmp/warp_verify.log /tmp/warp_client.log /tmp/wgtest.log \
+          cp /tmp/warp_gen.log /tmp/warp_scan.log /tmp/warp_verify.log /tmp/warp_client.log /tmp/wgtest.log /tmp/warp_probe.log \
              v2ray_agent/free_server/logs/ 2>/dev/null
           git add -f v2ray_agent/free_server/
           git commit -q -m "ci: free WARP endpoint scan [skip ci]" || true
