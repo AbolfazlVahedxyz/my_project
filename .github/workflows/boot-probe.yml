@@ -41,7 +41,7 @@ jobs:
           SDKM="$(command -v sdkmanager || find "${ANDROID_HOME:-/usr/local/lib/android/sdk}" -name sdkmanager -type f 2>/dev/null | head -1)"
           echo "sdkmanager=$SDKM"
           yes | "$SDKM" --licenses >/dev/null 2>&1 || true
-          "$SDKM" "platform-tools" "emulator" "system-images;android-35;google_apis_playstore;x86_64"
+          "$SDKM" "platform-tools" "emulator" "system-images;android-35;google_apis_playstore;x86_64" "system-images;android-35;google_apis;x86_64"
 
       - name: Enable KVM (hardware acceleration for the emulator)
         run: |
