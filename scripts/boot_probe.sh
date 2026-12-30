@@ -14,7 +14,11 @@ if [ -z "$SDK_ROOT" ] || [ ! -d "$SDK_ROOT/system-images" ]; then
   SDK_ROOT="$(find /usr/local/lib/android/sdk /opt/android-sdk "$HOME/Android/Sdk" -maxdepth 1 -type d 2>/dev/null | head -1)"
 fi
 export ANDROID_HOME="$SDK_ROOT"
+export PATH="$SDK_ROOT/emulator:$SDK_ROOT/platform-tools:$SDK_ROOT/cmdline-tools/latest/bin:$PATH"
 export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
+for b in emulator avdmanager adb; do
+  if command -v "$b" >/dev/null 2>&1; then raw "binary ok: $b=$(command -v $b)"; else raw "MISSING BINARY: $b (PATH=$PATH)"; exit 1; fi
+done
 IMG_DIR="$SDK_ROOT/system-images/android-35/google_apis_playstore/x86_64"
 raw "=== BOOT PROBE $(date -u +%FT%TZ) IMG=$IMG_DIR sdk=$SDK_ROOT"
 ls -la "$IMG_DIR" >> "$REPORT" 2>&1
