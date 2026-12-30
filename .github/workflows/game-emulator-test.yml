@@ -358,10 +358,36 @@ jobs:
             if [ -s "$NEWIMG" ]; then cp "$NEWIMG" "$PF"; echo "super repacked into part file" >> game-test-artifacts/report.txt; fi
             rm -rf "$SU" "$PF.super.new"
           }
+          byte_patch() { # $1=file $2=label : same-length substring replacements in place
+            python3 - "$1" "$2" >> game-test-artifacts/report.txt 2>&1 <<'PYEOF'
+          import sys
+          path, label = sys.argv[1], sys.argv[2]
+          data = open(path, "rb").read()
+          pairs = [
+            (b"sdk_gphone64_x86_64", b"Pixel_6"),
+            (b"sdk_gphone64", b"Pixel_6"),
+            (b"emulator64_x86_64", b"pixel_6"),
+            (b"emulator64", b"pixel_6"),
+            (b"emu64xa", b"oriole"),
+            (b"/user/dev-keys", b"/user/rel-keys"),
+            (b"user/dev-keys", b"user/rel-keys"),
+          ]
+          total = 0
+          for old, new in pairs:
+              n = data.count(old)
+              if n:
+                  data = data.replace(old, new.ljust(len(old), b"_")[:len(old)])
+                  print(f"bytepatch {label}: {old!r} x{n}")
+                  total += n
+          if total:
+              open(path, "wb").write(data)
+          print(f"bytepatch {label}: total={total} size={len(data)}")
+          PYEOF
+          }
           patch_part() {
             local PF="$1" PNAME="$2"
             case "$PNAME" in
-              *_a|*_b|super|super_a|super_b) super_patch "$PF"; return ;;
+              *_a|*_b|super|super_a|super_b) byte_patch "$PF" "$PNAME"; return ;;
             esac
             local fstype; fstype=$(file -b "$PF" 2>/dev/null)
             echo "part $PNAME fs: $fstype" >> game-test-artifacts/report.txt
@@ -375,21 +401,8 @@ jobs:
                   debugfs -w -R "rm $cand" "$PF" >/dev/null 2>&1
                   debugfs -w -R "write $BP $cand" "$PF" >/dev/null 2>&1
                   { echo "patched ext $PNAME:$cand"; debugfs -R "cat $cand" "$PF" 2>/dev/null | grep -iE 'build\.fingerprint|product\.model' | head -3; } >> game-test-artifacts/report.txt 2>&1
-                done ;;
-              *EROFS*|*erofs*)
-                SRC=/tmp/ero_patch; rm -rf "$SRC"; mkdir -p "$SRC"
-                dump.erofs --extract="$SRC" "$PF" >> game-test-artifacts/report.txt 2>&1; echo "extract try1 rc=$? files=$(find "$SRC" -type f 2>/dev/null | wc -l)" >> game-test-artifacts/report.txt
-                if [ "$(find "$SRC" -type f 2>/dev/null | wc -l)" = "0" ]; then ( cd "$SRC" && dump.erofs -e "$PF" ) >> game-test-artifacts/report.txt 2>&1; echo "extract try2 rc=$? files=$(find "$SRC" -type f 2>/dev/null | wc -l)" >> game-test-artifacts/report.txt; fi
-                if [ "$(find "$SRC" -type f 2>/dev/null | wc -l)" = "0" ]; then dump.erofs -e"$SRC" "$PF" >> game-test-artifacts/report.txt 2>&1; echo "extract try3 rc=$? files=$(find "$SRC" -type f 2>/dev/null | wc -l)" >> game-test-artifacts/report.txt; fi
-                echo "erofs extract $PNAME files=$(find "$SRC" -type f 2>/dev/null | wc -l)" >> game-test-artifacts/report.txt
-                for bp in $(find "$SRC" -name build.prop 2>/dev/null); do patch_one_bp "$bp"; echo "patched erofs $bp" >> game-test-artifacts/report.txt; done
-                if [ "$(find "$SRC" -name build.prop 2>/dev/null | wc -l)" != "0" ] && [ "$(find "$SRC" -type f 2>/dev/null | wc -l)" -gt 100 ]; then
-                  mkfs.erofs "$PF.new" "$SRC" >> game-test-artifacts/report.txt 2>&1
-                  if [ -s "$PF.new" ]; then cp "$PF.new" "$PF"; echo "erofs repacked $PNAME size=$(stat -c%s "$PF")" >> game-test-artifacts/report.txt; fi
-                else
-                  echo "erofs repack SKIPPED for $PNAME (extract incomplete)" >> game-test-artifacts/report.txt
-                fi
-                rm -rf "$SRC" ;;
+                done ;;              *EROFS*|*erofs*)
+                byte_patch "$PF" "$PNAME" ;;
               *)
                 echo "part $PNAME unknown fs (skip)" >> game-test-artifacts/report.txt ;;
             esac
