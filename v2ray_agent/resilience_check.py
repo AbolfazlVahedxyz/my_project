@@ -22,6 +22,9 @@ from pathlib import Path
 
 PROBE = "https://www.gstatic.com/generate_204"
 EXIT_INFO = "https://api.country.is"
+# چرخهٔ تست: هر سومین درخواست، محتوای واقعی تیک‌تاک/اینستاگرام
+CONTENT = [("tiktok", "https://www.tiktok.com/", 4000),
+           ("instagram", "https://www.instagram.com/", 4000)]
 
 
 def _port_of(cfg_path: str) -> int:
@@ -77,9 +80,18 @@ def main() -> int:
         streak = longest = 0
         exits: list[str] = []
         timeline: list[str] = []
+        content_hits = 0
         for i in range(1, args.requests + 1):
-            code, _ = curl(port, PROBE, args.timeout)
-            good = code in ("204", "200")
+            label = ""
+            if i % 3 == 0:
+                name, url, min_bytes = CONTENT[(i // 3) % len(CONTENT)]
+                code, body = curl(port, url, args.timeout)
+                good = code in ("200", "204") and len(body) >= min_bytes
+                label = f" {name}={len(body)}B"
+                content_hits += 1 if good else 0
+            else:
+                code, _ = curl(port, PROBE, args.timeout)
+                good = code in ("204", "200")
             if good:
                 ok += 1
                 streak = 0
@@ -100,13 +112,14 @@ def main() -> int:
                     except json.JSONDecodeError:
                         pass
             timeline.append(f"  [{i:02d}/{args.requests}] code={code or '-':<3}"
-                            f"{' OK' if good else ' FAIL'}{exit_note}")
+                            f"{' OK' if good else ' FAIL'}{label}{exit_note}")
             time.sleep(args.interval)
 
         print("\n".join(timeline))
         rate = 100.0 * ok / args.requests
         print(f"\nموفق: {ok}/{args.requests} ({rate:.0f}%) — ناموفق: {fail}"
               f" | بلندترین رشتهٔ قطعی: {longest} درخواست")
+        print(f"محتوای تیک‌تاک/اینستاگرام: {content_hits} بار سالم دانلود شد")
         print(f"خروج‌های دیده‌شده ({len(exits)}): {', '.join(exits) or '—'}")
         if len(exits) > 1:
             print("→ failover واقعاً رخ داد: ترافیک بین سرورها جابه‌جا شد.")

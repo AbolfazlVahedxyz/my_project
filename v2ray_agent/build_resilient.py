@@ -126,7 +126,7 @@ def singbox_config(configs: list[Config], port: int) -> tuple[dict, int]:
     if not tags:
         raise SystemExit("هیچ کانفیگ قابل‌استفاده‌ای نبود")
     outbounds.append({"type": "urltest", "tag": "auto", "outbounds": tags,
-                      "url": PROBE_URL, "interval": "3m", "tolerance": 50})
+                      "url": PROBE_URL, "interval": "30s", "tolerance": 50})
     outbounds.append({"type": "direct", "tag": "direct"})
     cfg = {
         "log": {"level": "warn"},
