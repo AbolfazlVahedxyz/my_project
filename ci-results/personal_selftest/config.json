@@ -1,0 +1,53 @@
+{
+  "log": {
+    "loglevel": "warning"
+  },
+  "inbounds": [
+    {
+      "listen": "0.0.0.0",
+      "port": 24443,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "12581fb6-726f-4b16-be47-e03e611dc67f",
+            "flow": "xtls-rprx-vision"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "show": false,
+          "dest": "www.microsoft.com:443",
+          "xver": 0,
+          "serverNames": [
+            "www.microsoft.com"
+          ],
+          "privateKey": "CAOSblww1IdkvwgHWTT36Za9c5BWNWURAHw2dq2y8Hg",
+          "shortIds": [
+            "c1c8ffe777fb3738"
+          ]
+        }
+      }
+    },
+    {
+      "listen": "0.0.0.0",
+      "port": 24444,
+      "protocol": "shadowsocks",
+      "settings": {
+        "method": "2022-blake3-aes-256-gcm",
+        "password": "6y0/DYUSGwLB+98W7eLg4Y1jxD2VczFzCRS9vOifw+g=",
+        "network": "tcp,udp"
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "freedom",
+      "tag": "direct"
+    }
+  ]
+}
