@@ -44,7 +44,7 @@ raw() { echo "$@" >> "$REPORT"; }
 screenshot() {
   adb exec-out screencap -p > "$ART/$1" 2>/dev/null && raw "screenshot: $ART/$1" || true
 }
-raw "GAME_TEST_SCRIPT v18 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
+raw "GAME_TEST_SCRIPT v19 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
 fail_summary() {
   echo "::error::GAME_TEST_FAILED $1"
   echo "GAME_TEST_FAILED $1" >> "$REPORT"
@@ -179,6 +179,10 @@ spoof_props() {
   } >> "$REPORT" 2>&1 || true
 
   raw "prop files: $propfiles"
+  raw "--- characteristics/isa source hunt ---"
+  for bp in $propfiles; do
+    adb shell "grep -nE 'characteristics|dalvik.vm.isa' $bp" 2>/dev/null | sed "s|^|$bp: |" >> "$REPORT" || true
+  done
   raw "--- identity source hunt (pre-edit) ---"
   for bp in $propfiles; do
     adb shell "grep -nE 'sdk_gphone|emu64xa|abilist|cpu\.abi|lcd_density|mainkeys|fake_camera|qemu\.timezone' $bp" 2>/dev/null | sed "s|^|$bp: |" >> "$REPORT" || true
@@ -193,7 +197,7 @@ spoof_props() {
   for bp in $propfiles; do
     adb shell "grep -E 'sdk_gphone|emu64xa|cpu\.abi' $bp" 2>/dev/null | sed "s|^|$bp: |" >> "$REPORT" || true
   done
-  local SED_ALL='s/sdk_gphone64_x86_64/Pixel_6/g; s/emu64xa/oriole_/g; s/sdk_gphone64/Pixel_6/g; s/^ro.debuggable=1/ro.debuggable=0/; s/userdebug/user/g; s/dev-keys/rel-keys/g; s/^\(ro\.[a-z._]*\.model\)=.*/\1=Pixel_6/; s/^\(ro\.[a-z._]*\.name\)=.*/\1=Pixel_6/; s/^\(ro\.[a-z._]*\.device\)=.*/\1=oriole_/; s/^\(ro\.[a-z._]*\.manufacturer\)=.*/\1=Google/; s/^\(ro\.[a-z._]*\.brand\)=.*/\1=google/; s/^ro.build.product=.*/ro.build.product=oriole_/; s/^ro.build.id=.*/ro.build.id=AE3A.240806.043/; s/^ro.build.display.id=.*/ro.build.display.id=AE3A.240806.043/; s/\.cpu\.abi=x86_64/.cpu.abi=arm64-v8a/g; s/^ro.sf.lcd_density=.*/ro.sf.lcd_density=440/; s/^qemu.sf.lcd_density/qemz.sf.lcd_density/; s/^vendor\.qemu\.sf\.fake_camera/vendor.qemu.sf.fake_camerz/; s/^qemu\.hw\.mainkeys/qemu.hw.mainkeyz/; s/^vendor\.qemu\.timezone/vendor.qemu.timezonz/'
+  local SED_ALL='s/sdk_gphone64_x86_64/Pixel_6/g; s/emu64xa/oriole_/g; s/sdk_gphone64/Pixel_6/g; s/^ro.debuggable=1/ro.debuggable=0/; s/userdebug/user/g; s/dev-keys/rel-keys/g; s/^\(ro\.[a-z._]*\.model\)=.*/\1=Pixel_6/; s/^\(ro\.[a-z._]*\.name\)=.*/\1=Pixel_6/; s/^\(ro\.[a-z._]*\.device\)=.*/\1=oriole_/; s/^\(ro\.[a-z._]*\.manufacturer\)=.*/\1=Google/; s/^\(ro\.[a-z._]*\.brand\)=.*/\1=google/; s/^ro.build.product=.*/ro.build.product=oriole_/; s/^ro.build.id=.*/ro.build.id=AE3A.240806.043/; s/^ro.build.display.id=.*/ro.build.display.id=AE3A.240806.043/; s/\.cpu\.abi=x86_64/.cpu.abi=arm64-v8a/g; s/^ro.sf.lcd_density=.*/ro.sf.lcd_density=440/; s/^qemu.sf.lcd_density/qemz.sf.lcd_density/; s/^vendor\.qemu\.sf\.fake_camera/vendor.qemu.sf.fake_camerz/; s/^qemu\.hw\.mainkeys/qemu.hw.mainkeyz/; s/^vendor\.qemu\.timezone/vendor.qemu.timezonz/s/^ro.build.characteristics=.*/ro.build.characteristics=phone/; s/^ro.dalvik.vm.isa.arm64=.*/ro.dalvik.vm.isa.arm64=arm64/; s/^ro.dalvik.vm.isa.arm=.*/ro.dalvik.vm.isa.arm=arm/; s/^dalvik.vm.isa.x86_64/dalvik.vm.isa.x86_6z/; s/^ro.dalvik.vm.isa.x86_64/ro.dalvik.vm.isa.x86_6z/; '
   for bp in $propfiles; do
     if adb shell "sed '$SED_ALL' $bp > /data/local/tmp/bp_spoof && cat /data/local/tmp/bp_spoof > $bp" >/dev/null 2>&1; then
       edited=$((edited + 1)); raw "edited $bp OK"
