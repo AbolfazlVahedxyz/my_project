@@ -10,7 +10,7 @@
       "settings": {
         "clients": [
           {
-            "id": "2be9b061-de9a-4e3e-8ff7-82a68a4a1126",
+            "id": "6664aa72-eddd-470c-8e79-fcd471506c80",
             "flow": "xtls-rprx-vision"
           }
         ],
@@ -26,9 +26,9 @@
           "serverNames": [
             "www.microsoft.com"
           ],
-          "privateKey": "GIj1JbgR_smJNa85lHl39Yr0kGsbVIOZyey5Dau4qGQ",
+          "privateKey": "0DK90uNcJ7cD6ChbQXOHS9DKuB8aGMaN8iDZg269OXA",
           "shortIds": [
-            "f00f90e8db021035"
+            "f53baa97a133cbee"
           ]
         }
       }
@@ -39,7 +39,7 @@
       "protocol": "shadowsocks",
       "settings": {
         "method": "2022-blake3-aes-256-gcm",
-        "password": "u4lbHnGQQgjvI3WEuGZTeLkfch36FfQlQ8Svi1Eed+g=",
+        "password": "9avOCxPlhg1CSjmiCwv9LLjba25Hv+YuVqvrtuKUI3I=",
         "network": "tcp,udp"
       }
     }

@@ -1,17 +1,17 @@
 ----- xray x25519 (fresh pair) -----
-PrivateKey: mBB7yXw6VyB-qV8JV1O1kE6pFIRCpl35qD6O9wo-rH4
-Password: 1MJUTG-v9ba3s1Wz-vMuxHkDmJfJtYNsaPgtsWAkHjI
-Hash32: kcqwVeP1R_Jqt7DeyUjcYvkbzHaHT39excCPNBUmThE
+PrivateKey: wM_-hRA7rjfqDtZIA-Fz872gRSEgjIGEq8VoCGLaeEE
+Password: 8ft0Np4WwdCUBuLKgyu0cealMsy8R2MmLlMNJXToyEE
+Hash32: xstp3RW2X2-WVjRFs5ed-uWRbNJ1Xk16SqvJKHihvtk
 ----- xray x25519 -i <stored private> -----
-PrivateKey: GIj1JbgR_smJNa85lHl39Yr0kGsbVIOZyey5Dau4qGQ
-Password: ZUMHkZSbN89NTycBhGUYsfVQyvltPLMQTWBhmR7QUhc
-Hash32: fUCRYhSEohR_gwWZpZxxK82qmpJZRXxJDq0UeKpIXFk
+PrivateKey: 0DK90uNcJ7cD6ChbQXOHS9DKuB8aGMaN8iDZg269OXA
+Password: 661LcFrs2O8us9r9EU1YT-mOFQmpK_oK_Uq8FfYdQ2A
+Hash32: 9U58tDr0QOxqwCOwhf5ZWD8Y7pResyUn8-IEZZwGDsA
 ----- stored credentials -----
-UUID=2be9b061-de9a-4e3e-8ff7-82a68a4a1126
-REALITY_PRIVATE=GIj1JbgR_smJNa85lHl39Yr0kGsbVIOZyey5Dau4qGQ
-REALITY_PUBLIC=ZUMHkZSbN89NTycBhGUYsfVQyvltPLMQTWBhmR7QUhc
-SHORT_ID=f00f90e8db021035
-SS_PASSWORD=u4lbHnGQQgjvI3WEuGZTeLkfch36FfQlQ8Svi1Eed+g=
+UUID=6664aa72-eddd-470c-8e79-fcd471506c80
+REALITY_PRIVATE=0DK90uNcJ7cD6ChbQXOHS9DKuB8aGMaN8iDZg269OXA
+REALITY_PUBLIC=661LcFrs2O8us9r9EU1YT-mOFQmpK_oK_Uq8FfYdQ2A
+SHORT_ID=f53baa97a133cbee
+SS_PASSWORD=9avOCxPlhg1CSjmiCwv9LLjba25Hv+YuVqvrtuKUI3I=
 DEST=www.microsoft.com
 ----- what the client would send -----
 {
@@ -20,7 +20,7 @@ DEST=www.microsoft.com
   "settings": {
     "address": "127.0.0.1",
     "port": 24443,
-    "id": "2be9b061-de9a-4e3e-8ff7-82a68a4a1126",
+    "id": "6664aa72-eddd-470c-8e79-fcd471506c80",
     "encryption": "none",
     "flow": "xtls-rprx-vision"
   },
@@ -28,9 +28,9 @@ DEST=www.microsoft.com
     "network": "tcp",
     "security": "reality",
     "realitySettings": {
-      "publicKey": "ZUMHkZSbN89NTycBhGUYsfVQyvltPLMQTWBhmR7QUhc",
+      "publicKey": "661LcFrs2O8us9r9EU1YT-mOFQmpK_oK_Uq8FfYdQ2A",
       "fingerprint": "chrome",
-      "shortId": "f00f90e8db021035",
+      "shortId": "f53baa97a133cbee",
       "serverName": "www.microsoft.com"
     }
   }

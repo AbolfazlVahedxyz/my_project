@@ -1,104 +1,14 @@
 [
   {
-    "link": "vless://2be9b061-de9a-4e3e-8ff7-82a68a4a1126@127.0.0.1:24443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.microsoft.com&fp=chrome&pbk=ZUMHkZSbN89NTycBhGUYsfVQyvltPLMQTWBhmR7QUhc&sid=f00f90e8db021035&type=tcp#MY-REALITY",
+    "link": "vless://6664aa72-eddd-470c-8e79-fcd471506c80@127.0.0.1:24443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.microsoft.com&fp=chrome&pbk=661LcFrs2O8us9r9EU1YT-mOFQmpK_oK_Uq8FfYdQ2A&sid=f53baa97a133cbee&type=tcp#MY-REALITY",
     "ok": false,
     "reason": "no_latency",
-    "seconds": 4.3
+    "seconds": 4.2
   },
   {
-    "protocol": "ss",
-    "name": "MY-SS2022",
-    "address": "127.0.0.1",
-    "port": 24444,
-    "link": "ss://MjAyMi1ibGFrZTMtYWVzLTI1Ni1nY206dTRsYkhuR1FRZ2p2STNXRXVHWlRlTGtmY2gzNkZmUWxROFN2aTFFZWQrZz0@127.0.0.1:24444#MY-SS2022",
-    "sources": [],
-    "ping_ms": 29,
-    "jitter_ms": 3,
-    "mbps": 257.83,
-    "tg_mbps": 17.91,
-    "exit_country": "US",
-    "exit_ip": "3.42.157.133",
-    "sites": {
-      "google_latency": {
-        "ms": 29,
-        "jitter_ms": 3
-      },
-      "google": {
-        "ok": true,
-        "code": 200,
-        "ms": 117,
-        "bytes": 60398,
-        "marker": true
-      },
-      "youtube": {
-        "ok": true,
-        "code": 200,
-        "ms": 258,
-        "bytes": 85960,
-        "marker": true
-      },
-      "telegram": {
-        "ok": true,
-        "code": 200,
-        "ms": 512,
-        "bytes": 6091,
-        "marker": true
-      },
-      "gemini": {
-        "ok": true,
-        "code": 200,
-        "ms": 248,
-        "bytes": 112274,
-        "marker": true
-      },
-      "tiktok": {
-        "ok": true,
-        "code": 200,
-        "ms": 282,
-        "bytes": 88599,
-        "marker": true
-      },
-      "instagram": {
-        "ok": true,
-        "code": 200,
-        "ms": 399,
-        "bytes": 102531,
-        "marker": true
-      },
-      "tiktok_2": {
-        "ok": true,
-        "code": 200,
-        "ms": 272,
-        "bytes": 88482,
-        "marker": true
-      },
-      "instagram_2": {
-        "ok": true,
-        "code": 200,
-        "ms": 301,
-        "bytes": 102567,
-        "marker": true
-      },
-      "app_instagram": {
-        "ok": true,
-        "code": 200,
-        "ms": 166,
-        "bytes": 15,
-        "marker": true
-      },
-      "app_tiktok": {
-        "ok": false,
-        "code": 429,
-        "ms": 685,
-        "bytes": 19,
-        "marker": false
-      },
-      "app_hits": {
-        "ok": true,
-        "hits": 1
-      }
-    },
-    "ok": true,
-    "seconds": 7.5
+    "link": "ss://MjAyMi1ibGFrZTMtYWVzLTI1Ni1nY206OWF2T0N4UGxoZzFDU2ptaUN3djlMTGpiYTI1SHYrWXVWcXZydHVLVUkzST0@127.0.0.1:24444#MY-SS2022",
+    "ok": false,
+    "reason": "site:instagram",
+    "seconds": 1.9
   }
 ]

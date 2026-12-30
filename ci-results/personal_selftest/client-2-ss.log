@@ -1,21 +1,12 @@
 Xray 25.9.11 (Xray, Penetrates Everything.) 3edfb0e (go1.25.1 linux/amd64)
 A unified platform for anti-censorship.
-2026/12/30 09:08:31.120404 [Info] infra/conf/serial: Reading config: &{Name:/tmp/xraysite-hqpmveo2/config.json Format:json}
-2026/12/30 09:08:31.121635 [Warning] core: Xray 25.9.11 started
-2026/12/30 09:08:31.220804 from tcp:127.0.0.1:37622 accepted tcp:www.gstatic.com:443 [socks-in >> proxy]
-2026/12/30 09:08:31.257680 from tcp:127.0.0.1:37626 accepted tcp:www.gstatic.com:443 [socks-in >> proxy]
-2026/12/30 09:08:31.291805 from tcp:127.0.0.1:37638 accepted tcp:www.google.com:443 [socks-in >> proxy]
-2026/12/30 09:08:31.416925 from tcp:127.0.0.1:37646 accepted tcp:www.youtube.com:443 [socks-in >> proxy]
-2026/12/30 09:08:31.681563 from tcp:127.0.0.1:37662 accepted tcp:telegram.org:443 [socks-in >> proxy]
-2026/12/30 09:08:32.200231 from tcp:127.0.0.1:37668 accepted tcp:gemini.google.com:443 [socks-in >> proxy]
-2026/12/30 09:08:32.457313 from tcp:127.0.0.1:37672 accepted tcp:www.tiktok.com:443 [socks-in >> proxy]
-2026/12/30 09:08:32.747834 from tcp:127.0.0.1:37686 accepted tcp:www.instagram.com:443 [socks-in >> proxy]
-2026/12/30 09:08:33.155494 from tcp:127.0.0.1:37700 accepted tcp:www.tiktok.com:443 [socks-in >> proxy]
-2026/12/30 09:08:33.436244 from tcp:127.0.0.1:37716 accepted tcp:www.instagram.com:443 [socks-in >> proxy]
-2026/12/30 09:08:33.745339 from tcp:127.0.0.1:37728 accepted tcp:i.instagram.com:443 [socks-in >> proxy]
-2026/12/30 09:08:33.916935 from tcp:127.0.0.1:37730 accepted tcp:api16-normal-c-useast1a.tiktokv.com:443 [socks-in >> proxy]
-2026/12/30 09:08:34.608664 from tcp:127.0.0.1:37736 accepted tcp:api.country.is:443 [socks-in >> proxy]
-2026/12/30 09:08:34.819316 from tcp:127.0.0.1:37748 accepted tcp:github.com:443 [socks-in >> proxy]
-2026/12/30 09:08:34.976823 from tcp:127.0.0.1:37754 accepted tcp:release-assets.githubusercontent.com:443 [socks-in >> proxy]
-2026/12/30 09:08:35.073874 from tcp:127.0.0.1:37770 accepted tcp:telegram.org:443 [socks-in >> proxy]
-2026/12/30 09:08:35.556273 from tcp:127.0.0.1:37786 accepted tcp:td.telegram.org:443 [socks-in >> proxy]
+2026/12/30 09:09:54.394135 [Info] infra/conf/serial: Reading config: &{Name:/tmp/xraysite-mopjnfc7/config.json Format:json}
+2026/12/30 09:09:54.396248 [Warning] core: Xray 25.9.11 started
+2026/12/30 09:09:54.493383 from tcp:127.0.0.1:54452 accepted tcp:www.gstatic.com:443 [socks-in >> proxy]
+2026/12/30 09:09:54.559822 from tcp:127.0.0.1:54454 accepted tcp:www.gstatic.com:443 [socks-in >> proxy]
+2026/12/30 09:09:54.621807 from tcp:127.0.0.1:54466 accepted tcp:www.google.com:443 [socks-in >> proxy]
+2026/12/30 09:09:54.808624 from tcp:127.0.0.1:54482 accepted tcp:www.youtube.com:443 [socks-in >> proxy]
+2026/12/30 09:09:55.076191 from tcp:127.0.0.1:54492 accepted tcp:telegram.org:443 [socks-in >> proxy]
+2026/12/30 09:09:55.493522 from tcp:127.0.0.1:54496 accepted tcp:gemini.google.com:443 [socks-in >> proxy]
+2026/12/30 09:09:55.803834 from tcp:127.0.0.1:54502 accepted tcp:www.tiktok.com:443 [socks-in >> proxy]
+2026/12/30 09:09:56.152283 from tcp:127.0.0.1:54514 accepted tcp:www.instagram.com:443 [socks-in >> proxy]

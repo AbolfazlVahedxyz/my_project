@@ -1,2 +1,2 @@
-vless://2be9b061-de9a-4e3e-8ff7-82a68a4a1126@127.0.0.1:24443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.microsoft.com&fp=chrome&pbk=ZUMHkZSbN89NTycBhGUYsfVQyvltPLMQTWBhmR7QUhc&sid=f00f90e8db021035&type=tcp#MY-REALITY
-ss://MjAyMi1ibGFrZTMtYWVzLTI1Ni1nY206dTRsYkhuR1FRZ2p2STNXRXVHWlRlTGtmY2gzNkZmUWxROFN2aTFFZWQrZz0@127.0.0.1:24444#MY-SS2022
+vless://6664aa72-eddd-470c-8e79-fcd471506c80@127.0.0.1:24443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.microsoft.com&fp=chrome&pbk=661LcFrs2O8us9r9EU1YT-mOFQmpK_oK_Uq8FfYdQ2A&sid=f53baa97a133cbee&type=tcp#MY-REALITY
+ss://MjAyMi1ibGFrZTMtYWVzLTI1Ni1nY206OWF2T0N4UGxoZzFDU2ptaUN3djlMTGpiYTI1SHYrWXVWcXZydHVLVUkzST0@127.0.0.1:24444#MY-SS2022
