@@ -4566,3 +4566,84 @@ primaryCpuAbi after install:     primaryCpuAbi=arm64-v8a
 game version:     versionName=56.250
 game paths: package:/data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/base.apk package:/data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_config.arm64_v8a.apk package:/data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_config.en.apk package:/data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_config.mdpi.apk package:/data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_googleplay_asset_pack.apk 
 GAME_TEST_FAILED game never survived the 25s probe under any install strategy (see crash contexts in report)
+
+---
+## Run 52715769006 (Linux/X64) — 2026-12-30T09:14:33Z — sha 5121b68
+=== host-side GPT partition build.prop patch (v17) ===
+debugfs=/usr/sbin/debugfs dump_erofs=MISSING mkfs_erofs=MISSING
+/home/runner/work/_temp/d16da8db-f804-4043-8362-07664910b57f.sh: line 6: dump.erofs: command not found
+Selecting previously unselected package erofs-utils.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214874 files and directories currently installed.)
+Preparing to unpack .../erofs-utils_1.9.1-1_amd64v3.deb ...
+Unpacking erofs-utils (1.9.1-1) ...
+Setting up erofs-utils (1.9.1-1) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Not building database; man-db/auto-update is not 'true'.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+--- dump.erofs help ---
+Usage: dump.erofs [OPTIONS] IMAGE
+Dump erofs layout from IMAGE.
+
+General options:
+ -V, --version   print the version number of dump.erofs and exit
+ -h, --help      display this help and exit
+
+ -S              show statistic information of the image
+ -e              show extent info (INODE required)
+ -s              show information about superblock
+ --blkid-udev    print block device attributes for easy import into the udev environment
+ --device=X      specify an extra device to be used together
+ --ls            show directory contents (INODE required)
+ --cat           show file contents (INODE required)
+ --nid=#         show the target inode info of nid #
+ --offset=#      skip # bytes at the beginning of IMAGE
+ --path=X        show the target inode info of path X
+total 2213056
+drwxr-xr-x 3 runner runner       4096 Dec 30 09:03 .
+drwxr-xr-x 3 runner runner       4096 Dec 30 09:03 ..
+-rw-r--r-- 1 runner runner   20019141 Dec 30 09:03 NOTICE.txt
+-rw-r--r-- 1 runner runner        356 Dec 30 09:03 VerifiedBootParams.textproto
+-rw-r--r-- 1 runner runner        778 Dec 30 09:03 advancedFeatures.ini
+-rw-r--r-- 1 runner runner       4905 Dec 30 09:03 build.prop
+drwxr-xr-x 3 runner runner       4096 Dec 30 09:03 data
+-rw-r--r-- 1 runner runner   18874368 Dec 30 09:03 encryptionkey.img
+-rw-r--r-- 1 runner runner   19137536 Dec 30 09:03 kernel-ranchu
+-rw-r--r-- 1 runner runner         32 Dec 30 09:03 kernel_cmdline.txt
+-rw-r--r-- 1 runner runner      19323 Dec 30 09:03 package.xml
+-rw-r--r-- 1 runner runner    1860748 Dec 30 09:03 ramdisk.img
+-rw-r--r-- 1 runner runner        366 Dec 30 09:03 source.properties
+-rw-r--r-- 1 runner runner 2154823680 Dec 30 09:03 system.img
+-rw-r--r-- 1 runner runner   51380224 Dec 30 09:03 vendor.img
+# GPT system.img sector=512 name='vbmeta' start=2048 size=1048576
+# GPT system.img sector=512 name='super' start=4096 size=2151677952
+# GPT vendor.img sector=512 name='vendor' start=2048 size=49283072
+--- partition manifest ---
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/system.img	4096	2151677952	/tmp/part_system.img_super.img	super
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/vendor.img	2048	49283072	/tmp/part_vendor.img_vendor.img	vendor
+bytepatch super: b'sdk_gphone64_x86_64' x46
+bytepatch super: b'sdk_gphone64' x1
+bytepatch super: b'emu64xa' x29
+bytepatch super: total=76 size=2151677952
+wrote back super into /usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/system.img at sector 4096 newsize=2151677952 max=2151677952
+part vendor fs: EROFS filesystem, compat: SB_CHKSUM MTIME, blocksize=12, exslots=0, uuid=85F2141A-FC7D-835C-A87D-BAB510F4F30E, incompat: LZ4_0PADDING BIG_PCLUSTER
+bytepatch vendor: b'sdk_gphone64_x86_64' x17
+bytepatch vendor: b'emu64xa' x16
+bytepatch vendor: total=33 size=49283072
+wrote back vendor into /usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/vendor.img at sector 2048 newsize=49283072 max=49283072
+host build.prop after patch:
+ro.system.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys
+ro.build.version.preview_sdk_fingerprint=REL
+# ro.build.product is obsolete; use ro.product.device
+GPT build.prop patch done
