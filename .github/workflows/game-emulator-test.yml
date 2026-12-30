@@ -232,7 +232,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm || true
 
-      - name: Install google_apis API35 image + boot emulator manually (v41)
+      - name: Install google_apis API35 image + boot emulator manually (v42)
         run: |
           set +e
           mkdir -p game-test-artifacts
@@ -386,7 +386,8 @@ jobs:
           adb kill-server >/dev/null 2>&1 || true
           sleep 3
           python3 /tmp/gpt_vbmeta.py restore "$IMG_DIR/system.img" /tmp/vbmeta_part.bak >> "$REPORT" 2>&1 || echo "vbmeta restore FAILED" >> "$REPORT"
-          echo "--- phase2 boot (green + flash locked, verity restored, skip spoof) ---" >> "$REPORT"
+          cp /tmp/ramdisk_orig.img "$IMG_DIR/ramdisk.img" 2>/dev/null && echo "pristine ramdisk restored for phase2 (green test without ramdisk patch)" >> "$REPORT" || echo "ramdisk restore FAILED" >> "$REPORT"
+          echo "--- phase2 boot (green + flash locked, verity+ramdisk restored, skip spoof) ---" >> "$REPORT"
           emulator @game35 -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -append-userspace-opt androidboot.qemu=0 -append-userspace-opt androidboot.build.characteristics=phone -timezone Asia/Tehran -append-userspace-opt androidboot.verifiedbootstate=green -append-userspace-opt androidboot.flash.locked=1 > /tmp/emu_p2.log 2>&1 &
           EMU_PID=$!
           BOOTED=0
