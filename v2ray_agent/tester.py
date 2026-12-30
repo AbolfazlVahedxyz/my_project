@@ -282,16 +282,12 @@ def _outbound(cfg: Config) -> dict:
                 "streamSettings": stream}
 
     if cfg.protocol == "ss":
-        # Two shapes exist and they are not interchangeable per method:
-        #  * 2022-blake3-* methods are rejected by the inline form
-        #    ("0 Shadowsocks server configured") and need the servers[] list;
-        #  * the legacy ciphers are accepted inline but a live run showed the
-        #    servers[] form failing to build for them on xray 25.x.
-        # So pick by method instead of using one shape everywhere.
+        # probe_ss_shapes.py on xray 25.9.11: the inline form is rejected for
+        # every cipher ("failed to build outbound configuration"), the explicit
+        # servers[] list passes for all of them — so always use servers[].
         server = {"address": address, "port": port,
                   "method": cfg.method, "password": cfg.uuid}
-        settings = ({"servers": [server]}
-                    if (cfg.method or "").startswith("2022-") else server)
+        settings = {"servers": [server]}
         return {"tag": "proxy", "protocol": "shadowsocks",
                 "settings": settings,
                 "streamSettings": stream}

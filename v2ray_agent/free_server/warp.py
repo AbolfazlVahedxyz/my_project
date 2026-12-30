@@ -42,6 +42,7 @@ sys.path.insert(0, str(HERE.parent))
 
 from tester import download_xray, find_xray  # noqa: E402
 
+API_VERSIONS = ["v0a2158", "v0a1922", "v0i190228", "v0a2090"]
 API = "https://api.cloudflareclient.com/v0a2158/registration"
 UA = "okhttp/3.12.1"
 CF_CLIENT_VERSION = "a-6.30-2223"
@@ -88,22 +89,32 @@ def keypair(xray: str) -> tuple[str, str]:
 # registration (no account, no card)
 # --------------------------------------------------------------------------- #
 def register(pubkey_b64: str, timeout: int = 25) -> dict:
-    body = {
-        "key": pubkey_b64,
-        "install_id": "",
-        "fcm_token": "",
-        "tos": time.strftime("%Y-%m-%dT%H:%M:%S.000+00:00", time.gmtime()),
-        "model": "PC",
-        "serial_number": "",
-        "locale": "en_US",
-    }
-    req = urllib.request.Request(
-        API, data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json", "User-Agent": UA,
-                 "CF-Client-Version": CF_CLIENT_VERSION},
-        method="POST")
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
-        return json.loads(resp.read())
+    """ثبت رایگان کلید؛ چند نسخهٔ API و چند قالب TOS را امتحان می‌کند."""
+    tos_values = [time.strftime("%Y-%m-%dT%H:%M:%S.000+00:00", time.gmtime()),
+                  "2023-08-01T00:00:00.000+00:00"]
+    last_error = ""
+    for version in API_VERSIONS:
+        for tos in tos_values:
+            body = {"key": pubkey_b64, "install_id": "", "fcm_token": "",
+                    "tos": tos, "model": "PC", "serial_number": "", "locale": "en_US"}
+            req = urllib.request.Request(
+                f"https://api.cloudflareclient.com/{version}/registration",
+                data=json.dumps(body).encode(),
+                headers={"Content-Type": "application/json", "User-Agent": UA,
+                         "CF-Client-Version": CF_CLIENT_VERSION,
+                         "Accept": "application/json"},
+                method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+                    return json.loads(resp.read())
+            except urllib.error.HTTPError as exc:               # noqa: PERF203
+                detail = exc.read().decode("utf-8", "ignore")[:300]
+                last_error = f"{version} tos={tos[:10]} -> HTTP {exc.code} {detail}"
+                print(f"  ! {last_error}", flush=True)
+            except Exception as exc:                            # noqa: BLE001
+                last_error = f"{version} -> {exc}"
+                print(f"  ! {last_error}", flush=True)
+    raise SystemExit(f"ثبت WARP شکست خورد: {last_error}")
 
 
 def cmd_gen(args) -> int:
