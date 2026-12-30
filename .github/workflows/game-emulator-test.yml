@@ -232,7 +232,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm || true
 
-      - name: Install google_apis API35 image + boot emulator manually (v40)
+      - name: Install google_apis API35 image + boot emulator manually (v41)
         run: |
           set +e
           mkdir -p game-test-artifacts
@@ -313,6 +313,52 @@ jobs:
           printf ' qemu=0' >> "$IMG_DIR/kernel_cmdline.txt"
           echo "--- kernel_cmdline.txt after append ---" >> "$REPORT"
           cat "$IMG_DIR/kernel_cmdline.txt" >> "$REPORT" 2>&1
+          echo "--- vbmeta partition backup (verity restore prep) ---" >> "$REPORT"
+          cat > /tmp/gpt_vbmeta.py <<'PYEOF'
+          import struct, sys
+          mode, img, bak = sys.argv[1], sys.argv[2], sys.argv[3]
+          f = open(img, 'r+b')
+          ss = None
+          for cand in (512, 4096):
+              f.seek(cand)
+              if f.read(8) == b'EFI PART':
+                  ss = cand
+                  break
+          assert ss, 'GPT header not found at 512/4096'
+          f.seek(ss)
+          hdr = f.read(92)
+          part_lba, = struct.unpack_from('<Q', hdr, 72)
+          num_parts, = struct.unpack_from('<I', hdr, 80)
+          part_size, = struct.unpack_from('<I', hdr, 84)
+          f.seek(part_lba * ss)
+          entries = f.read(num_parts * part_size)
+          found = None
+          for i in range(num_parts):
+              e = entries[i*part_size:(i+1)*part_size]
+              if e[0] == 0:
+                  continue
+              first, last = struct.unpack_from('<QQ', e, 32)
+              name = e[56:128].decode('utf-16-le').strip('\x00')
+              print('GPT part:', name, 'first_lba=', first, 'sectors=', last-first+1, 'sector_size=', ss)
+              if name == 'vbmeta':
+                  found = (first, last - first + 1)
+          assert found, 'vbmeta partition not found'
+          first, count = found
+          if mode == 'backup':
+              f.seek(first * ss)
+              data = f.read(count * ss)
+              open(bak, 'wb').write(data)
+              print('vbmeta backed up bytes=', len(data), 'magic=', data[:4])
+          else:
+              data = open(bak, 'rb').read()
+              assert len(data) == count * ss, (len(data), count * ss)
+              f.seek(first * ss)
+              f.write(data)
+              f.flush()
+              print('vbmeta restored bytes=', len(data), 'magic=', data[:4])
+          f.close()
+          PYEOF
+          python3 /tmp/gpt_vbmeta.py backup "$IMG_DIR/system.img" /tmp/vbmeta_part.bak >> "$REPORT" 2>&1 || echo "vbmeta backup FAILED" >> "$REPORT"
           echo "--- phase1 boot (spoof only) ---" >> "$REPORT"
           emulator @game35 -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -append-userspace-opt androidboot.qemu=0 -append-userspace-opt androidboot.build.characteristics=phone -timezone Asia/Tehran -wipe-data > /tmp/emu_p1.log 2>&1 &
           EMU_PID=$!
@@ -339,8 +385,9 @@ jobs:
           pkill -9 -f qemu-system >/dev/null 2>&1 || true
           adb kill-server >/dev/null 2>&1 || true
           sleep 3
-          echo "--- phase2 boot (vbmeta locked + flash locked relaunch, no green, skip spoof) ---" >> "$REPORT"
-          emulator @game35 -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -append-userspace-opt androidboot.qemu=0 -append-userspace-opt androidboot.build.characteristics=phone -timezone Asia/Tehran -append-userspace-opt androidboot.vbmeta.device_state=locked -append-userspace-opt androidboot.flash.locked=1 > /tmp/emu_p2.log 2>&1 &
+          python3 /tmp/gpt_vbmeta.py restore "$IMG_DIR/system.img" /tmp/vbmeta_part.bak >> "$REPORT" 2>&1 || echo "vbmeta restore FAILED" >> "$REPORT"
+          echo "--- phase2 boot (green + flash locked, verity restored, skip spoof) ---" >> "$REPORT"
+          emulator @game35 -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -append-userspace-opt androidboot.qemu=0 -append-userspace-opt androidboot.build.characteristics=phone -timezone Asia/Tehran -append-userspace-opt androidboot.verifiedbootstate=green -append-userspace-opt androidboot.flash.locked=1 > /tmp/emu_p2.log 2>&1 &
           EMU_PID=$!
           BOOTED=0
           for i in $(seq 1 60); do
