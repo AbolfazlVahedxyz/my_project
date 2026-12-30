@@ -57,7 +57,7 @@ jobs:
           XRAY_BIN: /tmp/xbin/xray
         run: |
           set +e
-          python3 warp.py gen --force 2>&1 | tee /tmp/warp_gen.log
+          [ -f warp_key.json ] || python3 warp.py gen --force 2>&1 | tee /tmp/warp_gen.log
           echo "gen exit=${PIPESTATUS[0]}"; exit 0
 
       - name: scan endpoints

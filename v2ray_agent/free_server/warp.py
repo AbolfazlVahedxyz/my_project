@@ -202,13 +202,15 @@ def _client_config(key: dict, endpoint: str, socks: int) -> dict:
     }
 
 
-def _probe(xray: str, key: dict, ip: str, port: int, timeout: int = 8) -> tuple[bool, str]:
+def _probe(xray: str, key: dict, ip: str, port: int, timeout: int = 8,
+           debug: bool = False) -> tuple[bool, str]:
     socks = _free_port()
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
         json.dump(_client_config(key, f"{ip}:{port}", socks), fh)
         conf_path = Path(fh.name)
+    sink = open("/tmp/warp_client.log", "wb") if debug else subprocess.DEVNULL
     proc = subprocess.Popen([xray, "run", "-c", str(conf_path)],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            stdout=sink, stderr=sink)
     try:
         if not _wait_port(socks, 4):
             return False, "xray_start"
@@ -233,6 +235,7 @@ def cmd_scan(args) -> int:
     pairs = candidates(args.max)
     print(f"{len(pairs)} endpoint کاندید، {args.workers} کارگر …", flush=True)
     winners: list[tuple[str, int]] = []
+    reasons: dict[str, int] = {}
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {pool.submit(_probe, xray, key, ip, port, args.timeout): (ip, port)
                    for ip, port in pairs}
@@ -245,10 +248,21 @@ def cmd_scan(args) -> int:
             if ok:
                 winners.append((ip, port))
                 print(f"  ✔ {ip}:{port}  {detail}", flush=True)
+            else:
+                reasons[detail] = reasons.get(detail, 0) + 1
     if not winners:
-        print("هیچ endpoint‌ای جواب نداد: یا WARP روی این خط بلاک/throttle است، "
-              "یا خروج UDP بسته است.", flush=True)
+        print("هیچ endpoint‌ای جواب نداد — یک کاندید با لاگ کامل:", flush=True)
+        ip, port = pairs[0]
+        ok, detail = _probe(xray, key, ip, port, args.timeout, debug=True)
+        print(f"  {ip}:{port} -> {ok} {detail}")
+        log = Path("/tmp/warp_client.log")
+        if log.exists():
+            print("----- client log -----")
+            print("\n".join(log.read_text(errors="ignore").splitlines()[-15:]))
+        print("----- what was sent -----")
+        print(json.dumps(_client_config(key, f"{ip}:{port}", 1080), indent=2)[:900])
         return 1
+    print(f"  دلایل رد: {reasons}", flush=True)
     winners.sort()
     best = {"endpoint": f"{winners[0][0]}:{winners[0][1]}",
             "all": [f"{ip}:{port}" for ip, port in winners],
