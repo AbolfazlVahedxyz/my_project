@@ -44,7 +44,7 @@ raw() { echo "$@" >> "$REPORT"; }
 screenshot() {
   adb exec-out screencap -p > "$ART/$1" 2>/dev/null && raw "screenshot: $ART/$1" || true
 }
-raw "GAME_TEST_SCRIPT v27 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
+raw "GAME_TEST_SCRIPT v28 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
 fail_summary() {
   echo "::error::GAME_TEST_FAILED $1"
   echo "GAME_TEST_FAILED $1" >> "$REPORT"
@@ -218,9 +218,11 @@ spoof_props() {
 awk '/^service qemu-props/{print; print "    disabled"; next} {print}' /vendor/etc/init/hw/init.ranchu.rc > /data/local/tmp/ranchu.rc.tmp && cat /data/local/tmp/ranchu.rc.tmp > /vendor/etc/init/hw/init.ranchu.rc
 sed 's/start qemu-props/start qemz-props/g' /vendor/etc/init/hw/init.ranchu.rc > /data/local/tmp/ranchu.rc.tmp && cat /data/local/tmp/ranchu.rc.tmp > /vendor/etc/init/hw/init.ranchu.rc
 echo "--- ranchu.rc after fix ---"
-grep -n "qemu-props\|qemz-props\|disabled" /vendor/etc/init/hw/init.ranchu.rc
+grep -n qemz-props /vendor/etc/init/hw/init.ranchu.rc; grep -n disabled /vendor/etc/init/hw/init.ranchu.rc; echo "qemu-props mentions: $(grep -c qemu-props /vendor/etc/init/hw/init.ranchu.rc)"
 GUESTEOF
   adb shell "chmod 755 /data/local/tmp/fixqemu.sh; sh /data/local/tmp/fixqemu.sh" 2>/dev/null | tr -d '\r' >> "$REPORT" || true
+  raw "--- full /proc/cmdline (phase1 root) ---"
+  adb shell "cat /proc/cmdline" 2>/dev/null | tr -d '\r' >> "$REPORT" || true
 
 
   adb shell sync >/dev/null 2>&1 || true

@@ -232,7 +232,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm || true
 
-      - name: Install google_apis API35 image + boot emulator manually (v39)
+      - name: Install google_apis API35 image + boot emulator manually (v40)
         run: |
           set +e
           mkdir -p game-test-artifacts
@@ -307,6 +307,12 @@ jobs:
           ls -la "$ANDROID_AVD_HOME" >> "$REPORT" 2>&1
           if [ ! -f "$ANDROID_AVD_HOME/game35.ini" ]; then echo "FATAL: AVD game35 was not created" >> "$REPORT"; exit 1; fi
           adb kill-server >/dev/null 2>&1 || true
+          echo "--- kernel_cmdline.txt before append ---" >> "$REPORT"
+          cat "$IMG_DIR/kernel_cmdline.txt" >> "$REPORT" 2>&1
+          cp "$IMG_DIR/kernel_cmdline.txt" /tmp/kernel_cmdline.bak 2>/dev/null || true
+          printf ' qemu=0' >> "$IMG_DIR/kernel_cmdline.txt"
+          echo "--- kernel_cmdline.txt after append ---" >> "$REPORT"
+          cat "$IMG_DIR/kernel_cmdline.txt" >> "$REPORT" 2>&1
           echo "--- phase1 boot (spoof only) ---" >> "$REPORT"
           emulator @game35 -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -append-userspace-opt androidboot.qemu=0 -append-userspace-opt androidboot.build.characteristics=phone -timezone Asia/Tehran -wipe-data > /tmp/emu_p1.log 2>&1 &
           EMU_PID=$!
@@ -346,6 +352,7 @@ jobs:
           done
           echo "phase2 boot completed=$BOOTED vbstate=$(timeout 10 adb shell getprop ro.boot.verifiedbootstate 2>/dev/null | tr -d '\r') bootimage_fp=$(timeout 10 adb shell getprop ro.bootimage.build.fingerprint 2>/dev/null | tr -d '\r') kernel_qemu=$(timeout 10 adb shell getprop ro.kernel.qemu 2>/dev/null | tr -d '\r') model=$(timeout 10 adb shell getprop ro.product.model 2>/dev/null | tr -d '\r')" >> "$REPORT"
           echo "phase2 vbmeta_device_state=$(timeout 10 adb shell getprop ro.boot.vbmeta.device_state 2>/dev/null | tr -d '\r') flash_locked=$(timeout 10 adb shell getprop ro.boot.flash.locked 2>/dev/null | tr -d '\r')" >> "$REPORT"
+          echo "phase2 qemu_props_svc=$(timeout 10 adb shell getprop init.svc.qemu-props 2>/dev/null | tr -d '\r') qemu_props_bc_svc=$(timeout 10 adb shell getprop init.svc.qemu-props-bootcomplete 2>/dev/null | tr -d '\r')" >> "$REPORT"
           if [ "$BOOTED" != "1" ]; then
             echo "--- emulator log tail (phase2 boot failed) ---" >> "$REPORT"
             tail -60 /tmp/emu_p2.log >> "$REPORT" 2>&1
