@@ -358,29 +358,29 @@ jobs:
             if [ -s "$NEWIMG" ]; then cp "$NEWIMG" "$PF"; echo "super repacked into part file" >> game-test-artifacts/report.txt; fi
             rm -rf "$SU" "$PF.super.new"
           }
-          byte_patch() { # $1=file $2=label : same-length substring replacements in place
+          byte_patch() { # $1=file $2=label : same-length replacements ONLY inside key=value lines (build.prop safety)
             python3 - "$1" "$2" >> game-test-artifacts/report.txt 2>&1 <<'PYEOF'
-          import sys
+          import re, sys
           path, label = sys.argv[1], sys.argv[2]
-          data = open(path, "rb").read()
-          pairs = [
-            (b"sdk_gphone64_x86_64", b"Pixel_6"),
-            (b"sdk_gphone64", b"Pixel_6"),
-            (b"emulator64_x86_64", b"pixel_6"),
-            (b"emulator64", b"pixel_6"),
-            (b"emu64xa", b"oriole"),
-            (b"/user/dev-keys", b"/user/rel-keys"),
-            (b"user/dev-keys", b"user/rel-keys"),
-          ]
+          data = bytearray(open(path, "rb").read())
+          targets = [b"sdk_gphone64_x86_64", b"sdk_gphone64", b"emulator64_x86_64", b"emulator64", b"emu64xa", b"user/dev-keys"]
+          def repl(old):
+              if old.startswith(b"sdk_gphone64"): return b"Pixel_6".ljust(len(old), b"_")
+              if old.startswith(b"emulator64"): return b"pixel_6".ljust(len(old), b"_")
+              if old == b"emu64xa": return b"oriole_"
+              if old == b"user/dev-keys": return b"user/rel-keys"
+              return old
           total = 0
-          for old, new in pairs:
-              n = data.count(old)
-              if n:
-                  data = data.replace(old, new.ljust(len(old), b"_")[:len(old)])
-                  print(f"bytepatch {label}: {old!r} x{n}")
-                  total += n
+          for m in re.finditer(rb"[A-Za-z0-9_.]+=[^\n]{0,300}", bytes(data)):
+              line = m.group(0); new = line
+              for tg in targets:
+                  if tg in new:
+                      n = new.count(tg); new = new.replace(tg, repl(tg)); total += n
+                      print(f"bytepatch {label}: target={tg!r} x{n} line={line[:140]!r}")
+              if new != line:
+                  data[m.start():m.end()] = new
           if total:
-              open(path, "wb").write(data)
+              open(path, "wb").write(bytes(data))
           print(f"bytepatch {label}: total={total} size={len(data)}")
           PYEOF
           }
@@ -425,6 +425,7 @@ jobs:
             patch_one_bp "$IMG_DIR/build.prop"
             { echo "host build.prop after patch:"; grep -iE 'fingerprint|product.model|product.device' "$IMG_DIR/build.prop" | head -5; } >> game-test-artifacts/report.txt 2>&1
           fi
+          { echo "--- ramdisk.img format ---"; file "$IMG_DIR/ramdisk.img" 2>&1; ls -la "$IMG_DIR/ramdisk.img"; echo "--- erofs superblock sanity (vendor part copy) ---"; dump.erofs -s /tmp/part_vendor.img_vendor.img 2>&1 | head -15; } >> game-test-artifacts/report.txt 2>&1
           echo "GPT build.prop patch done" >> game-test-artifacts/report.txt
 
       - name: Boot x86_64 emulator, install BrawlDNS + Brawl Stars, test per preset
