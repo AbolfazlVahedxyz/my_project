@@ -250,8 +250,14 @@ def test_config_sites(bin_path: str, cfg: Config, timeout: int = 8,
     with tempfile.TemporaryDirectory(prefix="xraysite-") as tmp:
         conf_path = Path(tmp) / "config.json"
         conf_path.write_text(json.dumps(conf), encoding="utf-8")
+        # XRAY_DEBUG=1 keeps the client log (otherwise it is discarded) so a
+        # failing tunnel can be diagnosed instead of guessed at.
+        debug = os.environ.get("XRAY_DEBUG", "0") not in ("0", "", "false", "no")
+        log_fh = open(os.environ.get("XRAY_LOG", "/tmp/xray-client.log"), "wb") \
+            if debug else None
+        sink = log_fh if log_fh is not None else subprocess.DEVNULL
         proc = subprocess.Popen([bin_path, "run", "-c", str(conf_path)],
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                stdout=sink, stderr=sink)
         try:
             if not _wait_port(port, timeout=6):
                 return None, "xray_start"
@@ -322,6 +328,8 @@ def test_config_sites(bin_path: str, cfg: Config, timeout: int = 8,
                 proc.wait(timeout=3)
             except subprocess.TimeoutExpired:
                 proc.kill()
+            if log_fh is not None:
+                log_fh.close()
 
 
 # ---------------------------------------------------------------------- #

@@ -71,6 +71,8 @@ jobs:
           XRAY_BIN: /tmp/st/xray
           MIN_MBPS: "2"
           TIMEOUT: "12"
+          XRAY_DEBUG: "1"
+          XRAY_LOG: /tmp/xray-client.log
         run: |
           set -euo pipefail
           /tmp/st/xray run -c /tmp/st/config.json > /tmp/st/server.log 2>&1 &
@@ -98,6 +100,7 @@ jobs:
           cp /tmp/st/config.json ci-results/personal_selftest/config.json 2>/dev/null
           cp /tmp/sb/sub.txt ci-results/personal_selftest/sub.txt 2>/dev/null
           cp /tmp/mine.json ci-results/personal_selftest/mine.json 2>/dev/null
+          cp /tmp/xray-client.log ci-results/personal_selftest/client.log 2>/dev/null
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
           git add -f ci-results/personal_selftest/
