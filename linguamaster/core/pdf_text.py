@@ -45,6 +45,8 @@ class PdfBook:
         self._text_cache: dict[int, str] = {}
         self._words_cache: dict[int, list[tuple]] = {}
         self._flow_cache: dict[int, tuple[str, list[int]]] = {}
+        # OCR word boxes (PDF points) for image-only scanned pages.
+        self._ocr_cache: dict[int, list[tuple]] = {}
 
     def close(self) -> None:
         try:
@@ -82,13 +84,14 @@ class PdfBook:
             return self._text_cache[page]
         if not (0 <= page < self.page_count):
             return ""
-        text = self.doc[page].get_text("text") or ""
-        text = normalize_text(text)
+        text = normalize_text(self.doc[page].get_text("text") or "")
+        if not text.strip() and page in self._ocr_cache:
+            text = normalize_text(" ".join(str(w[4]) for w in self._ocr_cache[page]))
         self._text_cache[page] = text
         return text
 
-    def page_words(self, page: int) -> list[tuple]:
-        """PyMuPDF words: (x0,y0,x1,y1,word,block,line,word_no)."""
+    def _text_words(self, page: int) -> list[tuple]:
+        """Words from the embedded text layer only (empty for scans)."""
         if page in self._words_cache:
             return self._words_cache[page]
         if not (0 <= page < self.page_count):
@@ -99,6 +102,51 @@ class PdfBook:
             words = []
         self._words_cache[page] = words
         return words
+
+    def page_words(self, page: int) -> list[tuple]:
+        """Word tuples (x0,y0,x1,y1,word,block,line,word_no): the text
+        layer when present, otherwise OCR boxes once recognised."""
+        words = self._text_words(page)
+        if words:
+            return words
+        return list(self._ocr_cache.get(page, []))
+
+    def has_text_layer(self, page: int) -> bool:
+        return bool(self._text_words(page))
+
+    # -- OCR (scanned pages) ---------------------------------------------------
+    def set_ocr_words(self, page: int, words) -> None:
+        """Store recognised words (PDF points) for a scanned page."""
+        stored = []
+        for i, w in enumerate(words or []):
+            stored.append((float(w[0]), float(w[1]), float(w[2]), float(w[3]),
+                           str(w[4]), 0, 0, i))
+        self._ocr_cache[page] = stored
+        # Invalidate derived caches so text/sentence lookups see OCR words.
+        self._text_cache.pop(page, None)
+        self._flow_cache.pop(page, None)
+
+    def ocr_words(self, page: int) -> list[tuple] | None:
+        words = self._ocr_cache.get(page)
+        return list(words) if words is not None else None
+
+    def ocr_page(self, page: int, engine, dpi: float = 200.0) -> list[tuple]:
+        """OCR one page image with the given engine; cache + return words
+        in PDF points (fitz-style tuples).  Safe to call on a throwaway
+        PdfBook in a worker thread, then hand the words to the main book
+        via set_ocr_words()."""
+        if not (0 <= page < self.page_count):
+            return []
+        zoom = dpi / 72.0
+        actual_zoom = self._capped_zoom(page, zoom, max_dim=3400.0)
+        png = self.render_png(page, zoom, max_dim=3400.0)
+        boxes = engine.ocr_png(png)
+        words = []
+        for (x0, y0, x1, y1, text, _conf) in boxes:
+            words.append((x0 / actual_zoom, y0 / actual_zoom,
+                          x1 / actual_zoom, y1 / actual_zoom, text))
+        self.set_ocr_words(page, words)
+        return list(self._ocr_cache.get(page, []))
 
     def _flow_text(self, page: int) -> tuple[str, list[int]]:
         """Reading-order text rebuilt from word geometry (offsets per word).
@@ -186,31 +234,31 @@ class PdfBook:
         text = " ".join(str(w[4]) for w in hits)
         return normalize_text(text), hits
 
-    def _capped_zoom(self, page: int, zoom: float) -> float:
+    def _capped_zoom(self, page: int, zoom: float, max_dim: float = 2400.0) -> float:
         # Cap the raster size: huge scanned pages at high zoom otherwise
         # produce multi-megapixel pixmaps that stall the UI for seconds.
         rect = self.doc[page].rect
-        max_dim = max(float(rect.width), float(rect.height), 1.0)
-        return max(0.2, min(float(zoom), 2800.0 / max_dim))
+        longest = max(float(rect.width), float(rect.height), 1.0)
+        return max(0.2, min(float(zoom), float(max_dim) / longest))
 
-    def render_rgb(self, page: int, zoom: float = 1.5) -> tuple[int, int, int, int, bytes]:
+    def render_rgb(self, page: int, zoom: float = 1.5, max_dim: float = 2400.0) -> tuple[int, int, int, int, bytes]:
         """Render a page to raw pixel samples: (width, height, channels,
         stride, bytes).  Feeding these straight into a QImage avoids the
         PNG encode + decode round-trip (several times slower than the
         rasterisation itself for large pages)."""
         if not (0 <= page < self.page_count):
             return (0, 0, 3, 0, b"")
-        zoom = self._capped_zoom(page, zoom)
+        zoom = self._capped_zoom(page, zoom, max_dim)
         matrix = fitz.Matrix(zoom, zoom)
         pix = self.doc[page].get_pixmap(matrix=matrix, alpha=False)
         channels = max(1, int(getattr(pix, "n", 3) or 3))
         stride = int(getattr(pix, "stride", 0) or pix.width * channels)
         return (int(pix.width), int(pix.height), channels, stride, bytes(pix.samples))
 
-    def render_png(self, page: int, zoom: float = 1.5) -> bytes:
+    def render_png(self, page: int, zoom: float = 1.5, max_dim: float = 2400.0) -> bytes:
         if not (0 <= page < self.page_count):
             return b""
-        zoom = self._capped_zoom(page, zoom)
+        zoom = self._capped_zoom(page, zoom, max_dim)
         matrix = fitz.Matrix(zoom, zoom)
         pix = self.doc[page].get_pixmap(matrix=matrix, alpha=False)
         return pix.tobytes("png")

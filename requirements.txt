@@ -3,3 +3,5 @@ PyMuPDF>=1.24
 wordfreq>=3.0
 pronouncing>=0.2
 lemminflect>=0.2
+# OCR for scanned/photo PDFs (image-only pages): word click & search on scans.
+rapidocr-onnxruntime>=1.3

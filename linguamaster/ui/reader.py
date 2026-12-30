@@ -23,7 +23,7 @@ import time
 from collections import OrderedDict
 from pathlib import Path
 
-from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
+from PySide6.QtCore import QObject, QPointF, QRectF, QRunnable, QThreadPool, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..core import ocr as ocr_module
 from ..core.pdf_text import PdfBook
 from ..core.text_utils import normalize_text, sentence_around
 
@@ -75,12 +76,39 @@ def pdf_paths_from_mime(mime) -> list[str]:
     return paths
 
 
+class _OcrSignals(QObject):
+    done = Signal(int, object)  # page, word tuples (or None on failure)
+
+
+class _OcrRunnable(QRunnable):
+    """OCR one scanned page in a worker thread (own PdfBook handle)."""
+
+    def __init__(self, path: str, page: int, signals: _OcrSignals):
+        super().__init__()
+        self._path = path
+        self._page = page
+        self._signals = signals
+
+    def run(self) -> None:  # noqa: N802 (Qt naming)
+        words = None
+        try:
+            engine = ocr_module.get_engine()
+            with PdfBook(self._path) as tmp:
+                words = tmp.ocr_page(self._page, engine)
+        except Exception:
+            words = None
+        try:
+            self._signals.done.emit(self._page, words)
+        except RuntimeError:
+            pass  # reader/window already closed while OCR was running
+
+
 class PdfPageView(QWidget):
     wordClicked = Signal(object)          # WordHit
     sentenceClicked = Signal(object)      # WordHit with .sentence filled
     regionSelected = Signal(str, int, tuple, list)  # text, page, rect_pt, word rects
     pdfDropped = Signal(str)
-    clickMissed = Signal(int)             # page with no word under the cursor
+    clickMissed = Signal(int, float, float)  # page + PDF point with no word (scanned page?)
 
     def __init__(self, book: PdfBook, page: int, zoom: float = 1.2, parent=None):
         super().__init__(parent)
@@ -160,17 +188,18 @@ class PdfPageView(QWidget):
         start, end = self._press, event.position()
         self._press = None
         dist = math.hypot(end.x() - start.x(), end.y() - start.y())
+        end_pt = self.to_pdf(end)
         try:
             if dist < 5:
-                hit = self.book.word_at(self.page, self.to_pdf(end))
+                hit = self.book.word_at(self.page, end_pt)
                 if hit is not None:
                     self.selection_rect_pt = hit.rect
                     self.update()
                     self.wordClicked.emit(hit)
                 else:
-                    self.clickMissed.emit(self.page)
+                    self.clickMissed.emit(self.page, end_pt[0], end_pt[1])
                 return
-            p0, p1 = self.to_pdf(start), self.to_pdf(end)
+            p0, p1 = self.to_pdf(start), end_pt
             rect = (min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1]))
             text, hits = self.book.words_in_rect(self.page, rect)
             word_rects = [(float(h[0]), float(h[1]), float(h[2]), float(h[3])) for h in hits]
@@ -179,9 +208,9 @@ class PdfPageView(QWidget):
             if text:
                 self.regionSelected.emit(text, self.page, rect, word_rects)
             else:
-                self.clickMissed.emit(self.page)
+                self.clickMissed.emit(self.page, end_pt[0], end_pt[1])
         except Exception:
-            self.clickMissed.emit(self.page)
+            self.clickMissed.emit(self.page, end_pt[0], end_pt[1])
 
     def mouseDoubleClickEvent(self, event):  # noqa: N802
         try:
@@ -189,7 +218,8 @@ class PdfPageView(QWidget):
         except Exception:
             hit = None
         if hit is None:
-            self.clickMissed.emit(self.page)
+            pt = self.to_pdf(event.position())
+            self.clickMissed.emit(self.page, pt[0], pt[1])
             return
         sentence = hit.sentence
         try:
@@ -256,6 +286,13 @@ class ReaderWidget(QWidget):
         self._scanning = False
         self._pending_steps = 0
         self._announced_page = -1
+        # Scanned-page OCR (background): pages in flight + a click that
+        # arrived before recognition finished (replayed once OCR is ready).
+        self._ocr_pending: set[int] = set()
+        self._ocr_retries: dict[int, int] = {}
+        self._pending_click: tuple[int, float, float] | None = None
+        self._ocr_signals = _OcrSignals(self)
+        self._ocr_signals.done.connect(self._on_ocr_done)
 
         self._render_timer = QTimer(self)
         self._render_timer.setSingleShot(True)
@@ -481,15 +518,19 @@ class ReaderWidget(QWidget):
         """Create views for pages near the viewport, drop the rest."""
         if self.book is None or not self._offsets:
             return
-        lo, hi = self._visible_pages()
-        lo = max(0, min(lo - _BUFFER_PAGES, self._current_page))
-        hi = min(len(self._offsets) - 1, max(hi + _BUFFER_PAGES, self._current_page))
+        vis_lo, vis_hi = self._visible_pages()
+        lo = max(0, min(vis_lo - _BUFFER_PAGES, self._current_page))
+        hi = min(len(self._offsets) - 1, max(vis_hi + _BUFFER_PAGES, self._current_page))
         for page in list(self._pages):
             if page < lo or page > hi:
                 self._destroy_view(page)
         for page in range(lo, hi + 1):
             if page not in self._pages:
                 self._pages[page] = self._make_view(page)
+        # Pre-recognise scanned pages that are (about to be) on screen so
+        # the first click on them is instant.
+        for page in range(vis_lo, vis_hi + 1):
+            self._schedule_ocr(page)
 
     def page_view(self, page: int) -> PdfPageView | None:
         """Return the widget for a page, navigating to it if needed."""
@@ -500,17 +541,77 @@ class ReaderWidget(QWidget):
             self.go_to_page(page)
         return self._pages.get(page)
 
-    def _on_click_missed(self, page: int) -> None:
+    def _schedule_ocr(self, page: int) -> None:
+        if self.book is None or page in self._ocr_pending:
+            return
+        try:
+            if self.book.has_text_layer(page) or self.book.ocr_words(page) is not None:
+                return
+        except Exception:
+            return
+        if not ocr_module.is_available():
+            return
+        self._ocr_pending.add(page)
+        QThreadPool.globalInstance().start(
+            _OcrRunnable(self.book_path, page, self._ocr_signals))
+
+    def _on_ocr_done(self, page: int, words) -> None:
+        self._ocr_pending.discard(page)
+        if self.book is None:
+            return
+        if not words:
+            if self._pending_click and self._pending_click[0] == page:
+                self._pending_click = None
+            # Transient failures (e.g. engine still warming up) get a
+            # limited retry for pages the user is actually looking at.
+            retries = self._ocr_retries.get(page, 0)
+            lo, hi = self._visible_pages()
+            if retries < 2 and lo <= page <= hi and not self.book.has_text_layer(page):
+                self._ocr_retries[page] = retries + 1
+                self._schedule_ocr(page)
+            return
+        self._ocr_retries.pop(page, None)
+        self.book.set_ocr_words(page, words)
+        view = self._pages.get(page)
+        if view is not None:
+            view.update()
+        if page == self._current_page:
+            self.notice.emit(f"متن صفحه {page + 1} با OCR آماده شد؛ حالا روی کلمه‌ها کلیک کنید.")
+        pending = self._pending_click
+        if pending is not None and pending[0] == page:
+            self._pending_click = None
+            try:
+                hit = self.book.word_at(page, (pending[1], pending[2]))
+            except Exception:
+                hit = None
+            if hit is not None:
+                if view is not None:
+                    view.selection_rect_pt = hit.rect
+                    view.update()
+                self.wordSelected.emit(hit)
+
+    def _on_click_missed(self, page: int, x_pt: float = 0.0, y_pt: float = 0.0) -> None:
         if self.book is None:
             return
         try:
             has_words = bool(self.book.page_words(page))
         except Exception:
             has_words = True
-        if not has_words:
+        if has_words or self.book.ocr_words(page) is not None:
+            return
+        if ocr_module.is_available():
+            self._pending_click = (page, float(x_pt), float(y_pt))
+            already = page in self._ocr_pending
+            self._schedule_ocr(page)
+            if not already:
+                self.notice.emit(
+                    "این صفحه اسکن تصویری است؛ در حال تشخیص متن (OCR)… "
+                    "بعد از آماده‌شدن، کلیک شما خودکار اعمال می‌شود.")
+        else:
             self.notice.emit(
-                "این صفحه لایه‌ی متن قابل‌استخراج ندارد (احتمالاً اسکن تصویری است)؛ "
-                "کلیک روی کلمه در این صفحه ممکن نیست.")
+                "این صفحه اسکن تصویری است و لایه‌ی متن ندارد. برای فعال‌شدن کلیک روی کلمه‌ها "
+                "یک‌بار این دستور را اجرا کنید و برنامه را دوباره باز کنید: "
+                "py -m pip install rapidocr-onnxruntime")
 
     # -- open / close -------------------------------------------------------------
     def open_book(self, book_or_path, start_page: int = 0, zoom: float | None = None) -> bool:
@@ -544,6 +645,9 @@ class ReaderWidget(QWidget):
         self._render_timer.stop()
         self._search_timer.stop()
         self._scanning = False
+        self._ocr_pending.clear()
+        self._ocr_retries.clear()
+        self._pending_click = None
         for page in list(self._pages):
             self._destroy_view(page)
         self._pages.clear()
@@ -610,10 +714,18 @@ class ReaderWidget(QWidget):
             self._render_timer.start()
 
     def _render_visible_step(self) -> None:
-        """Rasterise at most two unrendered materialised pages per tick."""
+        """Rasterise at most two unrendered *visible* pages per tick.
+
+        Buffer pages outside the viewport are intentionally skipped while
+        scrolling: rasterising big scanned/photo pages off-screen was a
+        major source of scroll/selection lag."""
         if self.book is None or not self._pages:
             return
-        pending = [v for v in self._pages.values() if v.pixmap is None]
+        lo, hi = self._visible_pages()
+        pending = [
+            v for v in self._pages.values()
+            if v.pixmap is None and (lo <= v.page <= hi or v.page == self._current_page)
+        ]
         if not pending:
             return
         pending.sort(key=lambda v: (0 if v.page == self._current_page else 1, abs(v.page - self._current_page)))
