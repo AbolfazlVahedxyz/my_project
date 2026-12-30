@@ -232,43 +232,57 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm || true
 
-      - name: Patch system image build.prop (host-side Pixel identity spoof)
+      - name: Install google_apis API35 image + boot emulator manually (v24)
         run: |
           set +e
           mkdir -p game-test-artifacts
+          REPORT="game-test-artifacts/report.txt"
           {
-            echo "--- SDK env ---"
-            echo "ANDROID_HOME=${ANDROID_HOME:-} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-} HOME=$HOME"
-            for d in "$HOME/android-sdk/system-images" "${ANDROID_HOME:-/nonexistent}/system-images" "${ANDROID_SDK_ROOT:-/nonexistent}/system-images" /usr/local/lib/android/sdk/system-images /opt/android-sdk/system-images; do
-              echo "--- $d ---"; ls -la "$d" 2>&1
-            done
-          } >> game-test-artifacts/report.txt 2>&1
-          IMG_DIR=""
-          for c in "$HOME/android-sdk/system-images/android-35/google_apis/x86_64" "${ANDROID_HOME:-/nonexistent}/system-images/android-35/google_apis/x86_64" "${ANDROID_SDK_ROOT:-/nonexistent}/system-images/android-35/google_apis/x86_64" /usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64 /opt/android-sdk/system-images/android-35/google_apis/x86_64; do
-            if [ -f "$c/system.img" ]; then IMG_DIR="$c"; break; fi
+            echo "--- v24 manual boot diag ---"
+            echo "ANDROID_HOME=${ANDROID_HOME:-} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-}"
+            uname -a
+          } >> "$REPORT" 2>&1
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK_ROOT" ] || [ ! -d "$SDK_ROOT/emulator" ]; then
+            SDK_ROOT="$(find /usr/local/lib/android/sdk /opt/android-sdk "$HOME/Android/Sdk" -maxdepth 1 -type d 2>/dev/null | head -1)"
+          fi
+          echo "SDK_ROOT=$SDK_ROOT" >> "$REPORT"
+          export ANDROID_HOME="$SDK_ROOT" ANDROID_SDK_ROOT="$SDK_ROOT"
+          export PATH="$SDK_ROOT/emulator:$SDK_ROOT/platform-tools:$SDK_ROOT/cmdline-tools/latest/bin:$PATH"
+          for bin in emulator avdmanager adb sdkmanager; do
+            if command -v "$bin" >/dev/null 2>&1; then echo "binary ok: $bin=$(command -v $bin)" >> "$REPORT"; else echo "MISSING BINARY: $bin" >> "$REPORT"; fi
           done
-          if [ -z "$IMG_DIR" ]; then
-            IMG_DIR="$(find "$HOME" /opt /usr/local/lib -maxdepth 8 -path "*system-images/android-35/google_apis/x86_64" -type d 2>/dev/null | head -1)"
+          IMG_DIR="$SDK_ROOT/system-images/android-35/google_apis/x86_64"
+          if [ ! -f "$IMG_DIR/system.img" ]; then
+            echo "installing google_apis x86_64 API35 image..." >> "$REPORT"
+            yes | sdkmanager --licenses >/dev/null 2>&1
+            sdkmanager "system-images;android-35;google_apis;x86_64" >> "$REPORT" 2>&1
           fi
-          echo "IMG_DIR resolved: ${IMG_DIR:-NOT_FOUND} (target image is installed by the boot step itself, so NOT_FOUND here is expected and harmless)" >> game-test-artifacts/report.txt
-          if [ -n "$IMG_DIR" ] && [ -f "$IMG_DIR/kernel_cmdline.txt" ]; then
-            cat "$IMG_DIR/kernel_cmdline.txt" >> game-test-artifacts/report.txt 2>&1
+          echo "IMG_DIR=$IMG_DIR" >> "$REPORT"
+          ls -la "$IMG_DIR" >> "$REPORT" 2>&1
+          if [ ! -f "$IMG_DIR/system.img" ]; then echo "FATAL: google_apis image missing after install" >> "$REPORT"; exit 1; fi
+          yes | avdmanager create avd -n game35 -k "system-images;android-35;google_apis;x86_64" -d pixel_6 --force >> "$REPORT" 2>&1
+          adb kill-server >/dev/null 2>&1 || true
+          emulator @game35 -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -wipe-data > /tmp/emu_game.log 2>&1 &
+          EMU_PID=$!
+          BOOTED=0
+          for i in $(seq 1 90); do
+            sleep 5
+            BC="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+            if [ "$BC" = "1" ]; then BOOTED=1; break; fi
+            kill -0 "$EMU_PID" 2>/dev/null || break
+          done
+          echo "manual boot completed=$BOOTED" >> "$REPORT"
+          if [ "$BOOTED" != "1" ]; then
+            echo "--- emulator log tail (boot failed) ---" >> "$REPORT"
+            tail -60 /tmp/emu_game.log >> "$REPORT" 2>&1
+            exit 1
           fi
-      - name: Boot x86_64 emulator, install BrawlDNS + Brawl Stars, test per preset
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          # v23: google_apis x86_64 API35 (userdebug: native bridge present, adb root + overlayfs remount allows guest-side build.prop spoof; playstore user image is dm-verity locked - boot-probe matrix)
-          target: google_apis
-          arch: x86_64
-          profile: Nexus 5X
-          cores: 4
-          ram-size: 4096M
-          disk-size: 8G
-          sdcard-path-or-size: 1G
-          emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F
-          script: bash scripts/game_emulator_test.sh
-
+          bash scripts/game_emulator_test.sh
+          TEST_RC=$?
+          echo "game test rc=$TEST_RC" >> "$REPORT"
+          adb emu kill >/dev/null 2>&1 || true
+          exit "$TEST_RC"
       - name: Commit game test report to repo
         if: always()
         run: |
