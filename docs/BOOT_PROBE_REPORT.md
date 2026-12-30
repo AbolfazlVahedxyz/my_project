@@ -1635,3 +1635,84 @@ BOOTRESULT V6_super_vendoronly SUCCESS 46s
 BOOTRESULT G1d_boot SUCCESS 40s
 === BOOTRESULT SUMMARY ===
 === PROBE DONE ===
+
+---
+## Run 52747464862 — 2026-12-30T13:07:58Z — sha f7043bc
+binary ok: emulator=/usr/local/lib/android/sdk/emulator/emulator
+binary ok: avdmanager=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/avdmanager
+binary ok: adb=/usr/local/lib/android/sdk/platform-tools/adb
+=== BOOT PROBE 2026-12-30T12:15:23Z IMG=/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64 sdk=/usr/local/lib/android/sdk
+total 2213052
+drwxr-xr-x 3 runner runner       4096 Dec 30 12:15 .
+drwxr-xr-x 3 runner runner       4096 Dec 30 12:15 ..
+-rw-r--r-- 1 runner runner   20019141 Dec 30 12:15 NOTICE.txt
+-rw-r--r-- 1 runner runner        356 Dec 30 12:15 VerifiedBootParams.textproto
+-rw-r--r-- 1 runner runner        778 Dec 30 12:15 advancedFeatures.ini
+-rw-r--r-- 1 runner runner       4905 Dec 30 12:15 build.prop
+drwxr-xr-x 3 runner runner       4096 Dec 30 12:15 data
+-rw-r--r-- 1 runner runner   18874368 Dec 30 12:15 encryptionkey.img
+-rw-r--r-- 1 runner runner   19137536 Dec 30 12:15 kernel-ranchu
+-rw-r--r-- 1 runner runner         32 Dec 30 12:15 kernel_cmdline.txt
+-rw-r--r-- 1 runner runner      19323 Dec 30 12:15 package.xml
+-rw-r--r-- 1 runner runner    1860748 Dec 30 12:15 ramdisk.img
+-rw-r--r-- 1 runner runner        366 Dec 30 12:15 source.properties
+-rw-r--r-- 1 runner runner 2154823680 Dec 30 12:15 system.img
+-rw-r--r-- 1 runner runner   51380224 Dec 30 12:15 vendor.img
+--- emulator help (serial/verity/avb) ---
+--- emulator -help plain (first lines) ---
+Android Emulator usage: emulator [options] [-qemu args]
+  options:
+    -list-avds                                                          list available AVDs
+    -sysdir <dir>                                                       search for system disk images in <dir>
+    -system <file>                                                      read initial system image from <file>
+    -vendor <file>                                                      read initial vendor image from <file>
+    -writable-system                                                    make system & vendor image writable after 'adb remount'
+    -delay-adb                                                          delay adb communication till boot completes
+manifest:
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/system.img	2048	1048576	vbmeta
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/system.img	4096	2151677952	super
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/vendor.img	2048	49283072	vendor
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+=== ROUND6: emulator flags for serialno/bootimage/camera/qemu ===
+--- kernel_cmdline.txt playstore
+8250.nr_uarts=1 clocksource=pit
+--- kernel_cmdline.txt google_apis
+8250.nr_uarts=1 clocksource=pit
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+--- boot_test F1_flags_androidbootform avd=probe2 (timeout 300s) ---
+BOOTRESULT F1_flags_androidbootform FAIL after 5s
+--- emu log tail F1_flags_androidbootform
+INFO         | queryConfigs: Host EGL config 0xb was not added
+INFO         | queryConfigs: Host EGL config 0xc was not added
+INFO         | queryConfigs: Host EGL config 0xd was not added
+INFO         | queryConfigs: Host EGL config 0xe was not added
+INFO         | queryConfigs: Host EGL config 0xf was not added
+INFO         | Initializing VkEmulation features:
+INFO         |     glInteropSupported: false
+INFO         |     useDeferredCommands: true
+INFO         |     createResourceWithRequirements: true
+INFO         |     useVulkanComposition: false
+INFO         |     useVulkanNativeSwapchain: false
+INFO         |     enable guestRenderDoc: false
+INFO         |     enable Ycbcr emulation: false
+INFO         |     guestVulkanOnly: false
+INFO         |     useDedicatedAllocations: false
+INFO         |     guestVulkanMaxApiVersion: 1.3.0
+INFO         |     enableProtectedMemoryEmulation: false
+INFO         |     VulkanDisableShaderFloatControls2: disabled ((vk_util::extensionSupported(mDeviceInfo.extensions, VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME) || mDeviceInfo.physdevProps.apiVersion >= VK_API_VERSION_1_4) && mDeviceInfo.physdevProps.vendorID == 0x1010)
+INFO         | Graphics Adapter Vendor Google (Google Inc.)
+INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Google SwiftShader)
+INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+INFO         | Graphics Device Extensions N/A
+INFO         | Disabling sparse binding feature support
+regex_error was thrown in -fno-exceptions mode--- logcat probe F1_flags_androidbootform
+--- dmesg probe F1_flags_androidbootform
+F1 ro.boot.serialno=
+F1 ro.serialno=
+F1 ro.bootimage.build.fingerprint=
+F1 vendor.qemu.sf.fake_camera=
+F1 vendor.qemu.timezone=
+F1 ro.kernel.qemu=
+F1 ro.hardware=
+F1 cmdline: 
