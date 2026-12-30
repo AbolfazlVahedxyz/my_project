@@ -5124,3 +5124,16 @@ ro.bootimage.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806
 ro.bootimage.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/dev-keys
 --- emulator -help (serial opts) ---
 GPT build.prop patch done
+
+---
+## Run 52759491345 (Linux/X64) — 2026-12-30T13:36:48Z — sha 7f1391e
+--- IMG_DIR (google_apis userdebug) ---
+ls: cannot access '/usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64': No such file or directory
+--- kernel_cmdline.txt ---
+cat: /usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64/kernel_cmdline.txt: No such file or directory
+--- VerifiedBootParams.textproto ---
+cat: /usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64/VerifiedBootParams.textproto: No such file or directory
+build.prop absent
+package.xml absent
+source.properties absent
+host aux-file scrub done (super/vendor EROFS untouched: dm-verity; guest overlay spoof in test script)
