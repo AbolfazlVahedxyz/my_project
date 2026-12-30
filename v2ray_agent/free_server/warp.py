@@ -378,7 +378,14 @@ PersistentKeepalive = 25
     (HERE / "warp.conf").write_text(conf)
     (HERE / "warp_xray.json").write_text(
         json.dumps(_client_config(key, endpoint, 10808), indent=2))
-    print("نوشته شد: warp.conf, warp_xray.json")
+    # همهٔ endpoint‌های سالم؛ برای وقتی که یکی روی خط تو بسته باشد
+    alts = best.get("all") or [endpoint]
+    (HERE / "warp_endpoints.txt").write_text("\n".join(alts) + "\n")
+    # چند فایل آمادهٔ جایگزین (فقط خط Endpoint عوض می‌شود)
+    for idx, alt in enumerate(alts[1:6], start=2):
+        (HERE / f"warp_alt{idx}.conf").write_text(conf.replace(f"Endpoint = {host}:{port}",
+                                                                f"Endpoint = {alt}"))
+    print("نوشته شد: warp.conf, warp_xray.json, warp_endpoints.txt, warp_alt*.conf")
     print(f"endpoint: {endpoint}")
     if len(best.get("all", [])) > 1:
         print(f"جایگزین‌ها ({len(best['all'])}): " + ", ".join(best["all"][:8]))
