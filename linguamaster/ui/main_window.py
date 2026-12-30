@@ -215,6 +215,7 @@ class MainWindow(QMainWindow):
     # -- wiring ---------------------------------------------------------------------
     def _connect(self) -> None:
         self.tutor.book_text_provider = self.reader.book_text
+        self.reader.ocr_store = self.db  # persistent OCR cache across sessions
         self.reader.wordSelected.connect(self._on_word_hit)
         self.reader.sentenceSelected.connect(self._on_sentence_hit)
         self.reader.regionSelected.connect(self._on_region)
@@ -663,7 +664,12 @@ class MainWindow(QMainWindow):
     def _update_status_stats(self, stats: dict | None = None) -> None:
         try:
             if stats is None:
+                # Called on every word/sentence selection; the aggregate
+                # SQL is pointless to re-run more often than every 5s.
+                if time.monotonic() - getattr(self, "_stats_at", 0.0) < 5.0:
+                    return
                 stats = self.db.stats()
+                self._stats_at = time.monotonic()
             self.status_stats.setText(
                 f"🔥 {stats['streak']} روز  •  XP {stats['xp']}  •  سررسید: {stats['due']}")
         except Exception:

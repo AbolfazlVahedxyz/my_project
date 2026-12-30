@@ -116,6 +116,7 @@ class Translator:
         self.dictionary = dictionary
         self.online = online
         self._known_cache: dict[str, Entry | None] = {}
+        self._suggest_cache: dict[str, str] = {}
         self._reverse_index: dict[str, list[str]] | None = None
 
     # -- Persian -> English (reverse index over the core dictionary) -------
@@ -177,11 +178,28 @@ class Translator:
 
     def _suggest(self, word: str) -> str:
         from .text_utils import closest_word
+
         if len(word) < 4:
             return ""
-        candidates = list(self.dictionary.core.keys()) + list(self.dictionary.basic.keys())
-        found = closest_word(word, candidates, max_dist=2)
-        return found or ""
+        cache = getattr(self, "_suggest_cache", None)
+        if cache is None:
+            cache = self._suggest_cache = {}
+        if word in cache:
+            return cache[word]
+        # Only core entries (the basic list mirrors the same words), and
+        # only same-first-letter words of similar length: a full scan with
+        # edit distance over 3220 candidates per unknown token made big
+        # selections (and OCR text full of unknowns) take seconds.
+        core = self.dictionary.core
+        candidates = [
+            w for w in core
+            if w[:1] == word[:1] and abs(len(w) - len(word)) <= 2
+        ]
+        if not candidates:
+            candidates = list(core)
+        found = closest_word(word, candidates, max_dist=2) or ""
+        cache[word] = found
+        return found
 
     def _translate_persian(self, text: str) -> SentenceTranslation:
         index = self._build_reverse_index()

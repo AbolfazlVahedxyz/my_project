@@ -117,6 +117,15 @@ CREATE TABLE IF NOT EXISTS activity (
     xp INTEGER DEFAULT 0,
     seconds INTEGER DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS ocr_pages (
+    book_path TEXT NOT NULL,
+    page INTEGER NOT NULL,
+    file_size INTEGER NOT NULL,
+    file_mtime_ns INTEGER NOT NULL,
+    words_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (book_path, page, file_size, file_mtime_ns)
+);
 """
 
 
@@ -185,6 +194,41 @@ class Database:
             "INSERT INTO cache(key,value,updated_at) VALUES(?,?,?) "
             "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at",
             (key, value, srs.iso(srs.utcnow())))
+        self.conn.commit()
+
+    # -- OCR page cache (scanned books) --------------------------------------
+    # Recognising a scanned page is the slowest operation in the app, so
+    # results are persisted per (file identity, page): reopening the same
+    # book (or scrolling back later) must never pay for OCR twice.
+    # All access happens on the GUI thread (Reader callbacks), matching the
+    # rest of this class's single-connection usage.
+    def get_ocr_words(self, book_path: str, page: int,
+                      file_size: int, file_mtime_ns: int) -> list[tuple] | None:
+        row = self.conn.execute(
+            "SELECT words_json FROM ocr_pages WHERE book_path=? AND page=? "
+            "AND file_size=? AND file_mtime_ns=?",
+            (str(book_path), int(page), int(file_size), int(file_mtime_ns))).fetchone()
+        if row is None:
+            return None
+        try:
+            data = json.loads(row[0])
+            return [(float(a), float(b), float(c), float(d), str(w))
+                    for a, b, c, d, w in data]
+        except Exception:
+            return None
+
+    def set_ocr_words(self, book_path: str, page: int,
+                      file_size: int, file_mtime_ns: int, words) -> None:
+        payload = json.dumps(
+            [[round(float(w[0]), 2), round(float(w[1]), 2),
+              round(float(w[2]), 2), round(float(w[3]), 2), str(w[4])]
+             for w in words], ensure_ascii=False)
+        self.conn.execute(
+            "INSERT OR REPLACE INTO ocr_pages"
+            "(book_path,page,file_size,file_mtime_ns,words_json,updated_at) "
+            "VALUES(?,?,?,?,?,?)",
+            (str(book_path), int(page), int(file_size), int(file_mtime_ns),
+             payload, srs.iso(srs.utcnow())))
         self.conn.commit()
 
     # -- books ------------------------------------------------------------

@@ -71,3 +71,14 @@ def test_settings_and_cache(db):
     db.set_lookup("k", "v")
     assert db.get_lookup("k") == "v"
     assert db.get_cache("k") == "v"
+
+
+def test_ocr_page_cache_roundtrip(db):
+    words = [(10.0, 20.0, 30.0, 40.0, "hello"), (35.5, 20.0, 60.0, 40.0, "world.")]
+    assert db.get_ocr_words("/books/x.pdf", 3, 1000, 555) is None
+    db.set_ocr_words("/books/x.pdf", 3, 1000, 555, words)
+    got = db.get_ocr_words("/books/x.pdf", 3, 1000, 555)
+    assert got == words
+    # A replaced file (different mtime/size) must not reuse stale OCR.
+    assert db.get_ocr_words("/books/x.pdf", 3, 1000, 666) is None
+    assert db.get_ocr_words("/books/x.pdf", 4, 1000, 555) is None

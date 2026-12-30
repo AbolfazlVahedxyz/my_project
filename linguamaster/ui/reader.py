@@ -80,21 +80,32 @@ class _OcrSignals(QObject):
     done = Signal(int, object)  # page, word tuples (or None on failure)
 
 
+class _OcrSkipped(Exception):
+    pass
+
+
 class _OcrRunnable(QRunnable):
     """OCR one scanned page in a worker thread (own PdfBook handle)."""
 
-    def __init__(self, path: str, page: int, signals: _OcrSignals):
+    def __init__(self, path: str, page: int, signals: _OcrSignals, wanted=None):
         super().__init__()
         self._path = path
         self._page = page
         self._signals = signals
+        self._wanted = wanted  # shared set of pages still on screen
 
     def run(self) -> None:  # noqa: N802 (Qt naming)
         words = None
         try:
+            # Fast scrolling must not build an OCR backlog for pages the
+            # user has already scrolled past.
+            if self._wanted is not None and self._page not in self._wanted:
+                raise _OcrSkipped
             engine = ocr_module.get_engine()
             with PdfBook(self._path) as tmp:
                 words = tmp.ocr_page(self._page, engine)
+        except _OcrSkipped:
+            words = None
         except Exception:
             words = None
         try:
@@ -291,6 +302,8 @@ class ReaderWidget(QWidget):
         # arrived before recognition finished (replayed once OCR is ready).
         self._ocr_pending: set[int] = set()
         self._ocr_retries: dict[int, int] = {}
+        self.ocr_store = None  # optional DB-backed OCR cache (set by MainWindow)
+        self._ocr_wanted: set[int] = set()
         self._pending_click: tuple[int, float, float] | None = None
         self._pending_region: tuple[int, tuple] | None = None
         self._ocr_signals = _OcrSignals(self)
@@ -535,7 +548,13 @@ class ReaderWidget(QWidget):
             if page not in self._pages:
                 self._pages[page] = self._make_view(page)
         # Pre-recognise scanned pages that are (about to be) on screen so
-        # the first click on them is instant.
+        # the first click on them is instant.  The wanted-set tells queued
+        # OCR workers to skip pages the user has already scrolled past.
+        self._ocr_wanted = set(range(vis_lo, vis_hi + 1)) | {self._current_page}
+        if self._pending_click is not None:
+            self._ocr_wanted.add(self._pending_click[0])
+        if self._pending_region is not None:
+            self._ocr_wanted.add(self._pending_region[0])
         for page in range(vis_lo, vis_hi + 1):
             self._schedule_ocr(page)
 
@@ -548,6 +567,15 @@ class ReaderWidget(QWidget):
             self.go_to_page(page)
         return self._pages.get(page)
 
+    def _cached_ocr(self, page: int):
+        if self.ocr_store is None or self.book is None:
+            return None
+        try:
+            path, size, mtime_ns = self.book.file_identity
+            return self.ocr_store.get_ocr_words(path, page, size, mtime_ns)
+        except Exception:
+            return None
+
     def _schedule_ocr(self, page: int) -> None:
         if self.book is None or page in self._ocr_pending:
             return
@@ -556,11 +584,32 @@ class ReaderWidget(QWidget):
                 return
         except Exception:
             return
+        cached = self._cached_ocr(page)
+        if cached is not None:
+            if cached:
+                self._on_ocr_done(page, cached)  # applies + replays pending click
+            else:
+                self.book.set_ocr_words(page, [])
+            return
         if not ocr_module.is_available():
             return
+        self._ocr_wanted.add(page)
         self._ocr_pending.add(page)
-        QThreadPool.globalInstance().start(
-            _OcrRunnable(self.book_path, page, self._ocr_signals))
+        task = _OcrRunnable(self.book_path, page, self._ocr_signals, self._ocr_wanted)
+        pool = QThreadPool.globalInstance()
+        urgent = (
+            page == self._current_page
+            or (self._pending_click is not None and self._pending_click[0] == page)
+            or (self._pending_region is not None and self._pending_region[0] == page)
+        )
+        try:
+            pool.start(task, QThreadPool.Priority.HighPriority if urgent
+                       else QThreadPool.Priority.LowPriority)
+        except Exception:
+            try:
+                pool.start(task)
+            except Exception:
+                self._ocr_pending.discard(page)
 
     def _on_ocr_done(self, page: int, words) -> None:
         self._ocr_pending.discard(page)
@@ -581,6 +630,12 @@ class ReaderWidget(QWidget):
             return
         self._ocr_retries.pop(page, None)
         self.book.set_ocr_words(page, words)
+        if self.ocr_store is not None:
+            try:
+                path, size, mtime_ns = self.book.file_identity
+                self.ocr_store.set_ocr_words(path, page, size, mtime_ns, words)
+            except Exception:
+                pass
         view = self._pages.get(page)
         if view is not None:
             view.update()
@@ -742,7 +797,9 @@ class ReaderWidget(QWidget):
         image = QImage(data, width, height, stride, fmt)
         if image.isNull():
             return
-        pix = QPixmap.fromImage(image.copy())  # copy detaches from raw buffer
+        # QPixmap.fromImage copies the pixels itself; an extra image.copy()
+        # here would memcpy the whole page buffer a second time for nothing.
+        pix = QPixmap.fromImage(image)
         self._pixmap_cache[key] = pix
         self._pixmap_cache.move_to_end(key)
         while len(self._pixmap_cache) > _PIXMAP_CACHE_SIZE:
@@ -754,11 +811,13 @@ class ReaderWidget(QWidget):
             self._render_timer.start()
 
     def _render_visible_step(self) -> None:
-        """Rasterise at most two unrendered *visible* pages per tick.
+        """Rasterise at most one unrendered *visible* page per tick.
 
         Buffer pages outside the viewport are intentionally skipped while
         scrolling: rasterising big scanned/photo pages off-screen was a
-        major source of scroll/selection lag."""
+        major source of scroll/selection lag.  One page per tick halves
+        the worst-case UI block on slow machines (ticks are back-to-back
+        when idle, so filling the viewport is still effectively instant)."""
         if self.book is None or not self._pages:
             return
         lo, hi = self._visible_pages()
@@ -769,9 +828,8 @@ class ReaderWidget(QWidget):
         if not pending:
             return
         pending.sort(key=lambda v: (0 if v.page == self._current_page else 1, abs(v.page - self._current_page)))
-        for view in pending[:2]:
-            self._render(view)
-        if len(pending) > 2:
+        self._render(pending[0])
+        if len(pending) > 1:
             self._schedule_render()
 
     def _on_scroll(self, _value: int = 0) -> None:

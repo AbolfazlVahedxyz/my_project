@@ -65,6 +65,15 @@ class PdfBook:
         return int(self.doc.page_count)
 
     @property
+    def file_identity(self) -> tuple[str, int, int]:
+        """(path, size, mtime_ns) — cache key for persisted OCR results."""
+        try:
+            st = self.path.stat()
+            return (str(self.path), int(st.st_size), int(st.st_mtime_ns))
+        except Exception:
+            return (str(self.path), 0, 0)
+
+    @property
     def metadata(self) -> dict:
         try:
             md = self.doc.metadata or {}
