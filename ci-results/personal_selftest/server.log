@@ -1,21 +1,40 @@
-Xray 25.9.11 (Xray, Penetrates Everything.) 3edfb0e (go1.25.1 linux/amd64)
-A unified platform for anti-censorship.
-2026/12/30 09:05:53.415127 [Info] infra/conf/serial: Reading config: &{Name:/tmp/st/config.json Format:json}
-2026/12/30 09:05:53.416619 [Warning] core: Xray 25.9.11 started
-2026/12/30 09:06:02.068408 from 127.0.0.1:47782 accepted www.gstatic.com:443 [direct]
-2026/12/30 09:06:02.111596 from 127.0.0.1:47790 accepted www.gstatic.com:443 [direct]
-2026/12/30 09:06:02.146701 from 127.0.0.1:47796 accepted www.google.com:443 [direct]
-2026/12/30 09:06:02.288404 from 127.0.0.1:47810 accepted www.youtube.com:443 [direct]
-2026/12/30 09:06:02.606380 from 127.0.0.1:47820 accepted telegram.org:443 [direct]
-2026/12/30 09:06:03.118984 from 127.0.0.1:47836 accepted gemini.google.com:443 [direct]
-2026/12/30 09:06:03.394932 from 127.0.0.1:47846 accepted www.tiktok.com:443 [direct]
-2026/12/30 09:06:03.687962 from 127.0.0.1:47848 accepted www.instagram.com:443 [direct]
-2026/12/30 09:06:04.272981 from 127.0.0.1:47864 accepted www.tiktok.com:443 [direct]
-2026/12/30 09:06:05.136571 from 127.0.0.1:47868 accepted www.instagram.com:443 [direct]
-2026/12/30 09:06:05.608750 from 127.0.0.1:47870 accepted i.instagram.com:443 [direct]
-2026/12/30 09:06:05.988571 from 127.0.0.1:47872 accepted api16-normal-c-useast1a.tiktokv.com:443 [direct]
-2026/12/30 09:06:06.673477 from 127.0.0.1:47882 accepted api.country.is:443 [direct]
-2026/12/30 09:06:07.409445 from 127.0.0.1:47888 accepted github.com:443 [direct]
-2026/12/30 09:06:07.524165 from 127.0.0.1:47898 accepted release-assets.githubusercontent.com:443 [direct]
-2026/12/30 09:06:07.612827 from 127.0.0.1:47912 accepted telegram.org:443 [direct]
-2026/12/30 09:06:08.117910 from 127.0.0.1:47926 accepted td.telegram.org:443 [direct]
+2026/12/30 09:07:20.555917 [Info] [2126547002] transport/internet/tcp: dialing TCP to tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 09:07:20.555922 [Debug] [2126547002] transport/internet: dialing to tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 09:07:20.555928 from 127.0.0.1:57242 accepted api16-normal-c-useast1a.tiktokv.com:443 [direct]
+2026/12/30 09:07:20.670634 [Info] [2126547002] proxy/freedom: connection opened to tcp:api16-normal-c-useast1a.tiktokv.com:443, local endpoint 10.1.0.28:37038, remote endpoint 23.46.228.168:443
+2026/12/30 09:07:20.670660 [Info] [2126547002] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:07:21.286710 [Info] [2650151816] proxy/shadowsocks_2022: tunnelling request to tcp:api.country.is:443
+2026/12/30 09:07:21.286723 [Info] [2650151816] app/dispatcher: default route for tcp:api.country.is:443
+2026/12/30 09:07:21.286728 [Info] [2650151816] transport/internet/tcp: dialing TCP to tcp:api.country.is:443
+2026/12/30 09:07:21.286733 [Debug] [2650151816] transport/internet: dialing to tcp:api.country.is:443
+2026/12/30 09:07:21.286750 from 127.0.0.1:57252 accepted api.country.is:443 [direct]
+2026/12/30 09:07:21.481954 [Info] [2650151816] proxy/freedom: connection opened to tcp:api.country.is:443, local endpoint 10.1.0.28:37030, remote endpoint 104.26.1.226:443
+2026/12/30 09:07:21.481975 [Info] [2650151816] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:07:21.689728 [Info] [3850908502] proxy/shadowsocks_2022: tunnelling request to tcp:github.com:443
+2026/12/30 09:07:21.689739 [Info] [3850908502] app/dispatcher: default route for tcp:github.com:443
+2026/12/30 09:07:21.689754 [Info] [3850908502] transport/internet/tcp: dialing TCP to tcp:github.com:443
+2026/12/30 09:07:21.689758 [Debug] [3850908502] transport/internet: dialing to tcp:github.com:443
+2026/12/30 09:07:21.689786 from 127.0.0.1:57268 accepted github.com:443 [direct]
+2026/12/30 09:07:21.694217 [Info] [3850908502] proxy/freedom: connection opened to tcp:github.com:443, local endpoint 10.1.0.28:54568, remote endpoint 172.194.218.192:443
+2026/12/30 09:07:21.694227 [Info] [3850908502] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:07:21.824438 [Info] [947108533] proxy/shadowsocks_2022: tunnelling request to tcp:release-assets.githubusercontent.com:443
+2026/12/30 09:07:21.824450 [Info] [947108533] app/dispatcher: default route for tcp:release-assets.githubusercontent.com:443
+2026/12/30 09:07:21.824531 [Info] [947108533] transport/internet/tcp: dialing TCP to tcp:release-assets.githubusercontent.com:443
+2026/12/30 09:07:21.824537 [Debug] [947108533] transport/internet: dialing to tcp:release-assets.githubusercontent.com:443
+2026/12/30 09:07:21.824540 from 127.0.0.1:57284 accepted release-assets.githubusercontent.com:443 [direct]
+2026/12/30 09:07:21.833362 [Info] [947108533] proxy/freedom: connection opened to tcp:release-assets.githubusercontent.com:443, local endpoint 10.1.0.28:42628, remote endpoint 185.199.111.133:443
+2026/12/30 09:07:21.833376 [Info] [947108533] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:07:21.911541 [Info] [2384877681] proxy/shadowsocks_2022: tunnelling request to tcp:telegram.org:443
+2026/12/30 09:07:21.911585 [Info] [2384877681] app/dispatcher: default route for tcp:telegram.org:443
+2026/12/30 09:07:21.911590 [Info] [2384877681] transport/internet/tcp: dialing TCP to tcp:telegram.org:443
+2026/12/30 09:07:21.911594 [Debug] [2384877681] transport/internet: dialing to tcp:telegram.org:443
+2026/12/30 09:07:21.911632 from 127.0.0.1:57286 accepted telegram.org:443 [direct]
+2026/12/30 09:07:22.056512 [Info] [2384877681] proxy/freedom: connection opened to tcp:telegram.org:443, local endpoint 10.1.0.28:50588, remote endpoint 149.154.167.99:443
+2026/12/30 09:07:22.056530 [Info] [2384877681] proxy: CopyRawConn (maybe) readv
+2026/12/30 09:07:22.351356 [Info] [863298145] proxy/shadowsocks_2022: tunnelling request to tcp:td.telegram.org:443
+2026/12/30 09:07:22.351425 [Info] [863298145] app/dispatcher: default route for tcp:td.telegram.org:443
+2026/12/30 09:07:22.351435 [Info] [863298145] transport/internet/tcp: dialing TCP to tcp:td.telegram.org:443
+2026/12/30 09:07:22.351439 [Debug] [863298145] transport/internet: dialing to tcp:td.telegram.org:443
+2026/12/30 09:07:22.351485 from 127.0.0.1:50266 accepted td.telegram.org:443 [direct]
+2026/12/30 09:07:22.537665 [Info] [863298145] proxy/freedom: connection opened to tcp:td.telegram.org:443, local endpoint 10.1.0.28:54156, remote endpoint 149.154.167.220:443
+2026/12/30 09:07:22.537697 [Info] [863298145] proxy: CopyRawConn (maybe) readv
