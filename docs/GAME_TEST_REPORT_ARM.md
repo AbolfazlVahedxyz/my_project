@@ -380,3 +380,235 @@ INFO         | Graphics backend: gfxstream
 INFO         | Found systemPath /Users/runner/Library/Android/sdk/system-images/android-33/google_apis_playstore/arm64-v8a/
 unknown option: -disk-size
 please use -help for a list of valid options
+
+---
+## Run 52654487300 (macOS/ARM64) — 2026-12-30T01:42:04Z — sha e176ff7
+=== manual ARM64 emulator launch (v6 self-healing) ===
+sdkroot=/Users/runner/Library/Android/sdk
+emulator_bin=/Users/runner/Library/Android/sdk/emulator/emulator avdmanager_bin=/Users/runner/Library/Android/sdk/cmdline-tools/latest/bin/avdmanager adb_bin=/Users/runner/Library/Android/sdk/platform-tools/adb
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+Copyright (C) 2006-2024 The Android Open Source Project and many others.
+This program is a derivative of the QEMU CPU emulator (www.qemu.org).
+advancedFeatures.ini
+build.prop
+data
+encryptionkey.img
+kernel-ranchu
+NOTICE.txt
+package.xml
+ramdisk.img
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       [=========                              ] 25% Fetch remote repository...        [=======================================] 100% Fetch remote repository...       
+Auto-selecting single ABI arm64-v8a
+yes: stdout: Broken pipe
+AVD config disk size: disk.dataPartition.size=6G
+launched swiftshader_indirect pid=7428 at 01:41:45
+swiftshader boot FAILED rc=2
+--- emulator-boot.log (swiftshader failed) ---
+INFO         | queryConfigs: Host EGL config 0x600000e91e30 was not added
+INFO         | Initializing VkEmulation features:
+INFO         |     glInteropSupported: false
+INFO         |     useDeferredCommands: true
+INFO         |     createResourceWithRequirements: true
+INFO         |     useVulkanComposition: false
+INFO         |     useVulkanNativeSwapchain: false
+INFO         |     enable guestRenderDoc: false
+INFO         |     enable Ycbcr emulation: false
+INFO         |     guestVulkanOnly: false
+INFO         |     useDedicatedAllocations: false
+INFO         |     guestVulkanMaxApiVersion: 1.3.0
+INFO         |     enableProtectedMemoryEmulation: false
+INFO         |     VulkanDisableShaderFloatControls2: disabled ((vk_util::extensionSupported(mDeviceInfo.extensions, VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME) || mDeviceInfo.physdevProps.apiVersion >= VK_API_VERSION_1_4) && mDeviceInfo.physdevProps.vendorID == 0x1010)
+INFO         | Graphics Adapter Vendor Google (Google Inc. (Google))
+INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0))
+INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.1.0 (ANGLE 2.1.1 git hash: fbf66f49c7cc))
+INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_OVR_multiview2 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 GL_EXT_draw_buffers_indexed GL_EXT_clip_cull_distance 
+INFO         | Graphics Device Extensions N/A
+INFO         | Disabling sparse binding feature support
+INFO         | Sending adb public key [QAAAAKmW9B9nkjNrVf3sNTqHhujQTH8HCdDX3LbppBdTmLWEUnVK0pQYXsRZefA++6Ytp9h4UlCxRc0SyGFquRu6ewsxuhAhsZKA3fr4Wn8ZQQ3iFGXagByMbNdTa8jOgsw8nuhizc+J7beLrK1t/m4fYG8sc8I/Y0FJIacD6zWrHxfWRYIcKDDAJkwEKBPyBO7DgLH949y9iwzsSei7zvN6+Un+0zyPEnkk1TlLqSKPEDtDvL3kor2CTaQieXiTlubpsTmzGlyr95uNt3EY0lzNcGAVdvTKvDZE1hN7+GfbVurOfc/BKDDPmWqyqYRCTg0tKNf4sn4m38W9KdXMZn5b2lH2fHfDcgxg/snDiSRnKjtEVQnS+g98A5SFdMbNSlV9uG5ZHcVWk/tx+Fhn0ibCB5ezsTzvuMlaQdvGLTFjPxPsg2Bu3VmhHeErmkHAIGhUzEqW+a1nsDRBC53aqOKhwe0pl55amVWlrBPpr/+4l9IlfCqj7qeDVALyWSPIK6BnSKy1YYl5L9ap2/qI45fkrTeK5Ai5num86WM2Dco0RLvIQltjJ9aVkuKd9N4erUaT8JFHH7Lud5jhg7tI//0VgCxGSxDwFLqRCx6LRx65aqr3GpGmv5uicHu5w4roaA0QMhXtgdZHrvGJp9PJTQGeQEXKOpsnFQbPEGmlx5Fq7LaVNbbKRAEAAQA= runner@unknown]
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=a003600.virtio_mmio
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196609
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAKmW9B9nkjNrVf3sNTqHhujQTH8HCdDX3LbppBdTmLWEUnVK0pQYXsRZefA++6Ytp9h4UlCxRc0SyGFquRu6ewsxuhAhsZKA3fr4Wn8ZQQ3iFGXagByMbNdTa8jOgsw8nuhizc+J7beLrK1t/m4fYG8sc8I/Y0FJIacD6zWrHxfWRYIcKDDAJkwEKBPyBO7DgLH949y9iwzsSei7zvN6+Un+0zyPEnkk1TlLqSKPEDtDvL3kor2CTaQieXiTlubpsTmzGlyr95uNt3EY0lzNcGAVdvTKvDZE1hN7+GfbVurOfc/BKDDPmWqyqYRCTg0tKNf4sn4m38W9KdXMZn5b2lH2fHfDcgxg/snDiSRnKjtEVQnS+g98A5SFdMbNSlV9uG5ZHcVWk/tx+Fhn0ibCB5ezsTzvuMlaQdvGLTFjPxPsg2Bu3VmhHeErmkHAIGhUzEqW+a1nsDRBC53aqOKhwe0pl55amVWlrBPpr/+4l9IlfCqj7qeDVALyWSPIK6BnSKy1YYl5L9ap2/qI45fkrTeK5Ai5num86WM2Dco0RLvIQltjJ9aVkuKd9N4erUaT8JFHH7Lud5jhg7tI//0VgCxGSxDwFLqRCx6LRx65aqr3GpGmv5uicHu5w4roaA0QMhXtgdZHrvGJp9PJTQGeQEXKOpsnFQbPEGmlx5Fq7LaVNbbKRAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=gametest
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4202496
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=adbe2577bab03757c92cedfb7302ea5dd3ef6292f80234c150d6de65dc793e9c
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6592
+INFO         |   androidboot.verifiedbootstate=orange
+INFO         |   androidboot.veritymode=enforcing
+HVF error: HV_UNSUPPORTED
+qemu-system-aarch64-headless: failed to initialize HVF: Invalid argument
+WARNING      | QEMU main loop exits abnormally with code 1
+INFO         | Wait for emulator (pid 7428) 10 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+INFO         | Wait for emulator (pid 7428) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+INFO         | removeAll
+launched host gpu pid=7708 at 01:41:53
+host gpu boot FAILED rc=2
+--- emulator-boot2.log (host failed) ---
+INFO         | Initializing VkEmulation features:
+INFO         |     glInteropSupported: false
+INFO         |     useDeferredCommands: true
+INFO         |     createResourceWithRequirements: true
+INFO         |     useVulkanComposition: false
+INFO         |     useVulkanNativeSwapchain: false
+INFO         |     enable guestRenderDoc: false
+INFO         |     enable Ycbcr emulation: false
+INFO         |     guestVulkanOnly: false
+INFO         |     useDedicatedAllocations: false
+INFO         |     guestVulkanMaxApiVersion: 1.3.0
+INFO         |     enableProtectedMemoryEmulation: false
+INFO         |     VulkanDisableShaderFloatControls2: disabled ((vk_util::extensionSupported(mDeviceInfo.extensions, VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME) || mDeviceInfo.physdevProps.apiVersion >= VK_API_VERSION_1_4) && mDeviceInfo.physdevProps.vendorID == 0x1010)
+INFO         | Graphics Adapter Vendor Google (Apple Inc.)
+INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Apple Software Renderer)
+INFO         | Graphics API Version OpenGL ES 2.0 (2.1 APPLE-21.1.1)
+INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_texture_npot GL_EXT_color_buffer_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+INFO         | Graphics Device Extensions N/A
+INFO         | Disabling sparse binding feature support
+INFO         | Sending adb public key [QAAAAKmW9B9nkjNrVf3sNTqHhujQTH8HCdDX3LbppBdTmLWEUnVK0pQYXsRZefA++6Ytp9h4UlCxRc0SyGFquRu6ewsxuhAhsZKA3fr4Wn8ZQQ3iFGXagByMbNdTa8jOgsw8nuhizc+J7beLrK1t/m4fYG8sc8I/Y0FJIacD6zWrHxfWRYIcKDDAJkwEKBPyBO7DgLH949y9iwzsSei7zvN6+Un+0zyPEnkk1TlLqSKPEDtDvL3kor2CTaQieXiTlubpsTmzGlyr95uNt3EY0lzNcGAVdvTKvDZE1hN7+GfbVurOfc/BKDDPmWqyqYRCTg0tKNf4sn4m38W9KdXMZn5b2lH2fHfDcgxg/snDiSRnKjtEVQnS+g98A5SFdMbNSlV9uG5ZHcVWk/tx+Fhn0ibCB5ezsTzvuMlaQdvGLTFjPxPsg2Bu3VmhHeErmkHAIGhUzEqW+a1nsDRBC53aqOKhwe0pl55amVWlrBPpr/+4l9IlfCqj7qeDVALyWSPIK6BnSKy1YYl5L9ap2/qI45fkrTeK5Ai5num86WM2Dco0RLvIQltjJ9aVkuKd9N4erUaT8JFHH7Lud5jhg7tI//0VgCxGSxDwFLqRCx6LRx65aqr3GpGmv5uicHu5w4roaA0QMhXtgdZHrvGJp9PJTQGeQEXKOpsnFQbPEGmlx5Fq7LaVNbbKRAEAAQA= runner@unknown]
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=a003600.virtio_mmio
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=131072
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAKmW9B9nkjNrVf3sNTqHhujQTH8HCdDX3LbppBdTmLWEUnVK0pQYXsRZefA++6Ytp9h4UlCxRc0SyGFquRu6ewsxuhAhsZKA3fr4Wn8ZQQ3iFGXagByMbNdTa8jOgsw8nuhizc+J7beLrK1t/m4fYG8sc8I/Y0FJIacD6zWrHxfWRYIcKDDAJkwEKBPyBO7DgLH949y9iwzsSei7zvN6+Un+0zyPEnkk1TlLqSKPEDtDvL3kor2CTaQieXiTlubpsTmzGlyr95uNt3EY0lzNcGAVdvTKvDZE1hN7+GfbVurOfc/BKDDPmWqyqYRCTg0tKNf4sn4m38W9KdXMZn5b2lH2fHfDcgxg/snDiSRnKjtEVQnS+g98A5SFdMbNSlV9uG5ZHcVWk/tx+Fhn0ibCB5ezsTzvuMlaQdvGLTFjPxPsg2Bu3VmhHeErmkHAIGhUzEqW+a1nsDRBC53aqOKhwe0pl55amVWlrBPpr/+4l9IlfCqj7qeDVALyWSPIK6BnSKy1YYl5L9ap2/qI45fkrTeK5Ai5num86WM2Dco0RLvIQltjJ9aVkuKd9N4erUaT8JFHH7Lud5jhg7tI//0VgCxGSxDwFLqRCx6LRx65aqr3GpGmv5uicHu5w4roaA0QMhXtgdZHrvGJp9PJTQGeQEXKOpsnFQbPEGmlx5Fq7LaVNbbKRAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=gametest
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4202496
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=adbe2577bab03757c92cedfb7302ea5dd3ef6292f80234c150d6de65dc793e9c
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6592
+INFO         |   androidboot.verifiedbootstate=orange
+INFO         |   androidboot.veritymode=enforcing
+HVF error: HV_UNSUPPORTED
+qemu-system-aarch64-headless: failed to initialize HVF: Invalid argument
+WARNING      | QEMU main loop exits abnormally with code 1
+INFO         | Wait for emulator (pid 7708) 10 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+INFO         | Wait for emulator (pid 7708) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+INFO         | removeAll
+INFO         | Activated packet streamer for bluetooth emulation
+EMULATOR_BOOT_FAILED both GPU modes - skipping game script
+--- final emu logs ---
+INFO         | Sending adb public key [QAAAAKmW9B9nkjNrVf3sNTqHhujQTH8HCdDX3LbppBdTmLWEUnVK0pQYXsRZefA++6Ytp9h4UlCxRc0SyGFquRu6ewsxuhAhsZKA3fr4Wn8ZQQ3iFGXagByMbNdTa8jOgsw8nuhizc+J7beLrK1t/m4fYG8sc8I/Y0FJIacD6zWrHxfWRYIcKDDAJkwEKBPyBO7DgLH949y9iwzsSei7zvN6+Un+0zyPEnkk1TlLqSKPEDtDvL3kor2CTaQieXiTlubpsTmzGlyr95uNt3EY0lzNcGAVdvTKvDZE1hN7+GfbVurOfc/BKDDPmWqyqYRCTg0tKNf4sn4m38W9KdXMZn5b2lH2fHfDcgxg/snDiSRnKjtEVQnS+g98A5SFdMbNSlV9uG5ZHcVWk/tx+Fhn0ibCB5ezsTzvuMlaQdvGLTFjPxPsg2Bu3VmhHeErmkHAIGhUzEqW+a1nsDRBC53aqOKhwe0pl55amVWlrBPpr/+4l9IlfCqj7qeDVALyWSPIK6BnSKy1YYl5L9ap2/qI45fkrTeK5Ai5num86WM2Dco0RLvIQltjJ9aVkuKd9N4erUaT8JFHH7Lud5jhg7tI//0VgCxGSxDwFLqRCx6LRx65aqr3GpGmv5uicHu5w4roaA0QMhXtgdZHrvGJp9PJTQGeQEXKOpsnFQbPEGmlx5Fq7LaVNbbKRAEAAQA= runner@unknown]
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=a003600.virtio_mmio
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196609
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAKmW9B9nkjNrVf3sNTqHhujQTH8HCdDX3LbppBdTmLWEUnVK0pQYXsRZefA++6Ytp9h4UlCxRc0SyGFquRu6ewsxuhAhsZKA3fr4Wn8ZQQ3iFGXagByMbNdTa8jOgsw8nuhizc+J7beLrK1t/m4fYG8sc8I/Y0FJIacD6zWrHxfWRYIcKDDAJkwEKBPyBO7DgLH949y9iwzsSei7zvN6+Un+0zyPEnkk1TlLqSKPEDtDvL3kor2CTaQieXiTlubpsTmzGlyr95uNt3EY0lzNcGAVdvTKvDZE1hN7+GfbVurOfc/BKDDPmWqyqYRCTg0tKNf4sn4m38W9KdXMZn5b2lH2fHfDcgxg/snDiSRnKjtEVQnS+g98A5SFdMbNSlV9uG5ZHcVWk/tx+Fhn0ibCB5ezsTzvuMlaQdvGLTFjPxPsg2Bu3VmhHeErmkHAIGhUzEqW+a1nsDRBC53aqOKhwe0pl55amVWlrBPpr/+4l9IlfCqj7qeDVALyWSPIK6BnSKy1YYl5L9ap2/qI45fkrTeK5Ai5num86WM2Dco0RLvIQltjJ9aVkuKd9N4erUaT8JFHH7Lud5jhg7tI//0VgCxGSxDwFLqRCx6LRx65aqr3GpGmv5uicHu5w4roaA0QMhXtgdZHrvGJp9PJTQGeQEXKOpsnFQbPEGmlx5Fq7LaVNbbKRAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=gametest
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4202496
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=adbe2577bab03757c92cedfb7302ea5dd3ef6292f80234c150d6de65dc793e9c
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6592
+INFO         |   androidboot.verifiedbootstate=orange
+INFO         |   androidboot.veritymode=enforcing
+HVF error: HV_UNSUPPORTED
+qemu-system-aarch64-headless: failed to initialize HVF: Invalid argument
+WARNING      | QEMU main loop exits abnormally with code 1
+INFO         | Wait for emulator (pid 7428) 10 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+INFO         | Wait for emulator (pid 7428) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+INFO         | removeAll
+/Users/runner/work/_temp/4acfa48d-0ca4-4a8e-9579-5305671fe5bc.sh: line 62:  7735 Terminated: 15          ( while true; do
+    sleep 45; { echo "--- emu log snapshot $(date -u +%T) ---"; tail -12 emulator-boot.log emulator-boot2.log 2> /dev/null; } >> game-test-artifacts/report.txt 2>&1;
+done )
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=a003600.virtio_mmio
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=131072
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAKmW9B9nkjNrVf3sNTqHhujQTH8HCdDX3LbppBdTmLWEUnVK0pQYXsRZefA++6Ytp9h4UlCxRc0SyGFquRu6ewsxuhAhsZKA3fr4Wn8ZQQ3iFGXagByMbNdTa8jOgsw8nuhizc+J7beLrK1t/m4fYG8sc8I/Y0FJIacD6zWrHxfWRYIcKDDAJkwEKBPyBO7DgLH949y9iwzsSei7zvN6+Un+0zyPEnkk1TlLqSKPEDtDvL3kor2CTaQieXiTlubpsTmzGlyr95uNt3EY0lzNcGAVdvTKvDZE1hN7+GfbVurOfc/BKDDPmWqyqYRCTg0tKNf4sn4m38W9KdXMZn5b2lH2fHfDcgxg/snDiSRnKjtEVQnS+g98A5SFdMbNSlV9uG5ZHcVWk/tx+Fhn0ibCB5ezsTzvuMlaQdvGLTFjPxPsg2Bu3VmhHeErmkHAIGhUzEqW+a1nsDRBC53aqOKhwe0pl55amVWlrBPpr/+4l9IlfCqj7qeDVALyWSPIK6BnSKy1YYl5L9ap2/qI45fkrTeK5Ai5num86WM2Dco0RLvIQltjJ9aVkuKd9N4erUaT8JFHH7Lud5jhg7tI//0VgCxGSxDwFLqRCx6LRx65aqr3GpGmv5uicHu5w4roaA0QMhXtgdZHrvGJp9PJTQGeQEXKOpsnFQbPEGmlx5Fq7LaVNbbKRAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=gametest
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4202496
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=adbe2577bab03757c92cedfb7302ea5dd3ef6292f80234c150d6de65dc793e9c
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6592
+INFO         |   androidboot.verifiedbootstate=orange
+INFO         |   androidboot.veritymode=enforcing
+HVF error: HV_UNSUPPORTED
+qemu-system-aarch64-headless: failed to initialize HVF: Invalid argument
+WARNING      | QEMU main loop exits abnormally with code 1
+INFO         | Wait for emulator (pid 7708) 10 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+INFO         | Wait for emulator (pid 7708) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+INFO         | removeAll
+INFO         | Activated packet streamer for bluetooth emulation
