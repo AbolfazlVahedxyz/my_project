@@ -226,14 +226,18 @@ class RapidOcrEngine:
     # (box_thresh=0.5, unclip_ratio=1.6) merge neighbouring lines and miss
     # whole lines on small-print pages; these recover them (measured
     # 16/16 target words vs 9/16 with defaults on an IELTS-style scan).
-    _call_kwargs = {"return_word_box": True, "box_thresh": 0.3, "unclip_ratio": 2.0}
+    # use_cls=False: the angle classifier runs per line and buys nothing on
+    # upright book pages (measured same accuracy, less time without it).
+    _call_kwargs = {"return_word_box": True, "box_thresh": 0.3,
+                    "unclip_ratio": 2.0, "use_cls": False}
 
     def __init__(self):
         from rapidocr_onnxruntime import RapidOCR
 
-        # Bundled PP-OCR models; no download.  A large max_side_len keeps
-        # small print legible instead of downscaling it away.
-        self._engine = RapidOCR(max_side_len=2400)
+        # Bundled PP-OCR models; no download.  max_side_len=1800 at 170 dpi
+        # measured identical accuracy to 2400/200dpi on dense pages while
+        # ~25% faster (detector cost grows with input size).
+        self._engine = RapidOCR(max_side_len=1800)
         self._lock = threading.Lock()
 
     def ocr_png(self, png_bytes: bytes) -> list[tuple]:

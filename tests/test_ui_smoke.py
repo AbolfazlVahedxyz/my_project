@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from linguamaster.app import _make_sample_pdf  # noqa: E402
 from linguamaster.ui.main_window import MainWindow  # noqa: E402
+from linguamaster.ui.reader import ReaderWidget as Reader  # noqa: E402
 
 
 @pytest.fixture(scope="session")
@@ -160,5 +161,76 @@ def test_incremental_search_reaches_last_page(qapp, tmp_path):
         assert window.reader.current_page == 29
         assert "targetword" in window.focus_sentence
         assert (29, window.reader._matches[0][1]) in window.reader._matches
+    finally:
+        window.close()
+
+
+def test_idle_prefetch_caches_following_pages(qapp, tmp_path):
+    """When idle on a scanned page, neighbouring pages should be OCR'd
+    in the background so scrolling/reading ahead feels instant."""
+    import fitz  # local: only this test needs to build a scanned PDF
+
+    from linguamaster.core import ocr as ocr_module
+
+    if not ocr_module.is_available():
+        pytest.skip("OCR engine not available")
+    src = fitz.open()
+    for i in range(3):
+        page = src.new_page(width=595, height=842)
+        page.insert_text(
+            (72, 100),
+            f"Reading practice page {i + 1} about travel study and personal goals.",
+            fontsize=14,
+        )
+    src_path = tmp_path / "prefetch_src.pdf"
+    src.save(str(src_path))
+    src.close()
+    doc = fitz.open(str(src_path))
+    scanned = fitz.open()
+    for page in doc:
+        pix = page.get_pixmap(dpi=150)
+        img_page = scanned.new_page(width=page.rect.width, height=page.rect.height)
+        img_page.insert_image(page.rect, pixmap=pix)
+    path = tmp_path / "prefetch.pdf"
+    scanned.save(str(path))
+    scanned.close()
+    doc.close()
+
+    reader = Reader()
+    try:
+        reader.open_book(str(path))
+        qapp.processEvents()
+        # Simulate the current page's OCR having finished (idle precondition).
+        reader._ocr_pending.clear()
+        reader._prefetch_next_pages()
+        assert 1 in reader._ocr_pending  # next page prefetched
+        assert 2 in reader._ocr_pending  # the one after too
+        assert 0 not in reader._ocr_pending  # current page not re-queued
+    finally:
+        reader.close_book()
+        reader.deleteLater()
+
+
+def test_hover_preview_tracks_word_under_cursor(qapp, tmp_path):
+    """Moving the mouse over a word should identify it instantly (hover
+    preview), without needing a click."""
+    sample = _make_sample_pdf(tmp_path / "hover.pdf")
+    window = MainWindow(db_path=str(tmp_path / "hover.db"), open_path=str(sample))
+    try:
+        window.show()
+        qapp.processEvents()
+        view = window.reader.page_view(0)
+        assert view is not None
+        page_w, page_h = window.current_book.page_size_pt(0)
+        word = next(w for w in window.current_book.page_words(0) if w[4] == "achieve")
+        pos = QPoint(
+            int((word[0] + word[2]) / 2 / page_w * view.width()),
+            int((word[1] + word[3]) / 2 / page_h * view.height()),
+        )
+        QTest.mouseMove(view, pos)
+        qapp.processEvents()
+        assert view._hover_word == "achieve"
+        preview = window._hover_text_for("achieve")
+        assert "achieve" in preview
     finally:
         window.close()

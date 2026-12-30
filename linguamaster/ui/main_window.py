@@ -216,6 +216,7 @@ class MainWindow(QMainWindow):
     def _connect(self) -> None:
         self.tutor.book_text_provider = self.reader.book_text
         self.reader.ocr_store = self.db  # persistent OCR cache across sessions
+        self.reader.hover_provider = self._hover_text_for
         self.reader.wordSelected.connect(self._on_word_hit)
         self.reader.sentenceSelected.connect(self._on_sentence_hit)
         self.reader.regionSelected.connect(self._on_region)
@@ -459,6 +460,21 @@ class MainWindow(QMainWindow):
     def _on_search_hit(self, sentence: str, page: int) -> None:
         self.focus_page = page
         self._show_sentence(sentence, page)
+
+    def _hover_text_for(self, word: str) -> str:
+        """One-line hover preview (meaning + pronunciation) for a word."""
+        try:
+            gloss = self.translator.gloss_word(word)
+        except Exception:
+            return ""
+        bits = [word]
+        if gloss.ipa:
+            bits.append(f"/{gloss.ipa}/")
+        if gloss.fa:
+            bits.append(gloss.fa)
+        elif gloss.suggestion:
+            bits.append(f"≈ {gloss.suggestion}")
+        return "  ".join(bits) if len(bits) > 1 else ""
 
     def _show_notice(self, msg: str) -> None:
         self.statusBar().showMessage(msg, 8000)
