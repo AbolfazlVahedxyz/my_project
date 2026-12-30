@@ -44,7 +44,7 @@ raw() { echo "$@" >> "$REPORT"; }
 screenshot() {
   adb exec-out screencap -p > "$ART/$1" 2>/dev/null && raw "screenshot: $ART/$1" || true
 }
-raw "GAME_TEST_SCRIPT v13 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
+raw "GAME_TEST_SCRIPT v14 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
 fail_summary() {
   echo "::error::GAME_TEST_FAILED $1"
   echo "GAME_TEST_FAILED $1" >> "$REPORT"
@@ -156,6 +156,17 @@ spoof_props() {
   sleep 2
   adb_wait || true
   raw "uid_after_root2=$(adb shell id -u 2>/dev/null | tr -d '\r') adb_remount2_out=$(adb remount 2>&1 | tr '\n' ' ' | cut -c1-240)"
+  for try_i in 1 2 3; do
+    if [ "$try_i" = "1" ]; then :; else
+      raw "remount retry $try_i ..."
+      adb root >/dev/null 2>&1 || true
+      sleep 2
+      adb_wait || true
+    fi
+    rm_out=$(adb remount 2>&1 | tr '\n' ' ' | cut -c1-240)
+    raw "adb_remount_try${try_i}_out=$rm_out vbmeta_device_state=$(adb shell getprop ro.boot.vbmeta.device_state 2>/dev/null | tr -d '\r') boot_vbmeta_state=$(adb shell getprop ro.boot.vbmeta.state 2>/dev/null | tr -d '\r')"
+    case "$rm_out" in *"Remounted"*|*"succeeded"*|*"Successfully"*) break ;; esac
+  done
   local bp edited=0 propfiles=""
   propfiles=$(adb shell "find /system /vendor /product /system_ext /odm /vendor_dlkm /system_dlkm /odm_dlkm -maxdepth 3 -name '*.prop' 2>/dev/null" | tr -d '\r')
   raw "prop files: $propfiles"

@@ -277,7 +277,7 @@ jobs:
           ls -la "$ANDROID_AVD_HOME" >> "$REPORT" 2>&1
           if [ ! -f "$ANDROID_AVD_HOME/game35.ini" ]; then echo "FATAL: AVD game35 was not created" >> "$REPORT"; exit 1; fi
           adb kill-server >/dev/null 2>&1 || true
-          emulator @game35 -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -timezone Asia/Tehran -append-userspace-opt androidboot.verifiedbootstate=green -wipe-data > /tmp/emu_game.log 2>&1 &
+          emulator @game35 -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -timezone Asia/Tehran -wipe-data > /tmp/emu_game.log 2>&1 &
           EMU_PID=$!
           BOOTED=0
           for i in $(seq 1 90); do
