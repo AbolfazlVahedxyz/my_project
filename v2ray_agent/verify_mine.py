@@ -87,15 +87,18 @@ def parse_wg_conf(path: str) -> tuple[dict, dict]:
 
 def wg_outbound(iface: dict, peer: dict, endpoint: str = "") -> dict:
     addresses = [a.strip() for a in iface.get("address", "").split(",") if a.strip()]
+    # قاعدهٔ اندازه‌گیری‌شده: allowedIPs باید با خانوادهٔ آدرس‌ها هم‌خوان باشد.
+    # آدرس IPv6 بدون ::/0 (و برعکس) تونل را بی‌صدا می‌کشد.
+    allowed = ["0.0.0.0/0"]
+    if any(":" in a for a in addresses):
+        allowed.append("::/0")
     settings = {
         "secretKey": iface.get("privatekey", ""),
         "address": addresses,
         "peers": [{
             "publicKey": peer.get("publickey", ""),
             "endpoint": endpoint or peer.get("endpoint", ""),
-            # اندازه‌گیری‌شده: اگر آدرس IPv6 داده شود و allowedIPs فقط IPv4 باشد،
-            # تونل هیچ بایتی رد نمی‌کند؛ پس هر دو را می‌دهیم.
-            "allowedIPs": ["0.0.0.0/0", "::/0"],
+            "allowedIPs": allowed,
         }],
         "mtu": int(iface.get("mtu") or 1280),
     }
@@ -245,12 +248,21 @@ def main() -> int:
 
     if args.wg:
         xray = ensure_xray()
-        rc = 0
+        rc = 1
         for path in args.wg:
             iface, peer = parse_wg_conf(path)
-            print(f"\n== {path} → {args.endpoint or peer.get('endpoint', '?')} ==")
-            rc = max(rc, gate_with_outbound(
-                xray, wg_outbound(iface, peer, args.endpoint), args.timeout))
+            candidates = [args.endpoint] if args.endpoint else [peer.get("endpoint", "")]
+            # اگر فایل لیست endpoint کنارش بود، در صورت شکست چندتای بعدی را هم امتحان کن
+            listing = Path(path).with_name("warp_endpoints.txt")
+            if listing.exists() and not args.endpoint:
+                candidates += [l.strip() for l in listing.read_text().splitlines() if l.strip()]
+            for endpoint in candidates[:4]:
+                print(f"\n== {path} → {endpoint} ==")
+                rc = gate_with_outbound(
+                    xray, wg_outbound(iface, peer, endpoint), args.timeout)
+                if rc == 0:
+                    break
+                print("— endpoint بعدی —")
         return rc
 
     configs = collect_configs(args)
