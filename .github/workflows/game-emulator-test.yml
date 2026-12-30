@@ -236,41 +236,24 @@ jobs:
         run: |
           set +e
           mkdir -p game-test-artifacts
-          IMG_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}/system-images/android-35/google_apis/x86_64"
           {
-            echo "--- IMG_DIR (google_apis userdebug) ---"
-            ls -la "$IMG_DIR"
-            echo "--- kernel_cmdline.txt ---"; cat "$IMG_DIR/kernel_cmdline.txt" 2>&1
-            echo "--- VerifiedBootParams.textproto ---"; cat "$IMG_DIR/VerifiedBootParams.textproto" 2>&1
+            echo "--- SDK env ---"
+            echo "ANDROID_HOME=${ANDROID_HOME:-} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-} HOME=$HOME"
+            for d in "$HOME/android-sdk/system-images" "${ANDROID_HOME:-/nonexistent}/system-images" "${ANDROID_SDK_ROOT:-/nonexistent}/system-images" /usr/local/lib/android/sdk/system-images /opt/android-sdk/system-images; do
+              echo "--- $d ---"; ls -la "$d" 2>&1
+            done
           } >> game-test-artifacts/report.txt 2>&1
-          python3 - "$IMG_DIR" >> game-test-artifacts/report.txt 2>&1 <<'PYEOF'
-          import os, sys
-          imgdir = sys.argv[1]
-          # Same-length identity scrub of loose aux files the emulator may parse
-          # (build.prop / package.xml / source.properties). EROFS partitions in
-          # super are dm-verity protected (boot-probe matrix rounds 1-2); the
-          # guest-side overlayfs edit in the test script does the real spoofing.
-          pairs = [(b"sdk_gphone64_x86_64", b"Pixel_6".ljust(19, b"_")),
-                   (b"sdk_gphone64", b"Pixel_6".ljust(12, b"_")),
-                   (b"emu64xa", b"oriole_"),
-                   (b"userdebug", b"user     "),
-                   (b"dev-keys", b"rel-keys")]
-          for fn in ("build.prop", "package.xml", "source.properties"):
-              path = os.path.join(imgdir, fn)
-              if not os.path.isfile(path):
-                  print(fn, "absent")
-                  continue
-              data = open(path, "rb").read()
-              before = {old.decode(): data.count(old) for old, _ in pairs}
-              new = data
-              for old, newb in pairs:
-                  assert len(old) == len(newb), (old, newb)
-                  new = new.replace(old, newb)
-              if new != data:
-                  open(path, "wb").write(new)
-              print(fn, "counts_before=", before, "patched=", new != data)
-          PYEOF
-          echo "host aux-file scrub done (super/vendor EROFS untouched: dm-verity; guest overlay spoof in test script)" >> game-test-artifacts/report.txt
+          IMG_DIR=""
+          for c in "$HOME/android-sdk/system-images/android-35/google_apis/x86_64" "${ANDROID_HOME:-/nonexistent}/system-images/android-35/google_apis/x86_64" "${ANDROID_SDK_ROOT:-/nonexistent}/system-images/android-35/google_apis/x86_64" /usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64 /opt/android-sdk/system-images/android-35/google_apis/x86_64; do
+            if [ -f "$c/system.img" ]; then IMG_DIR="$c"; break; fi
+          done
+          if [ -z "$IMG_DIR" ]; then
+            IMG_DIR="$(find "$HOME" /opt /usr/local/lib -maxdepth 8 -path "*system-images/android-35/google_apis/x86_64" -type d 2>/dev/null | head -1)"
+          fi
+          echo "IMG_DIR resolved: ${IMG_DIR:-NOT_FOUND} (target image is installed by the boot step itself, so NOT_FOUND here is expected and harmless)" >> game-test-artifacts/report.txt
+          if [ -n "$IMG_DIR" ] && [ -f "$IMG_DIR/kernel_cmdline.txt" ]; then
+            cat "$IMG_DIR/kernel_cmdline.txt" >> game-test-artifacts/report.txt 2>&1
+          fi
       - name: Boot x86_64 emulator, install BrawlDNS + Brawl Stars, test per preset
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -283,7 +266,7 @@ jobs:
           disk-size: 8G
           sdcard-path-or-size: 1G
           emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -append-userspace-opt androidboot.verifiedbootstate=green -append-userspace-opt androidboot.vbmeta.device_state=locked
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F
           script: bash scripts/game_emulator_test.sh
 
       - name: Commit game test report to repo
