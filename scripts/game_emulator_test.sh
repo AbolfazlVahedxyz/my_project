@@ -44,7 +44,7 @@ raw() { echo "$@" >> "$REPORT"; }
 screenshot() {
   adb exec-out screencap -p > "$ART/$1" 2>/dev/null && raw "screenshot: $ART/$1" || true
 }
-raw "GAME_TEST_SCRIPT v25 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
+raw "GAME_TEST_SCRIPT v26 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
 fail_summary() {
   echo "::error::GAME_TEST_FAILED $1"
   echo "GAME_TEST_FAILED $1" >> "$REPORT"
@@ -206,6 +206,13 @@ spoof_props() {
     fi
   done
   raw "build.prop files edited: $edited"
+  raw "--- kernel.qemu / qemu-props source hunt (phase1 root) ---"
+  adb shell "grep -rn 'ro.kernel.qemu' /system/etc/init /vendor/etc/init /system_ext/etc/init /product/etc/init 2>/dev/null | head -20" | tr -d '\r' >> "$REPORT" || true
+  adb shell "grep -rn 'qemu-props' /system/etc/init /vendor/etc/init 2>/dev/null | head -10" | tr -d '\r' >> "$REPORT" || true
+  for rcf in $(adb shell "grep -rl 'ro.kernel.qemu' /system/etc/init /vendor/etc/init /system_ext/etc/init /product/etc/init 2>/dev/null" | tr -d '\r'); do
+    adb shell "sed 's/ro\.kernel\.qemu/ro.kernel.qemz/g' $rcf > /data/local/tmp/rc_spoof && cat /data/local/tmp/rc_spoof > $rcf" >/dev/null 2>&1 && raw "neutralized ro.kernel.qemu setprop in $rcf" || raw "neutralize FAILED $rcf"
+  done
+
   adb shell sync >/dev/null 2>&1 || true
   if [ "$edited" -gt 0 ]; then
     raw "rebooting to apply spoofed identity..."
