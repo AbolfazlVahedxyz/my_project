@@ -1132,3 +1132,268 @@ BOOTRESULT V2b_vendor_only SUCCESS 40s
 BOOTRESULT G1b_google_apis_boot SUCCESS 40s
 === BOOTRESULT SUMMARY ===
 === PROBE DONE ===
+
+---
+## Run 52744852510 — 2026-12-30T12:02:43Z — sha af9ccea
+binary ok: emulator=/usr/local/lib/android/sdk/emulator/emulator
+binary ok: avdmanager=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/avdmanager
+binary ok: adb=/usr/local/lib/android/sdk/platform-tools/adb
+=== BOOT PROBE 2026-12-30T11:58:20Z IMG=/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64 sdk=/usr/local/lib/android/sdk
+total 2213052
+drwxr-xr-x 3 runner runner       4096 Dec 30 11:58 .
+drwxr-xr-x 3 runner runner       4096 Dec 30 11:58 ..
+-rw-r--r-- 1 runner runner   20019141 Dec 30 11:58 NOTICE.txt
+-rw-r--r-- 1 runner runner        356 Dec 30 11:58 VerifiedBootParams.textproto
+-rw-r--r-- 1 runner runner        778 Dec 30 11:58 advancedFeatures.ini
+-rw-r--r-- 1 runner runner       4905 Dec 30 11:58 build.prop
+drwxr-xr-x 3 runner runner       4096 Dec 30 11:58 data
+-rw-r--r-- 1 runner runner   18874368 Dec 30 11:58 encryptionkey.img
+-rw-r--r-- 1 runner runner   19137536 Dec 30 11:58 kernel-ranchu
+-rw-r--r-- 1 runner runner         32 Dec 30 11:58 kernel_cmdline.txt
+-rw-r--r-- 1 runner runner      19323 Dec 30 11:58 package.xml
+-rw-r--r-- 1 runner runner    1860748 Dec 30 11:58 ramdisk.img
+-rw-r--r-- 1 runner runner        366 Dec 30 11:58 source.properties
+-rw-r--r-- 1 runner runner 2154823680 Dec 30 11:58 system.img
+-rw-r--r-- 1 runner runner   51380224 Dec 30 11:58 vendor.img
+--- emulator help (serial/verity/avb) ---
+--- emulator -help plain (first lines) ---
+Android Emulator usage: emulator [options] [-qemu args]
+  options:
+    -list-avds                                                          list available AVDs
+    -sysdir <dir>                                                       search for system disk images in <dir>
+    -system <file>                                                      read initial system image from <file>
+    -vendor <file>                                                      read initial vendor image from <file>
+    -writable-system                                                    make system & vendor image writable after 'adb remount'
+    -delay-adb                                                          delay adb communication till boot completes
+manifest:
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/system.img	2048	1048576	vbmeta
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/system.img	4096	2151677952	super
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/vendor.img	2048	49283072	vendor
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+=== ROUND4: AVD image resolution + explicit-image launch ===
+--- AVD dir listing
+total 12
+drwxr-xr-x 2 runner runner 4096 Dec 30 11:58 .
+drwxr-xr-x 3 runner runner 4096 Dec 30 11:58 ..
+-rw-r--r-- 1 runner runner 3617 Dec 30 11:58 config.ini
+--- probe config.ini image paths
+disk.dataPartition.path=<temp>
+image.sysdir.1=system-images/android-35/google_apis_playstore/x86_64/
+target=android-35
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.product.vendor.device=emu64xa'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.vendor.model=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.vendor.name=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.product.vendor_dlkm.device=emu64xa'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.vendor_dlkm.model=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.vendor_dlkm.name=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.vendor_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.vendor_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.product.odm.device=emu64xa'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.odm.model=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.odm.name=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.odm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.odm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.product.odm_dlkm.device=emu64xa'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.odm_dlkm.model=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.odm_dlkm.name=sdk_gphone64_x86_64'
+bytepatch vendor: target=b'sdk_gphone64_x86_64' x1 line=b'ro.odm_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: target=b'emu64xa' x1 line=b'ro.odm_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys'
+bytepatch vendor: total=20 size=49283072 nsfilter=''
+bytepatch ramdisk: target=b'emu64xa' x1 line=b'ro.product.bootimage.device=emu64xa'
+bytepatch ramdisk: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.bootimage.model=sdk_gphone64_x86_64'
+bytepatch ramdisk: target=b'sdk_gphone64_x86_64' x1 line=b'ro.product.bootimage.name=sdk_gphone64_x86_64'
+bytepatch ramdisk: target=b'sdk_gphone64_x86_64' x1 line=b'ro.bootimage.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/dev-keys'
+bytepatch ramdisk: target=b'emu64xa' x1 line=b'ro.bootimage.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/dev-keys'
+bytepatch ramdisk: target=b'user/dev-keys' x1 line=b'ro.bootimage.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/dev-keys'
+bytepatch ramdisk: total=6 size=3806976 nsfilter=''
+Incorrect parameters
+Usage : 
+      lz4 [arg] [input] [output] 
+
+input   : a filename 
+          with no FILE, or when FILE is - or stdin, read standard input
+Arguments : 
+ -1     : fast compression (default) 
+ -12    : slowest compression level 
+ -T#    : use # threads for compression (default:0==auto) 
+ -d     : decompression (default for .lz4 extension)
+ -f     : overwrite output without prompting 
+ -k     : preserve source files(s)  (default) 
+--rm    : remove source file(s) after successful de/compression 
+ -h/-H  : display help/long help and exit 
+ramdisk repacked fmt=legacy size=1860748
+verify vendor after dd: Pixel_6 x12 sdk x5
+--- boot_test V2c_vendor_ramdisk_explicit avd=probe (timeout 240s) ---
+BOOTRESULT V2c_vendor_ramdisk_explicit SUCCESS 36s
+ro.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys
+ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys
+ro.bootimage.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/dev-keys
+ro.product.model=sdk_gphone64_x86_64
+ro.product.device=emu64xa
+ro.product.name=sdk_gphone64_x86_64
+ro.boot.serialno=EMULATOR37X3X10X0
+qemu.hw.mainkeys=
+vendor.qemu.sf.fake_camera=back
+ro.kernel.qemu=1
+ro.product.cpu.abi=x86_64
+ro.product.cpu.abilist=x86_64,arm64-v8a
+--- androidboot cmdline (V2c_vendor_ramdisk_explicit)
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAACdVJvFpNepexvM82T9OplQaabhS87XJpjqwOx4NlLklA5KnG5r4BJKLQ9Zi5QrJvJAys+GbjYyxp7C4CcCERMdSujZ3jnyUsDjV3tZfxA4JEDkryXSf5UmRjihUHZ1/cquhsojWZ0a+6VbZsVcesnDqKFtS1nRMDSlfzL/2EpOOuRpGzRQFQmZ13mqrGXd5+5q9VzFMmD6sG9ziJ6MOX2E6zVI3fqOmI96VdaeojWr06reiQk1FaXwpg7ZNR5+r9fFSu9Mc6vxoWjkWaTf+6qyL9LdUtP4DdjjbJMCVKyb0uEmeg9hlWzgPZ3ogN2GjQoPUIqMjvtPxKTMM5XX8J5JCNnbD8ZO0qW6xI4Hd+7MNlVwRNDYLUvkTy3IuI48/l4Rvib5rosJ+DgVSeCsMw5nVzaMVhgi9mwQ0V6aFK0xcBsj6lX4dBT7t99cfuQ+wRnpWGgnu6NA5inmxWuiYA6etjz5mDROphc8DnnWLyKcc8fcpUxmdNoaQIju5NKuL1QW/Va97GgZjX8dGZAebzQIGcOqnIMqjBp9SHEvLVRNiK3cuHP0T1kKLW8dXVezJJ8XP7mh8YPE5kudf9OL9I5a0wJbheXIB/ZbF8oAT+2AxS6V/P2JmT5XWQv81BDZ8yTOJDaFZMZ+IblXYcCkjR+cdz55bk1Cp2u8FjGlR2Nl20kKdrgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=probe
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=9b597927025d4f62f4594a14632a8d3763239f29c0b7af229e0b6ebcddcdea60
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6720
+INFO         |   androidboot.verifiedbootstate=orange
+INFO         |   androidboot.veritymode=enforcing
+=== G1c google_apis: map every build.prop source, phaseA identity, phaseB abilist+abi ===
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+--- boot_test G1c_google_apis_boot avd=probe2 (timeout 300s) ---
+BOOTRESULT G1c_google_apis_boot SUCCESS 36s
+ro.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+ro.bootimage.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+ro.product.model=sdk_gphone64_x86_64
+ro.product.device=emu64xa
+ro.product.name=sdk_gphone64_x86_64
+ro.boot.serialno=EMULATOR37X3X10X0
+qemu.hw.mainkeys=
+vendor.qemu.sf.fake_camera=back
+ro.kernel.qemu=1
+ro.product.cpu.abi=x86_64
+ro.product.cpu.abilist=x86_64,arm64-v8a
+--- androidboot cmdline (G1c_google_apis_boot)
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAACdVJvFpNepexvM82T9OplQaabhS87XJpjqwOx4NlLklA5KnG5r4BJKLQ9Zi5QrJvJAys+GbjYyxp7C4CcCERMdSujZ3jnyUsDjV3tZfxA4JEDkryXSf5UmRjihUHZ1/cquhsojWZ0a+6VbZsVcesnDqKFtS1nRMDSlfzL/2EpOOuRpGzRQFQmZ13mqrGXd5+5q9VzFMmD6sG9ziJ6MOX2E6zVI3fqOmI96VdaeojWr06reiQk1FaXwpg7ZNR5+r9fFSu9Mc6vxoWjkWaTf+6qyL9LdUtP4DdjjbJMCVKyb0uEmeg9hlWzgPZ3ogN2GjQoPUIqMjvtPxKTMM5XX8J5JCNnbD8ZO0qW6xI4Hd+7MNlVwRNDYLUvkTy3IuI48/l4Rvib5rosJ+DgVSeCsMw5nVzaMVhgi9mwQ0V6aFK0xcBsj6lX4dBT7t99cfuQ+wRnpWGgnu6NA5inmxWuiYA6etjz5mDROphc8DnnWLyKcc8fcpUxmdNoaQIju5NKuL1QW/Va97GgZjX8dGZAebzQIGcOqnIMqjBp9SHEvLVRNiK3cuHP0T1kKLW8dXVezJJ8XP7mh8YPE5kudf9OL9I5a0wJbheXIB/ZbF8oAT+2AxS6V/P2JmT5XWQv81BDZ8yTOJDaFZMZ+IblXYcCkjR+cdz55bk1Cp2u8FjGlR2Nl20kKdrgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=probe2
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=b3271ba499104f4631ae3723913d5c12574e01715fce5b82d60beed097ead264
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6720
+INFO         |   androidboot.verifiedbootstate=orange
+INFO         |   androidboot.veritymode=enforcing
+Successfully disabled verity
+virtual bool android::fiemap::ImageManagerBinder::MapImageDevice(const std::string &, const std::chrono::milliseconds &, std::string *) binder returned: Failed to map
+[libfs_mgr] could not map scratch image
+Failed to allocate scratch on /data, fallback to use free space on super
+Using overlayfs for /system
+Using overlayfs for /vendor
+Using overlayfs for /product
+Using overlayfs for /system_dlkm
+Using overlayfs for /system_ext
+Verity disabled; overlayfs enabled.
+Now reboot your device for settings to take effect
+Successfully disabled verity
+Remounted /system as RW
+Remounted /vendor as RW
+Remounted /product as RW
+Remounted /system_dlkm as RW
+Remounted /system_ext as RW
+Remount succeeded
+G1c prop files: /system/build.prop
+/vendor/build.prop
+/product/etc/build.prop
+/system_ext/etc/build.prop
+/system_dlkm/etc/build.prop
+/system/build.prop: ro.system.product.cpu.abilist=x86_64,arm64-v8a
+/system/build.prop: ro.system.product.cpu.abilist32=
+/system/build.prop: ro.system.product.cpu.abilist64=x86_64,arm64-v8a
+/system/build.prop: ro.system.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/system/build.prop: # from out/target/product/emu64xa/obj/ETC/buildinfo.prop_intermediates/buildinfo.prop
+/system/build.prop: ro.build.display.id=sdk_gphone64_x86_64-userdebug 15 AE3A.240806.043 12960925 dev-keys
+/system/build.prop: ro.build.flavor=sdk_gphone64_x86_64-userdebug
+/system/build.prop: # ro.product.cpu.abi and ro.product.cpu.abi2 are obsolete,
+/system/build.prop: # use ro.product.cpu.abilist instead.
+/system/build.prop: ro.product.cpu.abi=x86_64
+/system/build.prop: ro.build.product=emu64xa
+/system/build.prop: ro.build.description=sdk_gphone64_x86_64-userdebug 15 AE3A.240806.043 12960925 dev-keys
+/vendor/build.prop: ro.product.vendor.device=emu64xa
+/vendor/build.prop: ro.product.vendor.model=sdk_gphone64_x86_64
+/vendor/build.prop: ro.product.vendor.name=sdk_gphone64_x86_64
+/vendor/build.prop: ro.vendor.product.cpu.abilist=x86_64,arm64-v8a
+/vendor/build.prop: ro.vendor.product.cpu.abilist32=
+/vendor/build.prop: ro.vendor.product.cpu.abilist64=x86_64,arm64-v8a
+/vendor/build.prop: ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/vendor/build.prop: # from out/target/product/emu64xa/obj/ETC/android_info_prop_intermediates/android_info.prop
+/product/etc/build.prop: ro.product.product.device=emu64xa
+/product/etc/build.prop: ro.product.product.model=sdk_gphone64_x86_64
+/product/etc/build.prop: ro.product.product.name=sdk_gphone64_x86_64
+/product/etc/build.prop: ro.product.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/system_ext/etc/build.prop: ro.product.system_ext.device=emu64xa
+/system_ext/etc/build.prop: ro.product.system_ext.model=sdk_gphone64_x86_64
+/system_ext/etc/build.prop: ro.product.system_ext.name=sdk_gphone64_x86_64
+/system_ext/etc/build.prop: ro.system_ext.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+/system_dlkm/etc/build.prop: ro.product.system_dlkm.device=emu64xa
+/system_dlkm/etc/build.prop: ro.product.system_dlkm.model=sdk_gphone64_x86_64
+/system_dlkm/etc/build.prop: ro.product.system_dlkm.name=sdk_gphone64_x86_64
+/system_dlkm/etc/build.prop: ro.system_dlkm.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+phaseA-edited /system/build.prop
+phaseA-edited /vendor/build.prop
+phaseA-edited /product/etc/build.prop
+phaseA-edited /system_ext/etc/build.prop
+phaseA-edited /system_dlkm/etc/build.prop
+G1c phaseA boot_completed=1
+G1c phaseA model=Pixel_6
+G1c phaseA device=oriole_
+G1c phaseA abilist=x86_64,arm64-v8a
+G1c phaseA system_fp=google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys
+adbd cannot run as root in production builds
+Not running as root. Try "adb root" first.
+sed: /system/build.prop: Permission denied
+sed: /vendor/build.prop: Permission denied
+/system/bin/sh: can't create /product/etc/build.prop: Read-only file system
+/system/bin/sh: can't create /system_ext/etc/build.prop: Read-only file system
+sed: /system_dlkm/etc/build.prop: Permission denied
+G1c phaseB boot_completed=1
+G1c phaseB abilist=x86_64,arm64-v8a
+G1c phaseB abi=x86_64
+=== BOOTRESULT SUMMARY ===
+BOOTRESULT V2c_vendor_ramdisk_explicit SUCCESS 36s
+BOOTRESULT G1c_google_apis_boot SUCCESS 36s
+=== BOOTRESULT SUMMARY ===
+=== PROBE DONE ===
