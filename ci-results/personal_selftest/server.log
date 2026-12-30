@@ -1,398 +1,390 @@
 Xray 25.9.11 (Xray, Penetrates Everything.) 3edfb0e (go1.25.1 linux/amd64)
 A unified platform for anti-censorship.
-2026/12/30 10:12:30.861379 [Info] infra/conf/serial: Reading config: &{Name:/tmp/st/config.json Format:json}
-2026/12/30 10:12:30.862697 [Debug] app/log: Logger started
-2026/12/30 10:12:30.862816 [Debug] app/proxyman/inbound: creating stream worker on 0.0.0.0:24443
-2026/12/30 10:12:30.862825 [Debug] app/proxyman/inbound: creating stream worker on 0.0.0.0:24444
-2026/12/30 10:12:30.862958 [Info] transport/internet/tcp: listening TCP on 0.0.0.0:24443
-2026/12/30 10:12:30.862981 [Info] transport/internet/tcp: listening TCP on 0.0.0.0:24444
-2026/12/30 10:12:30.863469 [Info] transport/internet/udp: listening UDP on 0.0.0.0:24444
-2026/12/30 10:12:30.863479 [Warning] core: Xray 25.9.11 started
-2026/12/30 10:12:40.207593 [Info] [1696897468] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:40.207619 [Info] [1696897468] proxy/vless/inbound: received request for tcp:www.gstatic.com:443
-2026/12/30 10:12:40.207634 [Info] [1696897468] app/dispatcher: default route for tcp:www.gstatic.com:443
-2026/12/30 10:12:40.207638 [Info] [1696897468] transport/internet/tcp: dialing TCP to tcp:www.gstatic.com:443
-2026/12/30 10:12:40.207679 from 127.0.0.1:35938 accepted tcp:www.gstatic.com:443 [direct]
-2026/12/30 10:12:40.207761 [Debug] [1696897468] transport/internet: dialing to tcp:www.gstatic.com:443
-2026/12/30 10:12:40.240291 [Info] [1696897468] proxy/freedom: connection opened to tcp:www.gstatic.com:443, local endpoint 10.1.0.124:52254, remote endpoint 142.251.150.120:443
-2026/12/30 10:12:40.240390 [Info] [1696897468] proxy: Xtls Unpadding new block, content 1575 padding 153 command 0
-2026/12/30 10:12:40.240404 [Info] [1696897468] proxy: XtlsFilterTls found tls client hello! 1109
-2026/12/30 10:12:40.253101 [Info] [1696897468] proxy: XtlsFilterTls found tls 1.3! 1400 TLS_AES_256_GCM_SHA384
-2026/12/30 10:12:40.253118 [Info] [1696897468] proxy: XtlsPadding 1400 201 0
-2026/12/30 10:12:40.253124 [Info] [1696897468] proxy: XtlsPadding 3819 56 0
-2026/12/30 10:12:40.254313 [Info] [1696897468] proxy: Xtls Unpadding new block, content 80 padding 1207 command 0
-2026/12/30 10:12:40.254761 [Info] [1696897468] proxy: Xtls Unpadding new block, content 213 padding 963 command 2
-2026/12/30 10:12:40.266260 [Info] [1696897468] proxy: XtlsPadding 650 660 2
-2026/12/30 10:12:40.266305 [Info] [1696897468] proxy: CopyRawConn splice
-2026/12/30 10:12:40.324466 [Info] [3951779455] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:40.324479 [Info] [3951779455] proxy/vless/inbound: received request for tcp:www.gstatic.com:443
-2026/12/30 10:12:40.324483 [Info] [3951779455] app/dispatcher: default route for tcp:www.gstatic.com:443
-2026/12/30 10:12:40.324487 [Info] [3951779455] transport/internet/tcp: dialing TCP to tcp:www.gstatic.com:443
-2026/12/30 10:12:40.324489 [Debug] [3951779455] transport/internet: dialing to tcp:www.gstatic.com:443
-2026/12/30 10:12:40.324563 from 127.0.0.1:35942 accepted tcp:www.gstatic.com:443 [direct]
-2026/12/30 10:12:40.335756 [Info] [3951779455] proxy/freedom: connection opened to tcp:www.gstatic.com:443, local endpoint 10.1.0.124:42556, remote endpoint 142.251.155.120:443
-2026/12/30 10:12:40.335814 [Info] [3951779455] proxy: Xtls Unpadding new block, content 1575 padding 237 command 0
-2026/12/30 10:12:40.335974 [Info] [3951779455] proxy: XtlsFilterTls found tls client hello! 1109
-2026/12/30 10:12:40.348024 [Info] [3951779455] proxy: XtlsFilterTls found tls 1.3! 5218 TLS_AES_256_GCM_SHA384
-2026/12/30 10:12:40.348040 [Info] [3951779455] proxy: XtlsPadding 5218 202 0
-2026/12/30 10:12:40.349089 [Info] [3951779455] proxy: Xtls Unpadding new block, content 80 padding 1224 command 0
-2026/12/30 10:12:40.349485 [Info] [3951779455] proxy: Xtls Unpadding new block, content 213 padding 904 command 2
-2026/12/30 10:12:40.359251 [Info] [3951779455] proxy: XtlsPadding 650 390 2
-2026/12/30 10:12:40.359271 [Info] [3951779455] proxy: CopyRawConn splice
-2026/12/30 10:12:40.403554 from 127.0.0.1:35954 accepted tcp:www.google.com:443 [direct]
-2026/12/30 10:12:40.403575 [Info] [3319499041] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:40.403591 [Info] [3319499041] proxy/vless/inbound: received request for tcp:www.google.com:443
-2026/12/30 10:12:40.403595 [Info] [3319499041] app/dispatcher: default route for tcp:www.google.com:443
-2026/12/30 10:12:40.403603 [Info] [3319499041] transport/internet/tcp: dialing TCP to tcp:www.google.com:443
-2026/12/30 10:12:40.403608 [Debug] [3319499041] transport/internet: dialing to tcp:www.google.com:443
-2026/12/30 10:12:40.420376 [Info] [3319499041] proxy/freedom: connection opened to tcp:www.google.com:443, local endpoint 10.1.0.124:39336, remote endpoint 142.251.150.119:443
-2026/12/30 10:12:40.420451 [Info] [3319499041] proxy: Xtls Unpadding new block, content 1574 padding 48 command 0
-2026/12/30 10:12:40.420464 [Info] [3319499041] proxy: XtlsFilterTls found tls client hello! 1110
-2026/12/30 10:12:40.434022 [Info] [3319499041] proxy: XtlsFilterTls found tls 1.3! 5179 TLS_AES_256_GCM_SHA384
-2026/12/30 10:12:40.434035 [Info] [3319499041] proxy: XtlsPadding 5179 248 0
-2026/12/30 10:12:40.435319 [Info] [3319499041] proxy: Xtls Unpadding new block, content 80 padding 1160 command 0
-2026/12/30 10:12:40.435739 [Info] [3319499041] proxy: Xtls Unpadding new block, content 331 padding 768 command 2
-2026/12/30 10:12:40.447803 [Info] [3319499041] proxy: XtlsPadding 650 528 2
-2026/12/30 10:12:40.447838 [Info] [3319499041] proxy: CopyRawConn splice
-2026/12/30 10:12:40.587836 from 127.0.0.1:35960 accepted tcp:www.youtube.com:443 [direct]
-2026/12/30 10:12:40.587860 [Info] [3326251014] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:40.588213 [Info] [3326251014] proxy/vless/inbound: received request for tcp:www.youtube.com:443
-2026/12/30 10:12:40.588223 [Info] [3326251014] app/dispatcher: default route for tcp:www.youtube.com:443
-2026/12/30 10:12:40.588229 [Info] [3326251014] transport/internet/tcp: dialing TCP to tcp:www.youtube.com:443
-2026/12/30 10:12:40.588233 [Debug] [3326251014] transport/internet: dialing to tcp:www.youtube.com:443
-2026/12/30 10:12:40.615771 [Info] [3326251014] proxy/freedom: connection opened to tcp:www.youtube.com:443, local endpoint 10.1.0.124:41476, remote endpoint 142.251.150.4:443
-2026/12/30 10:12:40.615786 [Info] [3326251014] proxy: Xtls Unpadding new block, content 1575 padding 195 command 0
-2026/12/30 10:12:40.615791 [Info] [3326251014] proxy: XtlsFilterTls found tls client hello! 1109
-2026/12/30 10:12:40.628849 [Info] [3326251014] proxy: XtlsFilterTls found tls 1.3! 5600 TLS_AES_256_GCM_SHA384
-2026/12/30 10:12:40.628863 [Info] [3326251014] proxy: XtlsPadding 5600 222 0
-2026/12/30 10:12:40.628869 [Info] [3326251014] proxy: XtlsPadding 671 353 0
-2026/12/30 10:12:40.629983 [Info] [3326251014] proxy: Xtls Unpadding new block, content 80 padding 1124 command 0
-2026/12/30 10:12:40.630473 [Info] [3326251014] proxy: Xtls Unpadding new block, content 332 padding 775 command 2
-2026/12/30 10:12:40.641292 [Info] [3326251014] proxy: XtlsPadding 650 376 2
-2026/12/30 10:12:40.641308 [Info] [3326251014] proxy: CopyRawConn splice
-2026/12/30 10:12:40.883842 [Info] [4222976367] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:40.883859 [Info] [4222976367] proxy/vless/inbound: received request for tcp:telegram.org:443
-2026/12/30 10:12:40.883865 [Info] [4222976367] app/dispatcher: default route for tcp:telegram.org:443
-2026/12/30 10:12:40.883872 [Info] [4222976367] transport/internet/tcp: dialing TCP to tcp:telegram.org:443
-2026/12/30 10:12:40.883874 from 127.0.0.1:35974 accepted tcp:telegram.org:443 [direct]
-2026/12/30 10:12:40.883876 [Debug] [4222976367] transport/internet: dialing to tcp:telegram.org:443
-2026/12/30 10:12:41.044544 [Info] [4222976367] proxy/freedom: connection opened to tcp:telegram.org:443, local endpoint 10.1.0.124:48300, remote endpoint 149.154.167.99:443
-2026/12/30 10:12:41.044570 [Info] [4222976367] proxy: Xtls Unpadding new block, content 1572 padding 177 command 0
-2026/12/30 10:12:41.044576 [Info] [4222976367] proxy: XtlsFilterTls found tls client hello! 1112
-2026/12/30 10:12:41.160862 [Info] [4222976367] proxy: XtlsFilterTls found tls 1.3! 4096 TLS_AES_256_GCM_SHA384
-2026/12/30 10:12:41.160892 [Info] [4222976367] proxy: XtlsPadding 4096 88 0
-2026/12/30 10:12:41.161102 [Info] [4222976367] proxy: XtlsPadding 1228 243 0
-2026/12/30 10:12:41.161135 [Info] [4222976367] proxy: XtlsPadding 2206 21 0
-2026/12/30 10:12:41.162343 [Info] [4222976367] proxy: Xtls Unpadding new block, content 80 padding 1167 command 0
-2026/12/30 10:12:41.162959 [Info] [4222976367] proxy: Xtls Unpadding new block, content 329 padding 912 command 2
-2026/12/30 10:12:41.278316 [Info] [4222976367] proxy: XtlsPadding 287 828 2
-2026/12/30 10:12:41.278337 [Info] [4222976367] proxy: CopyRawConn splice
-2026/12/30 10:12:41.358252 from 127.0.0.1:35980 accepted tcp:gemini.google.com:443 [direct]
-2026/12/30 10:12:41.358269 [Info] [333174781] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:41.358279 [Info] [333174781] proxy/vless/inbound: received request for tcp:gemini.google.com:443
-2026/12/30 10:12:41.358285 [Info] [333174781] app/dispatcher: default route for tcp:gemini.google.com:443
-2026/12/30 10:12:41.358290 [Info] [333174781] transport/internet/tcp: dialing TCP to tcp:gemini.google.com:443
-2026/12/30 10:12:41.358295 [Debug] [333174781] transport/internet: dialing to tcp:gemini.google.com:443
-2026/12/30 10:12:41.385889 [Info] [333174781] proxy/freedom: connection opened to tcp:gemini.google.com:443, local endpoint 10.1.0.124:57348, remote endpoint 142.251.155.2:443
-2026/12/30 10:12:41.385937 [Info] [333174781] proxy: Xtls Unpadding new block, content 1577 padding 233 command 0
-2026/12/30 10:12:41.385946 [Info] [333174781] proxy: XtlsFilterTls found tls client hello! 1107
-2026/12/30 10:12:41.399346 [Info] [333174781] proxy: XtlsFilterTls found tls 1.3! 5600 TLS_AES_256_GCM_SHA384
-2026/12/30 10:12:41.399359 [Info] [333174781] proxy: XtlsPadding 5600 167 0
-2026/12/30 10:12:41.399363 [Info] [333174781] proxy: XtlsPadding 671 655 0
-2026/12/30 10:12:41.400430 [Info] [333174781] proxy: Xtls Unpadding new block, content 80 padding 1158 command 0
-2026/12/30 10:12:41.400944 [Info] [333174781] proxy: Xtls Unpadding new block, content 332 padding 707 command 2
-2026/12/30 10:12:41.412267 [Info] [333174781] proxy: XtlsPadding 650 256 2
-2026/12/30 10:12:41.412282 [Info] [333174781] proxy: CopyRawConn splice
-2026/12/30 10:12:41.580318 [Info] [2916494249] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:41.580334 [Info] [2916494249] proxy/vless/inbound: received request for tcp:www.tiktok.com:443
-2026/12/30 10:12:41.580340 [Info] [2916494249] app/dispatcher: default route for tcp:www.tiktok.com:443
-2026/12/30 10:12:41.580345 [Info] [2916494249] transport/internet/tcp: dialing TCP to tcp:www.tiktok.com:443
-2026/12/30 10:12:41.580349 [Debug] [2916494249] transport/internet: dialing to tcp:www.tiktok.com:443
-2026/12/30 10:12:41.580370 from 127.0.0.1:35996 accepted tcp:www.tiktok.com:443 [direct]
-2026/12/30 10:12:41.627386 [Info] [2916494249] proxy/freedom: connection opened to tcp:www.tiktok.com:443, local endpoint 10.1.0.124:54520, remote endpoint 23.221.24.235:443
-2026/12/30 10:12:41.627408 [Info] [2916494249] proxy: Xtls Unpadding new block, content 1574 padding 218 command 0
-2026/12/30 10:12:41.627415 [Info] [2916494249] proxy: XtlsFilterTls found tls client hello! 1110
-2026/12/30 10:12:41.643344 [Info] [2916494249] proxy: XtlsFilterTls found tls 1.3! 4096 TLS_AES_256_GCM_SHA384
-2026/12/30 10:12:41.643367 [Info] [2916494249] proxy: XtlsPadding 4096 205 0
-2026/12/30 10:12:41.648618 [Info] [2916494249] proxy: XtlsPadding 858 117 0
-2026/12/30 10:12:41.649487 [Info] [2916494249] proxy: Xtls Unpadding new block, content 80 padding 847 command 0
-2026/12/30 10:12:41.649932 [Info] [2916494249] proxy: Xtls Unpadding new block, content 331 padding 1042 command 2
-2026/12/30 10:12:41.664755 [Info] [2916494249] proxy: XtlsPadding 303 734 2
-2026/12/30 10:12:41.664772 [Info] [2916494249] proxy: CopyRawConn splice
-2026/12/30 10:12:41.971499 [Info] [3544053576] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:41.971522 [Info] [3544053576] proxy/vless/inbound: received request for tcp:www.instagram.com:443
-2026/12/30 10:12:41.971541 [Info] [3544053576] app/dispatcher: default route for tcp:www.instagram.com:443
-2026/12/30 10:12:41.971554 [Info] [3544053576] transport/internet/tcp: dialing TCP to tcp:www.instagram.com:443
-2026/12/30 10:12:41.971560 [Debug] [3544053576] transport/internet: dialing to tcp:www.instagram.com:443
-2026/12/30 10:12:41.971523 from 127.0.0.1:36006 accepted tcp:www.instagram.com:443 [direct]
-2026/12/30 10:12:42.199340 [Info] [3544053576] proxy/freedom: connection opened to tcp:www.instagram.com:443, local endpoint 10.1.0.124:53036, remote endpoint 57.144.218.34:443
-2026/12/30 10:12:42.199399 [Info] [3544053576] proxy: Xtls Unpadding new block, content 1577 padding 150 command 0
-2026/12/30 10:12:42.199410 [Info] [3544053576] proxy: XtlsFilterTls found tls client hello! 1107
-2026/12/30 10:12:42.210014 [Info] [3544053576] proxy: XtlsFilterTls found tls 1.3! 2760 TLS_CHACHA20_POLY1305_SHA256
-2026/12/30 10:12:42.210028 [Info] [3544053576] proxy: XtlsPadding 2760 64 0
-2026/12/30 10:12:42.210032 [Info] [3544053576] proxy: XtlsPadding 1075 124 0
-2026/12/30 10:12:42.211148 [Info] [3544053576] proxy: Xtls Unpadding new block, content 64 padding 912 command 0
-2026/12/30 10:12:42.211525 [Info] [3544053576] proxy: Xtls Unpadding new block, content 333 padding 603 command 2
-2026/12/30 10:12:42.221080 [Info] [3544053576] proxy: XtlsPadding 184 911 2
-2026/12/30 10:12:42.221094 [Info] [3544053576] proxy: CopyRawConn splice
-2026/12/30 10:12:42.528593 from 127.0.0.1:36016 accepted tcp:www.tiktok.com:443 [direct]
-2026/12/30 10:12:42.528624 [Info] [2030850627] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:42.528631 [Info] [2030850627] proxy/vless/inbound: received request for tcp:www.tiktok.com:443
-2026/12/30 10:12:42.528637 [Info] [2030850627] app/dispatcher: default route for tcp:www.tiktok.com:443
-2026/12/30 10:12:42.528640 [Info] [2030850627] transport/internet/tcp: dialing TCP to tcp:www.tiktok.com:443
-2026/12/30 10:12:42.528643 [Debug] [2030850627] transport/internet: dialing to tcp:www.tiktok.com:443
-2026/12/30 10:12:42.561534 [Info] [2030850627] proxy/freedom: connection opened to tcp:www.tiktok.com:443, local endpoint 10.1.0.124:46616, remote endpoint 23.221.24.236:443
-2026/12/30 10:12:42.561636 [Info] [2030850627] proxy: Xtls Unpadding new block, content 1574 padding 171 command 0
-2026/12/30 10:12:42.561672 [Info] [2030850627] proxy: XtlsFilterTls found tls client hello! 1110
-2026/12/30 10:12:42.577488 [Info] [2030850627] proxy: XtlsFilterTls found tls 1.3! 4096 TLS_AES_256_GCM_SHA384
-2026/12/30 10:12:42.577502 [Info] [2030850627] proxy: XtlsPadding 4096 107 0
-2026/12/30 10:12:42.582672 [Info] [2030850627] proxy: XtlsPadding 858 329 0
-2026/12/30 10:12:42.583391 [Info] [2030850627] proxy: Xtls Unpadding new block, content 80 padding 1210 command 0
-2026/12/30 10:12:42.583837 [Info] [2030850627] proxy: Xtls Unpadding new block, content 331 padding 681 command 2
-2026/12/30 10:12:42.598491 [Info] [2030850627] proxy: XtlsPadding 303 853 2
-2026/12/30 10:12:42.598507 [Info] [2030850627] proxy: CopyRawConn splice
-2026/12/30 10:12:43.307881 [Info] [1107150315] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:43.307897 [Info] [1107150315] proxy/vless/inbound: received request for tcp:www.instagram.com:443
-2026/12/30 10:12:43.307902 [Info] [1107150315] app/dispatcher: default route for tcp:www.instagram.com:443
-2026/12/30 10:12:43.307907 [Info] [1107150315] transport/internet/tcp: dialing TCP to tcp:www.instagram.com:443
-2026/12/30 10:12:43.307911 [Debug] [1107150315] transport/internet: dialing to tcp:www.instagram.com:443
-2026/12/30 10:12:43.307920 from 127.0.0.1:36024 accepted tcp:www.instagram.com:443 [direct]
-2026/12/30 10:12:43.317457 [Info] [1107150315] proxy/freedom: connection opened to tcp:www.instagram.com:443, local endpoint 10.1.0.124:53050, remote endpoint 57.144.218.34:443
-2026/12/30 10:12:43.317476 [Info] [1107150315] proxy: Xtls Unpadding new block, content 1577 padding 57 command 0
-2026/12/30 10:12:43.317480 [Info] [1107150315] proxy: XtlsFilterTls found tls client hello! 1107
-2026/12/30 10:12:43.327334 [Info] [1107150315] proxy: XtlsFilterTls found tls 1.3! 3835 TLS_CHACHA20_POLY1305_SHA256
-2026/12/30 10:12:43.327346 [Info] [1107150315] proxy: XtlsPadding 3835 186 0
-2026/12/30 10:12:43.328204 [Info] [1107150315] proxy: Xtls Unpadding new block, content 64 padding 918 command 0
-2026/12/30 10:12:43.328595 [Info] [1107150315] proxy: Xtls Unpadding new block, content 333 padding 902 command 2
-2026/12/30 10:12:43.337110 [Info] [1107150315] proxy: XtlsPadding 184 907 2
-2026/12/30 10:12:43.337130 [Info] [1107150315] proxy: CopyRawConn splice
-2026/12/30 10:12:43.672900 [Info] [3968186489] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:43.672917 [Info] [3968186489] proxy/vless/inbound: received request for tcp:i.instagram.com:443
-2026/12/30 10:12:43.672923 [Info] [3968186489] app/dispatcher: default route for tcp:i.instagram.com:443
-2026/12/30 10:12:43.672928 [Info] [3968186489] transport/internet/tcp: dialing TCP to tcp:i.instagram.com:443
-2026/12/30 10:12:43.673012 [Debug] [3968186489] transport/internet: dialing to tcp:i.instagram.com:443
-2026/12/30 10:12:43.673023 from 127.0.0.1:33272 accepted tcp:i.instagram.com:443 [direct]
-2026/12/30 10:12:43.718162 [Info] [3968186489] proxy/freedom: connection opened to tcp:i.instagram.com:443, local endpoint 10.1.0.124:52922, remote endpoint 57.144.194.192:443
-2026/12/30 10:12:43.718186 [Info] [3968186489] proxy: Xtls Unpadding new block, content 1575 padding 115 command 0
-2026/12/30 10:12:43.718193 [Info] [3968186489] proxy: XtlsFilterTls found tls client hello! 1109
-2026/12/30 10:12:43.729012 [Info] [3968186489] proxy: XtlsFilterTls found tls 1.3! 3452 TLS_CHACHA20_POLY1305_SHA256
-2026/12/30 10:12:43.729027 [Info] [3968186489] proxy: XtlsPadding 3452 220 0
-2026/12/30 10:12:43.730108 [Info] [3968186489] proxy: Xtls Unpadding new block, content 64 padding 1191 command 0
-2026/12/30 10:12:43.730425 [Info] [3968186489] proxy: Xtls Unpadding new block, content 396 padding 939 command 2
-2026/12/30 10:12:43.740775 [Info] [3968186489] proxy: XtlsPadding 262 872 2
-2026/12/30 10:12:43.740791 [Info] [3968186489] proxy: CopyRawConn splice
-2026/12/30 10:12:43.905169 [Info] [1353215248] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:43.905185 [Info] [1353215248] proxy/vless/inbound: received request for tcp:api16-normal-c-useast1a.tiktokv.com:443
-2026/12/30 10:12:43.905192 [Info] [1353215248] app/dispatcher: default route for tcp:api16-normal-c-useast1a.tiktokv.com:443
-2026/12/30 10:12:43.905198 [Info] [1353215248] transport/internet/tcp: dialing TCP to tcp:api16-normal-c-useast1a.tiktokv.com:443
-2026/12/30 10:12:43.905203 [Debug] [1353215248] transport/internet: dialing to tcp:api16-normal-c-useast1a.tiktokv.com:443
-2026/12/30 10:12:43.905186 from 127.0.0.1:33286 accepted tcp:api16-normal-c-useast1a.tiktokv.com:443 [direct]
-2026/12/30 10:12:43.969265 [Info] [1353215248] proxy/freedom: connection opened to tcp:api16-normal-c-useast1a.tiktokv.com:443, local endpoint 10.1.0.124:33398, remote endpoint 23.219.160.5:443
-2026/12/30 10:12:43.969290 [Info] [1353215248] proxy: Xtls Unpadding new block, content 1595 padding 52 command 0
-2026/12/30 10:12:43.969297 [Info] [1353215248] proxy: XtlsFilterTls found tls client hello! 1089
-2026/12/30 10:12:43.980871 [Info] [1353215248] proxy: XtlsFilterTls found tls 1.3! 4096 TLS_AES_256_GCM_SHA384
-2026/12/30 10:12:43.980887 [Info] [1353215248] proxy: XtlsPadding 4096 163 0
-2026/12/30 10:12:43.980987 [Info] [1353215248] proxy: XtlsPadding 845 245 0
-2026/12/30 10:12:43.981992 [Info] [1353215248] proxy: Xtls Unpadding new block, content 80 padding 1251 command 0
-2026/12/30 10:12:43.982389 [Info] [1353215248] proxy: Xtls Unpadding new block, content 377 padding 588 command 2
-2026/12/30 10:12:43.992769 [Info] [1353215248] proxy: XtlsPadding 319 627 2
-2026/12/30 10:12:43.992783 [Info] [1353215248] proxy: CopyRawConn splice
-2026/12/30 10:12:44.580190 from 127.0.0.1:33298 accepted tcp:api.country.is:443 [direct]
-2026/12/30 10:12:44.580210 [Info] [1870230290] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:44.580222 [Info] [1870230290] proxy/vless/inbound: received request for tcp:api.country.is:443
-2026/12/30 10:12:44.580237 [Info] [1870230290] app/dispatcher: default route for tcp:api.country.is:443
-2026/12/30 10:12:44.580242 [Info] [1870230290] transport/internet/tcp: dialing TCP to tcp:api.country.is:443
-2026/12/30 10:12:44.580247 [Debug] [1870230290] transport/internet: dialing to tcp:api.country.is:443
-2026/12/30 10:12:44.641298 [Info] [1870230290] proxy/freedom: connection opened to tcp:api.country.is:443, local endpoint 10.1.0.124:59046, remote endpoint 172.67.75.199:443
-2026/12/30 10:12:44.641354 [Info] [1870230290] proxy: Xtls Unpadding new block, content 1574 padding 156 command 0
-2026/12/30 10:12:44.641361 [Info] [1870230290] proxy: XtlsFilterTls found tls client hello! 1110
-2026/12/30 10:12:44.654490 [Info] [1870230290] proxy: XtlsFilterTls found tls 1.3! 4001 TLS_AES_256_GCM_SHA384
-2026/12/30 10:12:44.654506 [Info] [1870230290] proxy: XtlsPadding 4001 20 0
-2026/12/30 10:12:44.657450 [Info] [1870230290] proxy: Xtls Unpadding new block, content 80 padding 1071 command 0
-2026/12/30 10:12:44.657620 [Info] [1870230290] proxy: Xtls Unpadding new block, content 250 padding 1005 command 2
-2026/12/30 10:12:44.666090 [Info] [1870230290] proxy: XtlsPadding 544 785 2
-2026/12/30 10:12:44.666117 [Info] [1870230290] proxy: CopyRawConn splice
-2026/12/30 10:12:44.865039 from 127.0.0.1:33312 accepted tcp:github.com:443 [direct]
-2026/12/30 10:12:44.865062 [Info] [3483937486] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:44.865069 [Info] [3483937486] proxy/vless/inbound: received request for tcp:github.com:443
-2026/12/30 10:12:44.865076 [Info] [3483937486] app/dispatcher: default route for tcp:github.com:443
-2026/12/30 10:12:44.865081 [Info] [3483937486] transport/internet/tcp: dialing TCP to tcp:github.com:443
-2026/12/30 10:12:44.865086 [Debug] [3483937486] transport/internet: dialing to tcp:github.com:443
-2026/12/30 10:12:44.899060 [Info] [3483937486] proxy/freedom: connection opened to tcp:github.com:443, local endpoint 10.1.0.124:48536, remote endpoint 140.82.114.3:443
-2026/12/30 10:12:44.899122 [Info] [3483937486] proxy: Xtls Unpadding new block, content 1570 padding 158 command 0
-2026/12/30 10:12:44.899132 [Info] [3483937486] proxy: XtlsFilterTls found tls client hello! 1114
-2026/12/30 10:12:44.931780 [Info] [3483937486] proxy: XtlsFilterTls found tls 1.3! 2848 TLS_AES_128_GCM_SHA256
-2026/12/30 10:12:44.931801 [Info] [3483937486] proxy: XtlsPadding 2848 255 0
-2026/12/30 10:12:44.931806 [Info] [3483937486] proxy: XtlsPadding 923 13 0
-2026/12/30 10:12:44.934789 [Info] [3483937486] proxy: Xtls Unpadding new block, content 64 padding 1084 command 0
-2026/12/30 10:12:44.935181 [Info] [3483937486] proxy: Xtls Unpadding new block, content 258 padding 1007 command 2
-2026/12/30 10:12:44.966820 [Info] [3483937486] proxy: XtlsPadding 79 947 2
-2026/12/30 10:12:44.966837 [Info] [3483937486] proxy: CopyRawConn splice
-2026/12/30 10:12:45.091779 from 127.0.0.1:33314 accepted tcp:release-assets.githubusercontent.com:443 [direct]
-2026/12/30 10:12:45.091801 [Info] [1059180708] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:45.091807 [Info] [1059180708] proxy/vless/inbound: received request for tcp:release-assets.githubusercontent.com:443
-2026/12/30 10:12:45.091813 [Info] [1059180708] app/dispatcher: default route for tcp:release-assets.githubusercontent.com:443
-2026/12/30 10:12:45.091818 [Info] [1059180708] transport/internet/tcp: dialing TCP to tcp:release-assets.githubusercontent.com:443
-2026/12/30 10:12:45.091825 [Debug] [1059180708] transport/internet: dialing to tcp:release-assets.githubusercontent.com:443
-2026/12/30 10:12:45.111429 [Info] [1059180708] proxy/freedom: connection opened to tcp:release-assets.githubusercontent.com:443, local endpoint 10.1.0.124:39430, remote endpoint 185.199.109.133:443
-2026/12/30 10:12:45.111445 [Info] [1059180708] proxy: Xtls Unpadding new block, content 1596 padding 123 command 0
-2026/12/30 10:12:45.111450 [Info] [1059180708] proxy: XtlsFilterTls found tls client hello! 1088
-2026/12/30 10:12:45.121662 [Info] [1059180708] proxy: XtlsFilterTls found tls 1.3! 1428 TLS_AES_128_GCM_SHA256
-2026/12/30 10:12:45.121686 [Info] [1059180708] proxy: XtlsPadding 1428 202 0
-2026/12/30 10:12:45.121693 [Info] [1059180708] proxy: XtlsPadding 4557 177 0
-2026/12/30 10:12:45.122646 [Info] [1059180708] proxy: Xtls Unpadding new block, content 64 padding 1128 command 0
-2026/12/30 10:12:45.123142 [Info] [1059180708] proxy: Xtls Unpadding new block, content 886 padding 427 command 2
-2026/12/30 10:12:45.131908 [Info] [1059180708] proxy: XtlsPadding 71 1120 2
-2026/12/30 10:12:45.131921 [Info] [1059180708] proxy: CopyRawConn splice
-2026/12/30 10:12:45.244615 from 127.0.0.1:33326 accepted tcp:telegram.org:443 [direct]
-2026/12/30 10:12:45.244638 [Info] [2918720553] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:45.244659 [Info] [2918720553] proxy/vless/inbound: received request for tcp:telegram.org:443
-2026/12/30 10:12:45.244669 [Info] [2918720553] app/dispatcher: default route for tcp:telegram.org:443
-2026/12/30 10:12:45.244674 [Info] [2918720553] transport/internet/tcp: dialing TCP to tcp:telegram.org:443
-2026/12/30 10:12:45.244679 [Debug] [2918720553] transport/internet: dialing to tcp:telegram.org:443
-2026/12/30 10:12:45.362449 [Info] [2918720553] proxy/freedom: connection opened to tcp:telegram.org:443, local endpoint 10.1.0.124:46972, remote endpoint 149.154.167.99:443
-2026/12/30 10:12:45.362471 [Info] [2918720553] proxy: Xtls Unpadding new block, content 1572 padding 52 command 0
-2026/12/30 10:12:45.362479 [Info] [2918720553] proxy: XtlsFilterTls found tls client hello! 1112
-2026/12/30 10:12:45.479787 [Info] [2918720553] proxy: XtlsFilterTls found tls 1.3! 4096 TLS_AES_256_GCM_SHA384
-2026/12/30 10:12:45.479803 [Info] [2918720553] proxy: XtlsPadding 4096 16 0
-2026/12/30 10:12:45.480101 [Info] [2918720553] proxy: XtlsPadding 2456 239 0
-2026/12/30 10:12:45.480142 [Info] [2918720553] proxy: XtlsPadding 978 32 0
-2026/12/30 10:12:45.481124 [Info] [2918720553] proxy: Xtls Unpadding new block, content 80 padding 1290 command 0
-2026/12/30 10:12:45.481713 [Info] [2918720553] proxy: Xtls Unpadding new block, content 228 padding 979 command 2
-2026/12/30 10:12:45.598211 [Info] [2918720553] proxy: XtlsPadding 636 600 2
-2026/12/30 10:12:45.598225 [Info] [2918720553] proxy: CopyRawConn splice
-2026/12/30 10:12:45.639476 [Info] [3767104314] proxy/vless/inbound: firstLen = 1186
-2026/12/30 10:12:45.639492 [Info] [3767104314] proxy/vless/inbound: received request for tcp:td.telegram.org:443
-2026/12/30 10:12:45.639498 [Info] [3767104314] app/dispatcher: default route for tcp:td.telegram.org:443
-2026/12/30 10:12:45.639503 [Info] [3767104314] transport/internet/tcp: dialing TCP to tcp:td.telegram.org:443
-2026/12/30 10:12:45.639509 [Debug] [3767104314] transport/internet: dialing to tcp:td.telegram.org:443
-2026/12/30 10:12:45.639517 from 127.0.0.1:33338 accepted tcp:td.telegram.org:443 [direct]
-2026/12/30 10:12:45.780255 [Info] [3767104314] proxy/freedom: connection opened to tcp:td.telegram.org:443, local endpoint 10.1.0.124:56820, remote endpoint 149.154.167.220:443
-2026/12/30 10:12:45.780313 [Info] [3767104314] proxy: Xtls Unpadding new block, content 1575 padding 97 command 0
-2026/12/30 10:12:45.780324 [Info] [3767104314] proxy: XtlsFilterTls found tls client hello! 1109
-2026/12/30 10:12:45.896980 [Info] [3767104314] proxy: XtlsFilterTls found tls 1.3! 4096 TLS_AES_256_GCM_SHA384
-2026/12/30 10:12:45.897004 [Info] [3767104314] proxy: XtlsPadding 4096 160 0
-2026/12/30 10:12:45.897472 [Info] [3767104314] proxy: XtlsPadding 3434 80 0
-2026/12/30 10:12:45.898558 [Info] [3767104314] proxy: Xtls Unpadding new block, content 80 padding 1132 command 0
-2026/12/30 10:12:45.899131 [Info] [3767104314] proxy: Xtls Unpadding new block, content 249 padding 1090 command 2
-2026/12/30 10:12:46.014972 [Info] [3767104314] proxy: XtlsPadding 636 317 2
-2026/12/30 10:12:46.014991 [Info] [3767104314] proxy: CopyRawConn splice
-2026/12/30 10:12:47.175951 [Info] [1856566438] proxy/shadowsocks_2022: tunnelling request to tcp:www.gstatic.com:443
-2026/12/30 10:12:47.176025 [Info] [1856566438] app/dispatcher: default route for tcp:www.gstatic.com:443
-2026/12/30 10:12:47.176042 [Info] [1856566438] transport/internet/tcp: dialing TCP to tcp:www.gstatic.com:443
-2026/12/30 10:12:47.176048 [Debug] [1856566438] transport/internet: dialing to tcp:www.gstatic.com:443
-2026/12/30 10:12:47.176056 from 127.0.0.1:60806 accepted www.gstatic.com:443 [direct]
-2026/12/30 10:12:47.189701 [Info] [1856566438] proxy/freedom: connection opened to tcp:www.gstatic.com:443, local endpoint 10.1.0.124:49470, remote endpoint 142.251.153.120:443
-2026/12/30 10:12:47.189716 [Info] [1856566438] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:47.226262 [Info] [102550869] proxy/shadowsocks_2022: tunnelling request to tcp:www.gstatic.com:443
-2026/12/30 10:12:47.226275 [Info] [102550869] app/dispatcher: default route for tcp:www.gstatic.com:443
-2026/12/30 10:12:47.226281 [Info] [102550869] transport/internet/tcp: dialing TCP to tcp:www.gstatic.com:443
-2026/12/30 10:12:47.226285 [Debug] [102550869] transport/internet: dialing to tcp:www.gstatic.com:443
-2026/12/30 10:12:47.226292 from 127.0.0.1:60810 accepted www.gstatic.com:443 [direct]
-2026/12/30 10:12:47.240770 [Info] [102550869] proxy/freedom: connection opened to tcp:www.gstatic.com:443, local endpoint 10.1.0.124:39068, remote endpoint 142.251.152.120:443
-2026/12/30 10:12:47.240784 [Info] [102550869] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:47.278995 [Info] [168672700] proxy/shadowsocks_2022: tunnelling request to tcp:www.google.com:443
-2026/12/30 10:12:47.279008 [Info] [168672700] app/dispatcher: default route for tcp:www.google.com:443
-2026/12/30 10:12:47.279033 from 127.0.0.1:60818 accepted www.google.com:443 [direct]
-2026/12/30 10:12:47.279087 [Info] [168672700] transport/internet/tcp: dialing TCP to tcp:www.google.com:443
-2026/12/30 10:12:47.279093 [Debug] [168672700] transport/internet: dialing to tcp:www.google.com:443
-2026/12/30 10:12:47.291192 [Info] [168672700] proxy/freedom: connection opened to tcp:www.google.com:443, local endpoint 10.1.0.124:56742, remote endpoint 142.251.151.119:443
-2026/12/30 10:12:47.291207 [Info] [168672700] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:47.407074 [Info] [269922449] proxy/shadowsocks_2022: tunnelling request to tcp:www.youtube.com:443
-2026/12/30 10:12:47.407087 [Info] [269922449] app/dispatcher: default route for tcp:www.youtube.com:443
-2026/12/30 10:12:47.407092 [Info] [269922449] transport/internet/tcp: dialing TCP to tcp:www.youtube.com:443
-2026/12/30 10:12:47.407096 [Debug] [269922449] transport/internet: dialing to tcp:www.youtube.com:443
-2026/12/30 10:12:47.407104 from 127.0.0.1:60828 accepted www.youtube.com:443 [direct]
-2026/12/30 10:12:47.419524 [Info] [269922449] proxy/freedom: connection opened to tcp:www.youtube.com:443, local endpoint 10.1.0.124:42254, remote endpoint 142.251.150.4:443
-2026/12/30 10:12:47.419538 [Info] [269922449] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:47.651210 [Info] [1570309983] proxy/shadowsocks_2022: tunnelling request to tcp:telegram.org:443
-2026/12/30 10:12:47.651224 [Info] [1570309983] app/dispatcher: default route for tcp:telegram.org:443
-2026/12/30 10:12:47.651229 [Info] [1570309983] transport/internet/tcp: dialing TCP to tcp:telegram.org:443
-2026/12/30 10:12:47.651233 [Debug] [1570309983] transport/internet: dialing to tcp:telegram.org:443
-2026/12/30 10:12:47.651278 from 127.0.0.1:60830 accepted telegram.org:443 [direct]
-2026/12/30 10:12:47.768945 [Info] [1570309983] proxy/freedom: connection opened to tcp:telegram.org:443, local endpoint 10.1.0.124:46980, remote endpoint 149.154.167.99:443
-2026/12/30 10:12:47.768961 [Info] [1570309983] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:48.038986 [Info] [841435098] proxy/shadowsocks_2022: tunnelling request to tcp:gemini.google.com:443
-2026/12/30 10:12:48.039001 [Info] [841435098] app/dispatcher: default route for tcp:gemini.google.com:443
-2026/12/30 10:12:48.039086 [Info] [841435098] transport/internet/tcp: dialing TCP to tcp:gemini.google.com:443
-2026/12/30 10:12:48.039095 [Debug] [841435098] transport/internet: dialing to tcp:gemini.google.com:443
-2026/12/30 10:12:48.039111 from 127.0.0.1:60834 accepted gemini.google.com:443 [direct]
-2026/12/30 10:12:48.051097 [Info] [841435098] proxy/freedom: connection opened to tcp:gemini.google.com:443, local endpoint 10.1.0.124:37618, remote endpoint 142.251.154.2:443
-2026/12/30 10:12:48.051109 [Info] [841435098] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:48.230733 [Info] [1693444844] proxy/shadowsocks_2022: tunnelling request to tcp:www.tiktok.com:443
-2026/12/30 10:12:48.230772 [Info] [1693444844] app/dispatcher: default route for tcp:www.tiktok.com:443
-2026/12/30 10:12:48.230779 [Info] [1693444844] transport/internet/tcp: dialing TCP to tcp:www.tiktok.com:443
-2026/12/30 10:12:48.230783 [Debug] [1693444844] transport/internet: dialing to tcp:www.tiktok.com:443
-2026/12/30 10:12:48.230789 from 127.0.0.1:60850 accepted www.tiktok.com:443 [direct]
-2026/12/30 10:12:48.256307 [Info] [1693444844] proxy/freedom: connection opened to tcp:www.tiktok.com:443, local endpoint 10.1.0.124:57590, remote endpoint 23.221.24.241:443
-2026/12/30 10:12:48.256322 [Info] [1693444844] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:48.577847 [Info] [1375236979] proxy/shadowsocks_2022: tunnelling request to tcp:www.instagram.com:443
-2026/12/30 10:12:48.577909 [Info] [1375236979] app/dispatcher: default route for tcp:www.instagram.com:443
-2026/12/30 10:12:48.577919 [Info] [1375236979] transport/internet/tcp: dialing TCP to tcp:www.instagram.com:443
-2026/12/30 10:12:48.577925 [Debug] [1375236979] transport/internet: dialing to tcp:www.instagram.com:443
-2026/12/30 10:12:48.577947 from 127.0.0.1:60864 accepted www.instagram.com:443 [direct]
-2026/12/30 10:12:48.586900 [Info] [1375236979] proxy/freedom: connection opened to tcp:www.instagram.com:443, local endpoint 10.1.0.124:40568, remote endpoint 57.144.218.34:443
-2026/12/30 10:12:48.586920 [Info] [1375236979] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:48.896271 [Info] [1214368593] proxy/shadowsocks_2022: tunnelling request to tcp:www.tiktok.com:443
-2026/12/30 10:12:48.896286 [Info] [1214368593] app/dispatcher: default route for tcp:www.tiktok.com:443
-2026/12/30 10:12:48.896291 [Info] [1214368593] transport/internet/tcp: dialing TCP to tcp:www.tiktok.com:443
-2026/12/30 10:12:48.896297 [Debug] [1214368593] transport/internet: dialing to tcp:www.tiktok.com:443
-2026/12/30 10:12:48.896340 from 127.0.0.1:60878 accepted www.tiktok.com:443 [direct]
-2026/12/30 10:12:48.914594 [Info] [1214368593] proxy/freedom: connection opened to tcp:www.tiktok.com:443, local endpoint 10.1.0.124:53760, remote endpoint 23.221.24.232:443
-2026/12/30 10:12:48.914611 [Info] [1214368593] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:49.376373 [Info] [1655452376] proxy/shadowsocks_2022: tunnelling request to tcp:www.instagram.com:443
-2026/12/30 10:12:49.376402 [Info] [1655452376] app/dispatcher: default route for tcp:www.instagram.com:443
-2026/12/30 10:12:49.376424 from 127.0.0.1:60880 accepted www.instagram.com:443 [direct]
-2026/12/30 10:12:49.376431 [Info] [1655452376] transport/internet/tcp: dialing TCP to tcp:www.instagram.com:443
-2026/12/30 10:12:49.376434 [Debug] [1655452376] transport/internet: dialing to tcp:www.instagram.com:443
-2026/12/30 10:12:49.387447 [Info] [1655452376] proxy/freedom: connection opened to tcp:www.instagram.com:443, local endpoint 10.1.0.124:40582, remote endpoint 57.144.218.34:443
-2026/12/30 10:12:49.387468 [Info] [1655452376] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:49.687970 [Info] [3785032912] proxy/shadowsocks_2022: tunnelling request to tcp:i.instagram.com:443
-2026/12/30 10:12:49.688140 [Info] [3785032912] app/dispatcher: default route for tcp:i.instagram.com:443
-2026/12/30 10:12:49.688147 [Info] [3785032912] transport/internet/tcp: dialing TCP to tcp:i.instagram.com:443
-2026/12/30 10:12:49.688152 [Debug] [3785032912] transport/internet: dialing to tcp:i.instagram.com:443
-2026/12/30 10:12:49.688158 from 127.0.0.1:60894 accepted i.instagram.com:443 [direct]
-2026/12/30 10:12:49.701403 [Info] [3785032912] proxy/freedom: connection opened to tcp:i.instagram.com:443, local endpoint 10.1.0.124:52926, remote endpoint 57.144.194.192:443
-2026/12/30 10:12:49.701426 [Info] [3785032912] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:49.801114 [Info] [2074204199] proxy/shadowsocks_2022: tunnelling request to tcp:api16-normal-c-useast1a.tiktokv.com:443
-2026/12/30 10:12:49.801150 [Info] [2074204199] app/dispatcher: default route for tcp:api16-normal-c-useast1a.tiktokv.com:443
-2026/12/30 10:12:49.801156 [Info] [2074204199] transport/internet/tcp: dialing TCP to tcp:api16-normal-c-useast1a.tiktokv.com:443
-2026/12/30 10:12:49.801161 [Debug] [2074204199] transport/internet: dialing to tcp:api16-normal-c-useast1a.tiktokv.com:443
-2026/12/30 10:12:49.801169 from 127.0.0.1:60910 accepted api16-normal-c-useast1a.tiktokv.com:443 [direct]
-2026/12/30 10:12:49.837218 [Info] [2074204199] proxy/freedom: connection opened to tcp:api16-normal-c-useast1a.tiktokv.com:443, local endpoint 10.1.0.124:53730, remote endpoint 23.219.160.16:443
-2026/12/30 10:12:49.837238 [Info] [2074204199] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:50.397019 [Info] [2264981415] proxy/shadowsocks_2022: tunnelling request to tcp:api.country.is:443
-2026/12/30 10:12:50.397166 [Info] [2264981415] app/dispatcher: default route for tcp:api.country.is:443
-2026/12/30 10:12:50.397174 [Info] [2264981415] transport/internet/tcp: dialing TCP to tcp:api.country.is:443
-2026/12/30 10:12:50.397185 [Debug] [2264981415] transport/internet: dialing to tcp:api.country.is:443
-2026/12/30 10:12:50.397192 from 127.0.0.1:60922 accepted api.country.is:443 [direct]
-2026/12/30 10:12:50.409117 [Info] [2264981415] proxy/freedom: connection opened to tcp:api.country.is:443, local endpoint 10.1.0.124:59048, remote endpoint 172.67.75.199:443
-2026/12/30 10:12:50.409127 [Info] [2264981415] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:50.597977 [Info] [424271446] proxy/shadowsocks_2022: tunnelling request to tcp:github.com:443
-2026/12/30 10:12:50.597992 [Info] [424271446] app/dispatcher: default route for tcp:github.com:443
-2026/12/30 10:12:50.598001 from 127.0.0.1:60934 accepted github.com:443 [direct]
-2026/12/30 10:12:50.598053 [Info] [424271446] transport/internet/tcp: dialing TCP to tcp:github.com:443
-2026/12/30 10:12:50.598059 [Debug] [424271446] transport/internet: dialing to tcp:github.com:443
-2026/12/30 10:12:50.634383 [Info] [424271446] proxy/freedom: connection opened to tcp:github.com:443, local endpoint 10.1.0.124:48542, remote endpoint 140.82.114.3:443
-2026/12/30 10:12:50.634402 [Info] [424271446] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:50.709190 [Info] [2907672918] proxy/shadowsocks_2022: tunnelling request to tcp:release-assets.githubusercontent.com:443
-2026/12/30 10:12:50.709206 [Info] [2907672918] app/dispatcher: default route for tcp:release-assets.githubusercontent.com:443
-2026/12/30 10:12:50.709228 from 127.0.0.1:60936 accepted release-assets.githubusercontent.com:443 [direct]
-2026/12/30 10:12:50.709241 [Info] [2907672918] transport/internet/tcp: dialing TCP to tcp:release-assets.githubusercontent.com:443
-2026/12/30 10:12:50.709247 [Debug] [2907672918] transport/internet: dialing to tcp:release-assets.githubusercontent.com:443
-2026/12/30 10:12:50.724309 [Info] [2907672918] proxy/freedom: connection opened to tcp:release-assets.githubusercontent.com:443, local endpoint 10.1.0.124:40018, remote endpoint 185.199.111.133:443
-2026/12/30 10:12:50.724323 [Info] [2907672918] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:50.860830 [Info] [1370085947] proxy/shadowsocks_2022: tunnelling request to tcp:telegram.org:443
-2026/12/30 10:12:50.860891 [Info] [1370085947] app/dispatcher: default route for tcp:telegram.org:443
-2026/12/30 10:12:50.860901 [Info] [1370085947] transport/internet/tcp: dialing TCP to tcp:telegram.org:443
-2026/12/30 10:12:50.860906 [Debug] [1370085947] transport/internet: dialing to tcp:telegram.org:443
-2026/12/30 10:12:50.860932 from 127.0.0.1:60944 accepted telegram.org:443 [direct]
-2026/12/30 10:12:50.978563 [Info] [1370085947] proxy/freedom: connection opened to tcp:telegram.org:443, local endpoint 10.1.0.124:46984, remote endpoint 149.154.167.99:443
-2026/12/30 10:12:50.978598 [Info] [1370085947] proxy: CopyRawConn (maybe) readv
-2026/12/30 10:12:51.219933 [Info] [1668212195] proxy/shadowsocks_2022: tunnelling request to tcp:td.telegram.org:443
-2026/12/30 10:12:51.219947 [Info] [1668212195] app/dispatcher: default route for tcp:td.telegram.org:443
-2026/12/30 10:12:51.219950 [Info] [1668212195] transport/internet/tcp: dialing TCP to tcp:td.telegram.org:443
-2026/12/30 10:12:51.219955 [Debug] [1668212195] transport/internet: dialing to tcp:td.telegram.org:443
-2026/12/30 10:12:51.219972 from 127.0.0.1:60948 accepted td.telegram.org:443 [direct]
-2026/12/30 10:12:51.337746 [Info] [1668212195] proxy/freedom: connection opened to tcp:td.telegram.org:443, local endpoint 10.1.0.124:56834, remote endpoint 149.154.167.220:443
-2026/12/30 10:12:51.337767 [Info] [1668212195] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:15:48.280652 [Info] infra/conf/serial: Reading config: &{Name:/tmp/st/config.json Format:json}
+2026/12/30 12:15:48.281571 [Debug] app/log: Logger started
+2026/12/30 12:15:48.281585 [Debug] app/proxyman/inbound: creating stream worker on 0.0.0.0:24443
+2026/12/30 12:15:48.281588 [Debug] app/proxyman/inbound: creating stream worker on 0.0.0.0:24444
+2026/12/30 12:15:48.282082 [Info] transport/internet/tcp: listening TCP on 0.0.0.0:24443
+2026/12/30 12:15:48.282097 [Info] transport/internet/tcp: listening TCP on 0.0.0.0:24444
+2026/12/30 12:15:48.282217 [Info] transport/internet/udp: listening UDP on 0.0.0.0:24444
+2026/12/30 12:15:48.282219 [Warning] core: Xray 25.9.11 started
+2026/12/30 12:15:57.552139 [Info] [322963403] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:15:57.552176 [Info] [322963403] proxy/vless/inbound: received request for tcp:www.gstatic.com:443
+2026/12/30 12:15:57.552180 [Info] [322963403] app/dispatcher: default route for tcp:www.gstatic.com:443
+2026/12/30 12:15:57.552182 [Info] [322963403] transport/internet/tcp: dialing TCP to tcp:www.gstatic.com:443
+2026/12/30 12:15:57.552184 [Debug] [322963403] transport/internet: dialing to tcp:www.gstatic.com:443
+2026/12/30 12:15:57.552222 from 127.0.0.1:35508 accepted tcp:www.gstatic.com:443 [direct]
+2026/12/30 12:15:57.555907 [Info] [322963403] proxy/freedom: connection opened to tcp:www.gstatic.com:443, local endpoint 10.0.134.67:45764, remote endpoint 142.251.156.120:443
+2026/12/30 12:15:57.555990 [Info] [322963403] proxy: Xtls Unpadding new block, content 1575 padding 249 command 0
+2026/12/30 12:15:57.555995 [Info] [322963403] proxy: XtlsFilterTls found tls client hello! 1109
+2026/12/30 12:15:57.559725 [Info] [322963403] proxy: XtlsFilterTls found tls 1.3! 5219 TLS_AES_256_GCM_SHA384
+2026/12/30 12:15:57.559733 [Info] [322963403] proxy: XtlsPadding 5219 120 0
+2026/12/30 12:15:57.560832 [Info] [322963403] proxy: Xtls Unpadding new block, content 80 padding 878 command 0
+2026/12/30 12:15:57.561129 [Info] [322963403] proxy: Xtls Unpadding new block, content 213 padding 840 command 2
+2026/12/30 12:15:57.564144 [Info] [322963403] proxy: XtlsPadding 650 413 2
+2026/12/30 12:15:57.564172 [Info] [322963403] proxy: CopyRawConn splice
+2026/12/30 12:15:57.594407 [Info] [7569969] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:15:57.594418 from 127.0.0.1:35524 accepted tcp:www.gstatic.com:443 [direct]
+2026/12/30 12:15:57.594424 [Info] [7569969] proxy/vless/inbound: received request for tcp:www.gstatic.com:443
+2026/12/30 12:15:57.594436 [Info] [7569969] app/dispatcher: default route for tcp:www.gstatic.com:443
+2026/12/30 12:15:57.594440 [Info] [7569969] transport/internet/tcp: dialing TCP to tcp:www.gstatic.com:443
+2026/12/30 12:15:57.594442 [Debug] [7569969] transport/internet: dialing to tcp:www.gstatic.com:443
+2026/12/30 12:15:57.598751 [Info] [7569969] proxy/freedom: connection opened to tcp:www.gstatic.com:443, local endpoint 10.0.134.67:52030, remote endpoint 142.251.152.120:443
+2026/12/30 12:15:57.598787 [Info] [7569969] proxy: Xtls Unpadding new block, content 1575 padding 120 command 0
+2026/12/30 12:15:57.598792 [Info] [7569969] proxy: XtlsFilterTls found tls client hello! 1109
+2026/12/30 12:15:57.602723 [Info] [7569969] proxy: XtlsFilterTls found tls 1.3! 5218 TLS_AES_256_GCM_SHA384
+2026/12/30 12:15:57.602735 [Info] [7569969] proxy: XtlsPadding 5218 181 0
+2026/12/30 12:15:57.603761 [Info] [7569969] proxy: Xtls Unpadding new block, content 80 padding 984 command 0
+2026/12/30 12:15:57.604025 [Info] [7569969] proxy: Xtls Unpadding new block, content 213 padding 797 command 2
+2026/12/30 12:15:57.606222 [Info] [7569969] proxy: XtlsPadding 650 437 2
+2026/12/30 12:15:57.606233 [Info] [7569969] proxy: CopyRawConn splice
+2026/12/30 12:15:57.634220 from 127.0.0.1:35534 accepted tcp:www.google.com:443 [direct]
+2026/12/30 12:15:57.634234 [Info] [3928202929] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:15:57.634242 [Info] [3928202929] proxy/vless/inbound: received request for tcp:www.google.com:443
+2026/12/30 12:15:57.634256 [Info] [3928202929] app/dispatcher: default route for tcp:www.google.com:443
+2026/12/30 12:15:57.634258 [Info] [3928202929] transport/internet/tcp: dialing TCP to tcp:www.google.com:443
+2026/12/30 12:15:57.634260 [Debug] [3928202929] transport/internet: dialing to tcp:www.google.com:443
+2026/12/30 12:15:57.638830 [Info] [3928202929] proxy/freedom: connection opened to tcp:www.google.com:443, local endpoint 10.0.134.67:59964, remote endpoint 142.251.153.119:443
+2026/12/30 12:15:57.638864 [Info] [3928202929] proxy: Xtls Unpadding new block, content 1574 padding 106 command 0
+2026/12/30 12:15:57.638869 [Info] [3928202929] proxy: XtlsFilterTls found tls client hello! 1110
+2026/12/30 12:15:57.643054 [Info] [3928202929] proxy: XtlsFilterTls found tls 1.3! 5180 TLS_AES_256_GCM_SHA384
+2026/12/30 12:15:57.643067 [Info] [3928202929] proxy: XtlsPadding 5180 195 0
+2026/12/30 12:15:57.644001 [Info] [3928202929] proxy: Xtls Unpadding new block, content 80 padding 1184 command 0
+2026/12/30 12:15:57.644271 [Info] [3928202929] proxy: Xtls Unpadding new block, content 331 padding 630 command 2
+2026/12/30 12:15:57.647003 [Info] [3928202929] proxy: XtlsPadding 650 300 2
+2026/12/30 12:15:57.647013 [Info] [3928202929] proxy: CopyRawConn splice
+2026/12/30 12:15:57.739433 [Info] [4283232448] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:15:57.739448 [Info] [4283232448] proxy/vless/inbound: received request for tcp:www.youtube.com:443
+2026/12/30 12:15:57.739451 [Info] [4283232448] app/dispatcher: default route for tcp:www.youtube.com:443
+2026/12/30 12:15:57.739453 [Info] [4283232448] transport/internet/tcp: dialing TCP to tcp:www.youtube.com:443
+2026/12/30 12:15:57.739455 [Debug] [4283232448] transport/internet: dialing to tcp:www.youtube.com:443
+2026/12/30 12:15:57.739461 from 127.0.0.1:35544 accepted tcp:www.youtube.com:443 [direct]
+2026/12/30 12:15:57.745014 [Info] [4283232448] proxy/freedom: connection opened to tcp:www.youtube.com:443, local endpoint 10.0.134.67:48086, remote endpoint 142.251.150.4:443
+2026/12/30 12:15:57.745059 [Info] [4283232448] proxy: Xtls Unpadding new block, content 1575 padding 84 command 0
+2026/12/30 12:15:57.745075 [Info] [4283232448] proxy: XtlsFilterTls found tls client hello! 1109
+2026/12/30 12:15:57.749151 [Info] [4283232448] proxy: XtlsFilterTls found tls 1.3! 6272 TLS_AES_256_GCM_SHA384
+2026/12/30 12:15:57.749165 [Info] [4283232448] proxy: XtlsPadding 6272 27 0
+2026/12/30 12:15:57.750277 [Info] [4283232448] proxy: Xtls Unpadding new block, content 80 padding 925 command 0
+2026/12/30 12:15:57.750479 [Info] [4283232448] proxy: Xtls Unpadding new block, content 332 padding 716 command 2
+2026/12/30 12:15:57.753740 [Info] [4283232448] proxy: XtlsPadding 650 279 2
+2026/12/30 12:15:57.753751 [Info] [4283232448] proxy: CopyRawConn splice
+2026/12/30 12:15:57.952155 [Info] [3203123940] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:15:57.952171 [Info] [3203123940] proxy/vless/inbound: received request for tcp:telegram.org:443
+2026/12/30 12:15:57.952174 [Info] [3203123940] app/dispatcher: default route for tcp:telegram.org:443
+2026/12/30 12:15:57.952173 from 127.0.0.1:35550 accepted tcp:telegram.org:443 [direct]
+2026/12/30 12:15:57.952176 [Info] [3203123940] transport/internet/tcp: dialing TCP to tcp:telegram.org:443
+2026/12/30 12:15:57.952194 [Debug] [3203123940] transport/internet: dialing to tcp:telegram.org:443
+2026/12/30 12:15:58.033127 [Info] [3203123940] proxy/freedom: connection opened to tcp:telegram.org:443, local endpoint 10.0.134.67:38370, remote endpoint 149.154.167.99:443
+2026/12/30 12:15:58.033232 [Info] [3203123940] proxy: Xtls Unpadding new block, content 1572 padding 92 command 0
+2026/12/30 12:15:58.033238 [Info] [3203123940] proxy: XtlsFilterTls found tls client hello! 1112
+2026/12/30 12:15:58.113240 [Info] [3203123940] proxy: XtlsFilterTls found tls 1.3! 4096 TLS_AES_256_GCM_SHA384
+2026/12/30 12:15:58.113277 [Info] [3203123940] proxy: XtlsPadding 4096 51 0
+2026/12/30 12:15:58.113564 [Info] [3203123940] proxy: XtlsPadding 3434 89 0
+2026/12/30 12:15:58.114426 [Info] [3203123940] proxy: Xtls Unpadding new block, content 80 padding 1023 command 0
+2026/12/30 12:15:58.114836 [Info] [3203123940] proxy: Xtls Unpadding new block, content 329 padding 833 command 2
+2026/12/30 12:15:58.194304 [Info] [3203123940] proxy: XtlsPadding 636 428 2
+2026/12/30 12:15:58.194336 [Info] [3203123940] proxy: CopyRawConn splice
+2026/12/30 12:15:58.227069 [Info] [421208887] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:15:58.227083 [Info] [421208887] proxy/vless/inbound: received request for tcp:gemini.google.com:443
+2026/12/30 12:15:58.227086 [Info] [421208887] app/dispatcher: default route for tcp:gemini.google.com:443
+2026/12/30 12:15:58.227089 [Info] [421208887] transport/internet/tcp: dialing TCP to tcp:gemini.google.com:443
+2026/12/30 12:15:58.227091 [Debug] [421208887] transport/internet: dialing to tcp:gemini.google.com:443
+2026/12/30 12:15:58.227098 from 127.0.0.1:60880 accepted tcp:gemini.google.com:443 [direct]
+2026/12/30 12:15:58.231082 [Info] [421208887] proxy/freedom: connection opened to tcp:gemini.google.com:443, local endpoint 10.0.134.67:54250, remote endpoint 142.251.155.2:443
+2026/12/30 12:15:58.231098 [Info] [421208887] proxy: Xtls Unpadding new block, content 1577 padding 64 command 0
+2026/12/30 12:15:58.231108 [Info] [421208887] proxy: XtlsFilterTls found tls client hello! 1107
+2026/12/30 12:15:58.237763 [Info] [421208887] proxy: XtlsFilterTls found tls 1.3! 6271 TLS_AES_256_GCM_SHA384
+2026/12/30 12:15:58.237774 [Info] [421208887] proxy: XtlsPadding 6271 116 0
+2026/12/30 12:15:58.238892 [Info] [421208887] proxy: Xtls Unpadding new block, content 80 padding 930 command 0
+2026/12/30 12:15:58.239201 [Info] [421208887] proxy: Xtls Unpadding new block, content 332 padding 818 command 2
+2026/12/30 12:15:58.241750 [Info] [421208887] proxy: XtlsPadding 650 595 2
+2026/12/30 12:15:58.241757 [Info] [421208887] proxy: CopyRawConn splice
+2026/12/30 12:15:58.383528 [Info] [3720595481] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:15:58.383543 [Info] [3720595481] proxy/vless/inbound: received request for tcp:www.tiktok.com:443
+2026/12/30 12:15:58.383546 [Info] [3720595481] app/dispatcher: default route for tcp:www.tiktok.com:443
+2026/12/30 12:15:58.383548 [Info] [3720595481] transport/internet/tcp: dialing TCP to tcp:www.tiktok.com:443
+2026/12/30 12:15:58.383550 [Debug] [3720595481] transport/internet: dialing to tcp:www.tiktok.com:443
+2026/12/30 12:15:58.383556 from 127.0.0.1:60896 accepted tcp:www.tiktok.com:443 [direct]
+2026/12/30 12:15:58.387723 [Info] [3720595481] proxy/freedom: connection opened to tcp:www.tiktok.com:443, local endpoint 10.0.134.67:57404, remote endpoint 23.15.3.25:443
+2026/12/30 12:15:58.387737 [Info] [3720595481] proxy: Xtls Unpadding new block, content 1574 padding 1 command 0
+2026/12/30 12:15:58.387739 [Info] [3720595481] proxy: XtlsFilterTls found tls client hello! 1110
+2026/12/30 12:15:58.390376 [Info] [3720595481] proxy: XtlsFilterTls found tls 1.3! 4096 TLS_AES_256_GCM_SHA384
+2026/12/30 12:15:58.390383 [Info] [3720595481] proxy: XtlsPadding 4096 166 0
+2026/12/30 12:15:58.391812 [Info] [3720595481] proxy: XtlsPadding 858 186 0
+2026/12/30 12:15:58.392389 [Info] [3720595481] proxy: Xtls Unpadding new block, content 80 padding 1028 command 0
+2026/12/30 12:15:58.392664 [Info] [3720595481] proxy: Xtls Unpadding new block, content 331 padding 878 command 2
+2026/12/30 12:15:58.395405 [Info] [3720595481] proxy: XtlsPadding 303 856 2
+2026/12/30 12:15:58.395409 [Info] [3720595481] proxy: CopyRawConn splice
+2026/12/30 12:15:58.700184 [Info] [3831105999] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:15:58.700199 [Info] [3831105999] proxy/vless/inbound: received request for tcp:www.instagram.com:443
+2026/12/30 12:15:58.700202 [Info] [3831105999] app/dispatcher: default route for tcp:www.instagram.com:443
+2026/12/30 12:15:58.700204 [Info] [3831105999] transport/internet/tcp: dialing TCP to tcp:www.instagram.com:443
+2026/12/30 12:15:58.700206 [Debug] [3831105999] transport/internet: dialing to tcp:www.instagram.com:443
+2026/12/30 12:15:58.700190 from 127.0.0.1:60912 accepted tcp:www.instagram.com:443 [direct]
+2026/12/30 12:15:58.703485 [Info] [3831105999] proxy/freedom: connection opened to tcp:www.instagram.com:443, local endpoint 10.0.134.67:40240, remote endpoint 57.144.230.34:443
+2026/12/30 12:15:58.703529 [Info] [3831105999] proxy: Xtls Unpadding new block, content 1577 padding 195 command 0
+2026/12/30 12:15:58.703532 [Info] [3831105999] proxy: XtlsFilterTls found tls client hello! 1107
+2026/12/30 12:15:58.706490 [Info] [3831105999] proxy: XtlsFilterTls found tls 1.3! 3835 TLS_CHACHA20_POLY1305_SHA256
+2026/12/30 12:15:58.706504 [Info] [3831105999] proxy: XtlsPadding 3835 162 0
+2026/12/30 12:15:58.707301 [Info] [3831105999] proxy: Xtls Unpadding new block, content 64 padding 1204 command 0
+2026/12/30 12:15:58.707579 [Info] [3831105999] proxy: Xtls Unpadding new block, content 333 padding 761 command 2
+2026/12/30 12:15:58.709067 [Info] [3831105999] proxy: XtlsPadding 184 1001 2
+2026/12/30 12:15:58.709072 [Info] [3831105999] proxy: CopyRawConn splice
+2026/12/30 12:15:58.970870 [Info] [3511920108] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:15:58.970882 from 127.0.0.1:60922 accepted tcp:www.tiktok.com:443 [direct]
+2026/12/30 12:15:58.970887 [Info] [3511920108] proxy/vless/inbound: received request for tcp:www.tiktok.com:443
+2026/12/30 12:15:58.970905 [Info] [3511920108] app/dispatcher: default route for tcp:www.tiktok.com:443
+2026/12/30 12:15:58.970908 [Info] [3511920108] transport/internet/tcp: dialing TCP to tcp:www.tiktok.com:443
+2026/12/30 12:15:58.970912 [Debug] [3511920108] transport/internet: dialing to tcp:www.tiktok.com:443
+2026/12/30 12:15:58.975839 [Info] [3511920108] proxy/freedom: connection opened to tcp:www.tiktok.com:443, local endpoint 10.0.134.67:44150, remote endpoint 2.18.67.69:443
+2026/12/30 12:15:58.975864 [Info] [3511920108] proxy: Xtls Unpadding new block, content 1574 padding 197 command 0
+2026/12/30 12:15:58.975866 [Info] [3511920108] proxy: XtlsFilterTls found tls client hello! 1110
+2026/12/30 12:15:58.978800 [Info] [3511920108] proxy: XtlsFilterTls found tls 1.3! 4096 TLS_AES_256_GCM_SHA384
+2026/12/30 12:15:58.978807 [Info] [3511920108] proxy: XtlsPadding 4096 77 0
+2026/12/30 12:15:58.979319 [Info] [3511920108] proxy: XtlsPadding 857 398 0
+2026/12/30 12:15:58.979931 [Info] [3511920108] proxy: Xtls Unpadding new block, content 80 padding 1025 command 0
+2026/12/30 12:15:58.980192 [Info] [3511920108] proxy: Xtls Unpadding new block, content 331 padding 652 command 2
+2026/12/30 12:15:58.984444 [Info] [3511920108] proxy: XtlsPadding 303 623 2
+2026/12/30 12:15:58.984449 [Info] [3511920108] proxy: CopyRawConn splice
+2026/12/30 12:15:59.233661 [Info] [3461727156] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:15:59.233677 [Info] [3461727156] proxy/vless/inbound: received request for tcp:www.instagram.com:443
+2026/12/30 12:15:59.233680 [Info] [3461727156] app/dispatcher: default route for tcp:www.instagram.com:443
+2026/12/30 12:15:59.233681 [Info] [3461727156] transport/internet/tcp: dialing TCP to tcp:www.instagram.com:443
+2026/12/30 12:15:59.233728 from 127.0.0.1:60932 accepted tcp:www.instagram.com:443 [direct]
+2026/12/30 12:15:59.233733 [Debug] [3461727156] transport/internet: dialing to tcp:www.instagram.com:443
+2026/12/30 12:15:59.236457 [Info] [3461727156] proxy/freedom: connection opened to tcp:www.instagram.com:443, local endpoint 10.0.134.67:40244, remote endpoint 57.144.230.34:443
+2026/12/30 12:15:59.236499 [Info] [3461727156] proxy: Xtls Unpadding new block, content 1577 padding 182 command 0
+2026/12/30 12:15:59.236502 [Info] [3461727156] proxy: XtlsFilterTls found tls client hello! 1107
+2026/12/30 12:15:59.239675 [Info] [3461727156] proxy: XtlsFilterTls found tls 1.3! 3835 TLS_CHACHA20_POLY1305_SHA256
+2026/12/30 12:15:59.239689 [Info] [3461727156] proxy: XtlsPadding 3835 218 0
+2026/12/30 12:15:59.240434 [Info] [3461727156] proxy: Xtls Unpadding new block, content 64 padding 843 command 0
+2026/12/30 12:15:59.240666 [Info] [3461727156] proxy: Xtls Unpadding new block, content 333 padding 797 command 2
+2026/12/30 12:15:59.241956 [Info] [3461727156] proxy: XtlsPadding 184 1174 2
+2026/12/30 12:15:59.241965 [Info] [3461727156] proxy: CopyRawConn splice
+2026/12/30 12:15:59.669906 [Info] [120128516] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:15:59.669926 [Info] [120128516] proxy/vless/inbound: received request for tcp:i.instagram.com:443
+2026/12/30 12:15:59.669910 from 127.0.0.1:60942 accepted tcp:i.instagram.com:443 [direct]
+2026/12/30 12:15:59.669929 [Info] [120128516] app/dispatcher: default route for tcp:i.instagram.com:443
+2026/12/30 12:15:59.669952 [Info] [120128516] transport/internet/tcp: dialing TCP to tcp:i.instagram.com:443
+2026/12/30 12:15:59.669955 [Debug] [120128516] transport/internet: dialing to tcp:i.instagram.com:443
+2026/12/30 12:15:59.674222 [Info] [120128516] proxy/freedom: connection opened to tcp:i.instagram.com:443, local endpoint 10.0.134.67:56420, remote endpoint 57.144.74.192:443
+2026/12/30 12:15:59.674275 [Info] [120128516] proxy: Xtls Unpadding new block, content 1575 padding 90 command 0
+2026/12/30 12:15:59.674282 [Info] [120128516] proxy: XtlsFilterTls found tls client hello! 1109
+2026/12/30 12:15:59.676915 [Info] [120128516] proxy: XtlsFilterTls found tls 1.3! 3451 TLS_CHACHA20_POLY1305_SHA256
+2026/12/30 12:15:59.676925 [Info] [120128516] proxy: XtlsPadding 3451 143 0
+2026/12/30 12:15:59.677833 [Info] [120128516] proxy: Xtls Unpadding new block, content 64 padding 1269 command 0
+2026/12/30 12:15:59.678056 [Info] [120128516] proxy: Xtls Unpadding new block, content 396 padding 631 command 2
+2026/12/30 12:15:59.679593 [Info] [120128516] proxy: XtlsPadding 182 834 2
+2026/12/30 12:15:59.679620 [Info] [120128516] proxy: CopyRawConn splice
+2026/12/30 12:15:59.821633 from 127.0.0.1:60954 accepted tcp:api16-normal-c-useast1a.tiktokv.com:443 [direct]
+2026/12/30 12:15:59.821652 [Info] [2531140460] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:15:59.821667 [Info] [2531140460] proxy/vless/inbound: received request for tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 12:15:59.821670 [Info] [2531140460] app/dispatcher: default route for tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 12:15:59.821673 [Info] [2531140460] transport/internet/tcp: dialing TCP to tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 12:15:59.821675 [Debug] [2531140460] transport/internet: dialing to tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 12:15:59.832083 [Info] [2531140460] proxy/freedom: connection opened to tcp:api16-normal-c-useast1a.tiktokv.com:443, local endpoint 10.0.134.67:57668, remote endpoint 23.205.104.142:443
+2026/12/30 12:15:59.832113 [Info] [2531140460] proxy: Xtls Unpadding new block, content 1595 padding 137 command 0
+2026/12/30 12:15:59.832115 [Info] [2531140460] proxy: XtlsFilterTls found tls client hello! 1089
+2026/12/30 12:15:59.835874 [Info] [2531140460] proxy: XtlsFilterTls found tls 1.3! 4096 TLS_AES_256_GCM_SHA384
+2026/12/30 12:15:59.835887 [Info] [2531140460] proxy: XtlsPadding 4096 179 0
+2026/12/30 12:15:59.837116 [Info] [2531140460] proxy: XtlsPadding 845 507 0
+2026/12/30 12:15:59.837736 [Info] [2531140460] proxy: Xtls Unpadding new block, content 80 padding 911 command 0
+2026/12/30 12:15:59.838024 [Info] [2531140460] proxy: Xtls Unpadding new block, content 377 padding 767 command 2
+2026/12/30 12:15:59.840255 [Info] [2531140460] proxy: XtlsPadding 319 946 2
+2026/12/30 12:15:59.840263 [Info] [2531140460] proxy: CopyRawConn splice
+2026/12/30 12:16:00.361667 from 127.0.0.1:60970 accepted tcp:api.country.is:443 [direct]
+2026/12/30 12:16:00.361665 [Info] [1954776319] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:16:00.361685 [Info] [1954776319] proxy/vless/inbound: received request for tcp:api.country.is:443
+2026/12/30 12:16:00.361688 [Info] [1954776319] app/dispatcher: default route for tcp:api.country.is:443
+2026/12/30 12:16:00.361691 [Info] [1954776319] transport/internet/tcp: dialing TCP to tcp:api.country.is:443
+2026/12/30 12:16:00.361714 [Debug] [1954776319] transport/internet: dialing to tcp:api.country.is:443
+2026/12/30 12:16:00.365374 [Info] [1954776319] proxy/freedom: connection opened to tcp:api.country.is:443, local endpoint 10.0.134.67:58040, remote endpoint 104.26.1.226:443
+2026/12/30 12:16:00.365433 [Info] [1954776319] proxy: Xtls Unpadding new block, content 1574 padding 232 command 0
+2026/12/30 12:16:00.365437 [Info] [1954776319] proxy: XtlsFilterTls found tls client hello! 1110
+2026/12/30 12:16:00.371039 [Info] [1954776319] proxy: XtlsFilterTls found tls 1.3! 3999 TLS_AES_256_GCM_SHA384
+2026/12/30 12:16:00.371053 [Info] [1954776319] proxy: XtlsPadding 3999 64 0
+2026/12/30 12:16:00.372751 [Info] [1954776319] proxy: Xtls Unpadding new block, content 80 padding 1190 command 0
+2026/12/30 12:16:00.372817 [Info] [1954776319] proxy: Xtls Unpadding new block, content 202 padding 1034 command 2
+2026/12/30 12:16:00.374672 [Info] [1954776319] proxy: XtlsPadding 544 438 2
+2026/12/30 12:16:00.374680 [Info] [1954776319] proxy: CopyRawConn splice
+2026/12/30 12:16:00.516163 [Info] [864047955] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:16:00.516184 [Info] [864047955] proxy/vless/inbound: received request for tcp:github.com:443
+2026/12/30 12:16:00.516186 [Info] [864047955] app/dispatcher: default route for tcp:github.com:443
+2026/12/30 12:16:00.516189 [Info] [864047955] transport/internet/tcp: dialing TCP to tcp:github.com:443
+2026/12/30 12:16:00.516191 [Debug] [864047955] transport/internet: dialing to tcp:github.com:443
+2026/12/30 12:16:00.516199 from 127.0.0.1:60982 accepted tcp:github.com:443 [direct]
+2026/12/30 12:16:00.519770 [Info] [864047955] proxy/freedom: connection opened to tcp:github.com:443, local endpoint 10.0.134.67:50698, remote endpoint 140.82.114.4:443
+2026/12/30 12:16:00.519819 [Info] [864047955] proxy: Xtls Unpadding new block, content 1570 padding 228 command 0
+2026/12/30 12:16:00.519835 [Info] [864047955] proxy: XtlsFilterTls found tls client hello! 1114
+2026/12/30 12:16:00.522154 [Info] [864047955] proxy: XtlsFilterTls found tls 1.3! 3771 TLS_AES_128_GCM_SHA256
+2026/12/30 12:16:00.522163 [Info] [864047955] proxy: XtlsPadding 3771 26 0
+2026/12/30 12:16:00.523947 [Info] [864047955] proxy: Xtls Unpadding new block, content 64 padding 1280 command 0
+2026/12/30 12:16:00.524175 [Info] [864047955] proxy: Xtls Unpadding new block, content 258 padding 969 command 2
+2026/12/30 12:16:00.525961 [Info] [864047955] proxy: XtlsPadding 158 845 2
+2026/12/30 12:16:00.525969 [Info] [864047955] proxy: CopyRawConn splice
+2026/12/30 12:16:00.649584 from 127.0.0.1:60994 accepted tcp:release-assets.githubusercontent.com:443 [direct]
+2026/12/30 12:16:00.649603 [Info] [1411108469] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:16:00.649611 [Info] [1411108469] proxy/vless/inbound: received request for tcp:release-assets.githubusercontent.com:443
+2026/12/30 12:16:00.649626 [Info] [1411108469] app/dispatcher: default route for tcp:release-assets.githubusercontent.com:443
+2026/12/30 12:16:00.649629 [Info] [1411108469] transport/internet/tcp: dialing TCP to tcp:release-assets.githubusercontent.com:443
+2026/12/30 12:16:00.649630 [Debug] [1411108469] transport/internet: dialing to tcp:release-assets.githubusercontent.com:443
+2026/12/30 12:16:00.651898 [Info] [1411108469] proxy/freedom: connection opened to tcp:release-assets.githubusercontent.com:443, local endpoint 10.0.134.67:40924, remote endpoint 185.199.111.133:443
+2026/12/30 12:16:00.651916 [Info] [1411108469] proxy: Xtls Unpadding new block, content 1596 padding 21 command 0
+2026/12/30 12:16:00.651919 [Info] [1411108469] proxy: XtlsFilterTls found tls client hello! 1088
+2026/12/30 12:16:00.655151 [Info] [1411108469] proxy: XtlsFilterTls found tls 1.3! 5985 TLS_AES_128_GCM_SHA256
+2026/12/30 12:16:00.655156 [Info] [1411108469] proxy: XtlsPadding 5985 87 0
+2026/12/30 12:16:00.656076 [Info] [1411108469] proxy: Xtls Unpadding new block, content 64 padding 965 command 0
+2026/12/30 12:16:00.656394 [Info] [1411108469] proxy: Xtls Unpadding new block, content 885 padding 338 command 2
+2026/12/30 12:16:00.657577 [Info] [1411108469] proxy: XtlsPadding 71 1006 2
+2026/12/30 12:16:00.657588 [Info] [1411108469] proxy: CopyRawConn splice
+2026/12/30 12:16:00.707933 [Info] [1101571298] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:16:00.707952 [Info] [1101571298] proxy/vless/inbound: received request for tcp:telegram.org:443
+2026/12/30 12:16:00.707955 [Info] [1101571298] app/dispatcher: default route for tcp:telegram.org:443
+2026/12/30 12:16:00.707958 [Info] [1101571298] transport/internet/tcp: dialing TCP to tcp:telegram.org:443
+2026/12/30 12:16:00.707960 [Debug] [1101571298] transport/internet: dialing to tcp:telegram.org:443
+2026/12/30 12:16:00.707936 from 127.0.0.1:32768 accepted tcp:telegram.org:443 [direct]
+2026/12/30 12:16:00.788235 [Info] [1101571298] proxy/freedom: connection opened to tcp:telegram.org:443, local endpoint 10.0.134.67:50180, remote endpoint 149.154.167.99:443
+2026/12/30 12:16:00.788292 [Info] [1101571298] proxy: Xtls Unpadding new block, content 1572 padding 248 command 0
+2026/12/30 12:16:00.788308 [Info] [1101571298] proxy: XtlsFilterTls found tls client hello! 1112
+2026/12/30 12:16:00.868092 [Info] [1101571298] proxy: XtlsFilterTls found tls 1.3! 4096 TLS_AES_256_GCM_SHA384
+2026/12/30 12:16:00.868121 [Info] [1101571298] proxy: XtlsPadding 4096 85 0
+2026/12/30 12:16:00.868238 [Info] [1101571298] proxy: XtlsPadding 3434 240 0
+2026/12/30 12:16:00.869487 [Info] [1101571298] proxy: Xtls Unpadding new block, content 80 padding 1285 command 0
+2026/12/30 12:16:00.869773 [Info] [1101571298] proxy: Xtls Unpadding new block, content 228 padding 802 command 2
+2026/12/30 12:16:00.948997 [Info] [1101571298] proxy: XtlsPadding 636 356 2
+2026/12/30 12:16:00.949032 [Info] [1101571298] proxy: CopyRawConn splice
+2026/12/30 12:16:00.960986 [Info] [4126385506] proxy/vless/inbound: firstLen = 1186
+2026/12/30 12:16:00.961003 [Info] [4126385506] proxy/vless/inbound: received request for tcp:td.telegram.org:443
+2026/12/30 12:16:00.961002 from 127.0.0.1:32782 accepted tcp:td.telegram.org:443 [direct]
+2026/12/30 12:16:00.961006 [Info] [4126385506] app/dispatcher: default route for tcp:td.telegram.org:443
+2026/12/30 12:16:00.961028 [Info] [4126385506] transport/internet/tcp: dialing TCP to tcp:td.telegram.org:443
+2026/12/30 12:16:00.961032 [Debug] [4126385506] transport/internet: dialing to tcp:td.telegram.org:443
+2026/12/30 12:16:01.052957 [Info] [4126385506] proxy/freedom: connection opened to tcp:td.telegram.org:443, local endpoint 10.0.134.67:49362, remote endpoint 149.154.167.220:443
+2026/12/30 12:16:01.052993 [Info] [4126385506] proxy: Xtls Unpadding new block, content 1575 padding 176 command 0
+2026/12/30 12:16:01.052996 [Info] [4126385506] proxy: XtlsFilterTls found tls client hello! 1109
+2026/12/30 12:16:01.132931 [Info] [4126385506] proxy: XtlsFilterTls found tls 1.3! 4096 TLS_AES_256_GCM_SHA384
+2026/12/30 12:16:01.132966 [Info] [4126385506] proxy: XtlsPadding 4096 202 0
+2026/12/30 12:16:01.133194 [Info] [4126385506] proxy: XtlsPadding 3434 43 0
+2026/12/30 12:16:01.134039 [Info] [4126385506] proxy: Xtls Unpadding new block, content 80 padding 913 command 0
+2026/12/30 12:16:01.134412 [Info] [4126385506] proxy: Xtls Unpadding new block, content 249 padding 669 command 2
+2026/12/30 12:16:01.214444 [Info] [4126385506] proxy: XtlsPadding 574 337 2
+2026/12/30 12:16:01.214470 [Info] [4126385506] proxy: CopyRawConn splice
+2026/12/30 12:16:02.098664 [Info] [2475719491] proxy/shadowsocks_2022: tunnelling request to tcp:www.gstatic.com:443
+2026/12/30 12:16:02.098882 [Info] [2475719491] app/dispatcher: default route for tcp:www.gstatic.com:443
+2026/12/30 12:16:02.098890 [Info] [2475719491] transport/internet/tcp: dialing TCP to tcp:www.gstatic.com:443
+2026/12/30 12:16:02.098893 [Debug] [2475719491] transport/internet: dialing to tcp:www.gstatic.com:443
+2026/12/30 12:16:02.098901 from 127.0.0.1:45340 accepted www.gstatic.com:443 [direct]
+2026/12/30 12:16:02.102804 [Info] [2475719491] proxy/freedom: connection opened to tcp:www.gstatic.com:443, local endpoint 10.0.134.67:39270, remote endpoint 142.251.157.120:443
+2026/12/30 12:16:02.102815 [Info] [2475719491] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:02.117401 [Info] [3868510068] proxy/shadowsocks_2022: tunnelling request to tcp:www.gstatic.com:443
+2026/12/30 12:16:02.117428 [Info] [3868510068] app/dispatcher: default route for tcp:www.gstatic.com:443
+2026/12/30 12:16:02.117432 [Info] [3868510068] transport/internet/tcp: dialing TCP to tcp:www.gstatic.com:443
+2026/12/30 12:16:02.117435 [Debug] [3868510068] transport/internet: dialing to tcp:www.gstatic.com:443
+2026/12/30 12:16:02.117452 from 127.0.0.1:45354 accepted www.gstatic.com:443 [direct]
+2026/12/30 12:16:02.121231 [Info] [3868510068] proxy/freedom: connection opened to tcp:www.gstatic.com:443, local endpoint 10.0.134.67:34516, remote endpoint 142.251.155.120:443
+2026/12/30 12:16:02.121241 [Info] [3868510068] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:02.134289 [Info] [2706171134] proxy/shadowsocks_2022: tunnelling request to tcp:www.google.com:443
+2026/12/30 12:16:02.134301 [Info] [2706171134] app/dispatcher: default route for tcp:www.google.com:443
+2026/12/30 12:16:02.134320 from 127.0.0.1:45364 accepted www.google.com:443 [direct]
+2026/12/30 12:16:02.134352 [Info] [2706171134] transport/internet/tcp: dialing TCP to tcp:www.google.com:443
+2026/12/30 12:16:02.134367 [Debug] [2706171134] transport/internet: dialing to tcp:www.google.com:443
+2026/12/30 12:16:02.138144 [Info] [2706171134] proxy/freedom: connection opened to tcp:www.google.com:443, local endpoint 10.0.134.67:49186, remote endpoint 142.251.153.119:443
+2026/12/30 12:16:02.138156 [Info] [2706171134] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:02.219939 [Info] [3456805106] proxy/shadowsocks_2022: tunnelling request to tcp:www.youtube.com:443
+2026/12/30 12:16:02.219949 [Info] [3456805106] app/dispatcher: default route for tcp:www.youtube.com:443
+2026/12/30 12:16:02.220001 from 127.0.0.1:45368 accepted www.youtube.com:443 [direct]
+2026/12/30 12:16:02.220010 [Info] [3456805106] transport/internet/tcp: dialing TCP to tcp:www.youtube.com:443
+2026/12/30 12:16:02.220016 [Debug] [3456805106] transport/internet: dialing to tcp:www.youtube.com:443
+2026/12/30 12:16:02.224105 [Info] [3456805106] proxy/freedom: connection opened to tcp:www.youtube.com:443, local endpoint 10.0.134.67:37812, remote endpoint 142.251.154.4:443
+2026/12/30 12:16:02.224114 [Info] [3456805106] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:02.404828 [Info] [1832004088] proxy/shadowsocks_2022: tunnelling request to tcp:telegram.org:443
+2026/12/30 12:16:02.404844 [Info] [1832004088] app/dispatcher: default route for tcp:telegram.org:443
+2026/12/30 12:16:02.404882 [Info] [1832004088] transport/internet/tcp: dialing TCP to tcp:telegram.org:443
+2026/12/30 12:16:02.404886 [Debug] [1832004088] transport/internet: dialing to tcp:telegram.org:443
+2026/12/30 12:16:02.404891 from 127.0.0.1:45374 accepted telegram.org:443 [direct]
+2026/12/30 12:16:02.485932 [Info] [1832004088] proxy/freedom: connection opened to tcp:telegram.org:443, local endpoint 10.0.134.67:50186, remote endpoint 149.154.167.99:443
+2026/12/30 12:16:02.485952 [Info] [1832004088] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:02.675193 [Info] [1341660417] proxy/shadowsocks_2022: tunnelling request to tcp:gemini.google.com:443
+2026/12/30 12:16:02.675243 [Info] [1341660417] app/dispatcher: default route for tcp:gemini.google.com:443
+2026/12/30 12:16:02.675253 [Info] [1341660417] transport/internet/tcp: dialing TCP to tcp:gemini.google.com:443
+2026/12/30 12:16:02.675257 [Debug] [1341660417] transport/internet: dialing to tcp:gemini.google.com:443
+2026/12/30 12:16:02.675276 from 127.0.0.1:45384 accepted gemini.google.com:443 [direct]
+2026/12/30 12:16:02.678759 [Info] [1341660417] proxy/freedom: connection opened to tcp:gemini.google.com:443, local endpoint 10.0.134.67:57592, remote endpoint 142.251.156.2:443
+2026/12/30 12:16:02.678772 [Info] [1341660417] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:02.819471 [Info] [3271311431] proxy/shadowsocks_2022: tunnelling request to tcp:www.tiktok.com:443
+2026/12/30 12:16:02.819486 [Info] [3271311431] app/dispatcher: default route for tcp:www.tiktok.com:443
+2026/12/30 12:16:02.819489 [Info] [3271311431] transport/internet/tcp: dialing TCP to tcp:www.tiktok.com:443
+2026/12/30 12:16:02.819499 [Debug] [3271311431] transport/internet: dialing to tcp:www.tiktok.com:443
+2026/12/30 12:16:02.819505 from 127.0.0.1:45388 accepted www.tiktok.com:443 [direct]
+2026/12/30 12:16:02.827476 [Info] [3271311431] proxy/freedom: connection opened to tcp:www.tiktok.com:443, local endpoint 10.0.134.67:56942, remote endpoint 23.223.247.210:443
+2026/12/30 12:16:02.827491 [Info] [3271311431] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:03.089108 [Info] [1262515843] proxy/shadowsocks_2022: tunnelling request to tcp:www.instagram.com:443
+2026/12/30 12:16:03.089149 [Info] [1262515843] app/dispatcher: default route for tcp:www.instagram.com:443
+2026/12/30 12:16:03.089154 [Info] [1262515843] transport/internet/tcp: dialing TCP to tcp:www.instagram.com:443
+2026/12/30 12:16:03.089156 [Debug] [1262515843] transport/internet: dialing to tcp:www.instagram.com:443
+2026/12/30 12:16:03.089230 from 127.0.0.1:45396 accepted www.instagram.com:443 [direct]
+2026/12/30 12:16:03.091921 [Info] [1262515843] proxy/freedom: connection opened to tcp:www.instagram.com:443, local endpoint 10.0.134.67:40260, remote endpoint 57.144.230.34:443
+2026/12/30 12:16:03.091933 [Info] [1262515843] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:03.397603 [Info] [1945996704] proxy/shadowsocks_2022: tunnelling request to tcp:www.tiktok.com:443
+2026/12/30 12:16:03.397635 [Info] [1945996704] app/dispatcher: default route for tcp:www.tiktok.com:443
+2026/12/30 12:16:03.397642 from 127.0.0.1:45412 accepted www.tiktok.com:443 [direct]
+2026/12/30 12:16:03.397713 [Info] [1945996704] transport/internet/tcp: dialing TCP to tcp:www.tiktok.com:443
+2026/12/30 12:16:03.397718 [Debug] [1945996704] transport/internet: dialing to tcp:www.tiktok.com:443
+2026/12/30 12:16:03.403188 [Info] [1945996704] proxy/freedom: connection opened to tcp:www.tiktok.com:443, local endpoint 10.0.134.67:44232, remote endpoint 23.15.3.26:443
+2026/12/30 12:16:03.403202 [Info] [1945996704] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:03.617890 [Info] [973093550] proxy/shadowsocks_2022: tunnelling request to tcp:www.instagram.com:443
+2026/12/30 12:16:03.617904 [Info] [973093550] app/dispatcher: default route for tcp:www.instagram.com:443
+2026/12/30 12:16:03.617948 from 127.0.0.1:45418 accepted www.instagram.com:443 [direct]
+2026/12/30 12:16:03.617953 [Info] [973093550] transport/internet/tcp: dialing TCP to tcp:www.instagram.com:443
+2026/12/30 12:16:03.617957 [Debug] [973093550] transport/internet: dialing to tcp:www.instagram.com:443
+2026/12/30 12:16:03.620545 [Info] [973093550] proxy/freedom: connection opened to tcp:www.instagram.com:443, local endpoint 10.0.134.67:40276, remote endpoint 57.144.230.34:443
+2026/12/30 12:16:03.620555 [Info] [973093550] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:03.896580 [Info] [3516553850] proxy/shadowsocks_2022: tunnelling request to tcp:i.instagram.com:443
+2026/12/30 12:16:03.896626 [Info] [3516553850] app/dispatcher: default route for tcp:i.instagram.com:443
+2026/12/30 12:16:03.896645 [Info] [3516553850] transport/internet/tcp: dialing TCP to tcp:i.instagram.com:443
+2026/12/30 12:16:03.896649 [Debug] [3516553850] transport/internet: dialing to tcp:i.instagram.com:443
+2026/12/30 12:16:03.896682 from 127.0.0.1:45422 accepted i.instagram.com:443 [direct]
+2026/12/30 12:16:03.899887 [Info] [3516553850] proxy/freedom: connection opened to tcp:i.instagram.com:443, local endpoint 10.0.134.67:56436, remote endpoint 57.144.74.192:443
+2026/12/30 12:16:03.899895 [Info] [3516553850] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:03.991975 [Info] [3978910247] proxy/shadowsocks_2022: tunnelling request to tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 12:16:03.992017 [Info] [3978910247] app/dispatcher: default route for tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 12:16:03.992022 [Info] [3978910247] transport/internet/tcp: dialing TCP to tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 12:16:03.992025 [Debug] [3978910247] transport/internet: dialing to tcp:api16-normal-c-useast1a.tiktokv.com:443
+2026/12/30 12:16:03.992038 from 127.0.0.1:45436 accepted api16-normal-c-useast1a.tiktokv.com:443 [direct]
+2026/12/30 12:16:03.995830 [Info] [3978910247] proxy/freedom: connection opened to tcp:api16-normal-c-useast1a.tiktokv.com:443, local endpoint 10.0.134.67:59796, remote endpoint 23.205.104.151:443
+2026/12/30 12:16:03.995840 [Info] [3978910247] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:04.606543 [Info] [227374313] proxy/shadowsocks_2022: tunnelling request to tcp:api.country.is:443
+2026/12/30 12:16:04.606756 [Info] [227374313] app/dispatcher: default route for tcp:api.country.is:443
+2026/12/30 12:16:04.606764 [Info] [227374313] transport/internet/tcp: dialing TCP to tcp:api.country.is:443
+2026/12/30 12:16:04.606766 [Debug] [227374313] transport/internet: dialing to tcp:api.country.is:443
+2026/12/30 12:16:04.606772 from 127.0.0.1:45440 accepted api.country.is:443 [direct]
+2026/12/30 12:16:04.609651 [Info] [227374313] proxy/freedom: connection opened to tcp:api.country.is:443, local endpoint 10.0.134.67:57894, remote endpoint 104.26.0.226:443
+2026/12/30 12:16:04.609665 [Info] [227374313] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:04.757184 [Info] [3454446911] proxy/shadowsocks_2022: tunnelling request to tcp:github.com:443
+2026/12/30 12:16:04.757242 [Info] [3454446911] app/dispatcher: default route for tcp:github.com:443
+2026/12/30 12:16:04.757255 [Info] [3454446911] transport/internet/tcp: dialing TCP to tcp:github.com:443
+2026/12/30 12:16:04.757259 [Debug] [3454446911] transport/internet: dialing to tcp:github.com:443
+2026/12/30 12:16:04.757265 from 127.0.0.1:45452 accepted github.com:443 [direct]
+2026/12/30 12:16:04.760261 [Info] [3454446911] proxy/freedom: connection opened to tcp:github.com:443, local endpoint 10.0.134.67:50704, remote endpoint 140.82.114.4:443
+2026/12/30 12:16:04.760275 [Info] [3454446911] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:04.770171 [Info] [1293037408] proxy/shadowsocks_2022: tunnelling request to tcp:release-assets.githubusercontent.com:443
+2026/12/30 12:16:04.770228 from 127.0.0.1:45468 accepted release-assets.githubusercontent.com:443 [direct]
+2026/12/30 12:16:04.770229 [Info] [1293037408] app/dispatcher: default route for tcp:release-assets.githubusercontent.com:443
+2026/12/30 12:16:04.770247 [Info] [1293037408] transport/internet/tcp: dialing TCP to tcp:release-assets.githubusercontent.com:443
+2026/12/30 12:16:04.770251 [Debug] [1293037408] transport/internet: dialing to tcp:release-assets.githubusercontent.com:443
+2026/12/30 12:16:04.773131 [Info] [1293037408] proxy/freedom: connection opened to tcp:release-assets.githubusercontent.com:443, local endpoint 10.0.134.67:45538, remote endpoint 185.199.110.133:443
+2026/12/30 12:16:04.773142 [Info] [1293037408] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:04.816599 [Info] [1766768447] proxy/shadowsocks_2022: tunnelling request to tcp:telegram.org:443
+2026/12/30 12:16:04.816814 [Info] [1766768447] app/dispatcher: default route for tcp:telegram.org:443
+2026/12/30 12:16:04.816822 [Info] [1766768447] transport/internet/tcp: dialing TCP to tcp:telegram.org:443
+2026/12/30 12:16:04.816828 [Debug] [1766768447] transport/internet: dialing to tcp:telegram.org:443
+2026/12/30 12:16:04.816833 from 127.0.0.1:45480 accepted telegram.org:443 [direct]
+2026/12/30 12:16:04.898440 [Info] [1766768447] proxy/freedom: connection opened to tcp:telegram.org:443, local endpoint 10.0.134.67:50202, remote endpoint 149.154.167.99:443
+2026/12/30 12:16:04.898471 [Info] [1766768447] proxy: CopyRawConn (maybe) readv
+2026/12/30 12:16:05.063010 [Info] [4176434396] proxy/shadowsocks_2022: tunnelling request to tcp:td.telegram.org:443
+2026/12/30 12:16:05.063035 [Info] [4176434396] app/dispatcher: default route for tcp:td.telegram.org:443
+2026/12/30 12:16:05.063092 [Info] [4176434396] transport/internet/tcp: dialing TCP to tcp:td.telegram.org:443
+2026/12/30 12:16:05.063096 [Debug] [4176434396] transport/internet: dialing to tcp:td.telegram.org:443
+2026/12/30 12:16:05.063100 from 127.0.0.1:45490 accepted td.telegram.org:443 [direct]
+2026/12/30 12:16:06.186866 [Info] [4176434396] proxy/freedom: connection opened to tcp:td.telegram.org:443, local endpoint 10.0.134.67:49374, remote endpoint 149.154.167.220:443
+2026/12/30 12:16:06.186897 [Info] [4176434396] proxy: CopyRawConn (maybe) readv

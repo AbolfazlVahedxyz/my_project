@@ -4,86 +4,86 @@
     "name": "MY-REALITY",
     "address": "127.0.0.1",
     "port": 24443,
-    "link": "vless://3acb18b2-9643-4ac9-8b77-3723c08e3ff7@127.0.0.1:24443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.bing.com&fp=chrome&pbk=N8vrn4A2rZUXbsSf6PkTIbOpI6mJ0N-herFBP7MQwQw&sid=ec9b7e671a1da331&type=tcp#MY-REALITY",
+    "link": "vless://30fdd17b-6179-40c4-8bc5-8be00f5a24a1@127.0.0.1:24443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.bing.com&fp=chrome&pbk=bAsB4HEUBo7OVUKngcwAM4mItriOAO1d1yunu9R2zy0&sid=fb8c4b7e4a771b91&type=tcp#MY-REALITY",
     "sources": [],
-    "ping_ms": 2593,
-    "jitter_ms": 5017,
-    "mbps": 170.93,
-    "tg_mbps": 34.57,
+    "ping_ms": 2531,
+    "jitter_ms": 4992,
+    "mbps": 344.65,
+    "tg_mbps": 49.72,
     "exit_country": "US",
-    "exit_ip": "52.248.40.118",
+    "exit_ip": "3.41.210.73",
     "sites": {
       "google_latency": {
-        "ms": 2593,
-        "jitter_ms": 5017
+        "ms": 2531,
+        "jitter_ms": 4992
       },
       "google": {
         "ok": true,
         "code": 200,
-        "ms": 160,
-        "bytes": 68593,
+        "ms": 109,
+        "bytes": 68209,
         "marker": true
       },
       "youtube": {
         "ok": true,
         "code": 200,
-        "ms": 299,
-        "bytes": 85934,
+        "ms": 205,
+        "bytes": 86142,
         "marker": true
       },
       "telegram": {
         "ok": true,
         "code": 200,
-        "ms": 454,
+        "ms": 269,
         "bytes": 6090,
         "marker": true
       },
       "gemini": {
         "ok": true,
         "code": 200,
-        "ms": 223,
-        "bytes": 115887,
+        "ms": 145,
+        "bytes": 114082,
         "marker": true
       },
       "tiktok": {
         "ok": true,
         "code": 200,
-        "ms": 367,
-        "bytes": 87513,
+        "ms": 307,
+        "bytes": 88069,
         "marker": true
       },
       "instagram": {
         "ok": true,
         "code": 200,
-        "ms": 562,
-        "bytes": 102856,
+        "ms": 265,
+        "bytes": 102568,
         "marker": true
       },
       "tiktok_2": {
         "ok": true,
         "code": 200,
-        "ms": 755,
-        "bytes": 88476,
+        "ms": 254,
+        "bytes": 88839,
         "marker": true
       },
       "instagram_2": {
         "ok": true,
         "code": 200,
-        "ms": 370,
-        "bytes": 102949,
+        "ms": 428,
+        "bytes": 102537,
         "marker": true
       },
       "app_instagram": {
         "ok": true,
         "code": 200,
-        "ms": 211,
+        "ms": 145,
         "bytes": 15,
         "marker": true
       },
       "app_tiktok": {
         "ok": false,
         "code": 429,
-        "ms": 680,
+        "ms": 534,
         "bytes": 19,
         "marker": false
       },
@@ -93,93 +93,93 @@
       }
     },
     "ok": true,
-    "seconds": 12.0
+    "seconds": 9.6
   },
   {
     "protocol": "ss",
     "name": "MY-SS2022",
     "address": "127.0.0.1",
     "port": 24444,
-    "link": "ss://MjAyMi1ibGFrZTMtYWVzLTI1Ni1nY206UllXK1ZQZXloVFI2YnJZS3Ywa0ZDTWpYQ3hjRXQzLzdRNVk2dWszUTZtVT0@127.0.0.1:24444#MY-SS2022",
+    "link": "ss://MjAyMi1ibGFrZTMtYWVzLTI1Ni1nY206dk0wUlFFdkVBM1FLMEFRSnVKR1hEUGVnMlF1T2VOQnZEeDMwUGhpSG1Sdz0@127.0.0.1:24444#MY-SS2022",
     "sources": [],
-    "ping_ms": 44,
-    "jitter_ms": 2,
-    "mbps": 251.88,
-    "tg_mbps": 36.49,
+    "ping_ms": 12,
+    "jitter_ms": 1,
+    "mbps": 1221.05,
+    "tg_mbps": 26.48,
     "exit_country": "US",
-    "exit_ip": "52.248.40.118",
+    "exit_ip": "3.41.210.73",
     "sites": {
       "google_latency": {
-        "ms": 44,
-        "jitter_ms": 2
+        "ms": 12,
+        "jitter_ms": 1
       },
       "google": {
         "ok": true,
         "code": 200,
-        "ms": 120,
-        "bytes": 61066,
+        "ms": 78,
+        "bytes": 68015,
         "marker": true
       },
       "youtube": {
         "ok": true,
         "code": 200,
-        "ms": 236,
-        "bytes": 86170,
+        "ms": 178,
+        "bytes": 86171,
         "marker": true
       },
       "telegram": {
         "ok": true,
         "code": 200,
-        "ms": 379,
-        "bytes": 6090,
+        "ms": 264,
+        "bytes": 6091,
         "marker": true
       },
       "gemini": {
         "ok": true,
         "code": 200,
-        "ms": 182,
-        "bytes": 108522,
+        "ms": 136,
+        "bytes": 115838,
         "marker": true
       },
       "tiktok": {
         "ok": true,
         "code": 200,
-        "ms": 337,
-        "bytes": 88626,
+        "ms": 261,
+        "bytes": 88218,
         "marker": true
       },
       "instagram": {
         "ok": true,
         "code": 200,
-        "ms": 310,
-        "bytes": 103027,
+        "ms": 300,
+        "bytes": 102500,
         "marker": true
       },
       "tiktok_2": {
         "ok": true,
         "code": 200,
-        "ms": 469,
-        "bytes": 88613,
+        "ms": 212,
+        "bytes": 88074,
         "marker": true
       },
       "instagram_2": {
         "ok": true,
         "code": 200,
-        "ms": 303,
-        "bytes": 102921,
+        "ms": 271,
+        "bytes": 102753,
         "marker": true
       },
       "app_instagram": {
         "ok": true,
         "code": 200,
-        "ms": 106,
+        "ms": 89,
         "bytes": 15,
         "marker": true
       },
       "app_tiktok": {
         "ok": false,
         "code": 429,
-        "ms": 587,
+        "ms": 608,
         "bytes": 19,
         "marker": false
       },
@@ -189,6 +189,6 @@
       }
     },
     "ok": true,
-    "seconds": 5.6
+    "seconds": 5.2
   }
 ]
