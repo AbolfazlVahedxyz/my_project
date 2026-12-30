@@ -93,200 +93,6 @@ jobs:
           retention-days: 1
           if-no-files-found: warn
 
-  game-test:
-    name: Brawl Stars on emulator per-preset test
-    needs: download-game
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      REPORT_FILE: docs/GAME_TEST_REPORT.md
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Supervisor agents gate
-        run: python3 scripts/agent_supervisor_checks.py
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.2'
-
-      - name: Install Android SDK packages (34)
-        run: |
-          SDKMANAGER="$(command -v sdkmanager || true)"
-          if [ -z "$SDKMANAGER" ]; then
-            for c in "${ANDROID_HOME:-}/cmdline-tools/latest/bin/sdkmanager" "${ANDROID_SDK_ROOT:-}/cmdline-tools/latest/bin/sdkmanager" "$HOME/Library/Android/sdk/cmdline-tools/latest/bin/sdkmanager"; do
-              if [ -x "$c" ]; then SDKMANAGER="$c"; break; fi
-            done
-          fi
-          if [ -z "$SDKMANAGER" ]; then
-            SDKMANAGER="$(find "$HOME" /opt /usr/local/lib /usr/lib/android-sdk -maxdepth 7 -name sdkmanager -type f 2>/dev/null | head -1)"
-            echo "sdkmanager fallback search result: ${SDKMANAGER:-none}"
-          fi
-          if [ -z "$SDKMANAGER" ]; then
-            echo "bootstrapping Android cmdline-tools into $HOME/android-sdk (runner image has no SDK)"
-            BT_SDK="$HOME/android-sdk"
-            export ANDROID_HOME="$BT_SDK" ANDROID_SDK_ROOT="$BT_SDK"
-            echo "ANDROID_HOME=$BT_SDK" >> "$GITHUB_ENV"
-            echo "ANDROID_SDK_ROOT=$BT_SDK" >> "$GITHUB_ENV"
-            mkdir -p "$BT_SDK/cmdline-tools"
-            ( cd /tmp \
-              && curl -fsSL -o cmdtools.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" \
-              && rm -rf cmdtools-unzip && mkdir cmdtools-unzip \
-              && unzip -q cmdtools.zip -d cmdtools-unzip \
-              && rm -rf "$BT_SDK/cmdline-tools/latest" \
-              && mv cmdtools-unzip/cmdline-tools "$BT_SDK/cmdline-tools/latest" )
-            SDKMANAGER="$BT_SDK/cmdline-tools/latest/bin/sdkmanager"
-          fi
-          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
-            echo "ANDROID_HOME=${ANDROID_HOME:-} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-}"
-            echo "::error::sdkmanager not found on this runner"
-            exit 1
-          fi
-          echo "sdkmanager: $SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"
-
-      - name: Build BrawlDNS debug APK (debug build keeps diagnostic logs)
-        run: |
-          if ! ./gradlew testDebugUnitTest assembleDebug --no-daemon > build.log 2>&1; then
-            grep -E "^e: |error:|FAILED" build.log | head -3 | while IFS= read -r line; do echo "::error::$line"; done
-            tail -60 build.log
-            exit 1
-          fi
-          mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/BrawlDNS.apk
-          ls -lh release/
-
-      - name: Download arm64 game artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: game-apks-arm64
-          path: game-download-arm64
-
-      - name: Download universal artifact
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: game-apks-uni
-          path: game-download-uni
-
-      - name: Download x86_64 fallback artifact
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: game-apks-x64
-          path: game-download-x64
-
-      - name: Flatten game splits (handle .xapk/.apks bundles) into per-arch dirs
-        run: |
-          python3 - <<'PY'
-          import os, zipfile, shutil
-
-          def flatten(src, dst):
-              os.makedirs(dst, exist_ok=True)
-              if not os.path.isdir(src):
-                  print(f"missing dir {src} (skipped)")
-                  return
-              for root, _dirs, files in os.walk(src):
-                  for f in files:
-                      p = os.path.join(root, f)
-                      print("found:", p, os.path.getsize(p))
-                      if f.lower().endswith((".xapk", ".apks", ".zip")):
-                          with zipfile.ZipFile(p) as z:
-                              z.extractall(dst)
-                      elif f.lower().endswith(".apk"):
-                          shutil.copy(p, os.path.join(dst, f))
-              # Bundles sometimes nest another zip layer inside; unpack once more.
-              for root, _dirs, files in os.walk(dst):
-                  for f in list(files):
-                      if f.lower().endswith((".xapk", ".apks")):
-                          p = os.path.join(root, f)
-                          print("nested bundle:", p)
-                          with zipfile.ZipFile(p) as z:
-                              z.extractall(dst)
-                          os.remove(p)
-              for root, _dirs, files in os.walk(dst):
-                  for f in files:
-                      if f.lower().endswith(".apk"):
-                          print("game apk:", os.path.join(root, f))
-
-          flatten("game-download-arm64", "game-apks-arm64")
-          flatten("game-download-x64", "game-apks-x64")
-          flatten("game-download-uni", "game-apks-uni")
-          PY
-          echo "arm64 apks: $(find game-apks-arm64 -name '*.apk' 2>/dev/null | wc -l)"
-          echo "x64 apks:   $(find game-apks-x64 -name '*.apk' 2>/dev/null | wc -l)"
-          echo "uni apks:   $(find game-apks-uni -name '*.apk' 2>/dev/null | wc -l)"
-
-      - name: Enable KVM (hardware acceleration for the emulator)
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm || true
-
-      - name: Boot x86_64 emulator, install BrawlDNS + Brawl Stars, test per preset
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34  # v12 experiment: AOSP default x86_64 - API31 google_apis libndk_translation 0.2.3 aborts on arm64 sa_restorer (qo.G death root cause); API34 default should ship newer translation
-          target: default
-          arch: x86_64
-          profile: Nexus 5X
-          cores: 4
-          ram-size: 4096M
-          disk-size: 8G
-          sdcard-path-or-size: 1G
-          emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -prop ro.kernel.qemu=0 -prop qemu.hw.mainkeys=0 -prop ro.debuggable=0 -prop ro.secure=1 -prop ro.build.type=user -prop ro.build.tags=release-keys -prop ro.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.bootimage.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.product.model=Pixel6 -prop ro.product.name=pixel_6 -prop ro.product.device=oriole -prop ro.product.manufacturer=Google -prop ro.product.brand=google
-          script: bash scripts/game_emulator_test.sh
-
-      - name: Commit game test report to repo
-        if: always()
-        run: |
-          if [ ! -f game-test-artifacts/report.txt ]; then
-            echo "no report to commit"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          mkdir -p "$(dirname "$REPORT_FILE")"
-          {
-            echo ""
-            echo "---"
-            echo "## Run ${{ github.run_id }} (${{ runner.os }}/${{ runner.arch }}) — $(date -u +%FT%TZ) — sha ${GITHUB_SHA:0:7}"
-            cat game-test-artifacts/report.txt
-          } >> "$REPORT_FILE"
-          git add "$REPORT_FILE"
-          if git diff --cached --quiet; then
-            echo "no report changes"
-            exit 0
-          fi
-          git commit -m "Game test report (run ${{ github.run_id }}, ${{ runner.os }})"
-          for attempt in 1 2 3; do
-            if git fetch origin "${{ github.ref_name }}" && git rebase FETCH_HEAD && git push origin "HEAD:${{ github.ref_name }}"; then
-              echo "report pushed on attempt $attempt"
-              break
-            fi
-            echo "push attempt $attempt failed; retrying"
-            sleep 5
-          done
-
-      - name: Upload game test artifacts (screenshots, report, logcat)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: game-emulator-test
-          path: game-test-artifacts/
-          retention-days: 7
-          if-no-files-found: ignore
-
   game-test-35:
     name: Brawl Stars on API35 playstore emulator per-preset test
     needs: download-game
@@ -426,6 +232,65 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm || true
 
+      - name: Patch system image build.prop (host-side Pixel identity spoof)
+        run: |
+          set +e
+          mkdir -p game-test-artifacts
+          {
+            echo "=== host-side system image build.prop patch (v13) ==="
+            echo "debugfs=$(command -v debugfs || echo MISSING)"
+            SDKM="$(command -v sdkmanager || echo $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager)"
+            echo "sdkmanager=$SDKM"
+            yes | "$SDKM" --licenses >/dev/null 2>&1
+            "$SDKM" --install "system-images;android-35;google_apis_playstore;x86_64" 2>&1 | tail -3
+            IMG_DIR="$ANDROID_HOME/system-images/android-35/google_apis_playstore/x86_64"
+            echo "IMG_DIR=$IMG_DIR"; ls -la "$IMG_DIR" 2>&1 | head -25
+          } >> game-test-artifacts/report.txt 2>&1
+          command -v debugfs >/dev/null 2>&1 || { sudo apt-get update -qq && sudo apt-get install -y -qq e2fsprogs; }
+          for img in system-qemu.img vendor-qemu.img product-qemu.img system_ext-qemu.img odm-qemu.img; do
+            F="$IMG_DIR/$img"
+            [ -f "$F" ] || continue
+            BP="/tmp/bp_${img}.txt"
+            rm -f "$BP"
+            debugfs -R "dump /build.prop $BP" "$F" >/dev/null 2>&1
+            if [ ! -s "$BP" ]; then echo "no /build.prop in $img (skipped)" >> game-test-artifacts/report.txt; continue; fi
+            sed -i \
+              -e 's|^\([a-z._]*\.build\.fingerprint\)=.*|\1=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys|' \
+              -e 's|^ro\.build\.id=.*|ro.build.id=TQ3A.230805.001|' \
+              -e 's|^ro\.build\.display\.id=.*|ro.build.display.id=TQ3A.230805.001|' \
+              -e 's|^ro\.build\.description=.*|ro.build.description=pixel_6-user 13 TQ3A.230805.001 10316587 release-keys|' \
+              -e 's|^ro\.product\.model=.*|ro.product.model=Pixel 6|' \
+              -e 's|^ro\.product\.system\.model=.*|ro.product.system.model=Pixel 6|' \
+              -e 's|^ro\.product\.vendor\.model=.*|ro.product.vendor.model=Pixel 6|' \
+              -e 's|^ro\.product\.product\.model=.*|ro.product.product.model=Pixel 6|' \
+              -e 's|^ro\.vendor\.product\.model=.*|ro.vendor.product.model=Pixel 6|' \
+              -e 's|^ro\.product\.name=.*|ro.product.name=pixel_6|' \
+              -e 's|^ro\.product\.system\.name=.*|ro.product.system.name=pixel_6|' \
+              -e 's|^ro\.product\.vendor\.name=.*|ro.product.vendor.name=pixel_6|' \
+              -e 's|^ro\.product\.device=.*|ro.product.device=oriole|' \
+              -e 's|^ro\.product\.system\.device=.*|ro.product.system.device=oriole|' \
+              -e 's|^ro\.product\.vendor\.device=.*|ro.product.vendor.device=oriole|' \
+              -e 's|^ro\.product\.manufacturer=.*|ro.product.manufacturer=Google|' \
+              -e 's|^ro\.product\.vendor\.manufacturer=.*|ro.product.vendor.manufacturer=Google|' \
+              -e 's|^ro\.product\.brand=.*|ro.product.brand=google|' \
+              -e 's|^ro\.product\.vendor\.brand=.*|ro.product.vendor.brand=google|' \
+              -e 's|^ro\.build\.product=.*|ro.build.product=pixel_6|' \
+              -e 's|^ro\.kernel\.qemu=.*|ro.kernel.qemu=0|' \
+              -e 's|^qemu\.hw\.mainkeys=.*|qemu.hw.mainkeys=0|' \
+              -e 's|^ro\.sf\.lcd_density=.*|ro.sf.lcd_density=440|' \
+              -e '/^vendor\.qemu\.sf\.fake_camera=/d' \
+              -e '/^vendor\.qemu\.timezone=/d' \
+              -e '/^vendor\.qemu\.sf\.lcd_density=/d' \
+              -e 's|^ro\.debuggable=.*|ro.debuggable=0|' \
+              -e 's|^ro\.build\.type=.*|ro.build.type=user|' \
+              -e 's|^ro\.build\.tags=.*|ro.build.tags=release-keys|' \
+              "$BP"
+            debugfs -w -R "rm /build.prop" "$F" >/dev/null 2>&1
+            debugfs -w -R "write $BP /build.prop" "$F" >> game-test-artifacts/report.txt 2>&1
+            { echo "patched $img:"; debugfs -R "cat /build.prop" "$F" 2>/dev/null | grep -iE 'build\.fingerprint|product\.model|product\.device' | head -4; } >> game-test-artifacts/report.txt 2>&1
+          done
+          echo "build.prop host patch done" >> game-test-artifacts/report.txt
+
       - name: Boot x86_64 emulator, install BrawlDNS + Brawl Stars, test per preset
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -438,7 +303,7 @@ jobs:
           disk-size: 8G
           sdcard-path-or-size: 1G
           emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -prop ro.kernel.qemu=0 -prop qemu.hw.mainkeys=0 -prop ro.debuggable=0 -prop ro.secure=1 -prop ro.build.type=user -prop ro.build.tags=release-keys -prop ro.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.bootimage.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.product.model=Pixel6 -prop ro.product.name=pixel_6 -prop ro.product.device=oriole -prop ro.product.manufacturer=Google -prop ro.product.brand=google
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -prop ro.kernel.qemu=0 -prop qemu.hw.mainkeys=0 -prop ro.debuggable=0 -prop ro.secure=1 -prop ro.build.type=user -prop ro.build.tags=release-keys -prop ro.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.bootimage.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys -prop ro.product.model=Pixel6 -prop ro.product.name=pixel_6 -prop ro.product.device=oriole -prop ro.product.manufacturer=Google -prop ro.product.brand=google -prop ro.boot.serialno=1A2B3C4D5E6F -prop ro.serialno=1A2B3C4D5E6F -prop ro.boot.verifiedbootstate=green -prop ro.boot.vbmeta.device_state=locked -prop ro.boot.flash.locked=1 -prop ro.boot.veritymode=enforcing -prop ro.boot.hardware=oriole -prop ro.hardware=oriole -prop ro.boot.qemu=0 -prop ro.kernel.qemu=0
           script: bash scripts/game_emulator_test.sh
 
       - name: Commit game test report to repo
