@@ -343,7 +343,9 @@ jobs:
           fi
           echo "sdkmanager: $SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools" "emulator" "system-images;android-33;google_apis_playstore;arm64-v8a"
+          mkdir -p game-test-artifacts
+          { echo "=== SDK install diagnostics (arm-linux job) ==="; echo "sdkmanager=$SDKMANAGER sdkroot=${ANDROID_SDK_ROOT:-} java=$(java -version 2>&1 | head -1)"; "$SDKMANAGER" --version 2>&1 | head -3; } >> game-test-artifacts/report.txt 2>&1
+          "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools" "emulator" "system-images;android-33;google_apis_playstore;arm64-v8a" >> game-test-artifacts/report.txt 2>&1; echo "sdk_install_rc=$?" >> game-test-artifacts/report.txt
 
       - name: Build BrawlDNS debug APK (debug build keeps diagnostic logs)
         run: |
