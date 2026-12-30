@@ -232,7 +232,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm || true
 
-      - name: Install google_apis API35 image + boot emulator manually (v24)
+      - name: Install google_apis API35 image + boot emulator manually (v28)
         run: |
           set +e
           mkdir -p game-test-artifacts
@@ -262,6 +262,29 @@ jobs:
           echo "IMG_DIR=$IMG_DIR" >> "$REPORT"
           ls -la "$IMG_DIR" >> "$REPORT" 2>&1
           if [ ! -f "$IMG_DIR/system.img" ]; then echo "FATAL: google_apis image missing after install" >> "$REPORT"; exit 1; fi
+          echo "--- ramdisk bootimage patch (v28) ---" >> "$REPORT"
+          sudo apt-get install -y -qq lz4 >> "$REPORT" 2>&1 || true
+          cp "$IMG_DIR/ramdisk.img" /tmp/ramdisk_orig.img 2>/dev/null || true
+          file "$IMG_DIR/ramdisk.img" >> "$REPORT" 2>&1 || true
+          lz4 -d -f "$IMG_DIR/ramdisk.img" /tmp/ramdisk_raw.img >> "$REPORT" 2>&1 && echo "ramdisk decompress ok size=$(stat -c%s /tmp/ramdisk_raw.img)" >> "$REPORT" || echo "ramdisk decompress FAILED" >> "$REPORT"
+          if [ -f /tmp/ramdisk_raw.img ]; then
+            grep -aob "bootimage" /tmp/ramdisk_raw.img | head -10 >> "$REPORT" 2>&1 || true
+            python3 - /tmp/ramdisk_raw.img >> "$REPORT" 2>&1 <<'PYEOF'
+          import sys
+          path = sys.argv[1]
+          data = open(path, 'rb').read()
+          pairs = [(b'sdk_gphone64_x86_64', b'Pixel_6'.ljust(19, b'_')), (b'sdk_gphone64', b'Pixel_6'.ljust(12, b'_')), (b'emu64xa', b'oriole_'), (b'userdebug', b'user     '), (b'dev-keys', b'rel-keys'), (b'x86_64,arm64-v8a', b'arm64-v8a,armeabi'), (b'vendor.qemu.sf.fake_camera', b'vendor.qemu.sf.fake_camerz'), (b'vendor.qemu.timezone', b'vendor.qemu.timezonz'), (b'qemu.hw.mainkeys', b'qemu.hw.mainkeyz')]
+          for old, newb in pairs:
+              c = data.count(old)
+              if c:
+                  assert len(old) == len(newb), (old, newb)
+                  data = data.replace(old, newb)
+              print('ramdisk patch', old.decode(), 'count=', c)
+          open(path, 'wb').write(data)
+          PYEOF
+            lz4 -l -f /tmp/ramdisk_raw.img "$IMG_DIR/ramdisk.img" >> "$REPORT" 2>&1 && echo "ramdisk recompress (legacy) ok size=$(stat -c%s $IMG_DIR/ramdisk.img)" >> "$REPORT" || echo "ramdisk recompress FAILED" >> "$REPORT"
+            file "$IMG_DIR/ramdisk.img" >> "$REPORT" 2>&1 || true
+          fi
           mkdir -p "$ANDROID_AVD_HOME"
           echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$REPORT"
           yes | avdmanager create avd -n game35 -k "system-images;android-35;google_apis;x86_64" -d pixel_6 --force >> "$REPORT" 2>&1
@@ -277,7 +300,7 @@ jobs:
           ls -la "$ANDROID_AVD_HOME" >> "$REPORT" 2>&1
           if [ ! -f "$ANDROID_AVD_HOME/game35.ini" ]; then echo "FATAL: AVD game35 was not created" >> "$REPORT"; exit 1; fi
           adb kill-server >/dev/null 2>&1 || true
-          emulator @game35 -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -timezone Asia/Tehran -wipe-data > /tmp/emu_game.log 2>&1 &
+          emulator @game35 -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -writable-system -skin 1080x2400 -camera-back none -camera-front none -append-userspace-opt androidboot.serialno=1A2B3C4D5E6F -timezone Asia/Tehran -lcd-density 440 -wipe-data > /tmp/emu_game.log 2>&1 &
           EMU_PID=$!
           BOOTED=0
           for i in $(seq 1 90); do
@@ -287,6 +310,7 @@ jobs:
             kill -0 "$EMU_PID" 2>/dev/null || break
           done
           echo "manual boot completed=$BOOTED" >> "$REPORT"
+          echo "bootimage_fp_after_ramdisk_patch=$(adb shell getprop ro.bootimage.build.fingerprint 2>/dev/null | tr -d '\r') lcd_density_prop=$(adb shell getprop qemu.sf.lcd_density 2>/dev/null | tr -d '\r')" >> "$REPORT"
           if [ "$BOOTED" != "1" ]; then
             echo "--- emulator log tail (boot failed) ---" >> "$REPORT"
             tail -60 /tmp/emu_game.log >> "$REPORT" 2>&1
