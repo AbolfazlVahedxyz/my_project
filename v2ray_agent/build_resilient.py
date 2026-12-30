@@ -26,6 +26,15 @@ from parser import Config, parse_subscription  # noqa: E402
 
 PROBE_URL = "https://www.gstatic.com/generate_204"
 SUPPORTED = {"vless", "vmess", "trojan", "ss"}
+# sing-box فقط این‌ها را می‌شناسد؛ بعضی لینک‌ها مقدارهای عجیب دارند
+# (مثلاً hellofirefox_120) که باعث FATAL موقع اجرا می‌شود.
+KNOWN_FP = {"chrome", "firefox", "edge", "safari", "360", "qq", "ios",
+            "android", "random", "randomized"}
+
+
+def safe_fp(value: str) -> str:
+    fp = (value or "").strip().lower()
+    return fp if fp in KNOWN_FP else "chrome"
 
 
 def _tag(cfg: Config, idx: int) -> str:
@@ -38,7 +47,7 @@ def _tls(cfg: Config) -> dict:
         return {
             "enabled": True,
             "server_name": cfg.sni or cfg.host or cfg.address,
-            "utls": {"enabled": True, "fingerprint": cfg.fp or "chrome"},
+            "utls": {"enabled": True, "fingerprint": safe_fp(cfg.fp)},
             "reality": {"enabled": True, "public_key": cfg.pbk or "",
                         "short_id": cfg.sid or ""},
         }
@@ -46,7 +55,7 @@ def _tls(cfg: Config) -> dict:
         tls = {
             "enabled": True,
             "server_name": cfg.sni or cfg.host or cfg.address,
-            "utls": {"enabled": True, "fingerprint": cfg.fp or "chrome"},
+            "utls": {"enabled": True, "fingerprint": safe_fp(cfg.fp)},
         }
         if cfg.alpn:
             tls["alpn"] = [a.strip() for a in cfg.alpn.split(",") if a.strip()]
@@ -143,7 +152,9 @@ def xray_config(configs: list[Config], port: int) -> tuple[dict, int]:
         except Exception:                                    # noqa: BLE001
             continue
         out["tag"] = tag
-        out["mux"] = {"enabled": True, "concurrency": 8}
+        if cfg.protocol in ("vless", "vmess"):
+            out.setdefault("settings", {})["multiplex"] = {
+                "enabled": True, "concurrency": 8}
         outbounds.append(out)
         tags.append(tag)
     if not tags:

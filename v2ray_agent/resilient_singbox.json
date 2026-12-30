@@ -314,7 +314,7 @@
         "server_name": "1.1.1.1",
         "utls": {
           "enabled": true,
-          "fingerprint": "hellofirefox_120"
+          "fingerprint": "chrome"
         },
         "reality": {
           "enabled": true,

@@ -238,6 +238,12 @@ def _exit_country(port: int, timeout: int = 8) -> tuple[str, str]:
 # ---------------------------------------------------------------------- #
 # per config test
 # ---------------------------------------------------------------------- #
+    # قبل از هر تست، شکل درست outbound شادوساکس را از خود xray بپرس
+    try:
+        ss_outbound_shape(bin_path)
+    except Exception:
+        pass
+
 def test_config_sites(bin_path: str, cfg: Config, timeout: int = 8,
                       min_mbps: float = 1.0) -> tuple[dict | None, str]:
     """Test one config.  Returns (result, reason) — reason is '' on success."""
