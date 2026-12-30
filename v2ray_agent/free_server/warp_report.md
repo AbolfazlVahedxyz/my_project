@@ -1,6 +1,6 @@
 # سرور رایگان WARP
 
-* ساخته‌شده: 2026-12-30T10:19Z
+* ساخته‌شده: 2026-12-30T10:20Z
 * endpoint: 
 * endpoint‌های سالم: 
 
@@ -41,13 +41,13 @@
 }
 --- verify ---
 Traceback (most recent call last):
-  File "/home/runner/work/my_project/my_project/v2ray_agent/free_server/warp.py", line 403, in <module>
+  File "/home/runner/work/my_project/my_project/v2ray_agent/free_server/warp.py", line 424, in <module>
     raise SystemExit(main())
                      ^^^^^^
-  File "/home/runner/work/my_project/my_project/v2ray_agent/free_server/warp.py", line 398, in main
+  File "/home/runner/work/my_project/my_project/v2ray_agent/free_server/warp.py", line 419, in main
     return {"gen": cmd_gen, "scan": cmd_scan, "verify": cmd_verify,
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/my_project/my_project/v2ray_agent/free_server/warp.py", line 282, in cmd_verify
+  File "/home/runner/work/my_project/my_project/v2ray_agent/free_server/warp.py", line 303, in cmd_verify
     best = json.loads(BEST_FILE.read_text())
                       ^^^^^^^^^^^^^^^^^^^^^
   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py", line 1027, in read_text
