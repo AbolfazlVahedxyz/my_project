@@ -3787,3 +3787,782 @@ primaryCpuAbi after install:     primaryCpuAbi=arm64-v8a
 game version:     versionName=56.250
 game paths: package:/data/app/~~hUgNRnPXH2xntFsyyXEyxQ==/com.supercell.brawlstars-2ZWNw0LdYgdMdH8mAA-hFA==/base.apk package:/data/app/~~hUgNRnPXH2xntFsyyXEyxQ==/com.supercell.brawlstars-2ZWNw0LdYgdMdH8mAA-hFA==/split_config.arm64_v8a.apk package:/data/app/~~hUgNRnPXH2xntFsyyXEyxQ==/com.supercell.brawlstars-2ZWNw0LdYgdMdH8mAA-hFA==/split_config.en.apk package:/data/app/~~hUgNRnPXH2xntFsyyXEyxQ==/com.supercell.brawlstars-2ZWNw0LdYgdMdH8mAA-hFA==/split_config.mdpi.apk package:/data/app/~~hUgNRnPXH2xntFsyyXEyxQ==/com.supercell.brawlstars-2ZWNw0LdYgdMdH8mAA-hFA==/split_googleplay_asset_pack.apk 
 GAME_TEST_FAILED game never survived the 25s probe under any install strategy (see crash contexts in report)
+
+---
+## Run 52682751672 (Linux/X64) — 2026-12-30T05:08:29Z — sha cc932a7
+=== host-side GPT partition build.prop patch (v17) ===
+debugfs=/usr/sbin/debugfs dump_erofs=MISSING mkfs_erofs=MISSING
+/home/runner/work/_temp/7bc150bc-5012-4e91-aafc-2477f35c1f57.sh: line 6: dump.erofs: command not found
+Selecting previously unselected package erofs-utils.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214874 files and directories currently installed.)
+Preparing to unpack .../erofs-utils_1.9.1-1_amd64v3.deb ...
+Unpacking erofs-utils (1.9.1-1) ...
+Setting up erofs-utils (1.9.1-1) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Not building database; man-db/auto-update is not 'true'.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+--- dump.erofs help ---
+Usage: dump.erofs [OPTIONS] IMAGE
+Dump erofs layout from IMAGE.
+
+General options:
+ -V, --version   print the version number of dump.erofs and exit
+ -h, --help      display this help and exit
+
+ -S              show statistic information of the image
+ -e              show extent info (INODE required)
+ -s              show information about superblock
+ --blkid-udev    print block device attributes for easy import into the udev environment
+ --device=X      specify an extra device to be used together
+ --ls            show directory contents (INODE required)
+ --cat           show file contents (INODE required)
+ --nid=#         show the target inode info of nid #
+ --offset=#      skip # bytes at the beginning of IMAGE
+ --path=X        show the target inode info of path X
+total 2213052
+drwxr-xr-x 3 runner runner       4096 Dec 30 05:03 .
+drwxr-xr-x 3 runner runner       4096 Dec 30 05:03 ..
+-rw-r--r-- 1 runner runner   20019141 Dec 30 05:03 NOTICE.txt
+-rw-r--r-- 1 runner runner        356 Dec 30 05:03 VerifiedBootParams.textproto
+-rw-r--r-- 1 runner runner        778 Dec 30 05:03 advancedFeatures.ini
+-rw-r--r-- 1 runner runner       4905 Dec 30 05:03 build.prop
+drwxr-xr-x 3 runner runner       4096 Dec 30 05:03 data
+-rw-r--r-- 1 runner runner   18874368 Dec 30 05:03 encryptionkey.img
+-rw-r--r-- 1 runner runner   19137536 Dec 30 05:03 kernel-ranchu
+-rw-r--r-- 1 runner runner         32 Dec 30 05:03 kernel_cmdline.txt
+-rw-r--r-- 1 runner runner      19323 Dec 30 05:03 package.xml
+-rw-r--r-- 1 runner runner    1860748 Dec 30 05:03 ramdisk.img
+-rw-r--r-- 1 runner runner        366 Dec 30 05:03 source.properties
+-rw-r--r-- 1 runner runner 2154823680 Dec 30 05:03 system.img
+-rw-r--r-- 1 runner runner   51380224 Dec 30 05:03 vendor.img
+# GPT system.img sector=512 name='vbmeta' start=2048 size=1048576
+# GPT system.img sector=512 name='super' start=4096 size=2151677952
+# GPT vendor.img sector=512 name='vendor' start=2048 size=49283072
+--- partition manifest ---
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/system.img	4096	2151677952	/tmp/part_system.img_super.img	super
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/vendor.img	2048	49283072	/tmp/part_vendor.img_vendor.img	vendor
+super tools: lpdump= lpunpack= lpmake=
+super tools missing - skip
+wrote back super into /usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/system.img at sector 4096 newsize=2151677952 max=2151677952
+part vendor fs: EROFS filesystem, compat: SB_CHKSUM MTIME, blocksize=12, exslots=0, uuid=85F2141A-FC7D-835C-A87D-BAB510F4F30E, incompat: LZ4_0PADDING BIG_PCLUSTER
+dump.erofs: unrecognized option '--extract=/tmp/ero_patch'
+Try 'dump.erofs --help' for more information.
+extract try1 rc=234 files=0
+Try 'dump.erofs --help' for more information.
+extract try2 rc=0 files=0
+dump.erofs: invalid option -- '/'
+Try 'dump.erofs --help' for more information.
+extract try3 rc=234 files=0
+erofs extract vendor files=0
+erofs repack SKIPPED for vendor (extract incomplete)
+wrote back vendor into /usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/vendor.img at sector 2048 newsize=49283072 max=49283072
+host build.prop after patch:
+ro.system.build.fingerprint=google/pixel_6/pixel_6:13/TQ3A.230805.001/10316587:user/release-keys
+ro.build.version.preview_sdk_fingerprint=REL
+# ro.build.product is obsolete; use ro.product.device
+GPT build.prop patch done
+GAME_TEST_SCRIPT v7 (session install with Play installer + deep qo.G death capture) host_date=2026-12-30T05:05:12Z
+==> waiting for boot_completed (up to 600s, bounded polling)...
+sys.boot_completed=1
+libndk_translation_lib: -rw-r--r-- 1 root root 3612176 2009-01-01 00:00 /system/lib64/libndk_translation.so ls: /system/lib/libndk_translation.so: No such file or directory 
+==> device: sdk_gphone64_x86_64 Android 15 abi=x86_64 abis=x86_64,arm64-v8a native_bridge=libndk_translation.so screen=1080x1920
+==> installing BrawlDNS from release/BrawlDNS.apk
+brawldns version:     versionName=12.0
+==> spoofing emulator identity via build.prop rewrite + reboot
+--- indicator props (before) ---
+[qemu.sf.lcd_density]: [420]
+[ro.boot.hardware]: [ranchu]
+[ro.boot.hardware.gltransport]: [pipe]
+[ro.boot.hardware.vulkan]: [ranchu]
+[ro.boot.qemu]: [1]
+[ro.boot.qemu.adb.pubkey]: [QAAAAGNLF/e1cQtNvqv2Y49VmfQvXYNTCFMDMOkZRY7AKawBexJPmvcn5lhi3DHHIYsAeSmPuldOr9SPGlFVuJtAJk28VXIY9ZK2kX1HOdLbgWtU+44MwbzCsefGs6xq+1tiFdHyEsdPJkMMpENnJj2YF/558jrgtG93UBMqm7bAT3cZirU8T1Cc7/WJrIGFcIrC8z0giBVmp0WsM6ce7uC4osOLEkHWUZPc4BrPT9MQy3CdBgHr1prdQ1YvFlaTuwscmqubVom5f+JcQM4UMMG5Z24ma/TwQCFiSwNFjsuacp1GghBZY9OjzM+LASTGIKs4MdA0AVFJo0O5gmAPlJYo2bLJTFTUfjKmbqk7E0rHWX0zlrcZaW0OWBcsOgVHT00vk5dwgcE8y/4lal+V/bWTNe11i7UMmnwtSpbt4oVLdCIMuLjrwJ6XKzZXtyWrTcNQqCWbcL5GU5mddPLjmUwJRYi1hqJOsRENOdMT+W3bN4nLQErT4lKtsHP8w6IfWgXyhfzaeb1VWjNReow1kdO43d9t9g9Q/ibf0SQ3zbIr/Y9Su6m2wR0rjmQ+3m4/KrRfDfvxA2M96hs6GyWY1KcA0pbJOrCQmR/NOQANbYnKJilWBvlbJ27Kt+mePSQ3QV4QSQjvpVPWMi9NDFZ5byR4dhaYc8iFwCUBJ3tW9khzHWKBr1HyrwEAAQA= runner@unknown]
+[ro.boot.qemu.avd_name]: [test]
+[ro.boot.qemu.camera_hq_edge_processing]: [0]
+[ro.boot.qemu.camera_protocol_ver]: [1]
+[ro.boot.qemu.cpuvulkan.version]: [4206592]
+[ro.boot.qemu.gltransport.drawFlushInterval]: [800]
+[ro.boot.qemu.gltransport.name]: [pipe]
+[ro.boot.qemu.hwcodec.avcdec]: [2]
+[ro.boot.qemu.hwcodec.hevcdec]: [2]
+[ro.boot.qemu.hwcodec.vpxdec]: [2]
+[ro.boot.qemu.settings.system.screen_off_timeout]: [2147483647]
+[ro.boot.qemu.skin]: [1080x1920]
+[ro.boot.qemu.virtiowifi]: [1]
+[ro.boot.qemu.vsync]: [60]
+[ro.boot.serialno]: [EMULATOR37X3X10X0]
+[ro.boot.verifiedbootstate]: [orange]
+[ro.boot.veritymode]: [enforcing]
+[ro.bootimage.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/dev-keys]
+[ro.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.build.id]: [AE3A.240806.036]
+[ro.build.tags]: [release-keys]
+[ro.build.type]: [user]
+[ro.dalvik.vm.native.bridge]: [libndk_translation.so]
+[ro.debuggable]: [0]
+[ro.hardware]: [ranchu]
+[ro.hardware.egl]: [emulation]
+[ro.hardware.gralloc]: [ranchu]
+[ro.hardware.power]: [ranchu]
+[ro.hardware.vulkan]: [ranchu]
+[ro.kernel.qemu]: [1]
+[ro.odm.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.product.brand]: [google]
+[ro.product.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.product.cpu.abi]: [x86_64]
+[ro.product.cpu.abilist]: [x86_64,arm64-v8a]
+[ro.product.cpu.abilist32]: []
+[ro.product.cpu.abilist64]: [x86_64,arm64-v8a]
+[ro.product.device]: [emu64xa]
+[ro.product.manufacturer]: [Google]
+[ro.product.model]: [sdk_gphone64_x86_64]
+[ro.product.name]: [sdk_gphone64_x86_64]
+[ro.product.system.model]: [mainline]
+[ro.product.vendor.model]: [sdk_gphone64_x86_64]
+[ro.secure]: [1]
+[ro.serialno]: [EMULATOR37X3X10X0]
+[ro.system.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.system_dlkm.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.system_ext.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.vendor.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.vendor_dlkm.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[vendor.qemu.sf.fake_camera]: [back]
+[vendor.qemu.timezone]: [Etc/UTC]
+[vendor.qemu.vport.bluetooth]: [/dev/vport8p2]
+[vendor.qemu.vport.modem]: [/dev/vport9p1]
+selinux_enforce=Enforcing uname_m=x86_64
+cpuinfo_head: processor	: 0 vendor_id	: AuthenticAMD cpu family	: 6 model		: 6 model name	: Android virtual processor 
+adb_root_out=adbd cannot run as root in production builds 
+uid_after_adb_root=2000 su_probe=/system/bin/sh: su: inaccessible or not found 
+adb_remount_out=/system/bin/sh: remount: inaccessible or not found 
+sed /system/build.prop output: sed: /system/build.prop: Permission denied
+build.prop files edited: 0
+--- indicator props (after) ---
+[qemu.sf.lcd_density]: [420]
+[ro.boot.hardware]: [ranchu]
+[ro.boot.hardware.gltransport]: [pipe]
+[ro.boot.hardware.vulkan]: [ranchu]
+[ro.boot.qemu]: [1]
+[ro.boot.qemu.adb.pubkey]: [QAAAAGNLF/e1cQtNvqv2Y49VmfQvXYNTCFMDMOkZRY7AKawBexJPmvcn5lhi3DHHIYsAeSmPuldOr9SPGlFVuJtAJk28VXIY9ZK2kX1HOdLbgWtU+44MwbzCsefGs6xq+1tiFdHyEsdPJkMMpENnJj2YF/558jrgtG93UBMqm7bAT3cZirU8T1Cc7/WJrIGFcIrC8z0giBVmp0WsM6ce7uC4osOLEkHWUZPc4BrPT9MQy3CdBgHr1prdQ1YvFlaTuwscmqubVom5f+JcQM4UMMG5Z24ma/TwQCFiSwNFjsuacp1GghBZY9OjzM+LASTGIKs4MdA0AVFJo0O5gmAPlJYo2bLJTFTUfjKmbqk7E0rHWX0zlrcZaW0OWBcsOgVHT00vk5dwgcE8y/4lal+V/bWTNe11i7UMmnwtSpbt4oVLdCIMuLjrwJ6XKzZXtyWrTcNQqCWbcL5GU5mddPLjmUwJRYi1hqJOsRENOdMT+W3bN4nLQErT4lKtsHP8w6IfWgXyhfzaeb1VWjNReow1kdO43d9t9g9Q/ibf0SQ3zbIr/Y9Su6m2wR0rjmQ+3m4/KrRfDfvxA2M96hs6GyWY1KcA0pbJOrCQmR/NOQANbYnKJilWBvlbJ27Kt+mePSQ3QV4QSQjvpVPWMi9NDFZ5byR4dhaYc8iFwCUBJ3tW9khzHWKBr1HyrwEAAQA= runner@unknown]
+[ro.boot.qemu.avd_name]: [test]
+[ro.boot.qemu.camera_hq_edge_processing]: [0]
+[ro.boot.qemu.camera_protocol_ver]: [1]
+[ro.boot.qemu.cpuvulkan.version]: [4206592]
+[ro.boot.qemu.gltransport.drawFlushInterval]: [800]
+[ro.boot.qemu.gltransport.name]: [pipe]
+[ro.boot.qemu.hwcodec.avcdec]: [2]
+[ro.boot.qemu.hwcodec.hevcdec]: [2]
+[ro.boot.qemu.hwcodec.vpxdec]: [2]
+[ro.boot.qemu.settings.system.screen_off_timeout]: [2147483647]
+[ro.boot.qemu.skin]: [1080x1920]
+[ro.boot.qemu.virtiowifi]: [1]
+[ro.boot.qemu.vsync]: [60]
+[ro.boot.serialno]: [EMULATOR37X3X10X0]
+[ro.boot.verifiedbootstate]: [orange]
+[ro.boot.veritymode]: [enforcing]
+[ro.bootimage.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/dev-keys]
+[ro.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.build.id]: [AE3A.240806.036]
+[ro.build.tags]: [release-keys]
+[ro.build.type]: [user]
+[ro.dalvik.vm.native.bridge]: [libndk_translation.so]
+[ro.debuggable]: [0]
+[ro.hardware]: [ranchu]
+[ro.hardware.egl]: [emulation]
+[ro.hardware.gralloc]: [ranchu]
+[ro.hardware.power]: [ranchu]
+[ro.hardware.vulkan]: [ranchu]
+[ro.kernel.qemu]: [1]
+[ro.odm.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.product.brand]: [google]
+[ro.product.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.product.cpu.abi]: [x86_64]
+[ro.product.cpu.abilist]: [x86_64,arm64-v8a]
+[ro.product.cpu.abilist32]: []
+[ro.product.cpu.abilist64]: [x86_64,arm64-v8a]
+[ro.product.device]: [emu64xa]
+[ro.product.manufacturer]: [Google]
+[ro.product.model]: [sdk_gphone64_x86_64]
+[ro.product.name]: [sdk_gphone64_x86_64]
+[ro.product.system.model]: [mainline]
+[ro.product.vendor.model]: [sdk_gphone64_x86_64]
+[ro.secure]: [1]
+[ro.serialno]: [EMULATOR37X3X10X0]
+[ro.system.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.system_dlkm.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.system_ext.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.vendor.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[ro.vendor_dlkm.build.fingerprint]: [google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.036/12592187:user/release-keys]
+[vendor.qemu.sf.fake_camera]: [back]
+[vendor.qemu.timezone]: [Etc/UTC]
+[vendor.qemu.vport.bluetooth]: [/dev/vport8p2]
+[vendor.qemu.vport.modem]: [/dev/vport9p1]
+selinux_enforce=Enforcing uname_m=x86_64
+cpuinfo_head: processor	: 0 vendor_id	: AuthenticAMD cpu family	: 6 model		: 6 model name	: Android virtual processor 
+LIBS dir=game-apks-arm64 file=config.armeabi_v7a.apk arm64=0 arm32=15 x64=0 x86=0 sample=lib/armeabi-v7a/libsupercell_brawlstars.so
+LIBS dir=game-apks-uni file=config.armeabi_v7a.apk arm64=0 arm32=15 x64=0 x86=0 sample=lib/armeabi-v7a/libsupercell_brawlstars.so
+LIBS dir=game-apks-x64 file=config.arm64_v8a.apk arm64=13 arm32=0 x64=0 x86=0 sample=lib/arm64-v8a/libsupercell_brawlstars.so
+==> zip scan chosen bundle dir: game-apks-x64
+signer com.supercell.brawlstars.apk: 
+signer config.arm64_v8a.apk: 
+signer config.en.apk: 
+signer config.mdpi.apk: 
+signer googleplay_asset_pack.apk: 
+==> strategy dir=game-apks-x64 mode=filtered method=session files=5
+install-create out: Success: created install session [476098102]
+install-write com.supercell.brawlstars.apk: Success: streamed 342243049 bytes
+install-write config.arm64_v8a.apk: Success: streamed 68543800 bytes
+install-write config.en.apk: Success: streamed 61849 bytes
+install-write config.mdpi.apk: Success: streamed 696228 bytes
+install-write googleplay_asset_pack.apk: Success: streamed 695634078 bytes
+install-commit: Success
+installerPackageName:     installerPackageName=com.android.vending
+legacyNativeLibraryDir:     legacyNativeLibraryDir=/data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/lib
+probe_tick 5s pid= top=      topResumedActivity=ActivityRecord{905602b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} tcp_lines=18
+probe_launch waited=5s pid= fatal=1 launcher=com.supercell.brawlstars/.GameApp
+screenshot: game-test-artifacts/probe_5s.png
+--- exit-info (probe) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10210
+        ApplicationExitInfo #0:
+          timestamp=2026-12-30 05:06:31.122 pid=4616 realUid=10210 packageUid=10210 definingUid=10210 user=0
+          process=com.supercell.brawlstars reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
+--- AndroidRuntime tail (probe) ---
+12-30 05:06:31.112  4616  4637 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-30 05:06:31.112  4616  4637 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 4616
+12-30 05:06:31.112  4616  4637 E AndroidRuntime: qo.G: !1667148ca41040bc05964448a9a67a000076afa9378cb005620cca1ceed30eb47b82ee5008275becdab1c81c01000113000100
+12-30 05:06:31.112  4616  4637 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-30 05:06:31.112  4616  4637 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-30 05:06:31.112  4616  4637 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-30 05:06:31.125  4616  4637 I Process : Sending signal. PID: 4616 SIG: 9
+12-30 05:06:31.127   569  4666 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-30 05:06:31.135   569   589 D CompatChangeReporter: Compat change id reported: 296060945; UID 10144; state: ENABLED
+12-30 05:06:31.139  1395  2537 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-30 05:06:31.139  1395  2537 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-30 05:06:31.139  1395  2537 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-30 05:06:31.149  1395  2537 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-30 05:06:31.149  1395  2537 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-30 05:06:31.149  1395  2537 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-30 05:06:31.155   569  1918 I ActivityManager: Process com.supercell.brawlstars (pid 4616) has died: fg  TOP 
+12-30 05:06:31.155   569  1918 W ActivityTaskManager: ProcessRecord{b8a5b31 4616:com.supercell.brawlstars/u0a210} is removed with pending start ActivityRecord{b20cbfb u0 com.supercell.brawlstars/.GameApp t8}
+12-30 05:06:31.160   969  1014 V WindowManagerShell: Transition requested (#15): android.os.BinderProxy@4669fde TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.supercell.brawlstars/com.supercell.brawlstars.GameApp} numActivities=0 lastActiveTime=118279 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@81be5bf} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 15 }
+12-30 05:06:31.163  1310  1310 D VRI[NexusLauncherActivity]: visibilityChanged oldVisibility=false newVisibility=true
+--- brawlstars log tail (probe) ---
+12-30 05:06:35.319  1253  1262 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltGmail/PrebuiltGmail.apk' with 1 weak references
+12-30 05:06:35.320  1253  1262 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/WellbeingPrebuilt/WellbeingPrebuilt.apk' with 1 weak references
+12-30 05:06:35.320  1253  1262 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/GoogleDialer/GoogleDialer.apk' with 1 weak references
+12-30 05:06:35.320  1253  1262 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Drive/Drive.apk' with 1 weak references
+12-30 05:06:35.321  1253  1262 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Maps/Maps.apk' with 1 weak references
+12-30 05:06:35.321  1253  1262 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleContacts/GoogleContacts.apk' with 1 weak references
+12-30 05:06:35.321  1253  1262 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleTTS/GoogleTTS.apk' with 1 weak references
+12-30 05:06:35.322  1253  1262 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/PartnerSetupPrebuilt/PartnerSetupPrebuilt.apk' with 1 weak references
+12-30 05:06:35.322  1253  1262 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Photos/Photos.apk' with 1 weak references
+12-30 05:06:35.322  1253  1262 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/CalendarGooglePrebuilt/CalendarGooglePrebuilt.apk' with 1 weak references
+12-30 05:06:35.322  1253  1262 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/SettingsIntelligenceGooglePrebuilt/SettingsIntelligenceGooglePrebuilt.apk' with 1 weak references
+12-30 05:06:35.323  1253  1262 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/AndroidAutoStubPrebuilt/AndroidAutoStubPrebuilt.apk' with 1 weak references
+12-30 05:06:35.323  1253  1262 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/YouTubeMusicPrebuilt/YouTubeMusicPrebuilt.apk' with 1 weak references
+12-30 05:06:35.966   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk' with 1 weak references
+12-30 05:06:36.742  1253  4331 W PlatformConfigurator: Update for unknown DeviceConfig package com.google.android.gms.playintegrityautoprotect#com.google.android.gms [CONTEXT service_id=204 ]
+12-30 05:06:36.742  1253  4331 W PlatformConfigurator: daaf: No package exists for config package: com.google.android.gms.playintegrityautoprotect#com.google.android.gms
+--- translation/abort lines (probe) ---
+12-30 05:06:28.035  4616  4616 W cell.brawlstars: Entry not found
+12-30 05:06:28.035  4616  4616 W cell.brawlstars: Entry not found
+12-30 05:06:28.036  4616  4616 W cell.brawlstars: Entry not found
+12-30 05:06:28.037  4616  4616 W cell.brawlstars: Entry not found
+12-30 05:06:31.112  4616  4637 E Report  : Exiting: 
+12-30 05:06:32.976  1623  1801 W earchbox:search: Entry not found
+12-30 05:06:33.621  4688  4688 W webview_service: Entry not found
+12-30 05:06:34.147  4744  4744 W iew:webview_apk: Entry not found
+--- tombstones (probe) ---
+total 0
+--- package splits/installer (probe) ---
+package:/data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/base.apk=com.supercell.brawlstars
+package:/data/app/~~0FFSTFd0PrayrdIfoRtJRQ==/com.brawldns.app-ESihyzvnQfFKtrio5sEd9w==/base.apk=com.brawldns.app
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        f5baf3 com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter 2b2c9ae
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        f5baf3 com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter 288d3b0
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      androidx.profileinstaller.action.SKIP_FILE:
+        f5baf3 com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter ee1f229
+--- external data (probe) ---
+--- crash buffer (probe) ---
+--------- beginning of crash
+12-30 05:06:31.112  4616  4637 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-30 05:06:31.112  4616  4637 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 4616
+12-30 05:06:31.112  4616  4637 E AndroidRuntime: qo.G: !1667148ca41040bc05964448a9a67a000076afa9378cb005620cca1ceed30eb47b82ee5008275becdab1c81c01000113000100
+12-30 05:06:31.112  4616  4637 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-30 05:06:31.112  4616  4637 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-30 05:06:31.112  4616  4637 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+--- playcore/finsky/supercell lines (probe) ---
+12-30 05:06:32.944   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/split_config.arm64_v8a.apk' with 1 weak references
+12-30 05:06:32.944   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/split_config.en.apk' with 1 weak references
+12-30 05:06:32.944   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/split_config.mdpi.apk' with 1 weak references
+12-30 05:06:32.944   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/split_googleplay_asset_pack.apk' with 1 weak references
+12-30 05:06:33.496  1395  1404 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/base.apk' with 1 weak references
+12-30 05:06:33.496  1395  1404 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/split_config.arm64_v8a.apk' with 1 weak references
+12-30 05:06:33.496  1395  1404 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/split_config.en.apk' with 1 weak references
+12-30 05:06:33.496  1395  1404 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/split_config.mdpi.apk' with 1 weak references
+12-30 05:06:33.496  1395  1404 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/split_googleplay_asset_pack.apk' with 1 weak references
+12-30 05:06:33.542   569   626 I PackageManager: Integrity check passed for file:///data/app/vmdl1955934009.tmp
+12-30 05:06:36.742  1253  4331 W PlatformConfigurator: Update for unknown DeviceConfig package com.google.android.gms.playintegrityautoprotect#com.google.android.gms [CONTEXT service_id=204 ]
+12-30 05:06:36.742  1253  4331 W PlatformConfigurator: daaf: No package exists for config package: com.google.android.gms.playintegrityautoprotect#com.google.android.gms
+12-30 05:06:38.003  4371  4371 I artd    : Dex parent of /data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/base.apk is not writable: Permission denied
+12-30 05:06:38.003  4371  4371 I artd    : GetBestInfo checking odex in dalvik-cache (/data/dalvik-cache/x86_64/data@app@~~mzOJRJH2fJkZ2urSDs8jxw==@com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==@base.apk@classes.dex)
+12-30 05:06:38.003  4371  4371 I artd    : Loading /data/dalvik-cache/x86_64/data@app@~~mzOJRJH2fJkZ2urSDs8jxw==@com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==@base.apk@classes.dex with executable: 0
+12-30 05:06:38.003  4371  4371 I artd    : OatFileAssistant test for existing oat file /data/dalvik-cache/x86_64/data@app@~~mzOJRJH2fJkZ2urSDs8jxw==@com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==@base.apk@classes.dex: File /data/dalvik-cache/x86_64/data@app@~~mzOJRJH2fJkZ2urSDs8jxw==@com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==@base.apk@classes.vdex does not exist.
+12-30 05:06:38.003  4371  4371 I artd    : GetBestInfo checking odex next to the dex file (/data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/oat/x86_64/base.odex)
+12-30 05:06:38.003  4371  4371 I artd    : Loading /data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/oat/x86_64/base.odex with executable: 0
+12-30 05:06:38.008  4371  4371 I artd    : Successfully loaded /data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/oat/x86_64/base.odex with executable: 0
+12-30 05:06:38.008  4371  4371 I artd    : /data/app/~~mzOJRJH2fJkZ2urSDs8jxw==/com.supercell.brawlstars-skkFOqTWZoYXlU3CAsrjlA==/oat/x86_64/base.odex is kOatUpToDate with filter verify
+--- logcat crashed pid 2026 (probe) ---
+==> strategy filtered/session did not survive probe — trying next
+==> strategy dir=game-apks-x64 mode=filtered method=plain files=5
+Success
+installerPackageName:     installerPackageName=null
+legacyNativeLibraryDir:     legacyNativeLibraryDir=/data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/lib
+probe_tick 5s pid= top=      topResumedActivity=ActivityRecord{905602b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} tcp_lines=24
+probe_launch waited=5s pid= fatal=1 launcher=com.supercell.brawlstars/.GameApp
+screenshot: game-test-artifacts/probe_5s.png
+--- exit-info (probe) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-30 05:06:38.643
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10211
+        ApplicationExitInfo #0:
+          timestamp=2026-12-30 05:07:04.094 pid=5556 realUid=10211 packageUid=10211 definingUid=10211 user=0
+          process=com.supercell.brawlstars reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
+--- AndroidRuntime tail (probe) ---
+12-30 05:07:04.088  5556  5583 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-30 05:07:04.088  5556  5583 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 5556
+12-30 05:07:04.088  5556  5583 E AndroidRuntime: qo.G: !1667148ca41040bc05964448a9a67a000076afabb82cb005620cca1ceed30eb47b82ee5008275becd831281c01000113000100
+12-30 05:07:04.088  5556  5583 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-30 05:07:04.088  5556  5583 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-30 05:07:04.088  5556  5583 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-30 05:07:04.095  4975  5390 I Finsky:background: [101] RF::PP-Copy: Starting copy of GoogleCertificates_installtime
+12-30 05:07:04.095  4975  5390 I Finsky:background: [101] RF::PP-Copy: OutputStream opened for GoogleCertificates_installtime
+12-30 05:07:04.095  4975  5390 I Finsky:background: [101] RF::PP-Copy: Start copying from input stream for GoogleCertificates_installtime
+12-30 05:07:04.096  5556  5583 I Process : Sending signal. PID: 5556 SIG: 9
+12-30 05:07:04.097   569  5614 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-30 05:07:04.097  4975  5035 I Finsky:background: [57] IV2: onTaskProgress com.google.android.gms[iid:0] [isid:d71brmz7Sw-lKRllEhR9JA] status:RESOURCE_FETCH_PROGRESS, size: 33486785/115121717
+12-30 05:07:04.102   569   589 D CompatChangeReporter: Compat change id reported: 296060945; UID 10144; state: ENABLED
+12-30 05:07:04.108  4975  5494 I Finsky:background: [121] DU: Stored data usage stats for package com.google.android.gms; completed bytes: 370142.
+12-30 05:07:04.108  4885  5011 I Finsky  : [79] SCH: job service finished with id 9208.
+12-30 05:07:04.115  4975  5474 I Finsky:background: [116] CronetDownloader: onRedirectReceived
+12-30 05:07:04.124  4975  5072 I Finsky:background: [67] IQ: Notifying installation update. [Package:com.google.android.gms, isid:d71brmz7Sw-lKRllEhR9JA] state:DOWNLOADING, status=DOWNLOADING, status_code=0, reason=auto_update, tsc=PT15.684S, attempt=0
+12-30 05:07:04.140   569  1921 I ActivityManager: Process com.supercell.brawlstars (pid 5556) has died: fg  TOP 
+12-30 05:07:04.142   569  1921 W ActivityTaskManager: ProcessRecord{8f2724 5556:com.supercell.brawlstars/u0a211} is removed with pending start ActivityRecord{d548083 u0 com.supercell.brawlstars/.GameApp t9}
+--- brawlstars log tail (probe) ---
+12-30 05:07:04.548   569   589 V WindowManager:         {WCT{RemoteToken{29c04d9 Task{474d200 #9 type=standard A=10211:com.supercell.brawlstars}}} m=CLOSE f=NONE leash=Surface(name=Task=9)/@0x16b3312 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0 taskParent=-1},
+12-30 05:07:04.630   569  1943 D CoreBackPreview: Window{c6d0a89 u0 Splash Screen com.supercell.brawlstars EXITING}: Setting back callback null
+12-30 05:07:04.650   569  1783 W InputManager-JNI: Input channel object 'c6d0a89 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-30 05:07:07.767  5266  5272 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/base.apk' with 1 weak references
+12-30 05:07:07.767  5266  5272 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_config.arm64_v8a.apk' with 1 weak references
+12-30 05:07:07.770  5266  5272 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_config.en.apk' with 1 weak references
+12-30 05:07:07.770  5266  5272 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_config.mdpi.apk' with 1 weak references
+12-30 05:07:07.774  5266  5272 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_googleplay_asset_pack.apk' with 1 weak references
+12-30 05:07:09.371   976   992 W ssioncontroller: ApkAssets: Deleting an ApkAssets object '<empty> and /system/framework/framework-res.apk' with 1 weak references
+12-30 05:07:10.665   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk' with 1 weak references
+12-30 05:07:10.665   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleTTS/GoogleTTS.apk' with 1 weak references
+12-30 05:07:10.666   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/base.apk' with 1 weak references
+12-30 05:07:10.666   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_config.arm64_v8a.apk' with 1 weak references
+12-30 05:07:10.666   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_config.en.apk' with 1 weak references
+12-30 05:07:10.666   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_config.mdpi.apk' with 1 weak references
+12-30 05:07:10.666   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_googleplay_asset_pack.apk' with 1 weak references
+--- translation/abort lines (probe) ---
+12-30 05:07:01.036  5556  5556 W cell.brawlstars: Entry not found
+12-30 05:07:01.037  5556  5556 W cell.brawlstars: Entry not found
+12-30 05:07:01.037  5556  5556 W cell.brawlstars: Entry not found
+12-30 05:07:01.039  5556  5556 W cell.brawlstars: Entry not found
+12-30 05:07:04.086  5556  5583 E Report  : Exiting: 
+--- tombstones (probe) ---
+total 0
+--- package splits/installer (probe) ---
+package:/data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/base.apk=com.supercell.brawlstars
+package:/data/app/~~0FFSTFd0PrayrdIfoRtJRQ==/com.brawldns.app-ESihyzvnQfFKtrio5sEd9w==/base.apk=com.brawldns.app
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        112f6dc com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter 22416b
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        112f6dc com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter 67253e5
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      androidx.profileinstaller.action.SKIP_FILE:
+        112f6dc com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter c5baeba
+--- external data (probe) ---
+--- crash buffer (probe) ---
+--------- beginning of crash
+12-30 05:07:04.088  5556  5583 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-30 05:07:04.088  5556  5583 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 5556
+12-30 05:07:04.088  5556  5583 E AndroidRuntime: qo.G: !1667148ca41040bc05964448a9a67a000076afabb82cb005620cca1ceed30eb47b82ee5008275becd831281c01000113000100
+12-30 05:07:04.088  5556  5583 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-30 05:07:04.088  5556  5583 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-30 05:07:04.088  5556  5583 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+--- playcore/finsky/supercell lines (probe) ---
+12-30 05:07:04.630   569  1943 D CoreBackPreview: Window{c6d0a89 u0 Splash Screen com.supercell.brawlstars EXITING}: Setting back callback null
+12-30 05:07:04.650   569  1783 W InputManager-JNI: Input channel object 'c6d0a89 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-30 05:07:07.767  5266  5272 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/base.apk' with 1 weak references
+12-30 05:07:07.767  5266  5272 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_config.arm64_v8a.apk' with 1 weak references
+12-30 05:07:07.770  5266  5272 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_config.en.apk' with 1 weak references
+12-30 05:07:07.770  5266  5272 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_config.mdpi.apk' with 1 weak references
+12-30 05:07:07.774  5266  5272 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_googleplay_asset_pack.apk' with 1 weak references
+12-30 05:07:10.666   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/base.apk' with 1 weak references
+12-30 05:07:10.666   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_config.arm64_v8a.apk' with 1 weak references
+12-30 05:07:10.666   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_config.en.apk' with 1 weak references
+12-30 05:07:10.666   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_config.mdpi.apk' with 1 weak references
+12-30 05:07:10.666   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/split_googleplay_asset_pack.apk' with 1 weak references
+12-30 05:07:11.453  4371  4452 I artd    : Dex parent of /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/base.apk is not writable: Permission denied
+12-30 05:07:11.453  4371  4452 I artd    : GetBestInfo checking odex in dalvik-cache (/data/dalvik-cache/x86_64/data@app@~~cBXDl9BSmPOpOmo-X-fJdg==@com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==@base.apk@classes.dex)
+12-30 05:07:11.453  4371  4452 I artd    : Loading /data/dalvik-cache/x86_64/data@app@~~cBXDl9BSmPOpOmo-X-fJdg==@com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==@base.apk@classes.dex with executable: 0
+12-30 05:07:11.453  4371  4452 I artd    : OatFileAssistant test for existing oat file /data/dalvik-cache/x86_64/data@app@~~cBXDl9BSmPOpOmo-X-fJdg==@com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==@base.apk@classes.dex: File /data/dalvik-cache/x86_64/data@app@~~cBXDl9BSmPOpOmo-X-fJdg==@com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==@base.apk@classes.vdex does not exist.
+12-30 05:07:11.453  4371  4452 I artd    : GetBestInfo checking odex next to the dex file (/data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/oat/x86_64/base.odex)
+12-30 05:07:11.453  4371  4452 I artd    : Loading /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/oat/x86_64/base.odex with executable: 0
+12-30 05:07:11.454  4371  4452 I artd    : Successfully loaded /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/oat/x86_64/base.odex with executable: 0
+12-30 05:07:11.454  4371  4452 I artd    : /data/app/~~cBXDl9BSmPOpOmo-X-fJdg==/com.supercell.brawlstars-f_TcGWOcKX85_U49uDixUA==/oat/x86_64/base.odex is kOatUpToDate with filter verify
+--- logcat crashed pid 2026 (probe) ---
+==> strategy filtered/plain did not survive probe — trying next
+==> strategy dir=game-apks-x64 mode=nopack method=session files=4
+install-create out: Success: created install session [1661606548]
+install-write com.supercell.brawlstars.apk: Success: streamed 342243049 bytes
+install-write config.arm64_v8a.apk: Success: streamed 68543800 bytes
+install-write config.en.apk: Success: streamed 61849 bytes
+install-write config.mdpi.apk: Success: streamed 696228 bytes
+install-commit: Success
+installerPackageName:     installerPackageName=com.android.vending
+legacyNativeLibraryDir:     legacyNativeLibraryDir=/data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/lib
+probe_tick 5s pid= top=      topResumedActivity=ActivityRecord{905602b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} tcp_lines=22
+probe_launch waited=5s pid= fatal=1 launcher=com.supercell.brawlstars/.GameApp
+screenshot: game-test-artifacts/probe_5s.png
+--- exit-info (probe) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-30 05:07:11.909
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10212
+        ApplicationExitInfo #0:
+          timestamp=2026-12-30 05:07:25.410 pid=5890 realUid=10212 packageUid=10212 definingUid=10212 user=0
+          process=com.supercell.brawlstars reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
+--- AndroidRuntime tail (probe) ---
+12-30 05:07:25.409  5890  5924 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-30 05:07:25.409  5890  5924 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 5890
+12-30 05:07:25.409  5890  5924 E AndroidRuntime: qo.G: !1667148ca41040bc05964448a9a67a000076afa8d83cb005620cca1ceed30eb47b82ee5008275becdb11181c01000113000100
+12-30 05:07:25.409  5890  5924 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-30 05:07:25.409  5890  5924 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-30 05:07:25.409  5890  5924 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-30 05:07:25.410  1253  1253 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-30 05:07:25.410   569  5930 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-30 05:07:25.411  5890  5924 I Process : Sending signal. PID: 5890 SIG: 9
+12-30 05:07:25.425   569  1921 I ActivityManager: Process com.supercell.brawlstars (pid 5890) has died: fg  TOP 
+12-30 05:07:25.425   569  1921 W ActivityTaskManager: ProcessRecord{f3c80a0 5890:com.supercell.brawlstars/u0a212} is removed with pending start ActivityRecord{b8712cf u0 com.supercell.brawlstars/.GameApp t10}
+12-30 05:07:25.427  1310  1310 D VRI[NexusLauncherActivity]: visibilityChanged oldVisibility=false newVisibility=true
+12-30 05:07:25.428   969  1014 V WindowManagerShell: Transition requested (#23): android.os.BinderProxy@4b319c6 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.supercell.brawlstars/com.supercell.brawlstars.GameApp} numActivities=0 lastActiveTime=173487 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@7407d87} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 23 }
+12-30 05:07:25.430  1310  1310 D NexusLauncherModelDelegate: notifySmartspaceEvent: SmartspaceTargetEvent{mSmartspaceTarget=null, mSmartspaceActionId='null', mEventType=6}
+12-30 05:07:25.431   374   374 I Zygote  : Process 5890 exited due to signal 9 (Killed)
+12-30 05:07:25.432   569   602 I libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_10212/pid_5890
+12-30 05:07:25.446   569   590 D DisplayManagerService: Drop pending events for gone uid 10212
+12-30 05:07:25.451   569   889 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-30 05:07:25.457   569   889 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+--- brawlstars log tail (probe) ---
+12-30 05:07:29.087   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Velvet/Velvet.apk' with 1 weak references
+12-30 05:07:29.094   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '/vendor/overlay/EmulatorTalkBackOverlay/EmulatorTalkBackOverlay.apk' with 1 weak references
+12-30 05:07:29.094   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltGmail/PrebuiltGmail.apk' with 1 weak references
+12-30 05:07:29.095   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Drive/Drive.apk' with 1 weak references
+12-30 05:07:29.095   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/base.apk' with 1 weak references
+12-30 05:07:29.095   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/split_config.arm64_v8a.apk' with 1 weak references
+12-30 05:07:29.095   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/split_config.en.apk' with 1 weak references
+12-30 05:07:29.095   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/split_config.mdpi.apk' with 1 weak references
+12-30 05:07:29.467  4371  4374 I artd    : Dex parent of /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/base.apk is not writable: Permission denied
+12-30 05:07:29.467  4371  4374 I artd    : GetBestInfo checking odex in dalvik-cache (/data/dalvik-cache/x86_64/data@app@~~WQg9e7NlFX6fjtLGmsl9og==@com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==@base.apk@classes.dex)
+12-30 05:07:29.467  4371  4374 I artd    : Loading /data/dalvik-cache/x86_64/data@app@~~WQg9e7NlFX6fjtLGmsl9og==@com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==@base.apk@classes.dex with executable: 0
+12-30 05:07:29.467  4371  4374 I artd    : OatFileAssistant test for existing oat file /data/dalvik-cache/x86_64/data@app@~~WQg9e7NlFX6fjtLGmsl9og==@com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==@base.apk@classes.dex: File /data/dalvik-cache/x86_64/data@app@~~WQg9e7NlFX6fjtLGmsl9og==@com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==@base.apk@classes.vdex does not exist.
+12-30 05:07:29.467  4371  4374 I artd    : GetBestInfo checking odex next to the dex file (/data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/oat/x86_64/base.odex)
+12-30 05:07:29.467  4371  4374 I artd    : Loading /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/oat/x86_64/base.odex with executable: 0
+12-30 05:07:29.469  4371  4374 I artd    : Successfully loaded /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/oat/x86_64/base.odex with executable: 0
+12-30 05:07:29.469  4371  4374 I artd    : /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/oat/x86_64/base.odex is kOatUpToDate with filter verify
+--- translation/abort lines (probe) ---
+12-30 05:07:23.295  5890  5890 W cell.brawlstars: Entry not found
+12-30 05:07:23.311  5890  5890 W cell.brawlstars: Entry not found
+12-30 05:07:23.312  5890  5890 W cell.brawlstars: Entry not found
+12-30 05:07:23.911  1443  1456 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '/vendor/overlay/goldfish_overlay_connectivity_google.apk' with 1 weak references
+12-30 05:07:25.409  5890  5924 E Report  : Exiting: 
+--- tombstones (probe) ---
+total 0
+--- package splits/installer (probe) ---
+package:/data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/base.apk=com.supercell.brawlstars
+package:/data/app/~~0FFSTFd0PrayrdIfoRtJRQ==/com.brawldns.app-ESihyzvnQfFKtrio5sEd9w==/base.apk=com.brawldns.app
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        be2b96c com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter 838913b
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        be2b96c com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter 9900b35
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      androidx.profileinstaller.action.SKIP_FILE:
+        be2b96c com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter 5bd1bca
+--- external data (probe) ---
+--- crash buffer (probe) ---
+--------- beginning of crash
+12-30 05:07:25.409  5890  5924 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-30 05:07:25.409  5890  5924 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 5890
+12-30 05:07:25.409  5890  5924 E AndroidRuntime: qo.G: !1667148ca41040bc05964448a9a67a000076afa8d83cb005620cca1ceed30eb47b82ee5008275becdb11181c01000113000100
+12-30 05:07:25.409  5890  5924 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-30 05:07:25.409  5890  5924 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-30 05:07:25.409  5890  5924 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+--- playcore/finsky/supercell lines (probe) ---
+12-30 05:07:29.095   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/base.apk' with 1 weak references
+12-30 05:07:29.095   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/split_config.arm64_v8a.apk' with 1 weak references
+12-30 05:07:29.095   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/split_config.en.apk' with 1 weak references
+12-30 05:07:29.095   569   582 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/split_config.mdpi.apk' with 1 weak references
+12-30 05:07:29.467  4371  4374 I artd    : Dex parent of /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/base.apk is not writable: Permission denied
+12-30 05:07:29.467  4371  4374 I artd    : GetBestInfo checking odex in dalvik-cache (/data/dalvik-cache/x86_64/data@app@~~WQg9e7NlFX6fjtLGmsl9og==@com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==@base.apk@classes.dex)
+12-30 05:07:29.467  4371  4374 I artd    : Loading /data/dalvik-cache/x86_64/data@app@~~WQg9e7NlFX6fjtLGmsl9og==@com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==@base.apk@classes.dex with executable: 0
+12-30 05:07:29.467  4371  4374 I artd    : OatFileAssistant test for existing oat file /data/dalvik-cache/x86_64/data@app@~~WQg9e7NlFX6fjtLGmsl9og==@com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==@base.apk@classes.dex: File /data/dalvik-cache/x86_64/data@app@~~WQg9e7NlFX6fjtLGmsl9og==@com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==@base.apk@classes.vdex does not exist.
+12-30 05:07:29.467  4371  4374 I artd    : GetBestInfo checking odex next to the dex file (/data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/oat/x86_64/base.odex)
+12-30 05:07:29.467  4371  4374 I artd    : Loading /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/oat/x86_64/base.odex with executable: 0
+12-30 05:07:29.469  4371  4374 I artd    : Successfully loaded /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/oat/x86_64/base.odex with executable: 0
+12-30 05:07:29.469  4371  4374 I artd    : /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/oat/x86_64/base.odex is kOatUpToDate with filter verify
+12-30 05:07:31.968  4371  4374 I artd    : Dex parent of /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/base.apk is not writable: Permission denied
+12-30 05:07:31.968  4371  4374 I artd    : GetBestInfo checking odex in dalvik-cache (/data/dalvik-cache/x86_64/data@app@~~WQg9e7NlFX6fjtLGmsl9og==@com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==@base.apk@classes.dex)
+12-30 05:07:31.968  4371  4374 I artd    : Loading /data/dalvik-cache/x86_64/data@app@~~WQg9e7NlFX6fjtLGmsl9og==@com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==@base.apk@classes.dex with executable: 0
+12-30 05:07:31.968  4371  4374 I artd    : OatFileAssistant test for existing oat file /data/dalvik-cache/x86_64/data@app@~~WQg9e7NlFX6fjtLGmsl9og==@com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==@base.apk@classes.dex: File /data/dalvik-cache/x86_64/data@app@~~WQg9e7NlFX6fjtLGmsl9og==@com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==@base.apk@classes.vdex does not exist.
+12-30 05:07:31.968  4371  4374 I artd    : GetBestInfo checking odex next to the dex file (/data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/oat/x86_64/base.odex)
+12-30 05:07:31.968  4371  4374 I artd    : Loading /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/oat/x86_64/base.odex with executable: 0
+12-30 05:07:31.969  4371  4374 I artd    : Successfully loaded /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/oat/x86_64/base.odex with executable: 0
+12-30 05:07:31.969  4371  4374 I artd    : /data/app/~~WQg9e7NlFX6fjtLGmsl9og==/com.supercell.brawlstars-RKRNBT_8uz-cKVOPwLdZaA==/oat/x86_64/base.odex is kOatUpToDate with filter verify
+--- logcat crashed pid 2026 (probe) ---
+==> strategy nopack/session did not survive probe — trying next
+==> strategy dir=game-apks-x64 mode=full method=session files=5
+install-create out: Success: created install session [5455342]
+install-write com.supercell.brawlstars.apk: Success: streamed 342243049 bytes
+install-write config.arm64_v8a.apk: Success: streamed 68543800 bytes
+install-write config.en.apk: Success: streamed 61849 bytes
+install-write config.mdpi.apk: Success: streamed 696228 bytes
+install-write googleplay_asset_pack.apk: Success: streamed 695634078 bytes
+install-commit: Success
+installerPackageName:     installerPackageName=com.android.vending
+legacyNativeLibraryDir:     legacyNativeLibraryDir=/data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/lib
+probe_tick 5s pid= top=      topResumedActivity=ActivityRecord{905602b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} tcp_lines=21
+probe_launch waited=5s pid= fatal=1 launcher=com.supercell.brawlstars/.GameApp
+screenshot: game-test-artifacts/probe_5s.png
+--- exit-info (probe) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-30 05:07:38.715
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10213
+        ApplicationExitInfo #0:
+          timestamp=2026-12-30 05:08:03.166 pid=6898 realUid=10213 packageUid=10213 definingUid=10213 user=0
+          process=com.supercell.brawlstars reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
+--- AndroidRuntime tail (probe) ---
+12-30 05:08:03.165  6898  6916 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-30 05:08:03.165  6898  6916 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 6898
+12-30 05:08:03.165  6898  6916 E AndroidRuntime: qo.G: !1667148ca41040bc05964448a9a67a000076afa4b88cb005620cca1ceed30eb47b82ee5008275becdf30c81c01000113000100
+12-30 05:08:03.165  6898  6916 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-30 05:08:03.165  6898  6916 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-30 05:08:03.165  6898  6916 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-30 05:08:03.166   569  6938 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-30 05:08:03.169  6898  6916 I Process : Sending signal. PID: 6898 SIG: 9
+12-30 05:08:03.184   569  1943 I ActivityManager: Process com.supercell.brawlstars (pid 6898) has died: fg  TOP 
+12-30 05:08:03.185   569  1943 W ActivityTaskManager: ProcessRecord{6fe49bf 6898:com.supercell.brawlstars/u0a213} is removed with pending start ActivityRecord{de96a63 u0 com.supercell.brawlstars/.GameApp t11}
+12-30 05:08:03.187   969  1014 V WindowManagerShell: Transition requested (#30): android.os.BinderProxy@4fa56df TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.supercell.brawlstars/com.supercell.brawlstars.GameApp} numActivities=0 lastActiveTime=210369 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@4891f2c} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 30 }
+12-30 05:08:03.187  1310  1310 D VRI[NexusLauncherActivity]: visibilityChanged oldVisibility=false newVisibility=true
+12-30 05:08:03.193   374   374 I Zygote  : Process 6898 exited due to signal 9 (Killed)
+12-30 05:08:03.194   569   590 D DisplayManagerService: Drop pending events for gone uid 10213
+12-30 05:08:03.195   569   889 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-30 05:08:03.196   569   889 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-30 05:08:03.196   569   889 D InetDiagMessage: Destroyed live tcp sockets for uids={10213} in 1ms
+12-30 05:08:03.196   569   889 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-30 05:08:03.197   569   667 W UsageStatsService: Unexpected activity event reported! (com.supercell.brawlstars/com.supercell.brawlstars.GameApp event : 23 instanceId : 188630809)
+--- brawlstars log tail (probe) ---
+12-30 05:08:04.718  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Maps/Maps.apk' with 1 weak references
+12-30 05:08:04.718  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Photos/Photos.apk' with 1 weak references
+12-30 05:08:04.718  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/WellbeingPrebuilt/WellbeingPrebuilt.apk' with 1 weak references
+12-30 05:08:04.718  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/YouTubeMusicPrebuilt/YouTubeMusicPrebuilt.apk' with 1 weak references
+12-30 05:08:04.718  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/CalendarGooglePrebuilt/CalendarGooglePrebuilt.apk' with 1 weak references
+12-30 05:08:04.718  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleContacts/GoogleContacts.apk' with 1 weak references
+12-30 05:08:04.719  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltDeskClockGoogle/PrebuiltDeskClockGoogle.apk' with 1 weak references
+12-30 05:08:04.719  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/SettingsIntelligenceGooglePrebuilt/SettingsIntelligenceGooglePrebuilt.apk' with 1 weak references
+12-30 05:08:04.719  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/YouTube/YouTube.apk' with 1 weak references
+12-30 05:08:04.720  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk' with 1 weak references
+12-30 05:08:04.720  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/base.apk' with 1 weak references
+12-30 05:08:04.720  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/split_config.arm64_v8a.apk' with 1 weak references
+12-30 05:08:04.720  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/split_config.en.apk' with 1 weak references
+12-30 05:08:04.720  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/split_config.mdpi.apk' with 1 weak references
+12-30 05:08:04.720  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/split_googleplay_asset_pack.apk' with 1 weak references
+12-30 05:08:06.529   976   992 W ssioncontroller: ApkAssets: Deleting an ApkAssets object '<empty> and /system/framework/framework-res.apk' with 1 weak references
+--- translation/abort lines (probe) ---
+12-30 05:07:59.089  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '/vendor/overlay/goldfish_overlay_connectivity_google.apk' with 1 weak references
+12-30 05:08:00.105  6898  6898 W cell.brawlstars: Entry not found
+12-30 05:08:00.105  6898  6898 W cell.brawlstars: Entry not found
+12-30 05:08:00.106  6898  6898 W cell.brawlstars: Entry not found
+12-30 05:08:00.107  6898  6898 W cell.brawlstars: Entry not found
+12-30 05:08:01.057  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '/vendor/overlay/goldfish_overlay_connectivity_google.apk' with 1 weak references
+12-30 05:08:03.164  6898  6916 E Report  : Exiting: 
+--- tombstones (probe) ---
+total 0
+--- package splits/installer (probe) ---
+package:/data/app/~~0FFSTFd0PrayrdIfoRtJRQ==/com.brawldns.app-ESihyzvnQfFKtrio5sEd9w==/base.apk=com.brawldns.app
+package:/data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/base.apk=com.supercell.brawlstars
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        d5f03f1 com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter ec3ed44
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        d5f03f1 com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter 20e4bd6
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      androidx.profileinstaller.action.SKIP_FILE:
+        d5f03f1 com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter 8b5ae57
+--- external data (probe) ---
+--- crash buffer (probe) ---
+--------- beginning of crash
+12-30 05:08:03.165  6898  6916 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-30 05:08:03.165  6898  6916 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 6898
+12-30 05:08:03.165  6898  6916 E AndroidRuntime: qo.G: !1667148ca41040bc05964448a9a67a000076afa4b88cb005620cca1ceed30eb47b82ee5008275becdf30c81c01000113000100
+12-30 05:08:03.165  6898  6916 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-30 05:08:03.165  6898  6916 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-30 05:08:03.165  6898  6916 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+--- playcore/finsky/supercell lines (probe) ---
+12-30 05:08:03.185   569  1943 W ActivityTaskManager: ProcessRecord{6fe49bf 6898:com.supercell.brawlstars/u0a213} is removed with pending start ActivityRecord{de96a63 u0 com.supercell.brawlstars/.GameApp t11}
+12-30 05:08:03.187   969  1014 V WindowManagerShell: Transition requested (#30): android.os.BinderProxy@4fa56df TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.supercell.brawlstars/com.supercell.brawlstars.GameApp} numActivities=0 lastActiveTime=210369 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@4891f2c} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 30 }
+12-30 05:08:03.197   569   667 W UsageStatsService: Unexpected activity event reported! (com.supercell.brawlstars/com.supercell.brawlstars.GameApp event : 23 instanceId : 188630809)
+12-30 05:08:03.451   569   589 V WindowManager: Sent Transition (#30) createdAt=12-30 05:08:03.185 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.supercell.brawlstars/com.supercell.brawlstars.GameApp} numActivities=0 lastActiveTime=210369 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{99c2d68 Task{65ea660 #11 type=standard A=10213:com.supercell.brawlstars}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 30 }
+12-30 05:08:03.451   569   589 V WindowManager:         {WCT{RemoteToken{99c2d68 Task{65ea660 #11 type=standard A=10213:com.supercell.brawlstars}}} m=CLOSE f=NONE leash=Surface(name=Task=11)/@0x993357c sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0 taskParent=-1},
+12-30 05:08:03.656   569   584 D CoreBackPreview: Window{41cd4c0 u0 Splash Screen com.supercell.brawlstars EXITING}: Setting back callback null
+12-30 05:08:03.674   569  1922 W InputManager-JNI: Input channel object '41cd4c0 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-30 05:08:04.720  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/base.apk' with 1 weak references
+12-30 05:08:04.720  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/split_config.arm64_v8a.apk' with 1 weak references
+12-30 05:08:04.720  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/split_config.en.apk' with 1 weak references
+12-30 05:08:04.720  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/split_config.mdpi.apk' with 1 weak references
+12-30 05:08:04.720  1310  1316 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/split_googleplay_asset_pack.apk' with 1 weak references
+12-30 05:08:09.273  4371  4452 I artd    : Dex parent of /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/base.apk is not writable: Permission denied
+12-30 05:08:09.273  4371  4452 I artd    : GetBestInfo checking odex in dalvik-cache (/data/dalvik-cache/x86_64/data@app@~~reWBMtdGNN9Y_hllaxdDzQ==@com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==@base.apk@classes.dex)
+12-30 05:08:09.273  4371  4452 I artd    : Loading /data/dalvik-cache/x86_64/data@app@~~reWBMtdGNN9Y_hllaxdDzQ==@com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==@base.apk@classes.dex with executable: 0
+12-30 05:08:09.273  4371  4452 I artd    : OatFileAssistant test for existing oat file /data/dalvik-cache/x86_64/data@app@~~reWBMtdGNN9Y_hllaxdDzQ==@com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==@base.apk@classes.dex: File /data/dalvik-cache/x86_64/data@app@~~reWBMtdGNN9Y_hllaxdDzQ==@com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==@base.apk@classes.vdex does not exist.
+12-30 05:08:09.273  4371  4452 I artd    : GetBestInfo checking odex next to the dex file (/data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/oat/x86_64/base.odex)
+12-30 05:08:09.273  4371  4452 I artd    : Loading /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/oat/x86_64/base.odex with executable: 0
+12-30 05:08:09.275  4371  4452 I artd    : Successfully loaded /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/oat/x86_64/base.odex with executable: 0
+12-30 05:08:09.275  4371  4452 I artd    : /data/app/~~reWBMtdGNN9Y_hllaxdDzQ==/com.supercell.brawlstars-U06pot7q-8lYTfkSd4hZGw==/oat/x86_64/base.odex is kOatUpToDate with filter verify
+--- logcat crashed pid 2026 (probe) ---
+==> strategy full/session did not survive probe — trying next
+==> strategy dir=game-apks-x64 mode=filtered method=plain files=5
+Success
+installerPackageName:     installerPackageName=null
+legacyNativeLibraryDir:     legacyNativeLibraryDir=/data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/lib
+probe_tick 5s pid= top=      topResumedActivity=ActivityRecord{905602b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} tcp_lines=21
+probe_launch waited=5s pid= fatal=1 launcher=com.supercell.brawlstars/.GameApp
+screenshot: game-test-artifacts/probe_5s.png
+--- exit-info (probe) ---
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-30 05:08:09.497
+  package: com.supercell.brawlstars
+    Historical Process Exit for uid=10214
+        ApplicationExitInfo #0:
+          timestamp=2026-12-30 05:08:21.657 pid=7143 realUid=10214 packageUid=10214 definingUid=10214 user=0
+          process=com.supercell.brawlstars reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
+--- AndroidRuntime tail (probe) ---
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7143
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: qo.G: !1667148ca41040bc05964448a9a67a000076afad97dcb005620cca1ceed30eb47b82ee5008275becd651781c01000113000100
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+12-30 05:08:21.657   569  7195 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-30 05:08:21.658  7143  7168 I Process : Sending signal. PID: 7143 SIG: 9
+12-30 05:08:21.670   374   374 I Zygote  : Process 7143 exited due to signal 9 (Killed)
+12-30 05:08:21.670   569  2655 I ActivityManager: Process com.supercell.brawlstars (pid 7143) has died: fg  TOP 
+12-30 05:08:21.670   569  2655 W ActivityTaskManager: ProcessRecord{3a52c03 7143:com.supercell.brawlstars/u0a214} is removed with pending start ActivityRecord{d13104d u0 com.supercell.brawlstars/.GameApp t12}
+12-30 05:08:21.670   569   602 I libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_10214/pid_7143
+12-30 05:08:21.671  1310  1310 D VRI[NexusLauncherActivity]: visibilityChanged oldVisibility=false newVisibility=true
+12-30 05:08:21.673   969  1014 V WindowManagerShell: Transition requested (#34): android.os.BinderProxy@be5e042 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.supercell.brawlstars/com.supercell.brawlstars.GameApp} numActivities=0 lastActiveTime=230226 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@40c853} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 34 }
+12-30 05:08:21.675   569   590 D DisplayManagerService: Drop pending events for gone uid 10214
+12-30 05:08:21.676   969  1014 D WindowManagerShell: onFixedRotationStarted: null, state=PipTransitionState(mState=undefined, mInSwipePipToHomeTransition=false)
+12-30 05:08:21.677   569   889 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-30 05:08:21.677   569   889 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-30 05:08:21.677   569   889 D InetDiagMessage: Destroyed live tcp sockets for uids={10214} in 1ms
+--- brawlstars log tail (probe) ---
+12-30 05:08:20.786  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /system/app/PrintSpooler/PrintSpooler.apk' with 1 weak references
+12-30 05:08:20.786  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /system/app/BasicDreams/BasicDreams.apk' with 1 weak references
+12-30 05:08:20.786  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /system/priv-app/InputDevices/InputDevices.apk' with 1 weak references
+12-30 05:08:20.786  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/base.apk' with 1 weak references
+12-30 05:08:20.786  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_config.arm64_v8a.apk' with 1 weak references
+12-30 05:08:20.786  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_config.en.apk' with 1 weak references
+12-30 05:08:20.786  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_config.mdpi.apk' with 1 weak references
+12-30 05:08:20.786  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_googleplay_asset_pack.apk' with 1 weak references
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7143
+12-30 05:08:21.670   569  2655 I ActivityManager: Process com.supercell.brawlstars (pid 7143) has died: fg  TOP 
+12-30 05:08:21.670   569  2655 W ActivityTaskManager: ProcessRecord{3a52c03 7143:com.supercell.brawlstars/u0a214} is removed with pending start ActivityRecord{d13104d u0 com.supercell.brawlstars/.GameApp t12}
+12-30 05:08:21.673   969  1014 V WindowManagerShell: Transition requested (#34): android.os.BinderProxy@be5e042 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.supercell.brawlstars/com.supercell.brawlstars.GameApp} numActivities=0 lastActiveTime=230226 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@40c853} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 34 }
+12-30 05:08:21.677   569   667 W UsageStatsService: Unexpected activity event reported! (com.supercell.brawlstars/com.supercell.brawlstars.GameApp event : 23 instanceId : 53876755)
+12-30 05:08:21.825   569   589 V WindowManager: Sent Transition (#34) createdAt=12-30 05:08:21.670 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.supercell.brawlstars/com.supercell.brawlstars.GameApp} numActivities=0 lastActiveTime=230226 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{c259a35 Task{8a39702 #12 type=standard A=10214:com.supercell.brawlstars}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 34 }
+12-30 05:08:21.825   569   589 V WindowManager:         {WCT{RemoteToken{c259a35 Task{8a39702 #12 type=standard A=10214:com.supercell.brawlstars}}} m=CLOSE f=NONE leash=Surface(name=Task=12)/@0x982ced4 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0 taskParent=-1},
+12-30 05:08:21.935   569  1943 W InputManager-JNI: Input channel object '16c0444 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+--- translation/abort lines (probe) ---
+12-30 05:08:19.617  7143  7143 W cell.brawlstars: Entry not found
+12-30 05:08:19.617  7143  7143 W cell.brawlstars: Entry not found
+12-30 05:08:19.618  7143  7143 W cell.brawlstars: Entry not found
+12-30 05:08:19.619  7143  7143 W cell.brawlstars: Entry not found
+12-30 05:08:20.772  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '/vendor/overlay/goldfish_overlay_connectivity_google.apk' with 1 weak references
+12-30 05:08:21.656  7143  7168 E Report  : Exiting: 
+--- tombstones (probe) ---
+total 0
+--- package splits/installer (probe) ---
+package:/data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/base.apk=com.supercell.brawlstars
+package:/data/app/~~0FFSTFd0PrayrdIfoRtJRQ==/com.brawldns.app-ESihyzvnQfFKtrio5sEd9w==/base.apk=com.brawldns.app
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        b245364 com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter cc48d93
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        b245364 com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter 33829cd
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      androidx.profileinstaller.action.SKIP_FILE:
+        b245364 com.supercell.brawlstars/androidx.profileinstaller.ProfileInstallReceiver filter d347282
+--- external data (probe) ---
+--- crash buffer (probe) ---
+--------- beginning of crash
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7143
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: qo.G: !1667148ca41040bc05964448a9a67a000076afad97dcb005620cca1ceed30eb47b82ee5008275becd651781c01000113000100
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: 	at qo.c.a(Unknown Source:197)
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: 	at qo.c.b(Unknown Source:0)
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: 	at qo.f.run(Unknown Source:27)
+--- playcore/finsky/supercell lines (probe) ---
+12-30 05:08:20.786  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_config.arm64_v8a.apk' with 1 weak references
+12-30 05:08:20.786  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_config.en.apk' with 1 weak references
+12-30 05:08:20.786  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_config.mdpi.apk' with 1 weak references
+12-30 05:08:20.786  6672  6678 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_googleplay_asset_pack.apk' with 1 weak references
+12-30 05:08:21.656  7143  7168 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 7143
+12-30 05:08:21.670   569  2655 I ActivityManager: Process com.supercell.brawlstars (pid 7143) has died: fg  TOP 
+12-30 05:08:21.670   569  2655 W ActivityTaskManager: ProcessRecord{3a52c03 7143:com.supercell.brawlstars/u0a214} is removed with pending start ActivityRecord{d13104d u0 com.supercell.brawlstars/.GameApp t12}
+12-30 05:08:21.673   969  1014 V WindowManagerShell: Transition requested (#34): android.os.BinderProxy@be5e042 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.supercell.brawlstars/com.supercell.brawlstars.GameApp} numActivities=0 lastActiveTime=230226 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@40c853} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 34 }
+12-30 05:08:21.677   569   667 W UsageStatsService: Unexpected activity event reported! (com.supercell.brawlstars/com.supercell.brawlstars.GameApp event : 23 instanceId : 53876755)
+12-30 05:08:21.825   569   589 V WindowManager: Sent Transition (#34) createdAt=12-30 05:08:21.670 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.supercell.brawlstars/com.supercell.brawlstars.GameApp} numActivities=0 lastActiveTime=230226 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{c259a35 Task{8a39702 #12 type=standard A=10214:com.supercell.brawlstars}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 34 }
+12-30 05:08:21.825   569   589 V WindowManager:         {WCT{RemoteToken{c259a35 Task{8a39702 #12 type=standard A=10214:com.supercell.brawlstars}}} m=CLOSE f=NONE leash=Surface(name=Task=12)/@0x982ced4 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0 taskParent=-1},
+12-30 05:08:21.935   569  1943 W InputManager-JNI: Input channel object '16c0444 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-30 05:08:27.969  4371  4452 I artd    : Dex parent of /data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/base.apk is not writable: Permission denied
+12-30 05:08:27.969  4371  4452 I artd    : GetBestInfo checking odex in dalvik-cache (/data/dalvik-cache/x86_64/data@app@~~CTnypbJNQjxIa1yiEzfwkw==@com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==@base.apk@classes.dex)
+12-30 05:08:27.969  4371  4452 I artd    : Loading /data/dalvik-cache/x86_64/data@app@~~CTnypbJNQjxIa1yiEzfwkw==@com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==@base.apk@classes.dex with executable: 0
+12-30 05:08:27.969  4371  4452 I artd    : OatFileAssistant test for existing oat file /data/dalvik-cache/x86_64/data@app@~~CTnypbJNQjxIa1yiEzfwkw==@com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==@base.apk@classes.dex: File /data/dalvik-cache/x86_64/data@app@~~CTnypbJNQjxIa1yiEzfwkw==@com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==@base.apk@classes.vdex does not exist.
+12-30 05:08:27.969  4371  4452 I artd    : GetBestInfo checking odex next to the dex file (/data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/oat/x86_64/base.odex)
+12-30 05:08:27.969  4371  4452 I artd    : Loading /data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/oat/x86_64/base.odex with executable: 0
+12-30 05:08:27.970  4371  4452 I artd    : Successfully loaded /data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/oat/x86_64/base.odex with executable: 0
+12-30 05:08:27.970  4371  4452 I artd    : /data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/oat/x86_64/base.odex is kOatUpToDate with filter verify
+--- logcat crashed pid 2026 (probe) ---
+==> game install strategy used: none
+primaryCpuAbi after install:     primaryCpuAbi=arm64-v8a
+game version:     versionName=56.250
+game paths: package:/data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/base.apk package:/data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_config.arm64_v8a.apk package:/data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_config.en.apk package:/data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_config.mdpi.apk package:/data/app/~~CTnypbJNQjxIa1yiEzfwkw==/com.supercell.brawlstars-NzQbupshFxehWTTHf24T-A==/split_googleplay_asset_pack.apk 
+GAME_TEST_FAILED game never survived the 25s probe under any install strategy (see crash contexts in report)
