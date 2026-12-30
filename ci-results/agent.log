@@ -1,92 +1,84 @@
 === Iran-first live test: IR reachability -> real content -> throughput ===
   + penvpn-top: 30 new configs
-  + radikal-iran: 167 new configs
-  + radikal-fast: 3871 new configs
-  + caa-iran: 301 new configs
-  + mahsafree-mtn: 8 new configs
-  + barryfar-all: 3977 new configs
+  + radikal-iran: 155 new configs
+  + radikal-fast: 3707 new configs
+  + caa-iran: 291 new configs
+  + mahsafree-mtn: 9 new configs
+  + barryfar-all: 4005 new configs
   + barryfar-16: 0 new configs
-  + solispirit-all: 2669 new configs
+  + solispirit-all: 3101 new configs
   + morpheus-rapo: 0 new configs
-  + namiranet: 10 new configs
-  + mahsafree-mci: 1 new configs
+  + namiranet: 9 new configs
+  + mahsafree-mci: 2 new configs
   + mahdibland-eternityair: 61 new configs
   + aliilapro-sub: 0 new configs
-  + penvpn-all: 65 new configs
+  + penvpn-all: 63 new configs
   + mahdibland-eternity: 0 new configs
-  + collector-vless: 346 new configs
-  + collector-vmess: 28 new configs
-  + collector-ss: 31 new configs
+  + collector-vless: 449 new configs
+  + collector-vmess: 8 new configs
+  + collector-ss: 23 new configs
   + configfree-web: 0 new configs
   + tconfig-web: 0 new configs
-  + github-search: 17 new configs
+  + github-search: 5 new configs
   + github-search-iran: 0 new configs
-  + search-vless: 0 new configs
+  + search-vless: 77 new configs
   + search-sub: 0 new configs
   + search-free-vpn: 0 new configs
   + search-tiktok: 0 new configs
   + search-instagram: 0 new configs
   + search-hysteria: 0 new configs
-  + radikal-verified: 223 new configs
-11805 configs collected, 8202 unique servers
-runner direct speed: 643.71 Mbps (ceiling for any tunnel)
+  + radikal-verified: 230 new configs
+12225 configs collected, 8218 unique servers
+runner direct speed: 209.47 Mbps (ceiling for any tunnel)
 phase 1: TCP reachability from Iranian nodes for 1200 server(s) ...
-  checking 354 server(s) from 4 Iranian node(s) (1.3s apart, ~460s) ...
-phase 1 done in 588s — 164 server(s) reachable from Iran (1200 actually tested)
-phase 2: functional test of 164 candidate(s) (12 workers, >= 4.0 Mbps) ...
-  [5/164] OK vless  104.17.74.134:443 exit=DE lat=89ms IR=53.1ms tg=38.17Mbps all=125.28Mbps
-  [9/164] OK vless  96.62.103.78:443 exit=FI lat=506ms IR=68.1ms tg=30.54Mbps all=25.12Mbps
-  [12/164] OK vless  clayfield.hobbybroken.com:443 exit=DE lat=420ms IR=180.6ms tg=41.33Mbps all=43.08Mbps
-  [13/164] OK vless  31.56.214.236:443 exit=NL lat=474ms IR=83.9ms tg=32.33Mbps all=27.93Mbps
-  [19/164] OK vless  de3.seliora.ru:8443 exit=DE lat=510ms IR=163.0ms tg=22.53Mbps all=17.59Mbps
-  [20/164] 5 survivor(s) (615s) — rejects: {'no_latency': 6, 'xray_start': 5, 'site': 4}
-  [21/164] OK vless  fi-outgress.cdn.msemse.ru:443 exit=FI lat=907ms IR=82.0ms tg=11.31Mbps all=25.56Mbps
-  [22/164] OK vless  pnldir.connectads.ir:2089 exit=PL lat=689ms IR=89.1ms tg=14.47Mbps all=25.69Mbps
-  [23/164] OK vless  45.137.201.93:443 exit=BG lat=527ms IR=60.3ms tg=24.09Mbps all=24.5Mbps
-  [24/164] OK vless  45.137.201.245:443 exit=BG lat=513ms IR=53.9ms tg=25.14Mbps all=25.01Mbps
-  [27/164] OK vmess  ghus21.westmgreen.com:443 exit=US lat=427ms IR=328.6ms tg=20.59Mbps all=41.39Mbps
-  [30/164] OK vmess  ghus23.westmgreen.com:443 exit=US lat=429ms IR=319.7ms tg=19.49Mbps all=39.92Mbps
-  [31/164] OK vless  89.124.252.147:20446 exit=FI lat=1013ms IR=97.1ms tg=4.34Mbps all=1.53Mbps
-  [32/164] OK vless  82.41.188.67:443 exit=PL lat=503ms IR=107.0ms tg=25.31Mbps all=20.11Mbps
-  [33/164] OK vless  57.128.159.177:443 exit=GB lat=357ms IR=93.2ms tg=41.95Mbps all=38.81Mbps
-  [34/164] OK vless  135.126.18.37:443 exit=FR lat=385ms IR=87.8ms tg=36.9Mbps all=38.43Mbps
-  [35/164] OK vless  144.31.220.229:443 exit=DE lat=525ms IR=78.2ms tg=35.48Mbps all=38.41Mbps
-  [36/164] OK vless  d-df.ok-habits.xyz:443 exit=DE lat=392ms IR=170.2ms tg=38.61Mbps all=40.36Mbps
-  [39/164] OK vless  gdd-uk.ok-habits.xyz:443 exit=GB lat=339ms IR=98.1ms tg=33.97Mbps all=40.9Mbps
-  [40/164] OK vless  187.54.9.135:443 exit=RO lat=550ms IR=112.8ms tg=20.73Mbps all=27.16Mbps
-  [42/164] OK vless  nl-globalcdn.msemse.ru:443 exit=NL lat=462ms IR=181.0ms tg=29.62Mbps all=35.25Mbps
-  [55/164] OK vless  31.76.35.60:443 exit=DE lat=370ms IR=68.9ms tg=19.66Mbps all=37.04Mbps
-  [60/164] 21 survivor(s) (671s) — rejects: {'xray_start': 17, 'site': 12, 'no_latency': 6, 'slow': 3, 'high_ping': 1}
-  [62/164] OK vless  185.229.221.61:443 exit=SE lat=478ms IR=107.3ms tg=24.12Mbps all=28.21Mbps
-  [65/164] OK vless  plcdn-a1.msemse.ru:443 exit=PL lat=567ms IR=171.9ms tg=27.3Mbps all=25.01Mbps
-  [69/164] OK vless  109.176.202.7:443 exit=DK lat=968ms IR=1093.4ms tg=8.69Mbps all=0.21Mbps
-  [78/164] OK vless  130.94.104.132:443 exit=CL lat=482ms IR=279.0ms tg=14.1Mbps all=30.1Mbps
-  [80/164] 25 survivor(s) (691s) — rejects: {'xray_start': 29, 'site': 15, 'no_latency': 6, 'slow': 4, 'high_ping': 1}
-  [83/164] OK vmess  84.17.41.2:18000 exit=US lat=212ms IR=228.5ms tg=25.58Mbps all=47.9Mbps
-  [86/164] OK vless  0592efg.us8.h1clayd.click:443 exit=US lat=1004ms IR=253.4ms tg=29.68Mbps all=29.84Mbps
-  [90/164] OK vless  209.200.246.148:443 exit=CA lat=132ms IR=169.7ms tg=32.02Mbps all=76.56Mbps
-  [100/164] 28 survivor(s) (708s) — rejects: {'xray_start': 40, 'site': 17, 'no_latency': 8, 'slow': 5, 'high_ping': 2}
-  [104/164] OK vless  45.90.59.15:443 exit=CH lat=443ms IR=94.3ms tg=35.81Mbps all=21.58Mbps
-  [107/164] OK vless  193.111.124.139:443 exit=FR lat=433ms IR=87.0ms tg=40.31Mbps all=39.63Mbps
-  [115/164] OK vmess  23.162.200.198:18000 exit=CA lat=108ms IR=174.7ms tg=36.94Mbps all=106.27Mbps
-  [116/164] OK vless  47.253.226.114:443 exit=US lat=39ms IR=168.4ms tg=0.45Mbps all=11.72Mbps
-  [118/164] OK vless  91.92.49.181:443 exit=PL lat=459ms IR=89.7ms tg=31.46Mbps all=31.31Mbps
-  [119/164] OK vless  51.158.206.26:23576 exit=NL lat=375ms IR=92.8ms tg=43.54Mbps all=42.01Mbps
-  [120/164] OK vless  51.158.206.34:23576 exit=NL lat=363ms IR=89.1ms tg=42.66Mbps all=41.34Mbps
-  [122/164] OK vless  62.210.91.10:23576 exit=FR lat=391ms IR=81.4ms tg=24.15Mbps all=40.56Mbps
-  [123/164] OK vless  15.204.97.216:23576 exit=US lat=307ms IR=242.9ms tg=22.29Mbps all=50.2Mbps
-  [124/164] OK vless  15.204.97.219:23576 exit=US lat=318ms IR=237.0ms tg=10.37Mbps all=48.43Mbps
-  [126/164] OK vless  62.210.91.2:23576 exit=FR lat=456ms IR=104.1ms tg=11.16Mbps all=26.47Mbps
-  [129/164] OK vless  185.95.231.156:443 exit=US lat=85ms IR=163.6ms tg=43.03Mbps all=81.63Mbps
-  [132/164] OK vless  11a3aet.al1.safetunn.shop:443 exit=NL lat=642ms IR=172.8ms tg=32.47Mbps all=31.94Mbps
-  [140/164] 41 survivor(s) (755s) — rejects: {'xray_start': 53, 'site': 27, 'no_latency': 8, 'slow': 7, 'high_ping': 3, 'flake': 1}
-  [154/164] OK vmess  172.111.146.64:80 exit=JP lat=865ms IR=323.3ms tg=4.92Mbps all=4.92Mbps
-  [160/164] OK vless  185.18.250.2:443 exit=US lat=87ms IR=17.6ms tg=37.86Mbps all=126.41Mbps
-  [163/164] OK vless  188.114.99.0:443 exit=JP lat=907ms IR=75.9ms tg=2.32Mbps all=10.14Mbps
-measured throughput of the content-passing configs: min=0.24 median=1.41 max=3.77 Mbps (runner ceiling 643.71 Mbps)
+  checking 134 server(s) from 4 Iranian node(s) (1.3s apart, ~174s) ...
+phase 1 done in 279s — 147 server(s) reachable from Iran (1132 actually tested)
+phase 2: functional test of 147 candidate(s) (12 workers, >= 4.0 Mbps) ...
+  [10/147] OK vless  45.137.201.93:443 exit=BG lat=680ms IR=60.3ms tg=16.28Mbps all=17.26Mbps
+  [11/147] OK vless  45.137.201.245:443 exit=BG lat=709ms IR=53.9ms tg=16.85Mbps all=16.24Mbps
+  [17/147] OK vless  57.128.159.177:443 exit=GB lat=564ms IR=93.2ms tg=24.99Mbps all=24.15Mbps
+  [18/147] OK vless  clayfield.hobbybroken.com:443 exit=DE lat=660ms IR=180.6ms tg=25.39Mbps all=25.73Mbps
+  [19/147] OK vmess  ghus21.westmgreen.com:443 exit=US lat=231ms IR=328.6ms tg=20.11Mbps all=78.38Mbps
+  [20/147] OK vmess  ghus23.westmgreen.com:443 exit=US lat=237ms IR=319.7ms tg=23.8Mbps all=87.65Mbps
+  [22/147] OK vless  d-df.ok-habits.xyz:443 exit=DE lat=575ms IR=170.2ms tg=27.19Mbps all=27.98Mbps
+  [26/147] OK vless  pnldir.connectads.ir:2089 exit=PL lat=863ms IR=89.1ms tg=19.2Mbps all=3.39Mbps
+  [27/147] OK vless  gdd-uk.ok-habits.xyz:443 exit=GB lat=545ms IR=98.1ms tg=23.0Mbps all=26.89Mbps
+  [32/147] OK vless  46.250.231.137:443 exit=SG lat=780ms IR=231.5ms tg=14.95Mbps all=16.43Mbps
+  [35/147] OK vless  fi-outgress.cdn.msemse.ru:443 exit=FI lat=1282ms IR=82.0ms tg=14.74Mbps all=14.51Mbps
+  [40/147] 11 survivor(s) (332s) — rejects: {'xray_start': 13, 'no_latency': 8, 'site': 6, 'flake': 1, 'slow': 1}
+  [44/147] OK vless  82.41.188.67:443 exit=PL lat=686ms IR=107.0ms tg=21.2Mbps all=20.44Mbps
+  [48/147] OK vless  193.111.124.139:443 exit=FR lat=602ms IR=87.0ms tg=23.0Mbps all=25.88Mbps
+  [60/147] 13 survivor(s) (351s) — rejects: {'xray_start': 23, 'site': 13, 'no_latency': 8, 'flake': 1, 'slow': 1, 'high_ping': 1}
+  [66/147] OK vmess  23.162.200.198:18000 exit=CA lat=212ms IR=174.7ms tg=26.9Mbps all=57.61Mbps
+  [68/147] OK vless  130.94.104.132:443 exit=CL lat=555ms IR=279.0ms tg=14.05Mbps all=25.45Mbps
+  [69/147] OK vmess  134.195.196.211:18000 exit=CA lat=1134ms IR=169.2ms tg=5.35Mbps all=24.23Mbps
+  [72/147] OK vless  plcdn-a1.msemse.ru:443 exit=PL lat=1088ms IR=171.9ms tg=19.95Mbps all=16.67Mbps
+  [76/147] OK vless  45.90.59.15:443 exit=CH lat=773ms IR=94.3ms tg=24.35Mbps all=23.68Mbps
+  [78/147] OK vless  47.253.226.114:443 exit=US lat=229ms IR=168.4ms tg=36.43Mbps all=65.9Mbps
+  [79/147] OK vless  209.200.246.148:443 exit=CA lat=341ms IR=169.7ms tg=29.08Mbps all=43.54Mbps
+  [80/147] 20 survivor(s) (381s) — rejects: {'xray_start': 33, 'site': 14, 'no_latency': 9, 'high_ping': 2, 'flake': 1, 'slow': 1}
+  [81/147] OK vless  185.229.221.61:443 exit=SE lat=923ms IR=107.3ms tg=8.2Mbps all=5.09Mbps
+  [84/147] OK vmess  84.17.41.2:18000 exit=US lat=117ms IR=228.5ms tg=3.22Mbps all=71.42Mbps
+  [94/147] OK vless  104.21.46.87:443 exit=DE lat=777ms IR=81.9ms tg=20.38Mbps all=19.81Mbps
+  [95/147] OK vless  185.95.231.156:443 exit=US lat=247ms IR=163.6ms tg=39.19Mbps all=40.79Mbps
+  [100/147] 24 survivor(s) (397s) — rejects: {'xray_start': 42, 'site': 20, 'no_latency': 9, 'slow': 2, 'high_ping': 2, 'flake': 1}
+  [103/147] OK vless  0592efg.us8.h1clayd.click:443 exit=US lat=1448ms IR=253.4ms tg=23.48Mbps all=19.42Mbps
+  [107/147] OK vless  91.92.49.181:443 exit=PL lat=677ms IR=89.7ms tg=21.25Mbps all=21.78Mbps
+  [108/147] OK vless  51.158.206.34:23576 exit=NL lat=535ms IR=89.1ms tg=28.31Mbps all=28.25Mbps
+  [109/147] OK vless  62.210.91.10:23576 exit=FR lat=547ms IR=81.4ms tg=23.07Mbps all=29.2Mbps
+  [112/147] OK vless  62.210.91.2:23576 exit=FR lat=545ms IR=104.1ms tg=6.81Mbps all=27.73Mbps
+  [113/147] OK vless  15.204.97.216:23576 exit=US lat=142ms IR=242.9ms tg=4.91Mbps all=102.61Mbps
+  [114/147] OK vless  15.204.97.219:23576 exit=US lat=142ms IR=237.0ms tg=2.8Mbps all=120.84Mbps
+  [116/147] OK vless  51.158.206.26:23576 exit=NL lat=536ms IR=92.8ms tg=27.51Mbps all=27.51Mbps
+  [120/147] 32 survivor(s) (431s) — rejects: {'xray_start': 48, 'site': 24, 'no_latency': 9, 'slow': 3, 'high_ping': 3, 'flake': 1}
+  [121/147] OK vless  38.107.234.57:8443 exit=KZ lat=1381ms IR=108.6ms tg=9.45Mbps all=9.42Mbps
+  [124/147] OK vless  11a3aet.al1.safetunn.shop:443 exit=NL lat=809ms IR=172.8ms tg=19.63Mbps all=21.16Mbps
+  [126/147] OK vless  198.35.47.129:443 exit=US lat=202ms IR=218.4ms tg=0.47Mbps all=6.46Mbps
+  [140/147] 35 survivor(s) (452s) — rejects: {'xray_start': 58, 'site': 30, 'no_latency': 10, 'slow': 3, 'high_ping': 3, 'flake': 1}
+measured throughput of the content-passing configs: min=0.74 median=1.23 max=2.18 Mbps (runner ceiling 209.47 Mbps)
 throughput probe diagnostics (last 12 failures):
   telegram.org: code=302 mbps=0.00 bytes=0 err=-
-phase 2 done in 794s — 44 survivor(s). rejects: {'xray_start': 65, 'site': 32, 'no_latency': 9, 'slow': 9, 'high_ping': 4, 'flake': 1}
-DONE in 794.1s — 44 config(s) published
-published 44 config(s) to sub.txt
+phase 2 done in 515s — 35 survivor(s). rejects: {'xray_start': 59, 'site': 33, 'no_latency': 10, 'high_ping': 5, 'slow': 4, 'flake': 1}
+DONE in 514.8s — 35 config(s) published
+published 35 config(s) to sub.txt
 SMTP secrets not configured (GMAIL_USER / GMAIL_APP_PASSWORD / EMAIL_TO) — subscription updated, email skipped
