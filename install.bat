@@ -4,7 +4,7 @@ cd /d "%~dp0"
 set "PYEXE=py"
 py -3.12 --version >nul 2>&1 && set "PYEXE=py -3.12"
 echo Installing LinguaMaster dependencies with %PYEXE% (one time only, needs internet)...
-%PYEXE% -m pip install -r requirements.txt
+%PYEXE% -m pip install -r requirements.txt --retries 10 --timeout 60
 if errorlevel 1 (
   echo.
   echo Installation FAILED. Screenshot this window and send it to the developer.
