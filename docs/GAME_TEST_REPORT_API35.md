@@ -5137,3 +5137,19 @@ build.prop absent
 package.xml absent
 source.properties absent
 host aux-file scrub done (super/vendor EROFS untouched: dm-verity; guest overlay spoof in test script)
+
+---
+## Run 52761529374 (Linux/X64) — 2026-12-30T13:45:06Z — sha 3fb882f
+--- SDK env ---
+ANDROID_HOME=/usr/local/lib/android/sdk ANDROID_SDK_ROOT=/usr/local/lib/android/sdk HOME=/home/runner
+--- /home/runner/android-sdk/system-images ---
+ls: cannot access '/home/runner/android-sdk/system-images': No such file or directory
+--- /usr/local/lib/android/sdk/system-images ---
+ls: cannot access '/usr/local/lib/android/sdk/system-images': No such file or directory
+--- /usr/local/lib/android/sdk/system-images ---
+ls: cannot access '/usr/local/lib/android/sdk/system-images': No such file or directory
+--- /usr/local/lib/android/sdk/system-images ---
+ls: cannot access '/usr/local/lib/android/sdk/system-images': No such file or directory
+--- /opt/android-sdk/system-images ---
+ls: cannot access '/opt/android-sdk/system-images': No such file or directory
+IMG_DIR resolved: NOT_FOUND (target image is installed by the boot step itself, so NOT_FOUND here is expected and harmless)
