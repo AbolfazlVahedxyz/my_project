@@ -1716,3 +1716,358 @@ F1 vendor.qemu.timezone=
 F1 ro.kernel.qemu=
 F1 ro.hardware=
 F1 cmdline: 
+
+---
+## Run 52756684563 — 2026-12-30T13:15:39Z — sha ac48917
+binary ok: emulator=/usr/local/lib/android/sdk/emulator/emulator
+binary ok: avdmanager=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/avdmanager
+binary ok: adb=/usr/local/lib/android/sdk/platform-tools/adb
+=== BOOT PROBE 2026-12-30T13:12:44Z IMG=/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64 sdk=/usr/local/lib/android/sdk
+total 2213052
+drwxr-xr-x 3 runner runner       4096 Dec 30 13:12 .
+drwxr-xr-x 3 runner runner       4096 Dec 30 13:12 ..
+-rw-r--r-- 1 runner runner   20019141 Dec 30 13:12 NOTICE.txt
+-rw-r--r-- 1 runner runner        356 Dec 30 13:12 VerifiedBootParams.textproto
+-rw-r--r-- 1 runner runner        778 Dec 30 13:12 advancedFeatures.ini
+-rw-r--r-- 1 runner runner       4905 Dec 30 13:12 build.prop
+drwxr-xr-x 3 runner runner       4096 Dec 30 13:12 data
+-rw-r--r-- 1 runner runner   18874368 Dec 30 13:12 encryptionkey.img
+-rw-r--r-- 1 runner runner   19137536 Dec 30 13:12 kernel-ranchu
+-rw-r--r-- 1 runner runner         32 Dec 30 13:12 kernel_cmdline.txt
+-rw-r--r-- 1 runner runner      19323 Dec 30 13:12 package.xml
+-rw-r--r-- 1 runner runner    1860748 Dec 30 13:12 ramdisk.img
+-rw-r--r-- 1 runner runner        366 Dec 30 13:12 source.properties
+-rw-r--r-- 1 runner runner 2154823680 Dec 30 13:12 system.img
+-rw-r--r-- 1 runner runner   51380224 Dec 30 13:12 vendor.img
+--- emulator help (serial/verity/avb) ---
+--- emulator -help plain (first lines) ---
+Android Emulator usage: emulator [options] [-qemu args]
+  options:
+    -list-avds                                                          list available AVDs
+    -sysdir <dir>                                                       search for system disk images in <dir>
+    -system <file>                                                      read initial system image from <file>
+    -vendor <file>                                                      read initial vendor image from <file>
+    -writable-system                                                    make system & vendor image writable after 'adb remount'
+    -delay-adb                                                          delay adb communication till boot completes
+manifest:
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/system.img	2048	1048576	vbmeta
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/system.img	4096	2151677952	super
+/usr/local/lib/android/sdk/system-images/android-35/google_apis_playstore/x86_64/vendor.img	2048	49283072	vendor
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+=== ROUND7: isolate emulator flags ===
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+--- loose build.prop (google_apis) head
+####################################
+# from generate-common-build-props
+# These properties identify this partition image.
+####################################
+ro.product.system.brand=google
+ro.product.system.device=generic
+ro.product.system.manufacturer=Google
+ro.product.system.model=mainline
+ro.product.system.name=mainline
+ro.system.product.cpu.abilist=x86_64,arm64-v8a
+ro.system.product.cpu.abilist32=
+ro.system.product.cpu.abilist64=x86_64,arm64-v8a
+ro.system.build.date=Thu Jan 23 17:05:06 UTC 2025
+ro.system.build.date.utc=1737651906
+ro.system.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+ro.system.build.id=AE3A.240806.043
+ro.system.build.tags=dev-keys
+ro.system.build.type=userdebug
+ro.system.build.version.incremental=12960925
+ro.system.build.version.release=15
+--- boot_test F3_serialno_flag avd=probe2 (timeout 240s) ---
+BOOTRESULT F3_serialno_flag FAIL after 6s
+--- emu log tail F3_serialno_flag
+INFO         | queryConfigs: Host EGL config 0xb was not added
+INFO         | queryConfigs: Host EGL config 0xc was not added
+INFO         | queryConfigs: Host EGL config 0xd was not added
+INFO         | queryConfigs: Host EGL config 0xe was not added
+INFO         | queryConfigs: Host EGL config 0xf was not added
+INFO         | Initializing VkEmulation features:
+INFO         |     glInteropSupported: false
+INFO         |     useDeferredCommands: true
+INFO         |     createResourceWithRequirements: true
+INFO         |     useVulkanComposition: false
+INFO         |     useVulkanNativeSwapchain: false
+INFO         |     enable guestRenderDoc: false
+INFO         |     enable Ycbcr emulation: false
+INFO         |     guestVulkanOnly: false
+INFO         |     useDedicatedAllocations: false
+INFO         |     guestVulkanMaxApiVersion: 1.3.0
+INFO         |     enableProtectedMemoryEmulation: false
+INFO         |     VulkanDisableShaderFloatControls2: disabled ((vk_util::extensionSupported(mDeviceInfo.extensions, VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME) || mDeviceInfo.physdevProps.apiVersion >= VK_API_VERSION_1_4) && mDeviceInfo.physdevProps.vendorID == 0x1010)
+INFO         | Graphics Adapter Vendor Google (Google Inc.)
+INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Google SwiftShader)
+INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+INFO         | Graphics Device Extensions N/A
+INFO         | Disabling sparse binding feature support
+regex_error was thrown in -fno-exceptions mode--- logcat probe F3_serialno_flag
+--- dmesg probe F3_serialno_flag
+F3 not booted - skip dumps
+--- boot_test F4_camera_none avd=probe2 (timeout 240s) ---
+BOOTRESULT F4_camera_none SUCCESS 30s
+ro.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+ro.bootimage.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+ro.product.model=sdk_gphone64_x86_64
+ro.product.device=emu64xa
+ro.product.name=sdk_gphone64_x86_64
+ro.boot.serialno=EMULATOR37X3X10X0
+qemu.hw.mainkeys=
+vendor.qemu.sf.fake_camera=none
+ro.kernel.qemu=1
+ro.product.cpu.abi=x86_64
+ro.product.cpu.abilist=x86_64,arm64-v8a
+--- androidboot cmdline (F4_camera_none)
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAGUiKryTQJEwuZnr6MDOVs1RY7Uwf2xCRoymLHOxRcVkalLKoc4SSUfY2hNmCRsEPJN/02snQHMgnJ2WKbH/pT8/CZiWMCvUqo+0JlHZ1AGCSquK/OnP6nyvkfOO16V2hPUrgFqNhgRkyGcqw2RZwkzvm2YgZHcQfjwJ7c/qUSXKsa1UZXk3ymVbspgpUwwBPfPLBCG+AAgqFg+rJkHCkn0H2HUrF0sYyved2Gua3Zho6D2td++lZ4DmaIn6c7pzdTBtWr4ry3g+lEtZhw+Ps3koiL88LRoYC3lvMdN0kUfdHd7qwc7RDImaO9YYCzPt2XH383BcIKEKGTBEV6uzr9Nz0grCkddn21XalZSubUv06QNL0RU0EOSwgHvWhOY09dYy1htEQwEpzZ7OoQ0Vwim5heXvIfJQxfalHPe4eec/WYoycxbVQHj2gyLbnF7gW+GZjVJelj2UmtiS5WRYEp8nKR3EN4LnLGnbr/PyYiGUarMOmEvtEPXCLekVDPENuwd/pB5ZtxVWtkh1fbNd35RQBXqOQ9AfKpa5XUougxcU6oIyk5Pwu8T7Hhr6tDLqiatIXoiMjr45VAxOSdr5vBcrxznWzTwPqGQhu3qoLr1CR8MQQtLZ8Hwv6xdzi/mzf+0bWnOWGgvGcyCRAsTOU0WrYtkbjNgzxIojFjj2NGpBuF6ueAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=probe2
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=b3271ba499104f4631ae3723913d5c12574e01715fce5b82d60beed097ead264
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6720
+INFO         |   androidboot.verifiedbootstate=orange
+INFO         |   androidboot.veritymode=enforcing
+F4 ro.boot.serialno=EMULATOR37X3X10X0
+F4 ro.serialno=EMULATOR37X3X10X0
+F4 ro.bootimage.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+F4 vendor.qemu.sf.fake_camera=none
+F4 vendor.qemu.timezone=Etc/UTC
+F4 ro.kernel.qemu=1
+F4 ro.hardware=ranchu
+F4 cmdline: 
+F4 bootconfig:
+androidboot.boot_devices = "pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0"
+androidboot.dalvik.vm.heapsize = "576m"
+androidboot.debug.hwui.renderer = "skiagl"
+androidboot.debug.sf.nobootanimation = "1"
+androidboot.hardware = "ranchu"
+androidboot.hardware.gltransport = "pipe"
+androidboot.hardware.vulkan = "ranchu"
+androidboot.logcat = "*:V"
+androidboot.opengles.version = "196608"
+androidboot.qemu = "1"
+androidboot.qemu.adb.pubkey = "QAAAAGUiKryTQJEwuZnr6MDOVs1RY7Uwf2xCRoymLHOxRcVkalLKoc4SSUfY2hNmCRsEPJN/02snQHMgnJ2WKbH/pT8/CZiWMCvUqo+0JlHZ1AGCSquK/OnP6nyvkfOO16V2hPUrgFqNhgRkyGcqw2RZwkzvm2YgZHcQfjwJ7c/qUSXKsa1UZXk3ymVbspgpUwwBPfPLBCG+AAgqFg+rJkHCkn0H2HUrF0sYyved2Gua3Zho6D2td++lZ4DmaIn6c7pzdTBtWr4ry3g+lEtZhw+Ps3koiL88LRoYC3lvMdN0kUfdHd7qwc7RDImaO9YYCzPt2XH383BcIKEKGTBEV6uzr9Nz0grCkddn21XalZSubUv06QNL0RU0EOSwgHvWhOY09dYy1htEQwEpzZ7OoQ0Vwim5heXvIfJQxfalHPe4eec/WYoycxbVQHj2gyLbnF7gW+GZjVJelj2UmtiS5WRYEp8nKR3EN4LnLGnbr/PyYiGUarMOmEvtEPXCLekVDPENuwd/pB5ZtxVWtkh1fbNd35RQBXqOQ9AfKpa5XUougxcU6oIyk5Pwu8T7Hhr6tDLqiatIXoiMjr45VAxOSdr5vBcrxznWzTwPqGQhu3qoLr1CR8MQQtLZ8Hwv6xdzi/mzf+0bWnOWGgvGcyCRAsTOU0WrYtkbjNgzxIojFjj2NGpBuF6ueAEAAQA= runner@unknown"
+androidboot.qemu.avd_name = "probe2"
+androidboot.qemu.camera_hq_edge_processing = "0"
+androidboot.qemu.camera_protocol_ver = "1"
+androidboot.qemu.cpuvulkan.version = "4206592"
+androidboot.qemu.gltransport.drawFlushInterval = "800"
+androidboot.qemu.gltransport.name = "pipe"
+androidboot.qemu.hwcodec.avcdec = "2"
+androidboot.qemu.hwcodec.hevcdec = "2"
+androidboot.qemu.hwcodec.vpxdec = "2"
+androidboot.qemu.settings.system.screen_off_timeout = "2147483647"
+androidboot.qemu.skin = "1080x2400"
+androidboot.qemu.virtiowifi = "1"
+androidboot.qemu.vsync = "60"
+androidboot.serialno = "EMULATOR37X3X10X0"
+androidboot.vbmeta.digest = "b3271ba499104f4631ae3723913d5c12574e01715fce5b82d60beed097ead264"
+androidboot.vbmeta.hash_alg = "sha256"
+androidboot.vbmeta.size = "6720"
+androidboot.verifiedbootstate = "orange"
+androidboot.veritymode = "enforcing"
+--- boot_test F5_append_bootimage avd=probe2 (timeout 240s) ---
+BOOTRESULT F5_append_bootimage SUCCESS 30s
+ro.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+ro.bootimage.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+ro.product.model=sdk_gphone64_x86_64
+ro.product.device=emu64xa
+ro.product.name=sdk_gphone64_x86_64
+ro.boot.serialno=EMULATOR37X3X10X0
+qemu.hw.mainkeys=
+vendor.qemu.sf.fake_camera=back
+ro.kernel.qemu=1
+ro.product.cpu.abi=x86_64
+ro.product.cpu.abilist=x86_64,arm64-v8a
+--- androidboot cmdline (F5_append_bootimage)
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.bootimage.build.fingerprint=google/Pixel_6/oriole:15/AE3A.240806.043/12960925:user/release-keys
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAGUiKryTQJEwuZnr6MDOVs1RY7Uwf2xCRoymLHOxRcVkalLKoc4SSUfY2hNmCRsEPJN/02snQHMgnJ2WKbH/pT8/CZiWMCvUqo+0JlHZ1AGCSquK/OnP6nyvkfOO16V2hPUrgFqNhgRkyGcqw2RZwkzvm2YgZHcQfjwJ7c/qUSXKsa1UZXk3ymVbspgpUwwBPfPLBCG+AAgqFg+rJkHCkn0H2HUrF0sYyved2Gua3Zho6D2td++lZ4DmaIn6c7pzdTBtWr4ry3g+lEtZhw+Ps3koiL88LRoYC3lvMdN0kUfdHd7qwc7RDImaO9YYCzPt2XH383BcIKEKGTBEV6uzr9Nz0grCkddn21XalZSubUv06QNL0RU0EOSwgHvWhOY09dYy1htEQwEpzZ7OoQ0Vwim5heXvIfJQxfalHPe4eec/WYoycxbVQHj2gyLbnF7gW+GZjVJelj2UmtiS5WRYEp8nKR3EN4LnLGnbr/PyYiGUarMOmEvtEPXCLekVDPENuwd/pB5ZtxVWtkh1fbNd35RQBXqOQ9AfKpa5XUougxcU6oIyk5Pwu8T7Hhr6tDLqiatIXoiMjr45VAxOSdr5vBcrxznWzTwPqGQhu3qoLr1CR8MQQtLZ8Hwv6xdzi/mzf+0bWnOWGgvGcyCRAsTOU0WrYtkbjNgzxIojFjj2NGpBuF6ueAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=probe2
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=b3271ba499104f4631ae3723913d5c12574e01715fce5b82d60beed097ead264
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6720
+INFO         |   androidboot.verifiedbootstate=orange
+INFO         |   androidboot.veritymode=enforcing
+F5 ro.boot.serialno=EMULATOR37X3X10X0
+F5 ro.serialno=EMULATOR37X3X10X0
+F5 ro.bootimage.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+F5 vendor.qemu.sf.fake_camera=back
+F5 vendor.qemu.timezone=Etc/UTC
+F5 ro.kernel.qemu=1
+F5 ro.hardware=ranchu
+F5 cmdline: 
+F5 bootconfig:
+androidboot.boot_devices = "pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0"
+androidboot.bootimage.build.fingerprint = "google/Pixel_6/oriole:15/AE3A.240806.043/12960925:user/release-keys"
+androidboot.dalvik.vm.heapsize = "576m"
+androidboot.debug.hwui.renderer = "skiagl"
+androidboot.debug.sf.nobootanimation = "1"
+androidboot.hardware = "ranchu"
+androidboot.hardware.gltransport = "pipe"
+androidboot.hardware.vulkan = "ranchu"
+androidboot.logcat = "*:V"
+androidboot.opengles.version = "196608"
+androidboot.qemu = "1"
+androidboot.qemu.adb.pubkey = "QAAAAGUiKryTQJEwuZnr6MDOVs1RY7Uwf2xCRoymLHOxRcVkalLKoc4SSUfY2hNmCRsEPJN/02snQHMgnJ2WKbH/pT8/CZiWMCvUqo+0JlHZ1AGCSquK/OnP6nyvkfOO16V2hPUrgFqNhgRkyGcqw2RZwkzvm2YgZHcQfjwJ7c/qUSXKsa1UZXk3ymVbspgpUwwBPfPLBCG+AAgqFg+rJkHCkn0H2HUrF0sYyved2Gua3Zho6D2td++lZ4DmaIn6c7pzdTBtWr4ry3g+lEtZhw+Ps3koiL88LRoYC3lvMdN0kUfdHd7qwc7RDImaO9YYCzPt2XH383BcIKEKGTBEV6uzr9Nz0grCkddn21XalZSubUv06QNL0RU0EOSwgHvWhOY09dYy1htEQwEpzZ7OoQ0Vwim5heXvIfJQxfalHPe4eec/WYoycxbVQHj2gyLbnF7gW+GZjVJelj2UmtiS5WRYEp8nKR3EN4LnLGnbr/PyYiGUarMOmEvtEPXCLekVDPENuwd/pB5ZtxVWtkh1fbNd35RQBXqOQ9AfKpa5XUougxcU6oIyk5Pwu8T7Hhr6tDLqiatIXoiMjr45VAxOSdr5vBcrxznWzTwPqGQhu3qoLr1CR8MQQtLZ8Hwv6xdzi/mzf+0bWnOWGgvGcyCRAsTOU0WrYtkbjNgzxIojFjj2NGpBuF6ueAEAAQA= runner@unknown"
+androidboot.qemu.avd_name = "probe2"
+androidboot.qemu.camera_hq_edge_processing = "0"
+androidboot.qemu.camera_protocol_ver = "1"
+androidboot.qemu.cpuvulkan.version = "4206592"
+androidboot.qemu.gltransport.drawFlushInterval = "800"
+androidboot.qemu.gltransport.name = "pipe"
+androidboot.qemu.hwcodec.avcdec = "2"
+androidboot.qemu.hwcodec.hevcdec = "2"
+androidboot.qemu.hwcodec.vpxdec = "2"
+androidboot.qemu.settings.system.screen_off_timeout = "2147483647"
+androidboot.qemu.skin = "1080x2400"
+androidboot.qemu.virtiowifi = "1"
+androidboot.qemu.vsync = "60"
+androidboot.serialno = "EMULATOR37X3X10X0"
+androidboot.vbmeta.digest = "b3271ba499104f4631ae3723913d5c12574e01715fce5b82d60beed097ead264"
+androidboot.vbmeta.hash_alg = "sha256"
+androidboot.vbmeta.size = "6720"
+androidboot.verifiedbootstate = "orange"
+androidboot.veritymode = "enforcing"
+--- loose build.prop after sed (fingerprint lines)
+ro.system.build.fingerprint=google/Pixel_6/oriole_:15/AE3A.240806.043/12960925:user/rel-keys
+ro.build.version.preview_sdk_fingerprint=REL
+--- boot_test F6_loose_buildprop avd=probe2 (timeout 240s) ---
+BOOTRESULT F6_loose_buildprop SUCCESS 30s
+ro.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+ro.vendor.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+ro.bootimage.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+ro.product.model=sdk_gphone64_x86_64
+ro.product.device=emu64xa
+ro.product.name=sdk_gphone64_x86_64
+ro.boot.serialno=EMULATOR37X3X10X0
+qemu.hw.mainkeys=
+vendor.qemu.sf.fake_camera=back
+ro.kernel.qemu=1
+ro.product.cpu.abi=x86_64
+ro.product.cpu.abilist=x86_64,arm64-v8a
+--- androidboot cmdline (F6_loose_buildprop)
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAGUiKryTQJEwuZnr6MDOVs1RY7Uwf2xCRoymLHOxRcVkalLKoc4SSUfY2hNmCRsEPJN/02snQHMgnJ2WKbH/pT8/CZiWMCvUqo+0JlHZ1AGCSquK/OnP6nyvkfOO16V2hPUrgFqNhgRkyGcqw2RZwkzvm2YgZHcQfjwJ7c/qUSXKsa1UZXk3ymVbspgpUwwBPfPLBCG+AAgqFg+rJkHCkn0H2HUrF0sYyved2Gua3Zho6D2td++lZ4DmaIn6c7pzdTBtWr4ry3g+lEtZhw+Ps3koiL88LRoYC3lvMdN0kUfdHd7qwc7RDImaO9YYCzPt2XH383BcIKEKGTBEV6uzr9Nz0grCkddn21XalZSubUv06QNL0RU0EOSwgHvWhOY09dYy1htEQwEpzZ7OoQ0Vwim5heXvIfJQxfalHPe4eec/WYoycxbVQHj2gyLbnF7gW+GZjVJelj2UmtiS5WRYEp8nKR3EN4LnLGnbr/PyYiGUarMOmEvtEPXCLekVDPENuwd/pB5ZtxVWtkh1fbNd35RQBXqOQ9AfKpa5XUougxcU6oIyk5Pwu8T7Hhr6tDLqiatIXoiMjr45VAxOSdr5vBcrxznWzTwPqGQhu3qoLr1CR8MQQtLZ8Hwv6xdzi/mzf+0bWnOWGgvGcyCRAsTOU0WrYtkbjNgzxIojFjj2NGpBuF6ueAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=probe2
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=b3271ba499104f4631ae3723913d5c12574e01715fce5b82d60beed097ead264
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6720
+INFO         |   androidboot.verifiedbootstate=orange
+INFO         |   androidboot.veritymode=enforcing
+F6 ro.boot.serialno=EMULATOR37X3X10X0
+F6 ro.serialno=EMULATOR37X3X10X0
+F6 ro.bootimage.build.fingerprint=google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+F6 vendor.qemu.sf.fake_camera=back
+F6 vendor.qemu.timezone=Etc/UTC
+F6 ro.kernel.qemu=1
+F6 ro.hardware=ranchu
+F6 cmdline: 
+F6 bootconfig:
+androidboot.boot_devices = "pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0"
+androidboot.dalvik.vm.heapsize = "576m"
+androidboot.debug.hwui.renderer = "skiagl"
+androidboot.debug.sf.nobootanimation = "1"
+androidboot.hardware = "ranchu"
+androidboot.hardware.gltransport = "pipe"
+androidboot.hardware.vulkan = "ranchu"
+androidboot.logcat = "*:V"
+androidboot.opengles.version = "196608"
+androidboot.qemu = "1"
+androidboot.qemu.adb.pubkey = "QAAAAGUiKryTQJEwuZnr6MDOVs1RY7Uwf2xCRoymLHOxRcVkalLKoc4SSUfY2hNmCRsEPJN/02snQHMgnJ2WKbH/pT8/CZiWMCvUqo+0JlHZ1AGCSquK/OnP6nyvkfOO16V2hPUrgFqNhgRkyGcqw2RZwkzvm2YgZHcQfjwJ7c/qUSXKsa1UZXk3ymVbspgpUwwBPfPLBCG+AAgqFg+rJkHCkn0H2HUrF0sYyved2Gua3Zho6D2td++lZ4DmaIn6c7pzdTBtWr4ry3g+lEtZhw+Ps3koiL88LRoYC3lvMdN0kUfdHd7qwc7RDImaO9YYCzPt2XH383BcIKEKGTBEV6uzr9Nz0grCkddn21XalZSubUv06QNL0RU0EOSwgHvWhOY09dYy1htEQwEpzZ7OoQ0Vwim5heXvIfJQxfalHPe4eec/WYoycxbVQHj2gyLbnF7gW+GZjVJelj2UmtiS5WRYEp8nKR3EN4LnLGnbr/PyYiGUarMOmEvtEPXCLekVDPENuwd/pB5ZtxVWtkh1fbNd35RQBXqOQ9AfKpa5XUougxcU6oIyk5Pwu8T7Hhr6tDLqiatIXoiMjr45VAxOSdr5vBcrxznWzTwPqGQhu3qoLr1CR8MQQtLZ8Hwv6xdzi/mzf+0bWnOWGgvGcyCRAsTOU0WrYtkbjNgzxIojFjj2NGpBuF6ueAEAAQA= runner@unknown"
+androidboot.qemu.avd_name = "probe2"
+androidboot.qemu.camera_hq_edge_processing = "0"
+androidboot.qemu.camera_protocol_ver = "1"
+androidboot.qemu.cpuvulkan.version = "4206592"
+androidboot.qemu.gltransport.drawFlushInterval = "800"
+androidboot.qemu.gltransport.name = "pipe"
+androidboot.qemu.hwcodec.avcdec = "2"
+androidboot.qemu.hwcodec.hevcdec = "2"
+androidboot.qemu.hwcodec.vpxdec = "2"
+androidboot.qemu.settings.system.screen_off_timeout = "2147483647"
+androidboot.qemu.skin = "1080x2400"
+androidboot.qemu.virtiowifi = "1"
+androidboot.qemu.vsync = "60"
+androidboot.serialno = "EMULATOR37X3X10X0"
+androidboot.vbmeta.digest = "b3271ba499104f4631ae3723913d5c12574e01715fce5b82d60beed097ead264"
+androidboot.vbmeta.hash_alg = "sha256"
+androidboot.vbmeta.size = "6720"
+androidboot.verifiedbootstate = "orange"
+androidboot.veritymode = "enforcing"
+=== BOOTRESULT SUMMARY ===
+BOOTRESULT F3_serialno_flag FAIL after 6s
+BOOTRESULT F4_camera_none SUCCESS 30s
+BOOTRESULT F5_append_bootimage SUCCESS 30s
+BOOTRESULT F6_loose_buildprop SUCCESS 30s
+=== BOOTRESULT SUMMARY ===
+=== PROBE DONE ===
