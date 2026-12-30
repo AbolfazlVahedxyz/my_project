@@ -29,6 +29,8 @@ echo ============================================================
 echo  Python %PYVER% is too new for the OCR libraries:
 echo  onnxruntime and pyclipper have no builds for Python 3.13+.
 echo  Install Python 3.12 from https://www.python.org/downloads/
+echo  Direct installer link:
+echo  https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe
 echo  (choose a 3.12.x Windows installer, 64-bit), then run
 echo  install.bat again. Your Python 3.15 can stay installed.
 echo ============================================================
