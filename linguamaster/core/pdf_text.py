@@ -157,6 +157,32 @@ class PdfBook:
         self.set_ocr_words(page, words)
         return list(self._ocr_cache.get(page, []))
 
+    def ocr_region(self, page: int, rect_pt, engine, dpi: float = 200.0) -> list[tuple]:
+        """OCR only a clipped region (PDF points); returns words in PDF
+        points WITHOUT caching them (coverage is partial).  This is the
+        fast path used to answer a click/drag on a scanned page in well
+        under a second while the full-page OCR finishes in the background.
+        Safe to call on a throwaway PdfBook in a worker thread."""
+        if not (0 <= page < self.page_count):
+            return []
+        try:
+            x0, y0, x1, y1 = (float(rect_pt[0]), float(rect_pt[1]),
+                              float(rect_pt[2]), float(rect_pt[3]))
+        except Exception:
+            return []
+        page_w, page_h = self.page_size_pt(page)
+        clip = fitz.Rect(max(0.0, x0), max(0.0, y0), min(page_w, x1), min(page_h, y1))
+        if clip.width <= 4 or clip.height <= 4:
+            return []
+        zoom = dpi / 72.0
+        pix = self.doc[page].get_pixmap(matrix=fitz.Matrix(zoom, zoom), clip=clip)
+        boxes = engine.ocr_png(pix.tobytes("png"))
+        words = []
+        for (bx0, by0, bx1, by1, text, _conf) in boxes:
+            words.append((clip.x0 + bx0 / zoom, clip.y0 + by0 / zoom,
+                          clip.x0 + bx1 / zoom, clip.y0 + by1 / zoom, text))
+        return words
+
     def _flow_text(self, page: int) -> tuple[str, list[int]]:
         """Reading-order text rebuilt from word geometry (offsets per word).
 

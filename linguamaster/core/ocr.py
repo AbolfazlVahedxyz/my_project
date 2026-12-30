@@ -337,7 +337,37 @@ def get_engine():
         "No OCR backend: install tesseract or `pip install rapidocr-onnxruntime`")
 
 
+_CROP_ENGINE = None
+_CROP_ENGINE_TRIED = False
+
+
+def get_crop_engine():
+    """Second engine instance reserved for fast region (crop) OCR.
+
+    RapidOCR sessions are serialised per instance (``_lock`` in
+    ``ocr_png``).  A crop that must answer a user click *now* would queue
+    behind a multi-second full-page OCR on the shared engine; a dedicated
+    instance (a few MB) lets the crop run concurrently.  Tesseract is
+    stateless per call, so it simply reuses the main engine."""
+    global _CROP_ENGINE, _CROP_ENGINE_TRIED
+    main = get_engine()
+    if not isinstance(main, RapidOcrEngine):
+        return main
+    if _CROP_ENGINE is not None:
+        return _CROP_ENGINE
+    with _create_lock:
+        if _CROP_ENGINE is not None:
+            return _CROP_ENGINE
+        if _CROP_ENGINE_TRIED:
+            return main
+        _CROP_ENGINE_TRIED = True
+        _CROP_ENGINE = RapidOcrEngine()
+        return _CROP_ENGINE
+
+
 def reset_engine() -> None:  # pragma: no cover - test helper
-    global _ENGINE, _ENGINE_TRIED
+    global _ENGINE, _ENGINE_TRIED, _CROP_ENGINE, _CROP_ENGINE_TRIED
     _ENGINE = None
     _ENGINE_TRIED = False
+    _CROP_ENGINE = None
+    _CROP_ENGINE_TRIED = False

@@ -79,6 +79,8 @@ def pdf_paths_from_mime(mime) -> list[str]:
 
 class _OcrSignals(QObject):
     done = Signal(int, object)  # page, word tuples (or None on failure)
+    # page, word tuples in PDF points, kind ("click"/"region"), payload, generation
+    cropDone = Signal(int, object, str, object, int)
 
 
 class _OcrSkipped(Exception):
@@ -113,6 +115,73 @@ class _OcrRunnable(QRunnable):
             self._signals.done.emit(self._page, words)
         except RuntimeError:
             pass  # reader/window already closed while OCR was running
+
+
+class _CropRunnable(QRunnable):
+    """OCR only the small region the user clicked/dragged (fast path).
+
+    Runs on the dedicated crop engine so it never queues behind a
+    multi-second full-page OCR.  Results are partial (one band of the
+    page) and are used to answer the pending click/region immediately;
+    the full-page OCR still runs in the background and overwrites them."""
+
+    def __init__(self, path: str, page: int, rect_pt, kind: str, payload,
+                 signals: _OcrSignals, generation: int):
+        super().__init__()
+        self._path = path
+        self._page = page
+        self._rect = tuple(rect_pt)
+        self._kind = kind
+        self._payload = payload
+        self._signals = signals
+        self._generation = generation
+
+    def run(self) -> None:  # noqa: N802 (Qt naming)
+        words = None
+        try:
+            engine = ocr_module.get_crop_engine()
+            with PdfBook(self._path) as tmp:
+                words = tmp.ocr_region(self._page, self._rect, engine, dpi=170.0)
+        except Exception:
+            words = None
+        try:
+            self._signals.cropDone.emit(
+                self._page, words, self._kind, self._payload, self._generation)
+        except RuntimeError:
+            pass  # reader/window already closed while OCR was running
+
+
+def _tiny_png() -> bytes:
+    """Smallest useful valid PNG (64x64 white) for warming an OCR session
+    with a real inference -- the first inference on a fresh ONNX session
+    carries ~1s of graph-optimisation latency that must not land on the
+    user's first click."""
+    import struct
+    import zlib
+
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        body = tag + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
+    raw = b"".join(b"\x00" + b"\xff" * 64 * 3 for _ in range(64))
+    ihdr = struct.pack(">IIBBBBB", 64, 64, 8, 2, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+class _WarmRunnable(QRunnable):
+    """Create the OCR engines in the background (model-load latency hidden
+    behind page rendering instead of blocking the first click).  Both the
+    main and the crop engine get a real warm-up inference: creating the
+    session lazily inside the first click would add its first-inference
+    latency to that click."""
+
+    def run(self) -> None:  # noqa: N802 (Qt naming)
+        for getter in (ocr_module.get_engine, ocr_module.get_crop_engine):
+            try:
+                getter().ocr_png(_tiny_png())
+            except Exception:
+                pass
 
 
 class PdfPageView(QWidget):
@@ -185,6 +254,14 @@ class PdfPageView(QWidget):
         else:
             painter.setPen(QColor("#8a97a3"))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, f"صفحه {self.page + 1}")
+        # Page edge: subtle inner shadow on the far edges + a hairline
+        # border so the sheet reads as a physical page on the viewer chrome.
+        r = self.rect()
+        painter.fillRect(r.right() - 3, r.top(), 3, r.height(), QColor(0, 0, 0, 26))
+        painter.fillRect(r.left(), r.bottom() - 3, r.width(), 3, QColor(0, 0, 0, 26))
+        painter.setPen(QPen(QColor(0, 0, 0, 60), 1))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRect(r.adjusted(0, 0, -1, -1))
         # saved highlights / current selection
         painter.setPen(QPen(QColor("#e67e22"), 1.2))
         painter.setBrush(QColor(255, 213, 79, 80))
@@ -334,6 +411,8 @@ class ReaderWidget(QWidget):
         # Scanned-page OCR (background): pages in flight + a click that
         # arrived before recognition finished (replayed once OCR is ready).
         self._ocr_pending: set[int] = set()
+        self._ocr_complete: set[int] = set()  # pages with full-page OCR installed
+        self._ocr_generation = 0  # bumped on open/close; stale crop results dropped
         self._ocr_retries: dict[int, int] = {}
         self.ocr_store = None  # optional DB-backed OCR cache (set by MainWindow)
         self.hover_provider = None  # callable(word) -> tooltip text (set by MainWindow)
@@ -346,6 +425,7 @@ class ReaderWidget(QWidget):
         self._pending_region: tuple[int, tuple] | None = None
         self._ocr_signals = _OcrSignals(self)
         self._ocr_signals.done.connect(self._on_ocr_done)
+        self._ocr_signals.cropDone.connect(self._on_crop_done)
 
         self._render_timer = QTimer(self)
         self._render_timer.setSingleShot(True)
@@ -366,6 +446,7 @@ class ReaderWidget(QWidget):
         self._page_spin = QSpinBox()
         self._page_spin.setMinimum(1)
         self._page_spin.setPrefix("صفحه ")
+        self._page_spin.setMinimumWidth(96)
         self._page_label = QLabel("—")
         self._zoom_out = QPushButton("−")
         self._zoom_in = QPushButton("+")
@@ -375,7 +456,8 @@ class ReaderWidget(QWidget):
         self._find_edit.setPlaceholderText("جست‌وجو در کتاب…")
         self._find_prev = QPushButton("▲")
         self._find_next = QPushButton("▼")
-        for w in (self._prev_btn, self._next_btn, self._zoom_out, self._zoom_in, self._fit_btn):
+        for w in (self._prev_btn, self._next_btn, self._zoom_out, self._zoom_in,
+                  self._fit_btn, self._find_prev, self._find_next):
             w.setObjectName("secondary")
             w.setProperty("class", "secondary")
             w.setStyleSheet("")
@@ -638,6 +720,11 @@ class ReaderWidget(QWidget):
                 self._ocr_wanted.add(page)
                 self._schedule_ocr(page)
 
+    def set_reader_background(self, color: str) -> None:
+        """Viewer chrome colour around pages (follows the app theme)."""
+        self._content.setStyleSheet(f"background-color: {color};")
+        self._scroll.viewport().setStyleSheet(f"background-color: {color};")
+
     def _refresh_page_label(self) -> None:
         if self.book is None or not self._page_sizes:
             self._page_label.setText("—")
@@ -704,6 +791,7 @@ class ReaderWidget(QWidget):
             self._arm_idle_prefetch()
             return
         self._ocr_retries.pop(page, None)
+        self._ocr_complete.add(page)
         self.book.set_ocr_words(page, words)
         if self.ocr_store is not None:
             try:
@@ -743,45 +831,167 @@ class ReaderWidget(QWidget):
 
     def _on_region_missed(self, page: int, rect: tuple) -> None:
         """A drag-selection over a page with no recognised words yet:
-        remember the rectangle and replay it once OCR finishes."""
-        if self.book is None or self.book.ocr_words(page) is not None:
+        fast-OCR just the dragged region and answer immediately; the
+        full page is recognised in the background afterwards."""
+        if self.book is None or page in self._ocr_complete:
             return
-        if ocr_module.is_available():
-            self._pending_region = (page, tuple(rect))
-            already = page in self._ocr_pending
-            self._schedule_ocr(page)
-            if not already:
-                self.notice.emit(
-                    "این صفحه اسکن تصویری است؛ در حال تشخیص متن (OCR)… "
-                    "بعد از آماده‌شدن، انتخاب ناحیه‌ی شما اعمال می‌شود.")
-        else:
+        try:
+            if self.book.has_text_layer(page):
+                return
+        except Exception:
+            return
+        if not ocr_module.is_available():
             self.notice.emit(
                 "این صفحه اسکن تصویری است و لایه‌ی متن ندارد. برای فعال‌شدن انتخاب متن "
                 "یک‌بار این دستور را اجرا کنید و برنامه را دوباره باز کنید: "
                 "py -m pip install rapidocr-onnxruntime")
+            return
+        self._pending_region = (page, tuple(rect))
+        x0, y0, x1, y1 = (float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3]))
+        pw, ph = self.book.page_size_pt(page)
+        crop = (max(0.0, x0 - 20.0), max(0.0, y0 - 20.0),
+                min(pw, x1 + 20.0), min(ph, y1 + 20.0))
+        self._schedule_crop_ocr(page, crop, "region", tuple(rect))
+        self._schedule_full_ocr_soon(page)
+        self.notice.emit("در حال تشخیص سریع ناحیه‌ی انتخاب‌شده…")
 
     def _on_click_missed(self, page: int, x_pt: float = 0.0, y_pt: float = 0.0) -> None:
         if self.book is None:
             return
+        x, y = float(x_pt), float(y_pt)
         try:
-            has_words = bool(self.book.page_words(page))
+            if self.book.word_at(page, (x, y)) is not None:
+                return  # words arrived between the click and this handler
+            if self.book.has_text_layer(page) or page in self._ocr_complete:
+                return  # genuine margin click; nothing left to recognise
         except Exception:
-            has_words = True
-        if has_words or self.book.ocr_words(page) is not None:
             return
-        if ocr_module.is_available():
-            self._pending_click = (page, float(x_pt), float(y_pt))
-            already = page in self._ocr_pending
-            self._schedule_ocr(page)
-            if not already:
-                self.notice.emit(
-                    "این صفحه اسکن تصویری است؛ در حال تشخیص متن (OCR)… "
-                    "بعد از آماده‌شدن، کلیک شما خودکار اعمال می‌شود.")
-        else:
+        if not ocr_module.is_available():
             self.notice.emit(
                 "این صفحه اسکن تصویری است و لایه‌ی متن ندارد. برای فعال‌شدن کلیک روی کلمه‌ها "
                 "یک‌بار این دستور را اجرا کنید و برنامه را دوباره باز کنید: "
                 "py -m pip install rapidocr-onnxruntime")
+            return
+        self._pending_click = (page, x, y)
+        # Fast path first: OCR only the band around the click and answer
+        # in well under a second; full-page OCR follows in the background.
+        self._schedule_crop_ocr(page, self._click_crop_rect(page, x, y), "click", (x, y))
+        self._schedule_full_ocr_soon(page)
+        self.notice.emit("در حال تشخیص سریع کلمه‌ی کلیک‌شده…")
+
+    def _click_crop_rect(self, page: int, x: float, y: float) -> tuple:
+        # Detector cost grows with image area and the clicked word is by
+        # definition centred near (x, y), so a tight band around the click
+        # (±170pt ≈ 800px at 170dpi) is much cheaper than a full-width
+        # strip -- while still covering the whole clicked word plus
+        # neighbours for context.  A miss falls back to full-page replay.
+        pw, ph = self.book.page_size_pt(page)
+        return (max(0.0, x - 170.0), max(0.0, y - 34.0),
+                min(pw, x + 170.0), min(ph, y + 34.0))
+
+    def _schedule_crop_ocr(self, page: int, rect_pt, kind: str, payload) -> None:
+        if self.book is None or not self.book_path:
+            return
+        task = _CropRunnable(self.book_path, page, rect_pt, kind, payload,
+                             self._ocr_signals, self._ocr_generation)
+        pool = QThreadPool.globalInstance()
+        try:
+            pool.start(task, QThreadPool.Priority.HighPriority)
+        except Exception:
+            try:
+                pool.start(task)
+            except Exception:
+                pass
+
+    def _schedule_full_ocr_soon(self, page: int) -> None:
+        """Schedule the full-page OCR shortly after a crop-fast-path job,
+        so both don't contend for the CPU in the same instant."""
+        path = self.book_path
+        generation = self._ocr_generation
+
+        def _fire() -> None:
+            if (self.book is None or self.book_path != path
+                    or generation != self._ocr_generation):
+                return
+            self._schedule_ocr(page)
+
+        # Give the crop job a head start on the CPU; on few-core machines
+        # two detector passes at once mostly contend.  If the crop misses,
+        # the full page simply starts a little later.
+        QTimer.singleShot(1500, _fire)
+
+    def _on_crop_done(self, page: int, words, kind: str, payload, generation: int) -> None:
+        if generation != self._ocr_generation or self.book is None:
+            return
+        if not (0 <= page < self.page_count):
+            return
+        installed = False
+        if words and page not in self._ocr_complete and self.book.ocr_words(page) is None:
+            try:
+                # In-memory only: partial coverage must never be persisted
+                # as if it were the whole page.  Full-page OCR overwrites.
+                self.book.set_ocr_words(page, words)
+                installed = True
+            except Exception:
+                installed = False
+        view = self._pages.get(page)
+        if installed and view is not None:
+            view.update()
+        if kind == "click" and self._pending_click is not None and self._pending_click[0] == page:
+            _, x, y = self._pending_click
+            hit = None
+            try:
+                hit = self.book.word_at(page, (x, y))
+            except Exception:
+                hit = None
+            if hit is not None:
+                self._pending_click = None
+                if view is not None:
+                    view.selection_rect_pt = hit.rect
+                    view.update()
+                self.wordSelected.emit(hit)
+            # No hit: keep the pending click; full-page OCR replays it.
+        elif kind == "region" and self._pending_region is not None and self._pending_region[0] == page:
+            rect = self._pending_region[1]
+            text, hits = "", []
+            try:
+                text, hits = self.book.words_in_rect(page, rect)
+            except Exception:
+                text, hits = "", []
+            if text:
+                self._pending_region = None
+                word_rects = [(float(h[0]), float(h[1]), float(h[2]), float(h[3])) for h in hits]
+                self.regionSelected.emit(text, page, rect, word_rects)
+            # Empty: keep the pending region; full-page OCR replays it.
+
+    def _warm_ocr_engine(self) -> None:
+        """Pre-create the OCR engine in the background for scanned books,
+        so the first click doesn't pay the model-load latency."""
+        if self.book is None or not ocr_module.is_available():
+            return
+        try:
+            scanned = any(not self.book.has_text_layer(p)
+                          for p in range(min(3, self.book.page_count)))
+        except Exception:
+            return
+        if not scanned:
+            return
+        try:
+            QThreadPool.globalInstance().start(
+                _WarmRunnable(), QThreadPool.Priority.LowPriority)
+        except Exception:
+            pass
+        # Real warm-up inference for the crop engine on the current page's
+        # top band.  The recognised words are installed too, so the top
+        # lines are clickable even before the full page finishes.
+        try:
+            page = self._current_page
+            if self.book.ocr_words(page) is None:
+                pw, ph = self.book.page_size_pt(page)
+                self._schedule_crop_ocr(
+                    page, (0.0, 0.0, pw, min(ph, 120.0)), "warm", None)
+        except Exception:
+            pass
 
     # -- open / close -------------------------------------------------------------
     def open_book(self, book_or_path, start_page: int = 0, zoom: float | None = None) -> bool:
@@ -800,6 +1010,7 @@ class ReaderWidget(QWidget):
         self._reset_search("")
         self._pending_overlays.clear()
         self._pixmap_cache.clear()
+        self._ocr_complete.clear()
         self._announced_page = -1
         self._current_page = max(0, min(int(start_page or 0), max(0, self.book.page_count - 1)))
         self._empty.hide()
@@ -809,6 +1020,7 @@ class ReaderWidget(QWidget):
         self._update_zoom_label()
         self._update_content_size()
         self.go_to_page(self._current_page)
+        self._warm_ocr_engine()
         return True
 
     def close_book(self) -> None:
@@ -816,7 +1028,9 @@ class ReaderWidget(QWidget):
         self._search_timer.stop()
         self._idle_timer.stop()
         self._scanning = False
+        self._ocr_generation += 1
         self._ocr_pending.clear()
+        self._ocr_complete.clear()
         self._ocr_retries.clear()
         self._pending_click = None
         self._pending_region = None
@@ -1044,8 +1258,15 @@ class ReaderWidget(QWidget):
         return self._match_index >= 0
 
     def _apply_pending_steps(self) -> None:
+        # Drain the queued steps toward zero. (An earlier version did
+        # ``-= 1`` in the backward loop too, sending the counter to
+        # -2, -3, ... forever: pressing "previous match" froze the UI.)
+        # Steps that cannot be applied yet because the scan is still
+        # running are restored for the next _search_step tick.
         applied = False
-        while self._pending_steps > 0:
+        steps = self._pending_steps
+        self._pending_steps = 0
+        while steps > 0:
             if not self._matches:
                 break
             nxt = self._match_index + 1
@@ -1055,9 +1276,9 @@ class ReaderWidget(QWidget):
                 break  # more matches may still appear further in the book
             else:
                 self._match_index = 0
-            self._pending_steps -= 1
+            steps -= 1
             applied = True
-        while self._pending_steps < 0:
+        while steps < 0:
             if not self._matches:
                 break
             prv = self._match_index - 1
@@ -1067,8 +1288,10 @@ class ReaderWidget(QWidget):
                 break
             else:
                 self._match_index = len(self._matches) - 1
-            self._pending_steps -= 1
+            steps += 1
             applied = True
+        if steps:
+            self._pending_steps = steps
         if applied and 0 <= self._match_index < len(self._matches):
             self._navigate_to_match()
 

@@ -44,7 +44,7 @@ from .panels import (
     VocabPanel,
 )
 from .reader import ReaderWidget, pdf_paths_from_mime
-from .styles import stylesheet
+from .styles import reader_background, stylesheet
 
 
 class MainWindow(QMainWindow):
@@ -52,6 +52,7 @@ class MainWindow(QMainWindow):
         super().__init__(parent)
         self.setWindowTitle("LinguaMaster — معلم زبان از روی کتاب شما")
         self.resize(1420, 920)
+        self.setMinimumSize(1050, 650)
 
         self.db = Database(db_path or core_paths.database_path())
         self.settings = {
@@ -160,22 +161,22 @@ class MainWindow(QMainWindow):
         splitter.setStretchFactor(1, 2)
         splitter.setSizes([920, 500])
         reading_layout.addWidget(splitter)
-        self.tabs.addTab(reading, "📖 خواندن و یادگیری")
+        self.tabs.addTab(reading, "خواندن و یادگیری")
 
         self.vocab_panel = VocabPanel(self.db)
-        self.tabs.addTab(self.vocab_panel, "🗂 واژگان")
+        self.tabs.addTab(self.vocab_panel, "واژگان")
 
         self.review_panel = ReviewPanel(self.db, self.dictionary)
-        self.tabs.addTab(self.review_panel, "🔁 مرور (SRS)")
+        self.tabs.addTab(self.review_panel, "مرور (SRS)")
 
         self.stats_panel = StatsPanel()
-        self.tabs.addTab(self.stats_panel, "📊 پیشرفت")
+        self.tabs.addTab(self.stats_panel, "پیشرفت")
 
         self.notes_panel = NotesPanel(self.db)
-        self.tabs.addTab(self.notes_panel, "📝 یادداشت‌ها")
+        self.tabs.addTab(self.notes_panel, "یادداشت‌ها")
 
         self.settings_panel = SettingsPanel()
-        self.tabs.addTab(self.settings_panel, "⚙ تنظیمات")
+        self.tabs.addTab(self.settings_panel, "تنظیمات")
         self.settings_panel.set_values(self.settings)
         self.translator_panel.set_online(self.settings["online"])
 
@@ -183,8 +184,10 @@ class MainWindow(QMainWindow):
         self.status_book = QLabel("کتابی باز نیست")
         self.status_page = QLabel("")
         self.status_stats = QLabel("")
-        self.statusBar().addWidget(self.status_book)
-        self.statusBar().addWidget(self.status_page)
+        # Permanent (right-hand) side: plain addWidget shares the left
+        # slot with showMessage() and the texts overlapped into mush.
+        self.statusBar().addPermanentWidget(self.status_book)
+        self.statusBar().addPermanentWidget(self.status_page)
         self.statusBar().addPermanentWidget(self.status_stats)
 
     def _build_toolbar(self) -> None:
@@ -199,13 +202,13 @@ class MainWindow(QMainWindow):
             toolbar.addAction(a)
             return a
 
-        act("📂 باز کردن PDF", self._open_dialog, "Ctrl+O")
-        act("📚 کتابخانه", self._show_library)
-        act("🔖 نشانک", self._add_bookmark, "Ctrl+B")
-        act("🖍 هایلایت انتخاب", self._highlight_current, "Ctrl+H")
-        act("💾 ذخیره کلمه", lambda: self._save_current_vocab("learning"), "Ctrl+S")
-        act("🔊 گفتن", self._speak_focus, "Ctrl+T")
-        act("❓ راهنما", self._show_help)
+        act("باز کردن PDF", self._open_dialog, "Ctrl+O")
+        act("کتابخانه", self._show_library)
+        act("نشانک", self._add_bookmark, "Ctrl+B")
+        act("هایلایت انتخاب", self._highlight_current, "Ctrl+H")
+        act("ذخیره کلمه", lambda: self._save_current_vocab("learning"), "Ctrl+S")
+        act("گفتن", self._speak_focus, "Ctrl+T")
+        act("راهنما", self._show_help)
         # find shortcut focuses the reader search box
         find_action = QAction("جست‌وجو در کتاب", self)
         find_action.setShortcut("Ctrl+F")
@@ -297,7 +300,7 @@ class MainWindow(QMainWindow):
         self.focus_word = ""
         self.lesson_panel.clear()
         self.tutor_panel.append_system(self.tutor.greet(row.get("title") or path.stem))
-        self.status_book.setText(f"📕 {row.get('title') or path.name}")
+        self.status_book.setText(f"{row.get('title') or path.name}")
         self._update_status_stats()
         self.refresh_panels()
         return True
@@ -590,9 +593,6 @@ class MainWindow(QMainWindow):
         if not self.settings.get("tts", True):
             self.statusBar().showMessage("صدای سیستم در تنظیمات خاموش است.", 3000)
             return
-        if not self.speech.available:
-            self.statusBar().showMessage("موتور گفتار روی این سیستم در دسترس نیست.", 4000)
-            return
         language = "fa-IR" if detect_language(text) == "fa" else "en-US"
         if self.speech.speak(text, language):
             self.statusBar().showMessage("در حال گفتن…", 2000)
@@ -639,6 +639,7 @@ class MainWindow(QMainWindow):
 
     def _apply_theme(self, theme: str) -> None:
         QApplication.instance().setStyleSheet(stylesheet(theme))
+        self.reader.set_reader_background(reader_background(theme))
 
     def _apply_settings(self) -> None:
         values = self.settings_panel.values()
@@ -687,7 +688,7 @@ class MainWindow(QMainWindow):
                 stats = self.db.stats()
                 self._stats_at = time.monotonic()
             self.status_stats.setText(
-                f"🔥 {stats['streak']} روز  •  XP {stats['xp']}  •  سررسید: {stats['due']}")
+                f"{stats['streak']} روز پیاپی  •  XP {stats['xp']}  •  سررسید: {stats['due']}")
         except Exception:
             pass
 

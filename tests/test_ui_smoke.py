@@ -234,3 +234,91 @@ def test_hover_preview_tracks_word_under_cursor(qapp, tmp_path):
         assert "achieve" in preview
     finally:
         window.close()
+
+
+def test_find_previous_wraps_without_hanging(qapp, tmp_path):
+    """Regression: the backward step loop used to decrement an already
+    negative counter (-1 -> -2 -> ...) and freeze the UI forever when
+    the user pressed 'previous match'.  Must wrap around instead."""
+    sample = _make_sample_pdf(tmp_path / "findprev.pdf")
+    reader = Reader()
+    try:
+        reader.open_book(str(sample))
+        qapp.processEvents()
+        assert reader.find_text("you", True)
+        qapp.processEvents()
+        first = reader._match_index
+        assert reader.find_text("you", True, advance=True)
+        qapp.processEvents()
+        assert reader._match_index != first  # moved forward
+        assert reader.find_text("you", False, advance=True)  # used to hang here
+        qapp.processEvents()
+        assert reader._match_index == first  # back to the first hit
+        assert reader.find_text("you", False, advance=True)
+        qapp.processEvents()
+        assert reader._match_index != first  # wrapped to the last hit
+        # Hammering 'previous' must also terminate and stay in range.
+        for _ in range(5):
+            reader.find_text("you", False, advance=True)
+            qapp.processEvents()
+        assert 0 <= reader._match_index < len(reader._matches)
+        assert reader._pending_steps == 0
+    finally:
+        reader.close_book()
+        reader.deleteLater()
+
+
+def test_crop_ocr_answers_click_on_scanned_page(qapp, tmp_path):
+    """Clicking an unscanned (image-only) page must fast-OCR just the
+    clicked band and deliver the word immediately, without waiting for
+    the whole page."""
+    import time
+
+    import fitz  # local: only this test builds a scanned PDF
+
+    from linguamaster.core import ocr as ocr_module
+    from linguamaster.core.pdf_text import PdfBook
+
+    if not ocr_module.is_available():
+        pytest.skip("OCR engine not available")
+    src = fitz.open()
+    page = src.new_page(width=595, height=842)
+    page.insert_text(
+        (72, 100),
+        "You will achieve your goal through daily practice and steady effort.",
+        fontsize=14,
+    )
+    src_path = tmp_path / "crop_src.pdf"
+    src.save(str(src_path))
+    src.close()
+    with PdfBook(str(src_path)) as book:
+        rect = next(w[:4] for w in book.page_words(0) if w[4] == "achieve")
+    doc = fitz.open(str(src_path))
+    scanned = fitz.open()
+    for pg in doc:
+        pix = pg.get_pixmap(dpi=150)
+        img_page = scanned.new_page(width=pg.rect.width, height=pg.rect.height)
+        img_page.insert_image(pg.rect, pixmap=pix)
+    path = tmp_path / "crop_scan.pdf"
+    scanned.save(str(path))
+    scanned.close()
+    doc.close()
+
+    reader = Reader()
+    got = []
+    reader.wordSelected.connect(got.append)
+    try:
+        reader.open_book(str(path))
+        qapp.processEvents()
+        cx, cy = (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
+        start = time.monotonic()
+        reader._on_click_missed(0, cx, cy)
+        deadline = start + 30.0
+        while not got and time.monotonic() < deadline:
+            qapp.processEvents()
+            time.sleep(0.05)
+        assert got, "crop OCR never answered the click"
+        assert got[0].word.strip(".,;:!?()").lower() == "achieve"
+    finally:
+        reader.close_book()
+        reader.deleteLater()

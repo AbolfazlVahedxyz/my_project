@@ -68,10 +68,10 @@ class LessonPanel(QWidget):
 
         row = QHBoxLayout()
         self._save_btn = _btn("ذخیره در واژگان")
-        self._known_btn = _btn("می‌دانم ✓")
-        self._speak_btn = _btn("🔊 گفتن")
-        self._hl_btn = _btn("هایلایت")
-        self._copy_btn = _btn("کپی درس")
+        self._known_btn = _btn("می‌دانم ✓", "secondary")
+        self._speak_btn = _btn("گفتن", "secondary")
+        self._hl_btn = _btn("هایلایت", "secondary")
+        self._copy_btn = _btn("کپی درس", "secondary")
         for b in (self._save_btn, self._known_btn, self._speak_btn, self._hl_btn, self._copy_btn):
             b.setEnabled(False)
             row.addWidget(b)
@@ -213,9 +213,9 @@ class TutorPanel(QWidget):
             self.input.clear()
 
     def append_exchange(self, user: str, assistant: str) -> None:
-        self.chat.append(f"<b>👤 شما:</b> {html.escape(user)}")
+        self.chat.append(f"<b>شما:</b> {html.escape(user)}")
         safe = html.escape(assistant).replace("\n", "<br>")
-        self.chat.append(f"<b>🧑‍🏫 معلم:</b><br>{safe}")
+        self.chat.append(f"<b>معلم:</b><br>{safe}")
         self.chat.append("")
 
     def append_system(self, text: str) -> None:
@@ -665,7 +665,7 @@ class StatsPanel(QWidget):
         layout = QVBoxLayout(self)
         grid = QHBoxLayout()
         self.cards = {}
-        for key, title in (("streak", "روزهای پیاپی 🔥"), ("xp", "مجموع XP"), ("level", "سطح"),
+        for key, title in (("streak", "روزهای پیاپی"), ("xp", "مجموع XP"), ("level", "سطح"),
                            ("due", "کلمات سررسید امروز"), ("known", "معروف"), ("learning", "در حال یادگیری"),
                            ("total", "کل واژگان"), ("books", "کتاب‌ها")):
             box = QVBoxLayout()
