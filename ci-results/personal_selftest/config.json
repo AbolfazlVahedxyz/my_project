@@ -10,7 +10,7 @@
       "settings": {
         "clients": [
           {
-            "id": "d108c82d-6ff1-4afe-8676-7debc566c6ff",
+            "id": "d0fece0c-d009-41d9-8ae2-dd0e35b16af1",
             "flow": "xtls-rprx-vision"
           }
         ],
@@ -26,9 +26,9 @@
           "serverNames": [
             "www.bing.com"
           ],
-          "privateKey": "AOL4D1gWOr_NuCWTgm1eNapVCsm86DEVYzzNOng_XHI",
+          "privateKey": "QFkm09df70e5jAxCVQshz2z8hmBqDWek9_7DyKJHTV0",
           "shortIds": [
-            "93f6fd1fd0f31675"
+            "77487295b93ecfd2"
           ]
         }
       }
@@ -39,7 +39,7 @@
       "protocol": "shadowsocks",
       "settings": {
         "method": "2022-blake3-aes-256-gcm",
-        "password": "sWVespTcItUiHx5m1zvAnuKkGT81NF7oYKOHT3Tlp8M=",
+        "password": "87FFfpqWIp/RnTFGDJCiNT/GhxnB9dEbhEqlYDvs0I0=",
         "network": "tcp,udp"
       }
     }
