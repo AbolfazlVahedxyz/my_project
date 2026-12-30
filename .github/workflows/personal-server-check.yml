@@ -109,6 +109,27 @@ jobs:
           raise SystemExit(1 if bad else 0)
           PY
 
+      - name: selftest.py — what a user runs on their own machine
+        working-directory: v2ray_agent
+        env:
+          XRAY_BIN: /tmp/st/xray
+        run: |
+          set +e
+          python3 personal_server/selftest.py 2>&1 | tee /tmp/selftest.log
+          echo "selftest exit=${PIPESTATUS[0]}"
+          exit 0
+
+      - name: verify_mine --wg (free WARP config through the hard gate)
+        working-directory: v2ray_agent
+        env:
+          XRAY_BIN: /tmp/st/xray
+          TIMEOUT: "12"
+        run: |
+          set +e
+          python3 verify_mine.py --wg free_server/warp.conf 2>&1 | tee /tmp/verify_wg.log
+          echo "verify-wg exit=${PIPESTATUS[0]}"
+          exit 0
+
       - name: probe shadowsocks outbound shapes
         working-directory: v2ray_agent
         run: |
@@ -170,6 +191,7 @@ jobs:
           cp /tmp/keys.log ci-results/personal_selftest/keys.log 2>/dev/null
           cp /tmp/reality_probe.log ci-results/personal_selftest/reality_probe.log 2>/dev/null
           cp /tmp/ss_shapes.log ci-results/personal_selftest/ss_shapes.log 2>/dev/null
+          cp /tmp/selftest.log /tmp/verify_wg.log ci-results/personal_selftest/ 2>/dev/null
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
           git add -f ci-results/personal_selftest/

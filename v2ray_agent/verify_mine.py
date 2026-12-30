@@ -37,6 +37,7 @@ import argparse
 import base64
 import json
 import os
+import subprocess
 import sys
 import time
 import urllib.request
@@ -44,7 +45,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from check_sites import SITES, test_config_sites          # noqa: E402
+from check_sites import SITES, _check_site, _exit_country, test_config_sites  # noqa: E402
 from parser import Config, parse_share_link, parse_subscription  # noqa: E402
 from tester import download_xray, find_xray               # noqa: E402
 
@@ -59,6 +60,106 @@ REASONS = {
 
 GOOD = "\033[92m✔\033[0m"
 BAD = "\033[91m✘\033[0m"
+
+
+# --------------------------------------------------------------------------- #
+# WireGuard (فایل .conf) — برای تست کانفیگ رایگان WARP روی خط خودت
+# --------------------------------------------------------------------------- #
+def parse_wg_conf(path: str) -> tuple[dict, dict]:
+    iface: dict = {}
+    peer: dict = {}
+    section = iface
+    for raw in Path(path).read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        if line.lower() == "[interface]":
+            section = iface
+            continue
+        if line.lower() == "[peer]":
+            section = peer
+            continue
+        key, sep, value = line.partition("=")
+        if sep:
+            section[key.strip().lower()] = value.strip()
+    return iface, peer
+
+
+def wg_outbound(iface: dict, peer: dict, endpoint: str = "") -> dict:
+    addresses = [a.strip() for a in iface.get("address", "").split(",") if a.strip()]
+    settings = {
+        "secretKey": iface.get("privatekey", ""),
+        "address": addresses,
+        "peers": [{
+            "publicKey": peer.get("publickey", ""),
+            "endpoint": endpoint or peer.get("endpoint", ""),
+            # اندازه‌گیری‌شده: اگر آدرس IPv6 داده شود و allowedIPs فقط IPv4 باشد،
+            # تونل هیچ بایتی رد نمی‌کند؛ پس هر دو را می‌دهیم.
+            "allowedIPs": ["0.0.0.0/0", "::/0"],
+        }],
+        "mtu": int(iface.get("mtu") or 1280),
+    }
+    return {"tag": "proxy", "protocol": "wireguard", "settings": settings}
+
+
+def gate_with_outbound(xray: str, outbound: dict, timeout: int) -> int:
+    """تونل را با این outbound بالا می‌آورد و همان گیت سخت را اجرا می‌کند."""
+    import tempfile as _tf
+    port = _free_port()
+    tmp = Path(_tf.mkdtemp(prefix="gate-"))
+    (tmp / "client.json").write_text(json.dumps({
+        "log": {"loglevel": "warning"},
+        "inbounds": [{"listen": "127.0.0.1", "port": port, "protocol": "socks",
+                      "settings": {"auth": "noauth", "udp": False}}],
+        "outbounds": [outbound, {"protocol": "freedom", "tag": "direct"}],
+    }))
+    proc = subprocess.Popen([xray, "run", "-c", str(tmp / "client.json")],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        if not _wait_port(port, 8):
+            print(f"{BAD} تونل بالا نیامد (کلید/پورت/فایروال)")
+            return 1
+        country, ip = _exit_country(port, timeout=timeout)
+        print(f"خروج: {country or '?'}  ({ip or '?'})")
+        failures = 0
+        for name, url, markers, min_bytes in SITES:
+            rounds = (1, 2) if name in ("tiktok", "instagram") else (1,)
+            for attempt in rounds:
+                info = _check_site(port, name if attempt == 1 else f"{name}_2",
+                                   url, markers, min_bytes, tmp, timeout=timeout)
+                ok = bool(info.get("ok"))
+                failures += 0 if ok else 1
+                print(f"  {'✔' if ok else '✘'} {name}"
+                      f"{'' if attempt == 1 else ' (بار دوم)'}  "
+                      f"{info.get('bytes', 0)}B  {info.get('error', '') or ''}", flush=True)
+        print("\n" + ("همهٔ سایت‌ها از داخل این تونل باز شدند." if not failures
+                      else f"{failures} تست رد شد."))
+        return 0 if not failures else 1
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+def _free_port() -> int:
+    import socket as _socket
+    with _socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def _wait_port(port: int, timeout: float = 8.0) -> bool:
+    import socket as _socket
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            with _socket.create_connection(("127.0.0.1", port), timeout=0.5):
+                return True
+        except OSError:
+            time.sleep(0.15)
+    return False
 
 
 def _reason_text(reason: str) -> str:
@@ -132,11 +233,25 @@ def main() -> int:
     ap.add_argument("--min-mbps", type=float,
                     default=float(os.environ.get("MIN_MBPS", "3")))
     ap.add_argument("--timeout", type=int, default=int(os.environ.get("TIMEOUT", "10")))
+    ap.add_argument("--wg", action="append",
+                    help="فایل WireGuard (.conf) — مثلا warp.conf رایگان")
+    ap.add_argument("--endpoint", default="",
+                    help="با --wg: جایگزینی آدرس endpoint (ip:port)")
     ap.add_argument("--json", help="write the full result as JSON here")
     args = ap.parse_args()
 
-    if not (args.link or args.sub or args.sub_file):
-        ap.error("یکی از --sub / --sub-file / --link لازم است")
+    if not (args.link or args.sub or args.sub_file or args.wg):
+        ap.error("یکی از --sub / --sub-file / --link / --wg لازم است")
+
+    if args.wg:
+        xray = ensure_xray()
+        rc = 0
+        for path in args.wg:
+            iface, peer = parse_wg_conf(path)
+            print(f"\n== {path} → {args.endpoint or peer.get('endpoint', '?')} ==")
+            rc = max(rc, gate_with_outbound(
+                xray, wg_outbound(iface, peer, args.endpoint), args.timeout))
+        return rc
 
     configs = collect_configs(args)
     if not configs:
