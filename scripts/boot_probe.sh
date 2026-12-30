@@ -105,7 +105,7 @@ boot_test() { # $1 = label, $2 = timeout seconds, $3 = avd, $4 = keep|kill
   local label="$1" tmo="${2:-240}" avd="${3:-probe}" start=$SECONDS ok=0 elapsed=0 bc=""
   raw "--- boot_test $label avd=$avd (timeout ${tmo}s) ---"
   adb kill-server >/dev/null 2>&1 || true
-  emulator @$avd -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot \
+  emulator @$avd ${EXTRA_EMU_OPTS:-} -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot \
     -noaudio -no-boot-anim -writable-system -wipe-data > "/tmp/emu_${label}.log" 2>&1 &
   local emu_pid=$!
   while [ $elapsed -lt "$tmo" ]; do
@@ -120,6 +120,7 @@ boot_test() { # $1 = label, $2 = timeout seconds, $3 = avd, $4 = keep|kill
     for gp in ro.build.fingerprint ro.vendor.build.fingerprint ro.bootimage.build.fingerprint ro.product.model ro.product.device ro.product.name ro.boot.serialno qemu.hw.mainkeys vendor.qemu.sf.fake_camera ro.kernel.qemu ro.product.cpu.abi ro.product.cpu.abilist; do
       echo "$gp=$(adb shell getprop $gp 2>/dev/null | tr -d '\r')" >> "$REPORT" || true
     done
+    { echo "--- androidboot cmdline ($label)"; grep -a "androidboot" "/tmp/emu_${label}.log" | head -45; } >> "$REPORT" 2>/dev/null || true
   else
     raw "BOOTRESULT $label FAIL after ${elapsed}s"
     { echo "--- emu log tail $label"; tail -25 "/tmp/emu_${label}.log"
@@ -145,55 +146,68 @@ boot_test() { # $1 = label, $2 = timeout seconds, $3 = avd, $4 = keep|kill
 mkdir -p "$ANDROID_AVD_HOME"
 yes | avdmanager create avd -n probe -k "system-images;android-35;google_apis_playstore;x86_64" -d pixel_6 --force >> "$REPORT" 2>&1 || true
 
-{ echo "--- ramdisk.img format diag"; file "$IMG_DIR/ramdisk.img"; xxd -l 32 "$IMG_DIR/ramdisk.img"; } >> "$REPORT" 2>&1 || true
-{ echo "--- emulator -help full (serial hunt) ---"; emulator -help 2>&1 | head -250; } >> "$REPORT" 2>&1 || true
+raw "=== ROUND4: AVD image resolution + explicit-image launch ==="
+{ echo "--- AVD dir listing"; ls -la "$ANDROID_AVD_HOME/probe.avd" 2>&1; echo "--- probe config.ini image paths"; grep -E "image|path|target" "$ANDROID_AVD_HOME/probe.avd/config.ini" 2>&1 | head -20; } >> "$REPORT" 2>&1 || true
 
-restore; apply_ramdisk patch legacy; boot_test R1_ramdisk_legacy_patch 240
-restore; apply_vendor; boot_test V2b_vendor_only 240
+restore; apply_vendor; apply_ramdisk patch legacy
+{ range="$(part_range x vendor)"; _st="${range%% *}"; _sz="${range##* }"
+  dd if="$IMG_DIR/vendor.img" of=/tmp/verify_vendor.img bs=512 skip="$_st" count=$(( _sz / 512 )) status=none
+  echo "verify vendor after dd: $(python3 -c "d=open('/tmp/verify_vendor.img','rb').read(); print('Pixel_6 x%d sdk x%d' % (d.count(b'Pixel_6'), d.count(b'sdk_gphone64_x86_64')))")"
+} >> "$REPORT" 2>&1 || true
+EXTRA_EMU_OPTS="-system $IMG_DIR/system.img -vendor $IMG_DIR/vendor.img -ramdisk $IMG_DIR/ramdisk.img"
+boot_test V2c_vendor_ramdisk_explicit 240
+unset EXTRA_EMU_OPTS
 
-raw "=== G1b google_apis userdebug overlay edit (cat-method, 2 phases) ==="
+raw "=== G1c google_apis: map every build.prop source, phaseA identity, phaseB abilist+abi ==="
 yes | avdmanager create avd -n probe2 -k "system-images;android-35;google_apis;x86_64" -d pixel_6 --force >> "$REPORT" 2>&1 || true
 restore
-boot_test G1b_google_apis_boot 300 probe2 keep
+boot_test G1c_google_apis_boot 300 probe2 keep
 if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
-  SEDSCRIPT='s/sdk_gphone64_x86_64/Pixel_6/g; s/emu64xa/oriole_/g; s/sdk_gphone64/Pixel_6/g; s/^ro.debuggable=1/ro.debuggable=0/; s/userdebug/user/g; s/dev-keys/rel-keys/g'
-  for phase in 1 2; do
-    adb root >> "$REPORT" 2>&1 || true
-    sleep 2; adb wait-for-device
-    adb remount >> "$REPORT" 2>&1 || true
-    for f in /system/build.prop /vendor/build.prop /product/build.prop /system_ext/build.prop; do
-      adb shell "test -f $f && sed '$SEDSCRIPT' $f > /data/local/tmp/bp_edit && cat /data/local/tmp/bp_edit > $f && echo edited $f" >> "$REPORT" 2>&1 || true
-    done
-    { echo "phase $phase edited check:"; adb shell "grep -m3 -E 'ro.system.build.fingerprint|ro.vendor.build.fingerprint|ro.product.system.model|ro.build.type|ro.debuggable' /system/build.prop"; } >> "$REPORT" 2>&1 || true
-    adb reboot >/dev/null 2>&1 || true
-    sleep 8; adb wait-for-device
-    _w=0; while [ $_w -lt 180 ]; do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5; _w=$((_w + 5)); done
-    raw "phase $phase rebooted boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') model=$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r') type=$(adb shell getprop ro.build.type 2>/dev/null | tr -d '\r') debuggable=$(adb shell getprop ro.debuggable 2>/dev/null | tr -d '\r')"
-  done
-  { echo "G1b final system_fp=$(adb shell getprop ro.system.build.fingerprint 2>/dev/null | tr -d '\r')"
-    echo "G1b final vendor_fp=$(adb shell getprop ro.vendor.build.fingerprint 2>/dev/null | tr -d '\r')"
-    echo "G1b final bootimage_fp=$(adb shell getprop ro.bootimage.build.fingerprint 2>/dev/null | tr -d '\r')"
-    echo "G1b final model=$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r')"
-  } >> "$REPORT" 2>&1 || true
-  raw "=== G2 abilist edit (x86_64,arm64-v8a -> arm64-v8a,arm64v) + reboot ==="
   adb root >> "$REPORT" 2>&1 || true
   sleep 2; adb wait-for-device
   adb remount >> "$REPORT" 2>&1 || true
-  for f in /system/build.prop /vendor/build.prop; do
-    adb shell "test -f $f && sed 's/x86_64,arm64-v8a/arm64-v8a,arm64v/g' $f > /data/local/tmp/bp_abi && cat /data/local/tmp/bp_abi > $f && echo abi-edited $f" >> "$REPORT" 2>&1 || true
-  done
-  adb shell "grep -m2 abilist /system/build.prop" >> "$REPORT" 2>&1 || true
   adb reboot >/dev/null 2>&1 || true
   sleep 8; adb wait-for-device
   _w=0; while [ $_w -lt 180 ]; do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5; _w=$((_w + 5)); done
-  { echo "G2 after abilist reboot boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
-    echo "G2 abilist=$(adb shell getprop ro.product.cpu.abilist 2>/dev/null | tr -d '\r')"
-    echo "G2 abi=$(adb shell getprop ro.product.cpu.abi 2>/dev/null | tr -d '\r')"
+  adb root >> "$REPORT" 2>&1 || true
+  sleep 2; adb wait-for-device
+  adb remount >> "$REPORT" 2>&1 || true
+  PROPFILES="$(adb shell "find /system /vendor /product /system_ext /odm /vendor_dlkm /system_dlkm /odm_dlkm -maxdepth 2 -name '*.prop' 2>/dev/null" | tr -d '\r')"
+  raw "G1c prop files: $PROPFILES"
+  for f in $PROPFILES; do
+    adb shell "grep -E 'sdk_gphone|emu64xa|cpu\.abi' $f" 2>/dev/null | sed "s|^|$f: |" >> "$REPORT" || true
+  done
+  SED_A='s/sdk_gphone64_x86_64/Pixel_6/g; s/emu64xa/oriole_/g; s/sdk_gphone64/Pixel_6/g; s/^ro.debuggable=1/ro.debuggable=0/; s/userdebug/user/g; s/dev-keys/rel-keys/g'
+  for f in $PROPFILES; do
+    adb shell "sed '$SED_A' $f > /data/local/tmp/bp_a && cat /data/local/tmp/bp_a > $f && echo phaseA-edited $f" >> "$REPORT" 2>&1 || true
+  done
+  adb reboot >/dev/null 2>&1 || true
+  sleep 8; adb wait-for-device
+  _w=0; while [ $_w -lt 180 ]; do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5; _w=$((_w + 5)); done
+  { echo "G1c phaseA boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+    echo "G1c phaseA model=$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r')"
+    echo "G1c phaseA device=$(adb shell getprop ro.product.device 2>/dev/null | tr -d '\r')"
+    echo "G1c phaseA abilist=$(adb shell getprop ro.product.cpu.abilist 2>/dev/null | tr -d '\r')"
+    echo "G1c phaseA system_fp=$(adb shell getprop ro.system.build.fingerprint 2>/dev/null | tr -d '\r')"
+  } >> "$REPORT" 2>&1 || true
+  adb root >> "$REPORT" 2>&1 || true
+  sleep 2; adb wait-for-device
+  adb remount >> "$REPORT" 2>&1 || true
+  SED_B='s/x86_64,arm64-v8a/arm64-v8a,armeabi-v7a,armeabi/g; s/\.cpu\.abi=x86_64/.cpu.abi=arm64-v8a/g'
+  for f in $PROPFILES; do
+    adb shell "sed '$SED_B' $f > /data/local/tmp/bp_b && cat /data/local/tmp/bp_b > $f && echo phaseB-edited $f" >> "$REPORT" 2>&1 || true
+  done
+  adb reboot >/dev/null 2>&1 || true
+  sleep 8; adb wait-for-device
+  _w=0; while [ $_w -lt 180 ]; do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5; _w=$((_w + 5)); done
+  { echo "G1c phaseB boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+    echo "G1c phaseB abilist=$(adb shell getprop ro.product.cpu.abilist 2>/dev/null | tr -d '\r')"
+    echo "G1c phaseB abi=$(adb shell getprop ro.product.cpu.abi 2>/dev/null | tr -d '\r')"
   } >> "$REPORT" 2>&1 || true
   adb emu kill >/dev/null 2>&1 || true
   sleep 3; pkill -9 -f qemu-system >/dev/null 2>&1 || true; adb kill-server >/dev/null 2>&1 || true
 else
-  raw "G1b google_apis did not boot - skipping"
+  raw "G1c google_apis did not boot - skipping"
   pkill -9 -f qemu-system >/dev/null 2>&1 || true
   adb kill-server >/dev/null 2>&1 || true
 fi
