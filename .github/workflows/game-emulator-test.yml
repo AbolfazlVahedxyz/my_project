@@ -243,40 +243,55 @@ jobs:
           } >> game-test-artifacts/report.txt 2>&1
           command -v debugfs >/dev/null 2>&1 || { sudo apt-get update -qq && sudo apt-get install -y -qq e2fsprogs; }
           sudo apt-get install -y -qq erofs-utils >> game-test-artifacts/report.txt 2>&1
+          { echo "--- dump.erofs help ---"; dump.erofs --help 2>&1 | head -60; } >> game-test-artifacts/report.txt 2>&1
           IMG_DIR="$ANDROID_HOME/system-images/android-35/google_apis_playstore/x86_64"
           SDKM="$(command -v sdkmanager || echo $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager)"
           yes | "$SDKM" --licenses >/dev/null 2>&1
           "$SDKM" --install "system-images;android-35;google_apis_playstore;x86_64" >/dev/null 2>&1
           ls -la "$IMG_DIR" >> game-test-artifacts/report.txt 2>&1
-          python3 - "$IMG_DIR" > /tmp/part_manifest.tsv 2>> game-test-artifacts/report.txt <<'PYEOF'
+            python3 - "$IMG_DIR" > /tmp/part_manifest.tsv 2>> game-test-artifacts/report.txt <<'PYEOF'
           import os, struct, sys
           img_dir = sys.argv[1]
-          SECTOR = 512
+          WANT = ("system", "vendor", "product", "system_ext", "odm", "super")
+          def try_sector(path, f, sector):
+              f.seek(sector)
+              hdr = f.read(512)
+              if hdr[0:8] != b"EFI PART":
+                  return None
+              first_lba, = struct.unpack_from("<Q", hdr, 72)
+              num, entsz = struct.unpack_from("<II", hdr, 80)
+              out = []
+              for i in range(num):
+                  f.seek(first_lba * sector + i * entsz)
+                  e = f.read(entsz)
+                  if len(e) < 128: break
+                  if e[0:16] == b"\x00" * 16: continue
+                  start, end = struct.unpack_from("<QQ", e, 32)
+                  name = e[56:128].decode("utf-16le", "ignore").rstrip("\x00")
+                  out.append((name, start, end))
+              return out
           def parts(path):
               with open(path, "rb") as f:
-                  f.seek(SECTOR)
-                  hdr = f.read(512)
-                  if hdr[0:8] != b"EFI PART":
-                      print(f"# not GPT: {path}", file=sys.stderr); return
-                  first_lba, = struct.unpack_from("<Q", hdr, 72)
-                  num, entsz = struct.unpack_from("<II", hdr, 80)
-                  for i in range(num):
-                      f.seek(first_lba * SECTOR + i * entsz)
-                      e = f.read(entsz)
-                      if len(e) < 128: break
-                      if e[0:16] == b"\x00" * 16: continue
-                      start, end = struct.unpack_from("<QQ", e, 32)
-                      name = e[56:128].decode("utf-16le", "ignore").rstrip("\x00")
-                      if name in ("system", "vendor", "product", "system_ext", "odm"):
-                          size = (end - start + 1) * SECTOR
+                  got = None
+                  for sector in (512, 4096):
+                      got = try_sector(path, f, sector)
+                      if got is not None:
+                          break
+                  if got is None:
+                      print(f"# not GPT (512/4096): {path}", file=sys.stderr); return
+                  for name, start, end in got:
+                      size = (end - start + 1) * sector
+                      print(f"# GPT {os.path.basename(path)} sector={sector} name={name!r} start={start} size={size}", file=sys.stderr)
+                      base = name.rstrip("_ab") if name.endswith(("_a", "_b")) else name
+                      if base in WANT or name in WANT:
                           pf = f"/tmp/part_{os.path.basename(path)}_{name}.img"
                           with open(path, "rb") as src, open(pf, "wb") as dst:
-                              src.seek(start * SECTOR); remaining = size
+                              src.seek(start * sector); remaining = size
                               while remaining > 0:
                                   chunk = src.read(min(1 << 20, remaining))
                                   if not chunk: break
                                   dst.write(chunk); remaining -= len(chunk)
-                          print(f"{path}\t{start}\t{size}\t{pf}\t{name}")
+                          print(f"{path}\t{start * sector // 512}\t{size}\t{pf}\t{name}")
           for n in ("system.img", "vendor.img"):
               p = os.path.join(img_dir, n)
               if os.path.exists(p): parts(p)
@@ -287,8 +302,67 @@ jobs:
             local bp="$1"
             eval "sed -i $SED_EXPRS "\$bp""
           }
+          super_patch() {
+            local PF="$1"
+            local LPDUMP LPUNPACK LPMAKE SU="$PF.superwork"
+            LPDUMP=$(find "$ANDROID_HOME/build-tools" -name lpdump -type f 2>/dev/null | head -1)
+            LPUNPACK=$(find "$ANDROID_HOME/build-tools" -name lpunpack -type f 2>/dev/null | head -1)
+            LPMAKE=$(find "$ANDROID_HOME/build-tools" -name lpmake -type f 2>/dev/null | head -1)
+            echo "super tools: lpdump=$LPDUMP lpunpack=$LPUNPACK lpmake=$LPMAKE" >> game-test-artifacts/report.txt
+            [ -n "$LPUNPACK" ] && [ -n "$LPDUMP" ] && [ -n "$LPMAKE" ] || { echo "super tools missing - skip" >> game-test-artifacts/report.txt; return; }
+            rm -rf "$SU"; mkdir -p "$SU"
+            "$LPDUMP" "$PF" > "$SU/layout.txt" 2>> game-test-artifacts/report.txt
+            { echo "--- lpdump layout (head) ---"; head -80 "$SU/layout.txt"; } >> game-test-artifacts/report.txt 2>&1
+            "$LPUNPACK" --slot=0 "$PF" "$SU" >> game-test-artifacts/report.txt 2>&1
+            echo "lpunpack rc=$? files=$(find "$SU" -name '*.img' | wc -l)" >> game-test-artifacts/report.txt
+            find "$SU" -name '*.img' >> game-test-artifacts/report.txt 2>&1
+            for limg in $(find "$SU" -name '*.img' 2>/dev/null); do
+              cp "$limg" "$limg.orig"
+              local OSZ NSZ
+              OSZ=$(stat -c%s "$limg")
+              patch_part "$limg" "super:$(basename "$limg")"
+              NSZ=$(stat -c%s "$limg")
+              if [ "$NSZ" -gt "$OSZ" ]; then echo "logical size guard: $limg new=$NSZ orig=$OSZ - restoring orig" >> game-test-artifacts/report.txt; cp "$limg.orig" "$limg"; fi
+            done
+            NEWIMG="$PF.super.new"
+            python3 - "$SU/layout.txt" "$SU" "$NEWIMG" "$LPMAKE" <<'PYEOF2' >> game-test-artifacts/report.txt 2>&1
+          import os, re, subprocess, sys
+          layout, su, out, lpmake = sys.argv[1:5]
+          txt = open(layout).read()
+          def grab(pat, default=None):
+              m = re.search(pat, txt); return m.group(1) if m else default
+          meta_max = grab(r"Metadata max size:\s*(\d+)\s*bytes", "131072")
+          meta_slots = grab(r"Metadata slot count:\s*(\d+)", "2")
+          dev = re.search(r"Block device table:.*?Partition name:\s*(\S+).*?Size:\s*(\d+)\s*bytes.*?Alignment:\s*(\d+)", txt, re.S)
+          super_name, dev_size, align = (dev.group(1), dev.group(2), dev.group(3)) if dev else ("super", "0", "4096")
+          groups = re.findall(r"Name:\s*(\S+)\s*\n\s*Maximum size:\s*(\d+)\s*bytes", txt)
+          parts = []
+          for m in re.finditer(r"Name:\s*(\S+)\s*\n\s*Group:\s*(\S+)\s*\n\s*Attributes:\s*(\S+)", txt):
+              nm, grp, attr = m.group(1), m.group(2), m.group(3)
+              f = os.path.join(su, nm + ".img")
+              if not os.path.exists(f): f = os.path.join(su, nm)
+              if os.path.exists(f): parts.append((nm, grp, attr, f))
+          print(f"lpmake plan: meta_max={meta_max} slots={meta_slots} dev={super_name}:{dev_size}:{align} groups={groups} parts={[(p[0], os.path.getsize(p[3])) for p in parts]}")
+          cmd = [lpmake, "--metadata-size", meta_max, "--metadata-slots", meta_slots, "--super-name", super_name, "--device", f"{super_name}:{dev_size}:{align}"]
+          for gname, gmax in groups:
+              cmd += ["--group", f"{gname}:{gmax}"]
+          for nm, grp, attr, f in parts:
+              a = "readonly" if "readonly" in attr else "none"
+              cmd += ["--partition", f"{nm}:{a}:{os.path.getsize(f)}:{grp}", "--image", f"{nm}={f}"]
+          cmd += ["--output", out]
+          print("CMD:", " ".join(cmd))
+          r = subprocess.run(cmd, capture_output=True, text=True)
+          print("lpmake rc:", r.returncode); print(r.stdout[-2000:]); print(r.stderr[-2000:])
+          PYEOF2
+            echo "lpmake done rc=$? newimg=$NEWIMG size=$(stat -c%s "$NEWIMG" 2>/dev/null)" >> game-test-artifacts/report.txt
+            if [ -s "$NEWIMG" ]; then cp "$NEWIMG" "$PF"; echo "super repacked into part file" >> game-test-artifacts/report.txt; fi
+            rm -rf "$SU" "$PF.super.new"
+          }
           patch_part() {
             local PF="$1" PNAME="$2"
+            case "$PNAME" in
+              *_a|*_b|super|super_a|super_b) super_patch "$PF"; return ;;
+            esac
             local fstype; fstype=$(file -b "$PF" 2>/dev/null)
             echo "part $PNAME fs: $fstype" >> game-test-artifacts/report.txt
             case "$fstype" in
@@ -304,8 +378,9 @@ jobs:
                 done ;;
               *EROFS*|*erofs*)
                 SRC=/tmp/ero_patch; rm -rf "$SRC"; mkdir -p "$SRC"
-                ( cd "$SRC" && dump.erofs -e "$PF" ) >> game-test-artifacts/report.txt 2>&1
-                if [ "$(find "$SRC" -type f 2>/dev/null | wc -l)" = "0" ]; then dump.erofs -e="$SRC" "$PF" >> game-test-artifacts/report.txt 2>&1; fi
+                dump.erofs --extract="$SRC" "$PF" >> game-test-artifacts/report.txt 2>&1; echo "extract try1 rc=$? files=$(find "$SRC" -type f 2>/dev/null | wc -l)" >> game-test-artifacts/report.txt
+                if [ "$(find "$SRC" -type f 2>/dev/null | wc -l)" = "0" ]; then ( cd "$SRC" && dump.erofs -e "$PF" ) >> game-test-artifacts/report.txt 2>&1; echo "extract try2 rc=$? files=$(find "$SRC" -type f 2>/dev/null | wc -l)" >> game-test-artifacts/report.txt; fi
+                if [ "$(find "$SRC" -type f 2>/dev/null | wc -l)" = "0" ]; then dump.erofs -e"$SRC" "$PF" >> game-test-artifacts/report.txt 2>&1; echo "extract try3 rc=$? files=$(find "$SRC" -type f 2>/dev/null | wc -l)" >> game-test-artifacts/report.txt; fi
                 echo "erofs extract $PNAME files=$(find "$SRC" -type f 2>/dev/null | wc -l)" >> game-test-artifacts/report.txt
                 for bp in $(find "$SRC" -name build.prop 2>/dev/null); do patch_one_bp "$bp"; echo "patched erofs $bp" >> game-test-artifacts/report.txt; done
                 if [ "$(find "$SRC" -name build.prop 2>/dev/null | wc -l)" != "0" ] && [ "$(find "$SRC" -type f 2>/dev/null | wc -l)" -gt 100 ]; then
