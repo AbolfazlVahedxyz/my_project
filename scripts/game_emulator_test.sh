@@ -44,7 +44,7 @@ raw() { echo "$@" >> "$REPORT"; }
 screenshot() {
   adb exec-out screencap -p > "$ART/$1" 2>/dev/null && raw "screenshot: $ART/$1" || true
 }
-raw "GAME_TEST_SCRIPT v14 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
+raw "GAME_TEST_SCRIPT v15 (google_apis userdebug + overlayfs guest spoof + serialno/vbmeta flag overrides) host_date=$(date -u +%FT%TZ 2>/dev/null)"
 fail_summary() {
   echo "::error::GAME_TEST_FAILED $1"
   echo "GAME_TEST_FAILED $1" >> "$REPORT"
@@ -169,6 +169,15 @@ spoof_props() {
   done
   local bp edited=0 propfiles=""
   propfiles=$(adb shell "find /system /vendor /product /system_ext /odm /vendor_dlkm /system_dlkm /odm_dlkm -maxdepth 3 -name '*.prop' 2>/dev/null" | tr -d '\r')
+  raw "--- bootimage fingerprint source hunt ---"
+  adb shell "ls /dev/block/by-name/ 2>/dev/null" | tr -d '\r' >> "$REPORT" || true
+  adb shell "grep -rn bootimage /system/build.prop /vendor/build.prop /product/etc/build.prop /system_ext/etc/build.prop /vendor/odm/etc/build.prop /prop.default /default.prop 2>/dev/null" | tr -d '\r' >> "$REPORT" || true
+  adb shell "find / -maxdepth 3 -name '*.prop' 2>/dev/null" | tr -d '\r' >> "$REPORT" || true
+  { adb shell cat /proc/cmdline 2>/dev/null | tr -d '\r'
+    echo "--- bootconfig ---"
+    adb shell "timeout 10 cat /proc/bootconfig 2>/dev/null" | tr -d '\r' | head -50
+  } >> "$REPORT" 2>&1 || true
+
   raw "prop files: $propfiles"
   raw "--- identity source hunt (pre-edit) ---"
   for bp in $propfiles; do
@@ -184,7 +193,7 @@ spoof_props() {
   for bp in $propfiles; do
     adb shell "grep -E 'sdk_gphone|emu64xa|cpu\.abi' $bp" 2>/dev/null | sed "s|^|$bp: |" >> "$REPORT" || true
   done
-  local SED_ALL='s/sdk_gphone64_x86_64/Pixel_6/g; s/emu64xa/oriole_/g; s/sdk_gphone64/Pixel_6/g; s/^ro.debuggable=1/ro.debuggable=0/; s/userdebug/user/g; s/dev-keys/rel-keys/g; s/^\(ro\.[a-z._]*\.model\)=.*/\1=Pixel_6/; s/^\(ro\.[a-z._]*\.name\)=.*/\1=Pixel_6/; s/^\(ro\.[a-z._]*\.device\)=.*/\1=oriole_/; s/^\(ro\.[a-z._]*\.manufacturer\)=.*/\1=Google/; s/^\(ro\.[a-z._]*\.brand\)=.*/\1=google/; s/^ro.build.product=.*/ro.build.product=oriole_/; s/^ro.build.id=.*/ro.build.id=AE3A.240806.043/; s/^ro.build.display.id=.*/ro.build.display.id=AE3A.240806.043/; s/\(abilist64=\)x86_64,arm64-v8a/\1arm64-v8a/; s/\(abilist=\)x86_64,arm64-v8a/\1arm64-v8a,armeabi-v7a,armeabi/; s/x86_64,arm64-v8a/arm64-v8a,armeabi-v7a,armeabi/g; s/\.cpu\.abi=x86_64/.cpu.abi=arm64-v8a/g; s/^ro.sf.lcd_density=.*/ro.sf.lcd_density=440/; s/^qemu.sf.lcd_density/qemz.sf.lcd_density/; s/^vendor\.qemu\.sf\.fake_camera/vendor.qemu.sf.fake_camerz/; s/^qemu\.hw\.mainkeys/qemu.hw.mainkeyz/; s/^vendor\.qemu\.timezone/vendor.qemu.timezonz/'
+  local SED_ALL='s/sdk_gphone64_x86_64/Pixel_6/g; s/emu64xa/oriole_/g; s/sdk_gphone64/Pixel_6/g; s/^ro.debuggable=1/ro.debuggable=0/; s/userdebug/user/g; s/dev-keys/rel-keys/g; s/^\(ro\.[a-z._]*\.model\)=.*/\1=Pixel_6/; s/^\(ro\.[a-z._]*\.name\)=.*/\1=Pixel_6/; s/^\(ro\.[a-z._]*\.device\)=.*/\1=oriole_/; s/^\(ro\.[a-z._]*\.manufacturer\)=.*/\1=Google/; s/^\(ro\.[a-z._]*\.brand\)=.*/\1=google/; s/^ro.build.product=.*/ro.build.product=oriole_/; s/^ro.build.id=.*/ro.build.id=AE3A.240806.043/; s/^ro.build.display.id=.*/ro.build.display.id=AE3A.240806.043/; s/\.cpu\.abi=x86_64/.cpu.abi=arm64-v8a/g; s/^ro.sf.lcd_density=.*/ro.sf.lcd_density=440/; s/^qemu.sf.lcd_density/qemz.sf.lcd_density/; s/^vendor\.qemu\.sf\.fake_camera/vendor.qemu.sf.fake_camerz/; s/^qemu\.hw\.mainkeys/qemu.hw.mainkeyz/; s/^vendor\.qemu\.timezone/vendor.qemu.timezonz/'
   for bp in $propfiles; do
     if adb shell "sed '$SED_ALL' $bp > /data/local/tmp/bp_spoof && cat /data/local/tmp/bp_spoof > $bp" >/dev/null 2>&1; then
       edited=$((edited + 1)); raw "edited $bp OK"
@@ -211,6 +220,15 @@ spoof_props() {
 }
 note "spoofing emulator identity via build.prop rewrite + reboot"
 spoof_props
+
+# ---- hard boot gate: post-spoof boot must be fully up before any pm use ----
+{
+  for _try in $(seq 1 60); do
+    [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+    sleep 10
+  done
+  raw "boot gate: sys.boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') package_service=$(adb shell service check package 2>/dev/null | tr -d '\r')"
+}
 
 # ---- locate game bundles, zip-scan for arm64 libs ------------------------------
 list_libs() { # $1 = dir — record which apk carries native libs per ABI
