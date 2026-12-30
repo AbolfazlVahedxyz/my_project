@@ -65,6 +65,27 @@ jobs:
           test -s /tmp/st/config.json
           test "$(wc -l < /tmp/sb/sub.txt)" -ge 2
 
+      - name: inspect the REALITY keys
+        run: |
+          set -uo pipefail
+          echo "----- xray x25519 (fresh pair) -----"
+          /tmp/st/xray x25519
+          echo "----- xray x25519 -i <stored private> -----"
+          . /tmp/st/credentials.env
+          /tmp/st/xray x25519 -i "$REALITY_PRIVATE"
+          echo "----- stored credentials -----"
+          cat /tmp/st/credentials.env
+          echo "----- what the client would send -----"
+          cd v2ray_agent
+          python3 - <<'PY'
+          import json, pathlib
+          from parser import parse_subscription
+          from tester import build_xray_config
+          cfg = parse_subscription(pathlib.Path('/tmp/st/../sb/sub.txt').read_text())[0] \
+                if pathlib.Path('/tmp/st/../sb/sub.txt').exists() else None
+          print(cfg and json.dumps(build_xray_config(cfg, 10801)["outbounds"][0], indent=2))
+          PY
+
       - name: validate the client configs xray builds from the sub
         working-directory: v2ray_agent
         run: |
@@ -97,6 +118,13 @@ jobs:
           XRAY_LOG: /tmp/xray-client.log
         run: |
           set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path('/tmp/st/config.json')
+          cfg = json.loads(p.read_text())
+          cfg.setdefault('log', {})['loglevel'] = 'debug'
+          p.write_text(json.dumps(cfg, indent=2))
+          PY
           /tmp/st/xray run -c /tmp/st/config.json > /tmp/st/server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
