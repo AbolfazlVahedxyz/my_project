@@ -44,7 +44,7 @@ raw() { echo "$@" >> "$REPORT"; }
 screenshot() {
   adb exec-out screencap -p > "$ART/$1" 2>/dev/null && raw "screenshot: $ART/$1" || true
 }
-raw "GAME_TEST_SCRIPT v6 (bounded adb/boot waits only - no unbounded wait-for-device) host_date=$(date -u +%FT%TZ 2>/dev/null)"
+raw "GAME_TEST_SCRIPT v7 (session install with Play installer + deep qo.G death capture) host_date=$(date -u +%FT%TZ 2>/dev/null)"
 fail_summary() {
   echo "::error::GAME_TEST_FAILED $1"
   echo "GAME_TEST_FAILED $1" >> "$REPORT"
@@ -272,6 +272,27 @@ apk_list() { # $1=dir $2=full|filtered|nopack
     nopack) printf '%s\n' "$all" | grep -vE 'armeabi|x86|asset_pack' || true ;;
   esac
 }
+install_files_session() { # $@ = apk paths; installs via pm session with Play Store as installer
+  local sid f base out
+  adb shell mkdir -p /data/local/tmp/bs_probe >/dev/null 2>&1 || true
+  out=$(adb shell pm install-create -r -i com.android.vending "$GAME" 2>&1 | tr -d '\r')
+  raw "install-create out: $out"
+  sid=$(printf '%s' "$out" | grep -oE '\[[0-9]+\]' | tr -d '[]')
+  if [ -z "$sid" ]; then
+    raw "install-create FAILED (no session id)"
+    return 1
+  fi
+  for f in "$@"; do
+    base=$(basename "$f")
+    adb push "$f" "/data/local/tmp/bs_probe/$base" >/dev/null 2>&1 || { raw "push $base FAILED"; adb shell pm install-abandon "$sid" >/dev/null 2>&1; return 1; }
+    out=$(adb shell pm install-write "$sid" "$base" "/data/local/tmp/bs_probe/$base" 2>&1 | tr -d '\r')
+    raw "install-write $base: $out"
+  done
+  out=$(adb shell pm install-commit "$sid" 2>&1 | tr -d '\r')
+  raw "install-commit: $out"
+  adb shell rm -rf /data/local/tmp/bs_probe >/dev/null 2>&1 || true
+  game_installed
+}
 install_files() { # $@ = apk paths (word splitting of $files is intentional)
   if [ "$#" -gt 1 ]; then
     adb install-multiple "$@" >> "$REPORT" 2>&1
@@ -293,6 +314,15 @@ capture_crash_context() { # $1 = label
     adb logcat -d 2>/dev/null | grep -iE "Entry not found|ndk_translation|Fatal signal|tlb\.|Exiting:|qemu|goldfish|ranchu" | tail -24
     echo "--- tombstones ($label) ---"
     adb shell ls -lt /data/tombstones 2>/dev/null | head -5
+    echo "--- package splits/installer ($label) ---"
+    adb shell pm list packages -f 2>/dev/null | grep -i brawl
+    adb shell dumpsys package "$GAME" 2>/dev/null | grep -iE 'installer|primaryCpuAbi|legacyNative|codePath|versionName' | head -8
+    echo "--- external data ($label) ---"
+    adb shell ls -laR "/sdcard/Android/data/$GAME" 2>/dev/null | head -20
+    echo "--- crash buffer ($label) ---"
+    adb logcat -d -b crash 2>/dev/null | tail -30
+    echo "--- playcore/finsky/supercell lines ($label) ---"
+    adb logcat -d 2>/dev/null | grep -iE "assetpack|playcore|finsky.*brawl|supercell|scid|integrity" | tail -20
   } >> "$REPORT" 2>/dev/null || true
   cpid=$(adb shell dumpsys activity exit-info "$GAME" 2>/dev/null | grep -m1 "pid=" | grep -oE '[0-9]+' | head -1 | tr -d '\r')
   if [ -n "$cpid" ]; then
@@ -313,6 +343,7 @@ probe_launch() { # $1 = seconds to survive ; returns 0 if alive at end with no f
     sleep 5
     waited=$((waited + 5))
     pid=$(adb shell pidof "$GAME" 2>/dev/null | tr -d '\r')
+    raw "probe_tick ${waited}s pid=$pid top=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity | cut -c1-120 | tr -d '\r') tcp_lines=$(adb shell 'cat /proc/net/tcp' 2>/dev/null | wc -l | tr -d ' ')"
     [ -z "$pid" ] && break
   done
   fatal=$(fatal_count)
@@ -332,19 +363,21 @@ try_strategy() { # $1=dir $2=mode $3=setinstaller(0/1)
     note "strategy dir=$1 mode=$2: no apk files"
     return 1
   fi
-  note "strategy dir=$1 mode=$2 installer=$3 files=$(printf '%s\n' "$files" | wc -l | tr -d ' ')"
+  note "strategy dir=$1 mode=$2 method=$3 files=$(printf '%s\n' "$files" | wc -l | tr -d ' ')"
   # shellcheck disable=SC2086 -- intentional word splitting of newline list
-  install_files $files || { raw "strategy $2 install FAILED"; return 1; }
-  if [ "$3" = "1" ]; then
-    adb shell pm set-installer "$GAME" com.android.vending >> "$REPORT" 2>&1 || true
+  if [ "$3" = "session" ]; then
+    install_files_session $files || { raw "strategy $2/$3 install FAILED"; return 1; }
+  else
+    install_files $files || { raw "strategy $2/$3 install FAILED"; return 1; }
   fi
   raw "installerPackageName: $(adb shell dumpsys package $GAME 2>/dev/null | grep -m1 installerPackageName | tr -d '\r')"
+  raw "legacyNativeLibraryDir: $(adb shell dumpsys package $GAME 2>/dev/null | grep -m1 legacyNativeLibraryDir | tr -d '\r')"
   probe_launch 25
 }
 USED_SET="none"
 STRATEGY_USED=""
 if [ -n "$CHOSEN_DIR" ]; then
-  for strat in "filtered 1" "filtered 0" "nopack 1" "nopack 0" "full 1"; do
+  for strat in "filtered session" "filtered plain" "nopack session" "full session"; do
     set -- $strat
     if try_strategy "$CHOSEN_DIR" "$1" "$2"; then
       USED_SET="arm64:$CHOSEN_DIR:$1:installer$2"
@@ -357,9 +390,9 @@ fi
 if [ "$USED_SET" = "none" ]; then
   # Fallback: any bundle that at least installs.
   adb shell pm uninstall "$GAME" >/dev/null 2>&1 || true
-  if try_strategy "$GAME_DIR_X64" filtered 0; then
+  if try_strategy "$GAME_DIR_X64" filtered plain; then
     USED_SET="arm64-fallback:$GAME_DIR_X64"
-    STRATEGY_USED="filtered/0-fallback"
+    STRATEGY_USED="filtered/plain-fallback"
   fi
 fi
 note "game install strategy used: $USED_SET"
