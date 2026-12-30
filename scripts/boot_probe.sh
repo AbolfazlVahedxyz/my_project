@@ -146,49 +146,59 @@ mkdir -p "$ANDROID_AVD_HOME"
 yes | avdmanager create avd -n probe -k "system-images;android-35;google_apis_playstore;x86_64" -d pixel_6 --force >> "$REPORT" 2>&1 || true
 
 { echo "--- ramdisk.img format diag"; file "$IMG_DIR/ramdisk.img"; xxd -l 32 "$IMG_DIR/ramdisk.img"; } >> "$REPORT" 2>&1 || true
+{ echo "--- emulator -help full (serial hunt) ---"; emulator -help 2>&1 | head -250; } >> "$REPORT" 2>&1 || true
 
-restore; boot_test V0_pristine 300
-restore; apply_ramdisk nopatch legacy; boot_test R0_ramdisk_legacy_repack_only 240
 restore; apply_ramdisk patch legacy; boot_test R1_ramdisk_legacy_patch 240
-restore; apply_ramdisk nopatch frame; boot_test R2_ramdisk_frame_repack_only 240
+restore; apply_vendor; boot_test V2b_vendor_only 240
 
-raw "=== G1 google_apis userdebug: bridge? root? remount overlay edit persists? ==="
+raw "=== G1b google_apis userdebug overlay edit (cat-method, 2 phases) ==="
 yes | avdmanager create avd -n probe2 -k "system-images;android-35;google_apis;x86_64" -d pixel_6 --force >> "$REPORT" 2>&1 || true
 restore
-boot_test G1_google_apis_boot 300 probe2 keep
+boot_test G1b_google_apis_boot 300 probe2 keep
 if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
-  { echo "G1 native_bridge=$(adb shell getprop ro.dalvik.vm.native.bridge | tr -d '\r')"
-    echo "G1 debuggable=$(adb shell getprop ro.debuggable | tr -d '\r')"
-    echo "G1 build_type=$(adb shell getprop ro.build.type | tr -d '\r')"
-    echo "G1 fingerprint=$(adb shell getprop ro.build.fingerprint | tr -d '\r')"
-    echo "G1 abilist=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+  SEDSCRIPT='s/sdk_gphone64_x86_64/Pixel_6/g; s/emu64xa/oriole_/g; s/sdk_gphone64/Pixel_6/g; s/^ro.debuggable=1/ro.debuggable=0/; s/userdebug/user/g; s/dev-keys/rel-keys/g'
+  for phase in 1 2; do
+    adb root >> "$REPORT" 2>&1 || true
+    sleep 2; adb wait-for-device
+    adb remount >> "$REPORT" 2>&1 || true
+    for f in /system/build.prop /vendor/build.prop /product/build.prop /system_ext/build.prop; do
+      adb shell "test -f $f && sed '$SEDSCRIPT' $f > /data/local/tmp/bp_edit && cat /data/local/tmp/bp_edit > $f && echo edited $f" >> "$REPORT" 2>&1 || true
+    done
+    { echo "phase $phase edited check:"; adb shell "grep -m3 -E 'ro.system.build.fingerprint|ro.vendor.build.fingerprint|ro.product.system.model|ro.build.type|ro.debuggable' /system/build.prop"; } >> "$REPORT" 2>&1 || true
+    adb reboot >/dev/null 2>&1 || true
+    sleep 8; adb wait-for-device
+    _w=0; while [ $_w -lt 180 ]; do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5; _w=$((_w + 5)); done
+    raw "phase $phase rebooted boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') model=$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r') type=$(adb shell getprop ro.build.type 2>/dev/null | tr -d '\r') debuggable=$(adb shell getprop ro.debuggable 2>/dev/null | tr -d '\r')"
+  done
+  { echo "G1b final system_fp=$(adb shell getprop ro.system.build.fingerprint 2>/dev/null | tr -d '\r')"
+    echo "G1b final vendor_fp=$(adb shell getprop ro.vendor.build.fingerprint 2>/dev/null | tr -d '\r')"
+    echo "G1b final bootimage_fp=$(adb shell getprop ro.bootimage.build.fingerprint 2>/dev/null | tr -d '\r')"
+    echo "G1b final model=$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r')"
   } >> "$REPORT" 2>&1 || true
+  raw "=== G2 abilist edit (x86_64,arm64-v8a -> arm64-v8a,arm64v) + reboot ==="
   adb root >> "$REPORT" 2>&1 || true
-  sleep 3
-  adb wait-for-device
-  raw "G1 after adb root id: $(adb shell id 2>/dev/null | tr -d '\r')"
+  sleep 2; adb wait-for-device
   adb remount >> "$REPORT" 2>&1 || true
-  adb shell "sed -i 's/sdk_gphone64_x86_64/Pixel_6/g; s/emu64xa/oriole_/g; s/sdk_gphone64/Pixel_6/g' /system/build.prop" >> "$REPORT" 2>&1 || true
-  adb shell "sed -i 's/sdk_gphone64_x86_64/Pixel_6/g; s/emu64xa/oriole_/g; s/sdk_gphone64/Pixel_6/g' /vendor/build.prop" >> "$REPORT" 2>&1 || true
-  { echo "G1 edited system prop:"; adb shell "grep -m2 -E 'ro.product.system.model|ro.system.build.fingerprint' /system/build.prop"
-    echo "G1 edited vendor prop:"; adb shell "grep -m2 -E 'ro.product.vendor.model|ro.vendor.build.fingerprint' /vendor/build.prop"
-  } >> "$REPORT" 2>&1 || true
+  for f in /system/build.prop /vendor/build.prop; do
+    adb shell "test -f $f && sed 's/x86_64,arm64-v8a/arm64-v8a,arm64v/g' $f > /data/local/tmp/bp_abi && cat /data/local/tmp/bp_abi > $f && echo abi-edited $f" >> "$REPORT" 2>&1 || true
+  done
+  adb shell "grep -m2 abilist /system/build.prop" >> "$REPORT" 2>&1 || true
   adb reboot >/dev/null 2>&1 || true
-  sleep 8
-  adb wait-for-device
+  sleep 8; adb wait-for-device
   _w=0; while [ $_w -lt 180 ]; do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 5; _w=$((_w + 5)); done
-  { echo "G1 after reboot model=$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r')"
-    echo "G1 after reboot system_fp=$(adb shell getprop ro.system.build.fingerprint 2>/dev/null | tr -d '\r')"
-    echo "G1 after reboot vendor_fp=$(adb shell getprop ro.vendor.build.fingerprint 2>/dev/null | tr -d '\r')"
+  { echo "G2 after abilist reboot boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+    echo "G2 abilist=$(adb shell getprop ro.product.cpu.abilist 2>/dev/null | tr -d '\r')"
+    echo "G2 abi=$(adb shell getprop ro.product.cpu.abi 2>/dev/null | tr -d '\r')"
   } >> "$REPORT" 2>&1 || true
   adb emu kill >/dev/null 2>&1 || true
   sleep 3; pkill -9 -f qemu-system >/dev/null 2>&1 || true; adb kill-server >/dev/null 2>&1 || true
 else
-  raw "G1 google_apis did not boot - skipping root/remount checks"
+  raw "G1b google_apis did not boot - skipping"
   pkill -9 -f qemu-system >/dev/null 2>&1 || true
   adb kill-server >/dev/null 2>&1 || true
 fi
 restore
+
 raw "=== BOOTRESULT SUMMARY ==="
 grep -a "BOOTRESULT" "$REPORT" | grep -v "boot_test" > /tmp/probe_summary.txt 2>/dev/null || true
 cat /tmp/probe_summary.txt >> "$REPORT" 2>/dev/null || true
