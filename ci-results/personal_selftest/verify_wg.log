@@ -1,13 +1,13 @@
 
 == free_server/warp.conf → 162.159.192.1:500 ==
-خروج: ?  (?)
-  ✘ google  0B  
-  ✘ youtube  0B  
-  ✘ telegram  0B  
-  ✘ gemini  0B  
-  ✘ tiktok  0B  
-  ✘ tiktok (بار دوم)  0B  
-  ✘ instagram  0B  
-  ✘ instagram (بار دوم)  0B  
+خروج: US  (104.28.248.161)
+  ✔ google  68299B  
+  ✔ youtube  87234B  
+  ✔ telegram  6090B  
+  ✔ gemini  386B  
+  ✔ tiktok  88796B  
+  ✔ tiktok (بار دوم)  88610B  
+  ✔ instagram  102608B  
+  ✔ instagram (بار دوم)  102577B  
 
-8 تست رد شد.
+همهٔ سایت‌ها از داخل این تونل باز شدند.

@@ -5,30 +5,30 @@ xray: /tmp/st/xray
    [setup] Reality پشت: www.bing.com
    [setup] DRY_RUN: BBR فعال نشد
    [setup] xray موجود است: /tmp/st/xray (Xray 25.9.11 (Xray, Penetrates Everything.) 3edfb0e (go1.25.1 linux/amd64))
-   [setup] کلیدهای تازه ساخته شد (فقط روی همین سرور): /tmp/selftest-personal-01x0k4aj/state/credentials.env
-   [setup] کانفیگ سرور نوشته شد: /tmp/selftest-personal-01x0k4aj/state/config.json
-   [setup] ساب نوشته شد: /tmp/selftest-personal-01x0k4aj/sub/sub.txt
-   [setup] DRY_RUN: سرویس ساخته نمی‌شود (STATE_DIR=/tmp/selftest-personal-01x0k4aj/state SUB_DIR=/tmp/selftest-personal-01x0k4aj/sub)
+   [setup] کلیدهای تازه ساخته شد (فقط روی همین سرور): /tmp/selftest-personal-l1qb0kug/state/credentials.env
+   [setup] کانفیگ سرور نوشته شد: /tmp/selftest-personal-l1qb0kug/state/config.json
+   [setup] ساب نوشته شد: /tmp/selftest-personal-l1qb0kug/sub/sub.txt
+   [setup] DRY_RUN: سرویس ساخته نمی‌شود (STATE_DIR=/tmp/selftest-personal-l1qb0kug/state SUB_DIR=/tmp/selftest-personal-l1qb0kug/sub)
 
    ساب ساخته‌شده:
-   vless://ad075121-2ef5-48f9-803a-48763e7c28d5@127.0.0.1:33979?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.bing.com&fp=chrome&pbk=qHv5nmi6zSm3cSqwuIvgNnBiJozGO93fC-rByRAjDnI&sid=6076f7585cc87ec7&type=tcp#MY-REALITY
-   ss://MjAyMi1ibGFrZTMtYWVzLTI1Ni1nY206dVhHN3Fid2pwVk9ONnBla1ZicHVHTGdPZXRMby9Xa2VSck5oR3ppWEpIbz0@127.0.0.1:45903#MY-SS2022
+   vless://56d59e1d-e653-4c12-8da9-8d356fdf2ee7@127.0.0.1:33619?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.bing.com&fp=chrome&pbk=c1SayF1Xh6LnRaHaATPOJ1L1ZgzrDpgdZCPumvqUtw8&sid=8f03151926f56f96&type=tcp#MY-REALITY
+   ss://MjAyMi1ibGFrZTMtYWVzLTI1Ni1nY206WlhTZ3dhYkUwOGxQbDVDbjA3VER3bXVsaEJxV0RPdmd4aWFrTWxqdFQ5VT0@127.0.0.1:59285#MY-SS2022
 
 [2/4] بالا آوردن سرور ساخته‌شده …
-   سرور روی 127.0.0.1:33979 بالا آمد
+   سرور روی 127.0.0.1:33619 بالا آمد
 
 [3/4] تونل از داخل سرور (2 کانفیگ) …
-   [92m✔[0m vless  تونل واقعی کار کرد — خروج: US (3.41.210.73)
-   [92m✔[0m ss     تونل واقعی کار کرد — خروج: US (3.41.210.73)
+   [92m✔[0m vless  تونل واقعی کار کرد — خروج: US (52.165.63.55)
+   [92m✔[0m ss     تونل واقعی کار کرد — خروج: US (52.165.63.55)
 
 [4/4] گیت محتوا (تیک‌تاک / اینستاگرام / بقیه) …
-   ✔ google  68385B
-   ✔ youtube  86115B
-   ✔ telegram  6090B
-   ✔ gemini  108566B
-   ✔ tiktok  88651B
-   ✔ tiktok (بار دوم)  88602B
-   ✔ instagram  102568B
-   ✔ instagram (بار دوم)  102566B
+   ✔ google  68099B
+   ✔ youtube  85559B
+   ✔ telegram  6089B
+   ✔ gemini  108493B
+   ✔ tiktok  88507B
+   ✔ tiktok (بار دوم)  88359B
+   ✔ instagram  103009B
+   ✔ instagram (بار دوم)  102997B
 
 [92m✔[0m همه‌چیز پاس شد: تونل + محتوای واقعی ۶ سایت (تیک‌تاک/اینستا دو بار).

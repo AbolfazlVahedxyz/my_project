@@ -1,14 +1,14 @@
 xray: /tmp/st/xray
-private/public: ('cIwdnNStSfTVdWJ7tZGtk8rXLXQMD5uZnVAZK4u3s3M', 'usghC9q073OxdmjRYEEFlNfdpvGA03xSoRf56gzNiy4')
+private/public: ('aATM7nO61UnMK4nHt4_cxmb-emtFCsUWOLtJ0mtmQlc', '46D74AnOIjCjqRjTqtjDZzKl4_hFv9jZXmKzsjDjJng')
 FAIL  A-vision-microsoft     http=000 err=
-        server: REALITY remoteAddr: 127.0.0.1:40088	len(s2cSaved): 4282	Certificate: 8273 | REALITY remoteAddr: 127.0.0.1:40088	hs.c.isHandshakeComplete.Load(): false | 2026/12/30 12:15:32.037274 [Info] transport/internet/tcp: REALITY: processed invalid connection
+        server: REALITY remoteAddr: 127.0.0.1:52514	len(s2cSaved): 4262	Certificate: 8273 | REALITY remoteAddr: 127.0.0.1:52514	hs.c.isHandshakeComplete.Load(): false | 2026/12/30 12:16:59.676544 [Info] transport/internet/tcp: REALITY: processed invalid connection
 FAIL  B-noflow-microsoft     http=000 err=
-        server: REALITY remoteAddr: 127.0.0.1:54968	len(s2cSaved): 4282	Certificate: 8273 | REALITY remoteAddr: 127.0.0.1:54968	hs.c.isHandshakeComplete.Load(): false | 2026/12/30 12:15:34.386962 [Info] transport/internet/tcp: REALITY: processed invalid connection
+        server: REALITY remoteAddr: 127.0.0.1:52368	len(s2cSaved): 4262	Certificate: 8273 | REALITY remoteAddr: 127.0.0.1:52368	hs.c.isHandshakeComplete.Load(): false | 2026/12/30 12:17:02.063059 [Info] transport/internet/tcp: REALITY: processed invalid connection
 FAIL  C-vision-empty-sid     http=000 err=
-        server: REALITY remoteAddr: 127.0.0.1:49298	len(s2cSaved): 2834	Certificate: 8273 | REALITY remoteAddr: 127.0.0.1:49298	hs.c.isHandshakeComplete.Load(): false | 2026/12/30 12:15:36.737993 [Info] transport/internet/tcp: REALITY: processed invalid connection
+        server: REALITY remoteAddr: 127.0.0.1:33572	len(s2cSaved): 4262	Certificate: 8273 | REALITY remoteAddr: 127.0.0.1:33572	hs.c.isHandshakeComplete.Load(): false | 2026/12/30 12:17:04.455266 [Info] transport/internet/tcp: REALITY: processed invalid connection
 PASS  D-vision-google        http=204 err=
-        server: REALITY remoteAddr: 127.0.0.1:36032	len(postHandshakeRecord): 894 | REALITY remoteAddr: 127.0.0.1:36032	len(postHandshakeRecord): 62 | REALITY remoteAddr: 127.0.0.1:36032	hs.c.isHandshakeComplete.Load(): true
+        server: REALITY remoteAddr: 127.0.0.1:42856	len(postHandshakeRecord): 894 | REALITY remoteAddr: 127.0.0.1:42856	len(postHandshakeRecord): 62 | REALITY remoteAddr: 127.0.0.1:42856	hs.c.isHandshakeComplete.Load(): true
 PASS  E-vision-bing          http=204 err=
-        server: REALITY remoteAddr: 127.0.0.1:36794	len(postHandshakeRecord): 303 | REALITY remoteAddr: 127.0.0.1:36794	len(postHandshakeRecord): 303 | REALITY remoteAddr: 127.0.0.1:36794	hs.c.isHandshakeComplete.Load(): true
+        server: REALITY remoteAddr: 127.0.0.1:45014	len(postHandshakeRecord): 303 | REALITY remoteAddr: 127.0.0.1:45014	len(postHandshakeRecord): 303 | REALITY remoteAddr: 127.0.0.1:45014	hs.c.isHandshakeComplete.Load(): true
 
 2/5 variants carried traffic
