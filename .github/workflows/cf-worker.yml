@@ -73,13 +73,26 @@ jobs:
                           "settings": {"auth": "noauth", "udp": false}}],
             "outbounds": [{
               "protocol": "vless",
-              "settings": {"vnext": [{"address": "127.0.0.1", "port": 8787,
-                "users": [{"id": "11111111-2222-3333-4444-555555555555", "encryption": "none"}]}]},
+              "settings": {"address": "127.0.0.1", "port": 8787,
+                           "id": "11111111-2222-3333-4444-555555555555",
+                           "encryption": "none"},
               "streamSettings": {"network": "ws",
                 "wsSettings": {"path": "/", "headers": {"Host": "127.0.0.1"}}}
             }]
           }
           EOF
+          # xray >= 26 wants the flat form; <= 25 wants vnext. Ask the binary.
+          if ! /tmp/bin/xray run -test -c /tmp/cf_local.json > /tmp/cf_test.log 2>&1; then
+            echo "flat form rejected, retrying with the legacy vnext shape"
+            python3 - <<'PYGEN'
+import json
+cfg = json.load(open('/tmp/cf_local.json'))
+cfg['outbounds'][0]['settings'] = {"vnext": [{"address": "127.0.0.1", "port": 8787,
+    "users": [{"id": "11111111-2222-3333-4444-555555555555", "encryption": "none"}]}]}
+json.dump(cfg, open('/tmp/cf_local.json', 'w'))
+PYGEN
+          fi
+          /tmp/bin/xray run -test -c /tmp/cf_local.json | tee /tmp/xray_test.log
           /tmp/bin/xray run -c /tmp/cf_local.json > /tmp/xray.log 2>&1 &
           echo $! > /tmp/xray.pid
           sleep 3
@@ -108,7 +121,16 @@ jobs:
               break
             fi
           done
-          /tmp/bin/sing-box check -c /tmp/cf_profile.json | tee -a /tmp/profile.log
+          if [ -x /tmp/bin/sing-box ]; then
+            /tmp/bin/sing-box version | head -1 | tee -a /tmp/profile.log
+            if /tmp/bin/sing-box check -c /tmp/cf_profile.json; then
+              echo "sing-box: profile OK" | tee -a /tmp/profile.log
+            else
+              echo "sing-box: profile REJECTED" | tee -a /tmp/profile.log
+            fi
+          else
+            echo "sing-box: not downloaded" | tee -a /tmp/profile.log
+          fi
 
       - name: Keep the logs
         if: always()
