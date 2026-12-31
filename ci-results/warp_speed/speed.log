@@ -1,57 +1,52 @@
 payload: speed.cloudflare.com (162.159.140.220), 8 MB per sample
-  162.159.192.1:500         396.27 Mbps
-  162.159.192.1:854           6.94 Mbps
-  162.159.192.1:859           0.00 Mbps
-  162.159.192.1:864           0.00 Mbps
-  162.159.192.1:890         308.96 Mbps
-  162.159.192.1:891           0.00 Mbps
-  162.159.192.1:903           0.00 Mbps
-  162.159.192.1:928         227.57 Mbps
-  162.159.192.1:934         235.35 Mbps
-  162.159.192.1:939         221.21 Mbps
-  162.159.192.1:942         395.71 Mbps
-  162.159.192.1:943         398.80 Mbps
-  162.159.192.1:945           0.00 Mbps
-  162.159.192.1:946         136.78 Mbps
-  162.159.192.1:968          52.31 Mbps
+  162.159.192.1:864         183.52 Mbps
+  162.159.192.1:878           0.00 Mbps
+  162.159.192.1:880         208.38 Mbps
+  162.159.192.1:891         316.38 Mbps
+  162.159.192.1:894         248.74 Mbps
+  162.159.192.1:934         323.28 Mbps
+  162.159.192.1:939         164.91 Mbps
+  162.159.192.1:943         321.24 Mbps
+  162.159.192.1:945         278.62 Mbps
+  162.159.192.1:968         215.08 Mbps
   162.159.192.1:987           0.00 Mbps
-  162.159.192.1:988         273.46 Mbps
-  162.159.192.1:1002        237.46 Mbps
-  162.159.192.1:1010        111.84 Mbps
-  162.159.192.1:1014          0.00 Mbps
-  162.159.192.1:1018        245.07 Mbps
-  162.159.192.1:1074        405.23 Mbps
-  162.159.192.1:1180          0.00 Mbps
-  162.159.192.1:1701          0.00 Mbps
+  162.159.192.1:988         397.10 Mbps
+  162.159.192.1:1002        315.16 Mbps
+  162.159.192.1:1014        360.19 Mbps
+  162.159.192.1:1070          0.00 Mbps
+  162.159.192.1:1843         79.84 Mbps
+  162.159.192.1:2506        338.60 Mbps
+  162.159.192.1:3138        150.28 Mbps
+  162.159.192.1:3581        263.54 Mbps
+  162.159.192.1:4198        314.98 Mbps
+  162.159.192.1:7103          0.00 Mbps
+  162.159.192.1:7281        239.91 Mbps
+  162.159.192.1:7559        239.17 Mbps
+  162.159.192.1:8319        265.12 Mbps
 
-بهترین endpoint: 162.159.192.1:1074 — 405.23 Mbps
-  MTU 1280     0.00 Mbps
-  MTU 1360   171.53 Mbps
-  MTU 1420     0.00 Mbps
-کانفیگ ساخته شد: v2ray_agent/free_server/warp_fast.conf → 162.159.192.1:1074، MTU 1360
+بهترین endpoint: 162.159.192.1:988 — 397.1 Mbps
+  MTU 1280   297.13 Mbps
+  MTU 1360   230.08 Mbps
+  MTU 1420   387.40 Mbps
+کانفیگ ساخته شد: v2ray_agent/free_server/warp_fast.conf → 162.159.192.1:988، MTU 1420
 dns ok, http 200
 == exit ==
-{"ip":"20.115.230.127","country":"US"}== tiktok ==
-409128 B in 0.343889s
+{"ip":"20.80.166.204","country":"US"}== tiktok ==
+436194 B in 0.374517s
 == instagram ==
-402152 B in 0.323206s
+402579 B in 0.393509s
 == 10MB ==
-79690799 B/s
+82195609 B/s
 3 سرور → v2ray_agent/free_server/warp_profile.json
-  warp-1: 162.159.192.1:1074 MTU 1360
+  warp-1: 162.159.192.1:988 MTU 1420
   warp-2: 162.159.192.1:942 MTU 1360
   warp-3: 162.159.192.1:955 MTU 1360
 sing-box: profile OK
 == через sing-box profile ==
 == exit ==
-== tiktok ==
-0 B in 10.000658s
+{"ip":"104.28.233.159","country":"US"}== tiktok ==
+435015 B in 0.832572s
 == instagram ==
-0 B in 10.000768s
+0 B in 0.126298s
 == 10MB ==
-0 B/s
-[31mERROR[0m[0036] [[38;5;103m955429207[0m 10.0s] outbound/urltest[auto]: lookup www.instagram.com: (exchange4: context deadline exceeded | exchange6: context deadline exceeded)
-[31mERROR[0m[0036] [[38;5;103m955429207[0m 10.0s] connection: open connection to www.instagram.com:443 using outbound/urltest[auto]: lookup www.instagram.com: (exchange4: context deadline exceeded | exchange6: context deadline exceeded)
-[31mERROR[0m[0046] [[38;5;136m1155244152[0m 10.0s] dns: lookup failed for speed.cloudflare.com: (exchange6: context deadline exceeded | exchange4: context deadline exceeded)
-[31mERROR[0m[0046] [[38;5;136m1155244152[0m 10.0s] outbound/urltest[auto]: lookup speed.cloudflare.com: (exchange6: context deadline exceeded | exchange4: context deadline exceeded)
-[31mERROR[0m[0046] [[38;5;136m1155244152[0m 10.0s] connection: open connection to speed.cloudflare.com:443 using outbound/urltest[auto]: lookup speed.cloudflare.com: (exchange6: context deadline exceeded | exchange4: context deadline exceeded)
+4279158 B/s
