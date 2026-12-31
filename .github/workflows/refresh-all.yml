@@ -37,12 +37,12 @@ permissions:
 jobs:
   window1:
     runs-on: ubuntu-22.04
-    # On the default branch the cron trigger repeats on its own, so one run does
-    # a single pass and stops. Off the default branch (where cron never fires)
-    # the same job turns into a long window that keeps the artifacts fresh.
-    timeout-minutes: ${{ github.event_name == 'schedule' && 20 || 350 }}
+    # On main the cron trigger repeats by itself, so every run — scheduled or
+    # triggered by a push — does exactly one pass and exits. Off main, where cron
+    # never fires, the same job becomes a long window that keeps things fresh.
+    timeout-minutes: ${{ github.ref == 'refs/heads/main' && 25 || 350 }}
     env:
-      PASSES: ${{ github.event_name == 'schedule' && '1' || '33' }}
+      PASSES: ${{ github.ref == 'refs/heads/main' && '1' || '33' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -85,7 +85,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 350
     needs: window1
-    if: always() && github.event_name != 'schedule'
+    if: always() && github.ref != 'refs/heads/main'
 
     steps:
       - uses: actions/checkout@v4
@@ -128,7 +128,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 350
     needs: window2
-    if: always() && github.event_name != 'schedule'
+    if: always() && github.ref != 'refs/heads/main'
 
     steps:
       - uses: actions/checkout@v4
@@ -171,7 +171,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 350
     needs: window3
-    if: always() && github.event_name != 'schedule'
+    if: always() && github.ref != 'refs/heads/main'
 
     steps:
       - uses: actions/checkout@v4
