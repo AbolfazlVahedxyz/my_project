@@ -227,6 +227,7 @@ class MainWindow(QMainWindow):
             self._speech = SpeechService(
                 rate=self.settings.get("tts_rate", -0.4),
                 voice=self.settings.get("tts_voice", ""))
+            self._speech.piper_error_hook = self._report_piper_error
         return self._speech
 
     @speech.setter
@@ -363,6 +364,7 @@ class MainWindow(QMainWindow):
         self.vocab_panel.reviewSelected.connect(self._review_rows)
         self.review_panel.reviewed.connect(self.refresh_panels)
         self.settings_panel.applyRequested.connect(self._apply_settings)
+        self.settings_panel.testVoiceRequested.connect(self._test_voice)
 
     # -- book handling ----------------------------------------------------------------
     def _open_dialog(self) -> None:
@@ -620,6 +622,33 @@ class MainWindow(QMainWindow):
         elif not gloss.ipa:
             return ""  # nothing known — no empty tooltip flicker
         return "<br>".join(lines)
+
+    def _report_piper_error(self, detail: str) -> None:
+        """Piper (the natural local voice) failed and speech fell
+        back to the Windows voice — say so once instead of
+        letting the user think nothing changed (details are in
+        speech.log and in Settings > تست گفتار)."""
+        self._toast(
+            "صدای نیچرال Piper کار نکرد و صدای ویندوز پخش شد؛ "
+            "در تنظیمات دکمه‌ی «تست گفتار» علت را نشان می‌دهد.",
+            "warn")
+
+    def _test_voice(self) -> None:
+        """Settings > تست گفتار: speak one sample sentence and
+        report which engine actually produced the sound."""
+        svc = self.speech()
+        sample = ("This is a natural local voice, reading slowly "
+                  "and clearly.")
+        ok = svc.speak(sample)
+        labels = {"piper": "Piper نیچرال لوکال", "sapi": "صدای ویندوز",
+                  "edge": "Edge آنلاین", "qt": "Qt"}
+        backend = labels.get(svc.last_backend or "", "نامشخص")
+        if ok:
+            self._toast(f"گفتار تست پخش شد — موتور: {backend}", "success")
+        else:
+            detail = svc.last_error or "-"
+            self._toast(
+                f"گفتار تست پخش نشد — موتور: {backend}؛ {detail}", "warn")
 
     def _toast(self, text: str, kind: str = "info") -> None:
         """Notification toast (additive: the status bar keeps its

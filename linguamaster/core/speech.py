@@ -187,6 +187,46 @@ def _piper_importable() -> bool:
     return _PIPER_OK
 
 
+def _import_piper_voice_cls():
+    """PiperVoice from whichever piper-tts layout is installed
+    (current: piper.voice shim; canonical: piper_tts.voice)."""
+    try:
+        from piper.voice import PiperVoice
+
+        return PiperVoice
+    except Exception:
+        from piper_tts.voice import PiperVoice
+
+        return PiperVoice
+
+
+def _piper_espeak_dirs() -> list[str]:
+    """Candidate espeak-ng-data dirs bundled with piper-tts
+    (phonemization fails without them on some installs)."""
+    dirs: list[str] = []
+    for pkg in ("piper_tts", "piper"):
+        try:
+            module = importlib.import_module(pkg)
+            candidate = Path(module.__file__).resolve().parent / "espeak-ng-data"
+            if candidate.is_dir():
+                dirs.append(str(candidate))
+        except Exception:
+            continue
+    return dirs
+
+
+def piper_status() -> tuple[bool, str]:
+    """(ready, detail) for the downloaded natural Piper voice:
+    model present + runtime importable.  Used by Settings so the
+    user can SEE why speech is (or is not) the natural voice."""
+    model = _piper_voice_path()
+    if not model:
+        return False, "voice model not found in voices/ - run install.bat"
+    if not _piper_importable():
+        return False, "piper-tts runtime not installed - run install.bat"
+    return True, f"ready: {Path(model).name}"
+
+
 def _chunk_text(text: str, limit: int = 900) -> list[str]:
     """Split long text into <=limit-char chunks for synthesis.
 
@@ -281,6 +321,14 @@ class SpeechService:
         self._edge_file = ""
         self._piper_voice = None
         self._piper_file = ""
+        # Diagnostics: which backend last spoke, and why Piper
+        # failed when it did (used by the UI toast + Settings
+        # status instead of failing silently to the robot voice).
+        self.last_backend = ""
+        self.last_error = ""
+        self.piper_error_hook = None
+        self._piper_error_reported = False
+        self._sound_effect = None
         try:
             from PySide6.QtTextToSpeech import QTextToSpeech
 
@@ -371,32 +419,59 @@ class SpeechService:
     def _piper_synthesize_to_wav(self, voice, text: str, path: str) -> None:
         """Synthesize the COMPLETE text to a wav file (the library
         splits sentences internally; our slow rate maps to
-        length_scale > 1).  Supports the current piper-tts API
-        (synthesize_wav / streaming chunks) and the old one."""
+        length_scale > 1).  Tries every piper-tts API shape in
+        turn — synthesize_wav (with/without config), streaming
+        chunks, the very old direct-to-wav call — and only fails
+        when all of them fail, instead of giving up on the first
+        exception and silently falling back to the robot voice."""
         import wave
 
         syn_config = None
-        try:
-            from piper_tts.config import SynthesisConfig
+        for module_name in ("piper_tts.config", "piper.config"):
+            try:
+                config_cls = getattr(
+                    importlib.import_module(module_name), "SynthesisConfig")
+                syn_config = config_cls(
+                    length_scale=max(0.5, 1.0 - self._rate_f))
+                break
+            except Exception:
+                continue
 
-            syn_config = SynthesisConfig(
-                length_scale=max(0.5, 1.0 - self._rate_f))
-        except Exception:
-            syn_config = None
-        with wave.open(path, "wb") as wav_file:
-            synthesize_wav = getattr(voice, "synthesize_wav", None)
-            if callable(synthesize_wav):
+        errors: list[Exception] = []
+
+        def _attempt(writes) -> bool:
+            with wave.open(path, "wb") as wav_file:
+                writes(wav_file)
+            if not (os.path.exists(path) and os.path.getsize(path) > 1024):
+                return False
+            try:
+                with wave.open(path, "rb") as reader:
+                    return reader.getnframes() > 0
+            except Exception:
+                return False
+
+        synthesize_wav = getattr(voice, "synthesize_wav", None)
+        if callable(synthesize_wav):
+            if syn_config is not None:
                 try:
-                    synthesize_wav(text, wav_file, syn_config=syn_config)
-                except TypeError:
-                    synthesize_wav(text, wav_file)
-                return
+                    if _attempt(lambda wf: synthesize_wav(
+                            text, wf, syn_config=syn_config)):
+                        return
+                except Exception as exc:
+                    errors.append(exc)
+            try:
+                if _attempt(lambda wf: synthesize_wav(text, wf)):
+                    return
+            except Exception as exc:
+                errors.append(exc)
+
+        def _write_chunks(wav_file) -> None:
             try:
                 chunks = (voice.synthesize(text, syn_config)
-                          if syn_config is not None else voice.synthesize(text))
+                          if syn_config is not None
+                          else voice.synthesize(text))
             except TypeError:
-                voice.synthesize(text, wav_file)  # very old API
-                return
+                chunks = voice.synthesize(text)
             for chunk in chunks or []:
                 arr = getattr(chunk, "audio_float_array", None)
                 if arr is None:
@@ -412,22 +487,122 @@ class SpeechService:
                        * 32767).astype("<i2")
                 wav_file.writeframes(pcm.tobytes())
 
+        try:
+            if _attempt(_write_chunks):
+                return
+        except Exception as exc:
+            errors.append(exc)
+        try:
+            if _attempt(lambda wf: voice.synthesize(text, wf)):
+                return
+        except Exception as exc:
+            errors.append(exc)
+        raise RuntimeError(
+            f"all Piper synthesis strategies failed: {errors!r}")
+
+    def _load_piper_voice(self, model: str):
+        """Load (and cache) the Piper voice, tolerating API/layout
+        differences between piper-tts versions: config path
+        optional, explicit espeak-ng-data dir as a retry."""
+        voice_cls = _import_piper_voice_cls()
+        config = model + ".json"
+        attempts = [lambda: voice_cls.load(model, config_path=config)]
+        for directory in _piper_espeak_dirs():
+            attempts.append(
+                lambda d=directory: voice_cls.load(
+                    model, config_path=config, espeak_data_dir=d))
+        attempts.append(lambda: voice_cls.load(model))
+        last: Exception | None = None
+        for attempt in attempts:
+            try:
+                return attempt()
+            except Exception as exc:  # try the next call shape
+                last = exc
+        raise last if last is not None else RuntimeError(
+            "PiperVoice.load failed")
+
+    def _note_piper_error(self, detail: str) -> None:
+        """Record why Piper failed: last_error + speech.log +
+        a one-time UI hook (until the next Piper success), so a
+        fallback to the Windows robot voice is never silent."""
+        self.last_error = detail
+        try:
+            from datetime import datetime
+
+            from . import paths as _paths
+
+            log_path = _paths.app_data_dir() / "speech.log"
+            with open(log_path, "a", encoding="utf-8") as handle:
+                handle.write(
+                    f"{datetime.now().isoformat(timespec='seconds')} "
+                    f"[piper] {detail}\n")
+        except Exception:
+            pass
+        if self.piper_error_hook is not None and not self._piper_error_reported:
+            self._piper_error_reported = True
+            try:
+                self.piper_error_hook(detail)
+            except Exception:
+                pass
+
+    def _play_wav_file(self, path: str) -> bool:
+        """Play a wav with whatever works: the Qt media player,
+        then the Windows system player (winsound — no QtMultimedia
+        needed), then a Qt sound effect.  (Previously Piper was
+        gated on the Qt player existing at all, which silently
+        disabled it on machines where that creation fails.)"""
+        player = self._edge_player()
+        if player is not None:
+            try:
+                from PySide6.QtCore import QUrl
+
+                player.setSource(QUrl.fromLocalFile(path))
+                player.play()
+                return True
+            except Exception:
+                pass
+        try:
+            import winsound
+
+            winsound.PlaySound(
+                path,
+                winsound.SND_FILENAME | winsound.SND_ASYNC
+                | winsound.SND_NODEFAULT)
+            return True
+        except Exception:
+            pass
+        try:
+            from PySide6.QtCore import QUrl
+            from PySide6.QtMultimedia import QSoundEffect
+
+            if self._sound_effect is None:
+                self._sound_effect = QSoundEffect()
+            self._sound_effect.setSource(QUrl.fromLocalFile(path))
+            self._sound_effect.play()
+            return True
+        except Exception:
+            return False
+
     def _speak_piper(self, text: str) -> bool:
+        """Speak with the downloaded natural Piper voice.  Any
+        failure is recorded (last_error / speech.log / UI hook)
+        before returning False so the caller falls back to SAPI
+        loudly, not silently (user: 'it downloaded but the speech
+        did not change at all')."""
+        path = ""
         try:
             model = _piper_voice_path()
-            if not model or not _piper_importable():
+            if not model:
+                self._note_piper_error(
+                    "voice model not found in any voices/ folder "
+                    "(run install.bat)")
                 return False
-            player = self._edge_player()
-            if player is None:
+            if not _piper_importable():
+                self._note_piper_error(
+                    "piper-tts runtime not installed (run install.bat)")
                 return False
             if self._piper_voice is None:
-                try:
-                    from piper.voice import PiperVoice
-                except Exception:
-                    from piper_tts.voice import PiperVoice
-
-                self._piper_voice = PiperVoice.load(
-                    model, config_path=model + ".json")
+                self._piper_voice = self._load_piper_voice(model)
             import tempfile
 
             fd, path = tempfile.mkstemp(
@@ -435,6 +610,11 @@ class SpeechService:
             os.close(fd)
             self._piper_synthesize_to_wav(self._piper_voice, text, path)
             if not (os.path.exists(path) and os.path.getsize(path) > 1024):
+                raise RuntimeError("synthesis produced no audio")
+            if not self._play_wav_file(path):
+                self._note_piper_error(
+                    "audio playback failed (Qt player and system "
+                    "player unavailable)")
                 return False
             old, self._piper_file = self._piper_file, path
             if old and old != path:
@@ -442,12 +622,17 @@ class SpeechService:
                     os.remove(old)
                 except Exception:
                     pass
-            from PySide6.QtCore import QUrl
-
-            player.setSource(QUrl.fromLocalFile(path))
-            player.play()
+            self.last_backend = "piper"
+            self.last_error = ""
+            self._piper_error_reported = False
             return True
-        except Exception:
+        except Exception as exc:
+            if path:
+                try:
+                    os.remove(path)
+                except Exception:
+                    pass
+            self._note_piper_error(f"Piper speech failed: {exc!r}")
             return False
 
     def _speak_edge(self, text: str) -> bool:
@@ -591,6 +776,7 @@ class SpeechService:
                 else:
                     ok = self._speak_sapi(text)
                 if ok:
+                    self.last_backend = name
                     return True
         elif piper_ok:
             if self._speak_piper(text):
@@ -607,6 +793,7 @@ class SpeechService:
                     pass
             try:
                 self._tts.say(text)
+                self.last_backend = "qt"
                 return True
             except Exception:
                 pass  # fall through: report failure honestly
@@ -623,6 +810,12 @@ class SpeechService:
                 self._player.stop()
             except Exception:
                 pass
+        try:
+            import winsound
+
+            winsound.PlaySound(None, winsound.SND_PURGE)
+        except Exception:
+            pass
         self._stop_sapi()
 
     def set_rate(self, rate: float) -> None:

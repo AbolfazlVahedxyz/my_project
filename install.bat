@@ -32,6 +32,9 @@ echo.
 echo Verifying the OCR engine can actually start...
 %PYEXE% -c "import rapidocr_onnxruntime, onnxruntime, cv2; print('OCR engine OK')"
 if errorlevel 1 goto FAIL
+echo Verifying the Piper natural voice engine...
+%PYEXE% -c "import importlib.util as u; assert u.find_spec('piper_tts') or u.find_spec('piper'), 'piper-tts missing'; print('Piper voice engine OK')"
+if errorlevel 1 goto FAIL
 echo.
 echo Downloading the natural local voice (Piper en_US-amy-medium, one time, ~63 MB)...
 set "VOICE_URL=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium"

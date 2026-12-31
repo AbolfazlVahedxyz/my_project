@@ -297,3 +297,160 @@ def test_speak_piper_uses_downloaded_natural_voice(tmp_path, monkeypatch):
         assert abs(calls["length_scale"] - 1.4) < 1e-6  # slow rate applied
     assert played.get("played") is True
     assert played["path"].endswith(".wav")
+
+
+def _install_fake_piper(monkeypatch, voice_cls):
+    import sys
+    import types
+
+    fake_pkg = types.ModuleType("piper")
+    fake_pkg.__path__ = []
+    fake_voice_mod = types.ModuleType("piper.voice")
+    fake_voice_mod.PiperVoice = voice_cls
+    monkeypatch.setitem(sys.modules, "piper", fake_pkg)
+    monkeypatch.setitem(sys.modules, "piper.voice", fake_voice_mod)
+
+
+def test_piper_status_reports_model_and_runtime(tmp_path, monkeypatch):
+    """Settings must be able to show WHY the natural voice is not
+    active (model missing vs runtime missing vs ready)."""
+    import linguamaster.core.speech as speech_mod
+
+    monkeypatch.setattr(speech_mod, "_piper_voice_path", lambda: None)
+    monkeypatch.setattr(speech_mod, "_piper_importable", lambda: True)
+    ready, detail = speech_mod.piper_status()
+    assert ready is False and "not found" in detail
+
+    model = tmp_path / "en_US-amy-medium.onnx"
+    model.write_bytes(b"fake")
+    monkeypatch.setattr(speech_mod, "_piper_voice_path", lambda: str(model))
+    monkeypatch.setattr(speech_mod, "_piper_importable", lambda: False)
+    ready, detail = speech_mod.piper_status()
+    assert ready is False and "not installed" in detail
+
+    monkeypatch.setattr(speech_mod, "_piper_importable", lambda: True)
+    ready, detail = speech_mod.piper_status()
+    assert ready is True and "amy-medium" in detail
+
+
+def test_speak_piper_winsound_when_qt_player_missing(tmp_path, monkeypatch):
+    """User: downloaded but speech unchanged.  One cause: Piper
+    was gated on the Qt media player existing.  Now playback
+    falls back to the Windows system player (winsound)."""
+    import sys
+    import types
+
+    import linguamaster.core.speech as speech_mod
+    from linguamaster.core.speech import SpeechService
+
+    class FakeVoice:
+        @classmethod
+        def load(cls, model_path, config_path=None, **kwargs):
+            return cls()
+
+        def synthesize_wav(self, text, wav_file, syn_config=None):
+            wav_file.setnchannels(1)
+            wav_file.setsampwidth(2)
+            wav_file.setframerate(22050)
+            wav_file.writeframes(b"\x00\x00" * 4096)
+
+    _install_fake_piper(monkeypatch, FakeVoice)
+
+    played = {}
+    fake_ws = types.ModuleType("winsound")
+    fake_ws.SND_FILENAME = 1
+    fake_ws.SND_ASYNC = 2
+    fake_ws.SND_NODEFAULT = 4
+    fake_ws.PlaySound = lambda path, flags: played.update(path=path, flags=flags)
+    monkeypatch.setitem(sys.modules, "winsound", fake_ws)
+
+    model = tmp_path / "en_US-amy-medium.onnx"
+    model.write_bytes(b"fake-model")
+    monkeypatch.setattr(speech_mod, "_piper_voice_path", lambda: str(model))
+    monkeypatch.setattr(speech_mod, "_piper_importable", lambda: True)
+
+    svc = SpeechService()
+    monkeypatch.setattr(svc, "_edge_player", lambda: None)  # Qt player gone
+    assert svc._speak_piper("Hello from the natural voice.") is True
+    assert played["path"].endswith(".wav")
+    assert svc.last_backend == "piper"
+
+
+def test_speak_piper_streaming_fallback_when_synthesize_wav_raises(tmp_path, monkeypatch):
+    """If synthesize_wav breaks (API differences across piper-tts
+    versions), the streaming-chunks API must still produce audio
+    instead of silently falling back to the robot voice."""
+    import types
+    import wave
+
+    import pytest
+
+    np = pytest.importorskip("numpy")
+
+    import linguamaster.core.speech as speech_mod
+    from linguamaster.core.speech import SpeechService
+
+    class ChunkyVoice:
+        @classmethod
+        def load(cls, model_path, config_path=None, **kwargs):
+            return cls()
+
+        def synthesize_wav(self, text, wav_file, syn_config=None):
+            raise RuntimeError("synthesize_wav unavailable")
+
+        def synthesize(self, text, syn_config=None):
+            yield types.SimpleNamespace(
+                audio_float_array=np.zeros(2205, dtype=np.float32),
+                sample_rate=22050)
+
+    _install_fake_piper(monkeypatch, ChunkyVoice)
+
+    played = {}
+
+    class FakePlayer:
+        def setSource(self, url):
+            played["path"] = url.toLocalFile()
+
+        def play(self):
+            played["played"] = True
+
+    model = tmp_path / "en_US-amy-medium.onnx"
+    model.write_bytes(b"fake-model")
+    monkeypatch.setattr(speech_mod, "_piper_voice_path", lambda: str(model))
+    monkeypatch.setattr(speech_mod, "_piper_importable", lambda: True)
+
+    svc = SpeechService()
+    monkeypatch.setattr(svc, "_edge_player", lambda: FakePlayer())
+    assert svc._speak_piper("Streaming fallback sentence.") is True
+    assert played.get("played") is True
+    with wave.open(played["path"], "rb") as reader:
+        assert reader.getnframes() == 2205
+
+
+def test_speak_piper_failure_is_recorded_and_reported_once(tmp_path, monkeypatch):
+    """A Piper failure must never be silent again: last_error is
+    set (speech.log + Settings detail) and the UI hook fires
+    exactly once per failure streak."""
+    import linguamaster.core.speech as speech_mod
+    from linguamaster.core.speech import SpeechService
+
+    class BrokenVoice:
+        @classmethod
+        def load(cls, model_path, config_path=None, **kwargs):
+            raise RuntimeError("espeak-ng-data missing")
+
+    _install_fake_piper(monkeypatch, BrokenVoice)
+
+    model = tmp_path / "en_US-amy-medium.onnx"
+    model.write_bytes(b"fake-model")
+    monkeypatch.setattr(speech_mod, "_piper_voice_path", lambda: str(model))
+    monkeypatch.setattr(speech_mod, "_piper_importable", lambda: True)
+
+    svc = SpeechService()
+    seen = []
+    svc.piper_error_hook = seen.append
+    assert svc._speak_piper("Hello.") is False
+    assert "Piper" in svc.last_error and "espeak" in svc.last_error
+    assert len(seen) == 1
+    assert svc._speak_piper("Hello again.") is False
+    assert len(seen) == 1  # not spammed on every click

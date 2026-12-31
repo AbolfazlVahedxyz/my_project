@@ -1403,6 +1403,7 @@ class NotesPanel(QWidget):
 # ---------------------------------------------------------------------------
 class SettingsPanel(QWidget):
     applyRequested = Signal()
+    testVoiceRequested = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -1420,6 +1421,14 @@ class SettingsPanel(QWidget):
         self.voice_combo.addItem("خودکار (طبیعی‌ترین صدای موجود)", "")
         self._voices_loaded = False
         self._pending_voice = ""
+        # Natural local voice (Piper) status + one-click test:
+        # the user must be able to SEE whether the downloaded
+        # model is actually being used (it failed silently once).
+        self.piper_status_label = _label("صدای نیچرال Piper: …")
+        self.piper_test_btn = _btn("تست گفتار")
+        self.piper_test_btn.setToolTip(
+            "یک جمله‌ی نمونه با صدای فعلی می‌خواند و موتور پخش را نشان می‌دهد")
+        self.piper_test_btn.clicked.connect(self.testVoiceRequested.emit)
         self.goal_spin = _spinbox()
         self.goal_spin.setRange(1, 500)
         self.goal_spin.setValue(20)
@@ -1454,11 +1463,18 @@ class SettingsPanel(QWidget):
 
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(14)
+        _piper_row = QWidget()
+        _piper_h = QHBoxLayout(_piper_row)
+        _piper_h.setContentsMargins(0, 0, 0, 0)
+        _piper_h.setSpacing(8)
+        _piper_h.addWidget(self.piper_status_label, 1)
+        _piper_h.addWidget(self.piper_test_btn)
         layout.addWidget(_card("ترجمه و صدا", [
             ("ترجمه آنلاین:", self.online_box),
             ("صدای سیستم:", self.tts_box),
             (self.rate_label, self.rate_slider),
             ("صدای گفتار:", self.voice_combo),
+            ("Piper نیچرال:", _piper_row),
         ]))
         layout.addWidget(_card("هدف و ظاهر", [
             ("هدف مرور روزانه:", self.goal_spin),
@@ -1481,6 +1497,18 @@ class SettingsPanel(QWidget):
         if not self._voices_loaded:
             self._voices_loaded = True
             self._populate_voices()
+        self.refresh_piper_status()
+
+    def refresh_piper_status(self) -> None:
+        try:
+            from ..core.speech import piper_status
+
+            ready, detail = piper_status()
+        except Exception:
+            ready, detail = False, "unavailable"
+        self.piper_status_label.setText(
+            "صدای نیچرال Piper: آماده است ✓ (آفلاین)" if ready
+            else f"صدای نیچرال Piper: نصب نیست ({detail})")
 
     def _populate_voices(self) -> None:
         try:
@@ -1492,6 +1520,14 @@ class SettingsPanel(QWidget):
         self.voice_combo.blockSignals(True)
         self.voice_combo.clear()
         self.voice_combo.addItem("خودکار (طبیعی‌ترین صدای موجود)", "")
+        try:
+            from ..core.speech import _piper_voice_path
+
+            if _piper_voice_path():
+                self.voice_combo.addItem(
+                    "Piper — نیچرال زن، آفلاین (لوکال)", "piper")
+        except Exception:
+            pass
         for v in voices:
             label = v.name + (f" ({v.culture})" if v.culture else "")
             self.voice_combo.addItem(label, v.name)
@@ -1534,3 +1570,4 @@ class SettingsPanel(QWidget):
         if theme in themes:
             self.theme_combo.setCurrentIndex(themes.index(theme))
         self.zoom_spin.setValue(int(float(values.get("zoom", 1.15)) * 100))
+        self.refresh_piper_status()
