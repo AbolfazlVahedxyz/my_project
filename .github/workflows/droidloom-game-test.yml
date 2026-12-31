@@ -1,0 +1,86 @@
+name: Brawl Stars on Droidloom/Redroid (container runtimes)
+
+# Research-driven game test (2026-12, see docs/BRAWL_EMULATOR_RESEARCH.md):
+# the official ranchu emulator path is exhaustively proven blocked at kernel
+# level, so this job tests the two host-kernel container runtimes that
+# reportedly run the real game: Droidloom+Teto (primary) and Redroid
+# (fallback). It downloads the real arm64 Brawl Stars with apkeep, installs
+# and launches it, observes process lifetime/logs/screenshots, and commits
+# the evidence report back to docs/DROIDLOOM_GAME_TEST_REPORT.md.
+# Trigger with: this workflow runs automatically when its own files change,
+# or manually via workflow_dispatch.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'arena/**'
+      - main
+    paths:
+      - '.github/workflows/droidloom-game-test.yml'
+      - 'scripts/droidloom_game_test.sh'
+
+permissions:
+  contents: write
+
+jobs:
+  game-runtime-test:
+    name: Brawl Stars via Droidloom (fallback Redroid)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free disk space (best effort)
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/share/dotnet /opt/ghc /root/.cache/pip ~/.cache/pip 2>/dev/null || true
+          sudo docker image prune -af >/dev/null 2>&1 || true
+          df -h / | tail -1
+
+      - name: Install apkeep (EFF, MIT) pinned 1.1.0
+        run: |
+          curl -fsSL -o apkeep https://github.com/EFForg/apkeep/releases/download/1.1.0/apkeep-x86_64-unknown-linux-gnu
+          chmod +x apkeep
+          ./apkeep --version
+
+      - name: Download Brawl Stars arm64-v8a variant from APKPure
+        run: |
+          mkdir -p game-apks-arm64
+          if ! ./apkeep -a com.supercell.brawlstars -d apk-pure -o 'acknowledge_dangers=true,arch=arm64-v8a' game-apks-arm64 > apkeep-arm64.log 2>&1; then
+            echo "::error::APKEEP_ARM64_FAILED $(tail -4 apkeep-arm64.log | tr '\n' ' ')"
+            cat apkeep-arm64.log
+            exit 1
+          fi
+          cat apkeep-arm64.log
+          ls -lh game-apks-arm64
+          echo "::warning::GAME_DOWNLOAD_OK files=$(find game-apks-arm64 -type f | wc -l | tr -d ' ') total_bytes=$(du -sb game-apks-arm64 | cut -f1)"
+
+      - name: Run Droidloom (primary) / Redroid (fallback) game test
+        run: |
+          bash scripts/droidloom_game_test.sh || echo "::warning::test script nonzero exit (verdict is in the report)"
+
+      - name: Commit report to repo
+        if: always()
+        run: |
+          if [ ! -f game-test-artifacts/report.txt ]; then echo "::warning::no report produced"; exit 0; fi
+          mkdir -p docs
+          {
+            echo "---"
+            echo "## Run ${{ github.run_id }} — $(date -u +%FT%TZ) — sha ${GITHUB_SHA::7}"
+            cat game-test-artifacts/report.txt
+            echo
+          } >> docs/DROIDLOOM_GAME_TEST_REPORT.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/DROIDLOOM_GAME_TEST_REPORT.md
+          if git diff --cached --quiet; then echo "no report changes to commit"; exit 0; fi
+          git commit -m "Droidloom/Redroid game test report (run ${{ github.run_id }})"
+          git push
+
+      - name: Upload test artifacts (report, logs, screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: droidloom-game-test
+          path: game-test-artifacts/
+          if-no-files-found: warn

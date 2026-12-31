@@ -233,6 +233,12 @@ check("C4 Lag v14", "boost screen lag summary + share", has(
     "app/src/main/res/layout/activity_boost.xml", "buttonShareLag"))
 check("C4 Lag v14", "lag unit tests present", has(
     "app/src/test/java/com/brawldns/app/LagSessionTest.kt", "summarize_basic"))
+check("C4 Runtime v15", "droidloom/redroid game-test workflow present", has(
+    ".github/workflows/droidloom-game-test.yml", "droidloom_game_test.sh") and has(
+    "scripts/droidloom_game_test.sh", "DROIDLOOM_RESULT"))
+check("C4 Runtime v15", "emulator + MENA lag research docs present",
+      os.path.isfile(os.path.join(ROOT, "docs/BRAWL_EMULATOR_RESEARCH.md")) and
+      os.path.isfile(os.path.join(ROOT, "docs/MENA_BRAWL_LAG_RESEARCH.md")))
 
 # ---------------------------------------------------------------- Agent E
 print("Agent E - Research (clean-room)")
