@@ -97,7 +97,7 @@ jobs:
           # If another run of this workflow is already waiting, do not add a
           # second one: two chains would double the cadence forever.
           others=$(gh api "repos/$REPO/actions/workflows/$WF/runs?per_page=30" \
-            --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and (.status == \"queued\" or .status == \"in_progress\" or .status == \"pending\" or .status == \"waiting\"))] | length" 2>/dev/null)
+            --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and .head_branch == \"${{ github.ref_name }}\" and (.status == \"queued\" or .status == \"in_progress\" or .status == \"pending\" or .status == \"waiting\"))] | length" 2>/dev/null)
           others=${others:-0}
           echo "runs already waiting: $others"
           if [ "$others" -gt 0 ]; then
