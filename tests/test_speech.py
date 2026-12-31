@@ -224,6 +224,7 @@ def test_piper_voice_path_search(tmp_path, monkeypatch):
     import linguamaster.core.speech as speech_mod
 
     monkeypatch.setattr(speech_mod, "_piper_voice_dirs", lambda: [tmp_path])
+    monkeypatch.setattr(speech_mod, "_PIPER_MIN_MODEL_BYTES", 0)
     assert speech_mod._piper_voice_path() is None
 
     def _drop(name):
@@ -454,3 +455,17 @@ def test_speak_piper_failure_is_recorded_and_reported_once(tmp_path, monkeypatch
     assert len(seen) == 1
     assert svc._speak_piper("Hello again.") is False
     assert len(seen) == 1  # not spammed on every click
+
+
+def test_piper_voice_path_ignores_truncated_tiny_model(tmp_path, monkeypatch):
+    """User's download died mid-transfer (TLS error at 100%):
+    the partial file must be ignored, not shadow every speak."""
+    import linguamaster.core.speech as speech_mod
+
+    monkeypatch.setattr(speech_mod, "_piper_voice_dirs", lambda: [tmp_path])
+    tiny = tmp_path / "en_US-amy-medium.onnx"
+    tiny.write_bytes(b"x" * 100)
+    (tmp_path / "en_US-amy-medium.onnx.json").write_bytes(b"{}")
+    assert speech_mod._piper_voice_path() is None
+    tiny.write_bytes(b"x" * 2_000_000)
+    assert speech_mod._piper_voice_path() == str(tiny)

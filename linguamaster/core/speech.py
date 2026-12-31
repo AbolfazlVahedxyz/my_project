@@ -135,6 +135,11 @@ _PIPER_PREFERRED = (
     "en_US-kathleen-low.onnx",
     "en_GB-jenny_dioco-medium.onnx",
 )
+# Real voice models are tens of MB; anything far smaller is a
+# truncated/error-page download and must be ignored (the user
+# hit a TLS failure mid-download, leaving a partial file that
+# shadowed every speak attempt with a load error).
+_PIPER_MIN_MODEL_BYTES = 1_000_000
 _PIPER_OK: bool | None = None
 
 
@@ -156,7 +161,18 @@ def _piper_voice_dirs() -> list[Path]:
 
 def _piper_voice_path() -> str | None:
     """Path of a downloaded Piper voice model (+ its .onnx.json
-    config), or None when no model has been downloaded yet."""
+    config), or None when no usable model has been downloaded.
+    Undersized files are ignored: a truncated download must not
+    shadow a good model (install.bat deletes and re-downloads
+    such files)."""
+
+    def _usable(model: Path) -> bool:
+        try:
+            return (model.stat().st_size >= _PIPER_MIN_MODEL_BYTES
+                    and Path(str(model) + ".json").exists())
+        except Exception:
+            return False
+
     for directory in _piper_voice_dirs():
         try:
             if not directory.is_dir():
@@ -165,11 +181,11 @@ def _piper_voice_path() -> str | None:
             continue
         for name in _PIPER_PREFERRED:
             model = directory / name
-            if model.exists() and Path(str(model) + ".json").exists():
+            if _usable(model):
                 return str(model)
         try:
             for model in sorted(directory.glob("*.onnx")):
-                if Path(str(model) + ".json").exists():
+                if _usable(model):
                     return str(model)
         except Exception:
             continue
