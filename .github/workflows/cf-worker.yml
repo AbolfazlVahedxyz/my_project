@@ -66,7 +66,9 @@ jobs:
 
       - name: Real sites through the tunnel
         run: |
-          cat > /tmp/cf_local.json <<'EOF'
+          I=10
+          # two shapes: xray >= 26 removed settings.vnext in favour of flat settings
+          cat > /tmp/cf_flat.json <<'EOF'
           {
             "log": {"loglevel": "warning"},
             "inbounds": [{"listen": "127.0.0.1", "port": 10808, "protocol": "socks",
@@ -81,22 +83,32 @@ jobs:
             }]
           }
           EOF
-          # xray >= 26 wants the flat form; <= 25 wants vnext. Ask the binary.
-          if ! /tmp/bin/xray run -test -c /tmp/cf_local.json > /tmp/cf_test.log 2>&1; then
-            echo "flat form rejected, retrying with the legacy vnext shape"
-            python3 - <<'PYGEN'
-import json
-cfg = json.load(open('/tmp/cf_local.json'))
-cfg['outbounds'][0]['settings'] = {"vnext": [{"address": "127.0.0.1", "port": 8787,
-    "users": [{"id": "11111111-2222-3333-4444-555555555555", "encryption": "none"}]}]}
-json.dump(cfg, open('/tmp/cf_local.json', 'w'))
-PYGEN
+          cat > /tmp/cf_vnext.json <<'EOF'
+          {
+            "log": {"loglevel": "warning"},
+            "inbounds": [{"listen": "127.0.0.1", "port": 10808, "protocol": "socks",
+                          "settings": {"auth": "noauth", "udp": false}}],
+            "outbounds": [{
+              "protocol": "vless",
+              "settings": {"vnext": [{"address": "127.0.0.1", "port": 8787,
+                "users": [{"id": "11111111-2222-3333-4444-555555555555", "encryption": "none"}]}]},
+              "streamSettings": {"network": "ws",
+                "wsSettings": {"path": "/", "headers": {"Host": "127.0.0.1"}}}
+            }]
+          }
+          EOF
+          set +e
+          if /tmp/bin/xray run -test -c /tmp/cf_flat.json > /tmp/xray_test.log 2>&1; then
+            echo "config shape: flat" | tee /tmp/xray_test.log
+            cp /tmp/cf_flat.json /tmp/cf_local.json
+          else
+            echo "flat rejected, using legacy vnext" | tee -a /tmp/xray_test.log
+            cp /tmp/cf_vnext.json /tmp/cf_local.json
+            /tmp/bin/xray run -test -c /tmp/cf_local.json | tee -a /tmp/xray_test.log
           fi
-          /tmp/bin/xray run -test -c /tmp/cf_local.json | tee /tmp/xray_test.log
           /tmp/bin/xray run -c /tmp/cf_local.json > /tmp/xray.log 2>&1 &
           echo $! > /tmp/xray.pid
-          sleep 3
-          set +e
+          sleep 4
           P="-sS --max-time 45 --socks5-hostname 127.0.0.1:10808"
           {
             echo "== exit ip ==";   curl $P https://api.country.is ; echo
