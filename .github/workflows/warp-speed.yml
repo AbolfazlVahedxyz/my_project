@@ -1,0 +1,76 @@
+name: WARP speed rank
+
+# Measures real download throughput through every WARP endpoint (not ping) and
+# publishes the fastest config. Speed on WARP is mostly a property of the
+# endpoint and the MTU, so this is the lever that actually moves the needle.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  speed:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get sing-box
+        run: |
+          mkdir -p /tmp/bin
+          for v in 1.12.9 1.11.15; do
+            if curl -fsSL -o /tmp/sb.tar.gz \
+              "https://github.com/SagerNet/sing-box/releases/download/v${v}/sing-box-${v}-linux-amd64.tar.gz"; then
+              tar xzf /tmp/sb.tar.gz -C /tmp/bin --strip-components=1 "sing-box-${v}-linux-amd64/sing-box" 2>/dev/null \
+                || tar xzf /tmp/sb.tar.gz -C /tmp/bin
+              break
+            fi
+          done
+          /tmp/bin/sing-box version | head -1
+
+      - name: Rank the endpoints
+        run: |
+          mkdir -p ci-results/warp_speed
+          set +e
+          python3 v2ray_agent/warp_speed.py \
+            --bin /tmp/bin/sing-box \
+            --conf v2ray_agent/free_server/warp.conf \
+            --endpoints v2ray_agent/free_server/warp_endpoints.txt \
+            --limit 24 --bytes 8000000 \
+            --report ci-results/warp_speed/report.json \
+            --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tee ci-results/warp_speed/speed.log
+
+      - name: Prove the winner still loads real pages
+        run: |
+          set +e
+          sed -n '/\[Interface\]/,$p' v2ray_agent/free_server/warp_fast.conf > /tmp/fast.conf
+          python3 v2ray_agent/warp_conf_to_singbox.py /tmp/fast.conf /tmp/fast.json \
+            | tee -a ci-results/warp_speed/speed.log
+          /tmp/bin/sing-box run -c /tmp/fast.json > /tmp/sb.log 2>&1 &
+          echo $! > /tmp/sb.pid
+          sleep 5
+          P="-sS --max-time 40 --socks5-hostname 127.0.0.1:10808"
+          {
+            echo "== exit ==";      curl $P https://api.country.is
+            echo "== tiktok ==";    curl $P -o /dev/null -w "%{size_download} B in %{time_total}s\n" https://www.tiktok.com/
+            echo "== instagram =="; curl $P -o /dev/null -w "%{size_download} B in %{time_total}s\n" https://www.instagram.com/
+            echo "== 10MB ==";      curl $P -o /dev/null -w "%{speed_download} B/s\n" "https://speed.cloudflare.com/__down?bytes=10000000"
+          } | tee -a ci-results/warp_speed/speed.log
+
+      - name: Publish
+        if: always()
+        run: |
+          git config user.email "agent@arena.local"
+          git config user.name "speed bot"
+          git add ci-results/warp_speed v2ray_agent/free_server/warp_fast.conf
+          git commit -m "ci: WARP speed ranking [skip ci]" || echo "nothing to commit"
+          git push || echo "push skipped"
+
+      - name: Stop
+        if: always()
+        run: kill "$(cat /tmp/sb.pid)" 2>/dev/null || true
