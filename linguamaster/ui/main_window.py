@@ -75,6 +75,13 @@ class MainWindow(QMainWindow):
         self._vocab_timer = QTimer(self)
         self._vocab_timer.setInterval(0)
         self._vocab_timer.timeout.connect(self._vocab_search_step)
+        # Debounced last-page save: scrolling crosses many pages/sec, and
+        # writing each to SQLite on the UI thread added scroll jank.
+        self._page_save_timer = QTimer(self)
+        self._page_save_timer.setSingleShot(True)
+        self._page_save_timer.setInterval(800)
+        self._page_save_timer.timeout.connect(self._flush_page_save)
+        self._pending_page_save = None
         self.setAcceptDrops(True)
 
         self.current_book: PdfBook | None = None
@@ -619,7 +626,16 @@ class MainWindow(QMainWindow):
     def _on_page_changed(self, page: int) -> None:
         self.status_page.setText(f"صفحه {page + 1} از {self.reader.page_count}")
         if self.current_book_row:
-            self.db.touch_book_page(self.current_book_row["id"], page)
+            self._pending_page_save = page
+            self._page_save_timer.start()  # restart = debounce while scrolling
+
+    def _flush_page_save(self) -> None:
+        if self._pending_page_save is not None and self.current_book_row:
+            try:
+                self.db.touch_book_page(self.current_book_row["id"], self._pending_page_save)
+            except Exception:
+                pass
+        self._pending_page_save = None
 
     def _tick_reading_seconds(self) -> None:
         if self.reader.is_open():
@@ -714,6 +730,10 @@ class MainWindow(QMainWindow):
         QMessageBox.information(self, "راهنما", text)
 
     def closeEvent(self, event):  # noqa: N802
+        try:
+            self._flush_page_save()
+        except Exception:
+            pass
         try:
             self.reading_timer.stop()
         except Exception:

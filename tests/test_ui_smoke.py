@@ -206,6 +206,16 @@ def test_idle_prefetch_caches_following_pages(qapp, tmp_path):
         assert 1 in reader._ocr_pending  # next page prefetched
         assert 2 in reader._ocr_pending  # the one after too
         assert 0 not in reader._ocr_pending  # current page not re-queued
+        # Anchor: a second round for the SAME page must be a no-op.  This
+        # is what stops idle-prefetch from chaining page-to-page forever
+        # (the old behaviour pegged the CPU at 100% while sitting open).
+        reader._ocr_pending.clear()
+        reader._prefetch_next_pages()
+        assert not reader._ocr_pending
+        # ...but settling on a NEW page allows a fresh round.
+        reader._current_page = 1
+        reader._prefetch_next_pages()
+        assert 2 in reader._ocr_pending
     finally:
         reader.close_book()
         reader.deleteLater()

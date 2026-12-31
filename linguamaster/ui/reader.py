@@ -204,6 +204,10 @@ class PdfPageView(QWidget):
         self._press: QPointF | None = None
         self.hover_provider = None  # callable(word) -> tooltip text | ""
         self._hover_word = ""
+        self._hover_rect_pt = None  # rect of _hover_word (skip re-lookup inside it)
+        self._hover_cache_word = ""
+        self._hover_cache_text = ""
+        self._hover_shown_word = ""
         self._last_hover = 0.0
         self.setMinimumSize(10, 10)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
@@ -281,27 +285,42 @@ class PdfPageView(QWidget):
 
     def mouseMoveEvent(self, event):  # noqa: N802
         """Hover preview: show the word's meaning next to the cursor
-        (throttled; instant feedback without a click)."""
+        (throttled; instant feedback without a click).
+
+        Cheap path first: while the cursor stays inside the word we
+        already identified, skip word_at/provider/tooltip work entirely
+        (the OS delivers mouse-move events in a firehose, and during
+        scrolling every processed event used to cost a full lookup)."""
         if self.hover_provider is None or event.buttons() != Qt.MouseButton.NoButton:
             return
         now = time.monotonic()
         if now - self._last_hover < 0.08:
             return
         self._last_hover = now
-        try:
-            hit = self.book.word_at(self.page, self.to_pdf(event.position()))
-        except Exception:
-            hit = None
-        word = hit.word.strip(".,;:!?()") if hit is not None else ""
-        self._hover_word = word
-        if word:
+        pt = self.to_pdf(event.position())
+        rect = self._hover_rect_pt
+        if rect is not None and rect[0] <= pt[0] <= rect[2] and rect[1] <= pt[1] <= rect[3]:
+            word = self._hover_word
+        else:
             try:
-                text = self.hover_provider(word)
+                hit = self.book.word_at(self.page, pt)
             except Exception:
-                text = ""
-            if text:
-                QToolTip.showText(event.globalPosition().toPoint(), text, self)
-                return
+                hit = None
+            word = hit.word.strip(".,;:!?()") if hit is not None else ""
+            self._hover_word = word
+            self._hover_rect_pt = hit.rect if hit is not None else None
+            if word != self._hover_cache_word:
+                try:
+                    self._hover_cache_text = self.hover_provider(word) or ""
+                except Exception:
+                    self._hover_cache_text = ""
+                self._hover_cache_word = word
+        if word and self._hover_cache_text:
+            if word != self._hover_shown_word:
+                QToolTip.showText(event.globalPosition().toPoint(), self._hover_cache_text, self)
+                self._hover_shown_word = word
+            return
+        self._hover_shown_word = ""
         QToolTip.hideText()
 
     def mouseReleaseEvent(self, event):  # noqa: N802
@@ -412,6 +431,7 @@ class ReaderWidget(QWidget):
         # arrived before recognition finished (replayed once OCR is ready).
         self._ocr_pending: set[int] = set()
         self._ocr_complete: set[int] = set()  # pages with full-page OCR installed
+        self._prefetch_anchor = -1  # page a prefetch round last fired for (anti-conveyor)
         self._ocr_generation = 0  # bumped on open/close; stale crop results dropped
         self._ocr_retries: dict[int, int] = {}
         self.ocr_store = None  # optional DB-backed OCR cache (set by MainWindow)
@@ -429,7 +449,10 @@ class ReaderWidget(QWidget):
 
         self._render_timer = QTimer(self)
         self._render_timer.setSingleShot(True)
-        self._render_timer.setInterval(0)
+        # ~60fps cap with a breather between rasterisations: a 0ms timer
+        # let back-to-back page renders saturate the UI thread while
+        # scrolling through photo pages.
+        self._render_timer.setInterval(16)
         self._render_timer.timeout.connect(self._render_visible_step)
         self._search_timer = QTimer(self)
         self._search_timer.setSingleShot(True)
@@ -702,19 +725,26 @@ class ReaderWidget(QWidget):
             return None
 
     def _arm_idle_prefetch(self) -> None:
-        """When the reader is idle (no OCR in flight), pre-recognise the
-        next pages in the background so turning the page feels instant.
-        Any scroll re-arms/cancels this via the wanted-set much like
-        visible-page OCR, so fast flipping never builds a backlog."""
+        """(Re)start the idle timer: prefetch fires 2.5s after the last
+        arming event (scroll settle / page change / OCR completion), and
+        at most once per visited page (see _prefetch_next_pages)."""
         if self.book is None or self._ocr_pending:
             self._idle_timer.stop()
             return
-        if not self._idle_timer.isActive():
-            self._idle_timer.start()
+        self._idle_timer.start()  # restart = debounce while scrolling
 
     def _prefetch_next_pages(self) -> None:
         if self.book is None or self._ocr_pending:
             return
+        # ONE round per visited page.  Without this anchor, completion of
+        # each prefetched page re-armed the timer and the reader OCR'd
+        # the entire book back-to-back at 100% CPU while merely sitting
+        # open (fans screaming, laptop cooking).  The anchor is only set
+        # when a round actually runs, so a round postponed by in-flight
+        # OCR still happens later.
+        if self._prefetch_anchor == self._current_page:
+            return
+        self._prefetch_anchor = self._current_page
         for page in (self._current_page + 1, self._current_page + 2):
             if 0 <= page < self.page_count:
                 self._ocr_wanted.add(page)
@@ -788,7 +818,8 @@ class ReaderWidget(QWidget):
             if retries < 2 and lo <= page <= hi and not self.book.has_text_layer(page):
                 self._ocr_retries[page] = retries + 1
                 self._schedule_ocr(page)
-            self._arm_idle_prefetch()
+            if page == self._current_page:
+                self._arm_idle_prefetch()
             return
         self._ocr_retries.pop(page, None)
         self._ocr_complete.add(page)
@@ -827,7 +858,8 @@ class ReaderWidget(QWidget):
             if text:
                 word_rects = [(float(h[0]), float(h[1]), float(h[2]), float(h[3])) for h in hits]
                 self.regionSelected.emit(text, page, rect, word_rects)
-        self._arm_idle_prefetch()
+        if page == self._current_page:
+            self._arm_idle_prefetch()
 
     def _on_region_missed(self, page: int, rect: tuple) -> None:
         """A drag-selection over a page with no recognised words yet:
@@ -963,6 +995,8 @@ class ReaderWidget(QWidget):
                 word_rects = [(float(h[0]), float(h[1]), float(h[2]), float(h[3])) for h in hits]
                 self.regionSelected.emit(text, page, rect, word_rects)
             # Empty: keep the pending region; full-page OCR replays it.
+        if page == self._current_page:
+            self._arm_idle_prefetch()
 
     def _warm_ocr_engine(self) -> None:
         """Pre-create the OCR engine in the background for scanned books,
@@ -1011,6 +1045,7 @@ class ReaderWidget(QWidget):
         self._pending_overlays.clear()
         self._pixmap_cache.clear()
         self._ocr_complete.clear()
+        self._prefetch_anchor = -1
         self._announced_page = -1
         self._current_page = max(0, min(int(start_page or 0), max(0, self.book.page_count - 1)))
         self._empty.hide()
@@ -1031,6 +1066,7 @@ class ReaderWidget(QWidget):
         self._ocr_generation += 1
         self._ocr_pending.clear()
         self._ocr_complete.clear()
+        self._prefetch_anchor = -1
         self._ocr_retries.clear()
         self._pending_click = None
         self._pending_region = None
@@ -1139,6 +1175,7 @@ class ReaderWidget(QWidget):
         if page != self._current_page:
             self._current_page = page
             self._refresh_page_label()
+            self._arm_idle_prefetch()
             if self._page_spin.value() != page + 1:
                 self._page_spin.blockSignals(True)
                 self._page_spin.setValue(page + 1)
