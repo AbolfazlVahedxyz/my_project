@@ -19,14 +19,16 @@ android {
 
     defaultConfig {
         applicationId "com.brawldns.app"
-        // minSdk 21: installs on the widest range of Xiaomi/Redmi/POCO devices.
-        minSdk 21
+        // minSdk 24: the official WireGuard tunnel library (v18 WARP mode)
+        // requires API 24+; Android 7+ covers effectively every device in
+        // use today, including all Xiaomi/Redmi/POCO phones.
+        minSdk 24
         // targetSdk 34 (Android 14): required for modern Play submission;
         // the foreground-service type for the VPN service is declared in the
         // manifest (specialUse) to satisfy Android 14 rules.
         targetSdk 34
-        versionCode 17
-        versionName "17.0"
+        versionCode 18
+        versionName "18.0"
     }
 
     signingConfigs {
@@ -57,6 +59,10 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+        // v18: the WireGuard tunnel library uses Java records / newer
+        // core APIs; desugaring backports them to minSdk 24 (required by
+        // the library's own README for consumers).
+        coreLibraryDesugaringEnabled true
     }
 
     kotlinOptions {
@@ -80,7 +86,15 @@ dependencies {
     implementation 'com.google.android.material:material:1.11.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
 
+    // v18: official WireGuard Android tunnel library (GoBackend + JNI).
+    // BOOST mode uses it to run a Cloudflare WARP tunnel in-app, like a VPN.
+    implementation 'com.wireguard.android:tunnel:1.0.20260102'
+    coreLibraryDesugar 'com.android.tools:desugar_jdk_libs:2.0.3'
+
     // JVM unit tests for the pure packet / filter / preset logic.
     // Run in CI via testDebugUnitTest - no emulator needed.
     testImplementation 'junit:junit:4.13.2'
+    // Real org.json on the JVM test classpath (the android.jar stubs throw);
+    // needed by the v18 WARP registration/profile unit tests.
+    testImplementation 'org.json:json:20231013'
 }

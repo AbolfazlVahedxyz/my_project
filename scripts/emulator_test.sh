@@ -191,6 +191,32 @@ echo "FATAL EXCEPTION count after boost: $CRASH2_COUNT"
 [ "$CRASH2_COUNT" = "0" ] || fail "FATAL EXCEPTION after boost/relay start"
 kill ${RELAY_PID:-} 2>/dev/null || true
 
+# ---- v18 WARP tunnel evidence (soft: registration needs internet) ----
+# Fresh process (force-stop keeps the one-time VPN consent), then Boost
+# with the built-in WARP switch on. Success = "WarpTunnel UP" log (real
+# handshake), or "WarpTunnel FALLBACK" (registration blocked in this
+# environment; the direct path must then be up and crash-free either way).
+adb logcat -c >/dev/null 2>&1 || true
+adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
+sleep 1
+adb shell am start -W -n "$PKG/.BoostActivity" --ez warp_on true >/dev/null 2>&1 || true
+sleep 2
+(tap_by rid "buttonBoost" warp_on) || true
+sleep 40
+WARP_UP=$(adb logcat -d 2>/dev/null | grep -c "WarpTunnel UP" || true)
+WARP_FALLBACK=$(adb logcat -d 2>/dev/null | grep -c "WarpTunnel FALLBACK" || true)
+WARP_STATS=$(adb logcat -d 2>/dev/null | grep -c "WarpTunnel stats" || true)
+echo "warp-tunnel up=$WARP_UP fallback=$WARP_FALLBACK stats=$WARP_STATS"
+adb logcat -d 2>/dev/null | grep "WarpTunnel" | head -5 || true
+screenshot "07_warp.png" || true
+CRASH3_COUNT=$(adb logcat -d 2>/dev/null | grep -c "FATAL EXCEPTION" || true)
+echo "FATAL EXCEPTION count after warp boost: $CRASH3_COUNT"
+[ "$CRASH3_COUNT" = "0" ] || fail "FATAL EXCEPTION after warp boost"
+if [ "$WARP_UP" = "0" ] && [ "$WARP_FALLBACK" = "0" ]; then
+  fail "no WarpTunnel evidence (neither UP nor FALLBACK) in logcat"
+fi
+echo "WARP_TUNNEL_EVIDENCE_OK"
+
 screenshot "05_final.png"
 dump_ui "$ART/dump_final.xml" || true
 echo "EMULATOR_TEST_PASSED"

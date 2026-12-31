@@ -1,0 +1,100 @@
+# v18 — Built-in WARP tunnel (the VPN fix, inside the app)
+
+## Why
+
+User report after v15 (Lag Doctor), v16 (RouteOptimizer) and v17 (BYO-VPS
+relay): *"still lagging — but when I turn on a VPN the lag is gone, so the
+app must be able to do it too."* They were right about the mechanism: a VPN
+changes the **route** (traffic exits through a different network), while
+DNS steering can only change the **answer**. Middle-East lag on many ISPs is
+a broken/congested direct route to the game servers (hot-potato peering,
+cable cuts, peak-hour filtering) — the only in-app fix that reliably works
+is to carry the traffic through a tunnel whose exit point has a good route,
+exactly what a VPN does.
+
+v18 therefore embeds a real WireGuard tunnel to **Cloudflare WARP** in the
+app: tap BOOST → the app registers a free WARP device, starts a WireGuard
+tunnel through the nearest Cloudflare edge, and all traffic (game included)
+exits there. No VPS, no manual setup, no account.
+
+## How it works
+
+1. **Keypair** — a Curve25519 keypair is generated once with the official
+   WireGuard library (`com.wireguard.crypto.KeyPair`) and the private key is
+   stored only in the app's SharedPreferences. Only the *public* key ever
+   leaves the device.
+2. **Registration** (`WarpClient`, same public protocol as the open-source
+   `wgcf` tool and the official 1.1.1.1 app):
+   - `POST https://api.cloudflareclient.com/v0a5641/reg` with the public key,
+     device model, RFC3339 `tos` timestamp, `key_type=curve25519`,
+     `tunnel_type=wireguard`, headers `User-Agent: 1.1.1.1/6.38.9-5641
+     (Android 16.0.0)` / `CF-Client-Version: a-6.38.9-5641`.
+   - `GET /v0a5641/reg/{deviceId}` (Bearer token) returns the device config:
+     tunnel IPv4/IPv6 addresses, peer public key, endpoint host/ports.
+   - Endpoint selection mirrors wgcf test-for-test (explicit host wins;
+     placeholder `:0` ports stripped; port = `ports[0]` else 2408; IPv6
+     bracketed).
+3. **Profile** — standard wgcf-style WireGuard config: the device addresses
+   as /32 + /128, DNS 1.1.1.1/1.0.0.1, **MTU 1280**, `AllowedIPs =
+   0.0.0.0/0, ::/0` (full tunnel), `PersistentKeepalive = 25`.
+4. **Tunnel** — `GoBackend` from the official
+   `com.wireguard.android:tunnel` library (Maven Central) establishes the
+   TUN via its own `GoBackend$VpnService` (auto-merged from the library
+   manifest). The app's existing one-time VPN consent covers it
+   (`VpnService.prepare()` before first use, same as before). Our own
+   `DnsVpnService` TUN is **not** established in this mode — Android allows
+   only one active VPN.
+5. **Proof** — after `setState(UP)` the service forces one DNS packet
+   through the new TUN to trigger the WireGuard handshake immediately, then
+   polls statistics: a handshake timestamp within 10 s proves the tunnel is
+   really carrying traffic. A 3 s telemetry loop publishes handshake age +
+   RX/TX byte counters to the Boost screen and the lag report
+   (`WarpTunnel UP`, `WarpTunnel stats hsAge=…` logcat lines).
+
+## Fallback (never break the game)
+
+WARP mode is entered only from BOOST with the WARP switch on (**on by
+default**). If anything fails — no VPN consent, registration blocked,
+network error, no handshake in 10 s — the service logs `WarpTunnel
+FALLBACK`, downs the tunnel and falls back to the exact v17 path (direct /
+user-relay TUN). The Boost screen shows "WARP unavailable; direct route
+active". Turning the WARP switch **off** restores pure v17 behavior.
+
+## Privacy / storage
+
+- Stored locally: WireGuard private key, WARP device id + access token
+  (all in `brawldns_prefs`). Nothing is uploaded except the registration
+  request to Cloudflare (public key + device model + timestamp) and the
+  normal WireGuard handshake traffic.
+- A stale device registration (404/401/403) transparently re-registers with
+  the same keypair.
+- minSdk raised 21 → 24: the WireGuard tunnel library requires API 24+
+  (Android 7, 2016 — effectively universal today).
+
+## UI
+
+Boost screen gains a **"Built-in WARP tunnel"** section above the relay
+section: switch (default on) + live status line (handshake age, ↓/↑ MB, or
+connecting/down/fallback message, color-coded). Lag reports include a
+`warp tunnel:` evidence line.
+
+## Tests
+
+- `V18FeaturesTest` (JVM): register payload fields, RFC3339 timestamp,
+  endpoint selection (all five wgcf cases + host-wins), CF response parsing,
+  profile template (MTU/AllowedIPs/keepalive/address forms).
+- Emulator CI: after the v16/v17 scenarios, force-stops the app and starts
+  BOOST with `warp_on=true`; asserts `WarpTunnel UP` **or** `WarpTunnel
+  FALLBACK` evidence in logcat and zero `FATAL EXCEPTION`s (registration may
+  legitimately be blocked from some datacenter IPs — the fallback path must
+  still come up clean).
+
+## Known limits
+
+- Cloudflare may block datacenter-style registrations (TLS/client
+  fingerprinting); Android's own TLS stack is used, and any block triggers
+  the direct fallback instead of a broken connection.
+- Full-tunnel mode replaces the v16 DNS steering and v17 relay while on
+  (that's the point of a VPN); turn the switch off to use them.
+- One WARP device per install (free tier); re-registration reuses the same
+  keypair so the device identity is stable across restarts.

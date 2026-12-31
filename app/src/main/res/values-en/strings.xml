@@ -85,4 +85,13 @@
     <string name="relay_status_on">Dedicated route: %1$dms to game server (relay %2$dms) • best direct: %3$dms</string>
     <string name="relay_status_on_nodirect">Dedicated route: %1$dms to game server (relay %2$dms)</string>
     <string name="relay_status_down">Relay unreachable; game traffic is direct (fallback active).</string>
+    <string name="warp_title">Built-in WARP tunnel — like a real VPN</string>
+    <string name="warp_hint">Game traffic exits via the nearest Cloudflare edge; exactly like turning on a VPN, with no external server and no setup — just tap BOOST. If the tunnel cannot be created, the app falls back to the direct route automatically and the game stays connected. (When this is on, the manual relay above is not used.)</string>
+    <string name="warp_switch">Enable built-in WARP tunnel</string>
+    <string name="warp_status_ready">WARP tunnel ready; tap BOOST to turn it on like a VPN.</string>
+    <string name="warp_status_off">WARP tunnel is off; the game connects directly.</string>
+    <string name="warp_status_connecting">WARP tunnel: connecting…</string>
+    <string name="warp_status_on">WARP tunnel connected • handshake %1$d s ago • down %2$s • up %3$s</string>
+    <string name="warp_status_down">WARP tunnel dropped; turn BOOST off and on again.</string>
+    <string name="warp_status_fallback">WARP tunnel unavailable; direct route is active and the game is connected.</string>
 </resources>

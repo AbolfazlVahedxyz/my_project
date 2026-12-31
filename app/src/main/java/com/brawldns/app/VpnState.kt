@@ -132,6 +132,62 @@ object VpnState {
         relayLabel = label
     }
 
+    /** v18 built-in WARP tunnel status for the Boost screen. */
+    @Volatile
+    var warpMode: Boolean = false
+        private set
+
+    /** True while the last WireGuard handshake is fresh (healthy tunnel). */
+    @Volatile
+    var warpHealthy: Boolean = false
+        private set
+
+    /** Seconds since the latest handshake with the Cloudflare peer; -1 = none yet. */
+    @Volatile
+    var warpHandshakeAgeSec: Long = -1L
+        private set
+
+    @Volatile
+    var warpRxBytes: Long = 0L
+        private set
+
+    @Volatile
+    var warpTxBytes: Long = 0L
+        private set
+
+    @Volatile
+    var warpEndpoint: String = ""
+        private set
+
+    /** Session wanted WARP but fell back to the direct path (still playing). */
+    @Volatile
+    var warpFallback: Boolean = false
+        private set
+
+    fun onWarpSession(serverLabel: String, boost: Boolean, boostGame: String, endpoint: String) {
+        onStarted(serverLabel, boost, boostGame)
+        warpMode = true
+        warpEndpoint = endpoint
+        warpHealthy = true
+        warpHandshakeAgeSec = 0L
+    }
+
+    fun recordWarp(
+        healthy: Boolean,
+        handshakeAgeSec: Long,
+        rxBytes: Long,
+        txBytes: Long,
+        endpoint: String = warpEndpoint,
+        fallback: Boolean = false
+    ) {
+        warpHealthy = healthy
+        warpHandshakeAgeSec = handshakeAgeSec
+        warpRxBytes = rxBytes
+        warpTxBytes = txBytes
+        if (endpoint.isNotEmpty()) warpEndpoint = endpoint
+        warpFallback = fallback
+    }
+
     fun recordBoostEndpoint(host: String, ip: String, connectMs: Long) {
         boostEndpointIp = ip
         boostEndpointMs = connectMs
@@ -172,6 +228,13 @@ object VpnState {
         relayPingMs = -1L
         relayPathMs = -1L
         relayLabel = ""
+        warpMode = false
+        warpHealthy = false
+        warpHandshakeAgeSec = -1L
+        warpRxBytes = 0L
+        warpTxBytes = 0L
+        warpEndpoint = ""
+        warpFallback = false
     }
 
     fun onStopped() {
@@ -181,6 +244,10 @@ object VpnState {
         boostGameId = ""
         boostEndpointIp = ""
         boostEndpointMs = -1L
+        warpMode = false
+        warpHealthy = false
+        warpHandshakeAgeSec = -1L
+        warpFallback = false
     }
 
     fun uptimeMs(): Long =

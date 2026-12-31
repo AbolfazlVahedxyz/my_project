@@ -13,3 +13,13 @@
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
+
+# v18: WireGuard tunnel library (GoBackend JNI entry points + its
+# VpnService are reached from native code / the manifest merger).
+-keep class com.wireguard.android.backend.GoBackend { *; }
+-keep class com.wireguard.android.backend.GoBackend$VpnService { *; }
+-keep class com.wireguard.crypto.Key { *; }
+-keep class com.wireguard.crypto.KeyPair { *; }
+-keepclasseswithmembernames class * {
+    native <methods>;
+}

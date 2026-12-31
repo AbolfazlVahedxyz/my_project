@@ -74,6 +74,11 @@ object LagSession {
     var relayDesc: String = ""
         private set
 
+    /** v18 WARP tunnel snapshot line ("hs=..s_rx=.._tx=.._ep=.."), "" = unused. */
+    @Volatile
+    var warpDesc: String = ""
+        private set
+
     private val lock = Object()
     private val probes = ArrayList<Long>()
 
@@ -97,6 +102,7 @@ object LagSession {
             egressDesc = ""
             egressColo = ""
             relayDesc = ""
+            warpDesc = ""
             queryCount.set(0)
             queryFailCount.set(0)
             queryLatencyTotalMs.set(0)
@@ -171,6 +177,17 @@ object LagSession {
         }
     }
 
+    /** v18: latest WARP tunnel health line (space-free, file-friendly). */
+    fun recordWarp(desc: String) {
+        if (!active) return
+        synchronized(lock) {
+            warpDesc = desc
+            logFile?.let { f ->
+                runCatching { f.appendText("W ${System.currentTimeMillis()} $desc\n") }
+            }
+        }
+    }
+
     fun hasData(): Boolean =
         synchronized(lock) { probes.isNotEmpty() } || queryCount.get() > 0
 
@@ -241,7 +258,8 @@ object LagSession {
                 boostEndpointMs = parsed.boostEndpointMs,
                 egress = parsed.egress,
                 egressColo = parsed.egressColo,
-                relay = parsed.relay
+                relay = parsed.relay,
+                warp = parsed.warp
             )
         }
         return renderReport(
@@ -259,7 +277,8 @@ object LagSession {
             boostEndpointMs = boostEndpointMs,
             egress = synchronized(lock) { egressDesc },
             egressColo = synchronized(lock) { egressColo },
-            relay = synchronized(lock) { relayDesc }
+            relay = synchronized(lock) { relayDesc },
+            warp = synchronized(lock) { warpDesc }
         )
     }
 
@@ -274,7 +293,8 @@ object LagSession {
         val stats: ProbeStats,
         val egress: String = "",
         val egressColo: String = "",
-        val relay: String = ""
+        val relay: String = "",
+        val warp: String = ""
     )
 
     private fun parseFile(ctx: Context): FileReport {
@@ -287,6 +307,7 @@ object LagSession {
         var egress = ""
         var egressColo = ""
         var relay = ""
+        var warp = ""
         val samples = ArrayList<Long>()
         runCatching {
             val f = File(ctx.applicationContext.filesDir, FILE_NAME)
@@ -317,6 +338,8 @@ object LagSession {
                         }
                         line.startsWith("R ") ->
                             relay = line.substringAfter(" ", "").substringAfter(" ").trim()
+                        line.startsWith("W ") ->
+                            warp = line.substringAfter(" ", "").substringAfter(" ").trim()
                         line.startsWith("P ") ->
                             line.split(" ").getOrNull(2)?.toLongOrNull()?.let { samples.add(it) }
                     }
@@ -325,7 +348,7 @@ object LagSession {
         }
         return FileReport(
             start, end, server, boost, boostEndpointIp, boostEndpointMs,
-            samples, summarize(samples), egress, egressColo, relay
+            samples, summarize(samples), egress, egressColo, relay, warp
         )
     }
 
@@ -344,7 +367,8 @@ object LagSession {
         boostEndpointMs: Long = -1L,
         egress: String = "",
         egressColo: String = "",
-        relay: String = ""
+        relay: String = "",
+        warp: String = ""
     ): String {
         val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
         val sb = StringBuilder()
@@ -386,6 +410,9 @@ object LagSession {
         }
         if (relay.isNotEmpty()) {
             sb.append("relay: ").append(relay).append("\n")
+        }
+        if (warp.isNotEmpty()) {
+            sb.append("warp tunnel: ").append(warp).append("\n")
         }
         // v15 lag doctor verdict, computed from the same numbers above.
         val dx = LagDiagnosis.diagnose(

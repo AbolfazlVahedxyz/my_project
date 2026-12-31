@@ -70,9 +70,9 @@ bg = read("app/build.gradle") or ""
 for needle, label in [
     ("compileSdk 34", "compileSdk 34"),
     ("targetSdk 34", "targetSdk 34 (Android 14)"),
-    ("minSdk 21", "minSdk 21 (wide Xiaomi compatibility)"),
-    ("versionCode 17", "versionCode 17"),
-    ('versionName "17.0"', 'versionName "17.0"'),
+    ("minSdk 24", "minSdk 24 (WireGuard tunnel lib requirement)"),
+    ("versionCode 18", "versionCode 18"),
+    ('versionName "18.0"', 'versionName "18.0"'),
     ("signingConfigs", "signing config present (A2)"),
     ("KEYSTORE_FILE", "release signing from CI secrets/env (A2)"),
     ("minifyEnabled true", "release minification on"),
@@ -266,6 +266,25 @@ check("C4 Relay v17", "relay server script + prefs + ui", has(
     "app/src/main/res/layout/activity_boost.xml", "switchRelay"))
 check("C4 Relay v17", "v17 unit tests present", has(
     "app/src/test/java/com/brawldns/app/V17FeaturesTest.kt", "buildTcpRst_fieldsAndChecksums"))
+check("C4 Warp v18", "wireguard tunnel dep + desugaring in build.gradle", has(
+    "app/build.gradle", "com.wireguard.android:tunnel") and has(
+    "app/build.gradle", "coreLibraryDesugaringEnabled true"))
+check("C4 Warp v18", "warp client registration + profile present", has(
+    "app/src/main/java/com/brawldns/app/WarpClient.kt", "v0a5641") and has(
+    "app/src/main/java/com/brawldns/app/WarpClient.kt", "wireGuardEndpoint") and has(
+    "app/src/main/java/com/brawldns/app/WarpClient.kt", "buildProfileText"))
+check("C4 Warp v18", "service warp mode wires GoBackend + fallback", has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "startWarpMode") and has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "GoBackend") and has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "WarpTunnel FALLBACK"))
+check("C4 Warp v18", "warp prefs default-on + ui + strings", has(
+    "app/src/main/java/com/brawldns/app/Prefs.kt", "warp_enabled") and has(
+    "app/src/main/res/layout/activity_boost.xml", "switchWarp") and has(
+    "app/src/main/res/values/strings.xml", "warp_status_on") and has(
+    "app/src/main/res/values-en/strings.xml", "warp_status_on"))
+check("C4 Warp v18", "v18 unit tests + workflow v18 tag present", has(
+    "app/src/test/java/com/brawldns/app/V18FeaturesTest.kt", "endpointStripsPlaceholderPortV6") and has(
+    ".github/workflows/build-apk.yml", "v18.*"))
 check("C4 Runtime v15", "droidloom/redroid game-test workflow present", has(
     ".github/workflows/droidloom-game-test.yml", "droidloom_game_test.sh") and has(
     "scripts/droidloom_game_test.sh", "DROIDLOOM_RESULT"))

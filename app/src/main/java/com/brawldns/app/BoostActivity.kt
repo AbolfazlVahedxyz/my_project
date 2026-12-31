@@ -53,6 +53,8 @@ class BoostActivity : AppCompatActivity() {
         binding.buttonShareLag.setOnClickListener { shareLagReport() }
         initRelayFromPrefs()
         binding.switchRelay.setOnCheckedChangeListener { _, on -> onRelayToggled(on) }
+        initWarpFromPrefs()
+        binding.switchWarp.setOnCheckedChangeListener { _, on -> onWarpToggled(on) }
     }
 
     /** v17 relay config: fields + switch from Prefs (intent extras win, for deep links/tests). */
@@ -84,6 +86,23 @@ class BoostActivity : AppCompatActivity() {
         refreshAll()
     }
 
+    /** v18 WARP switch from Prefs (intent extra `warp_on` wins, for tests/deep links). */
+    private fun initWarpFromPrefs() {
+        val i = intent
+        if (i != null && i.hasExtra("warp_on")) {
+            Prefs.setWarpEnabled(this, i.getBooleanExtra("warp_on", true))
+        }
+        binding.switchWarp.isChecked = Prefs.isWarpEnabled(this)
+    }
+
+    private fun onWarpToggled(on: Boolean) {
+        Prefs.setWarpEnabled(this, on)
+        // Tunnel mode is chosen at service start: restart (service downs
+        // any live WARP tunnel first, then starts the requested mode).
+        if (VpnState.isRunning) launchBoostVpn()
+        refreshAll()
+    }
+
     override fun onResume() {
         super.onResume()
         refreshAll()
@@ -93,6 +112,7 @@ class BoostActivity : AppCompatActivity() {
     override fun onPause() {
         handler.removeCallbacks(ticker)
         saveRelayFields(binding.switchRelay.isChecked)
+        Prefs.setWarpEnabled(this, binding.switchWarp.isChecked)
         super.onPause()
     }
 
@@ -183,6 +203,7 @@ class BoostActivity : AppCompatActivity() {
             putExtra(DnsVpnService.EXTRA_FILTER, Prefs.isFilterEnabled(this@BoostActivity))
             putExtra(DnsVpnService.EXTRA_BOOST, true)
             putExtra(DnsVpnService.EXTRA_BOOST_GAME, Prefs.getBoostGameId(this@BoostActivity))
+            putExtra(DnsVpnService.EXTRA_WARP, Prefs.isWarpEnabled(this@BoostActivity))
         }
         try {
             ContextCompat.startForegroundService(this, intent)
@@ -235,6 +256,7 @@ class BoostActivity : AppCompatActivity() {
         }
         refreshRouteOptimizer()
         refreshRelayStatus()
+        refreshWarpStatus()
         refreshLagSummary()
     }
 
@@ -277,6 +299,36 @@ class BoostActivity : AppCompatActivity() {
                 when {
                     enabled && VpnState.relayHealthy -> R.color.bd_green
                     enabled && VpnState.relayPingMs == -2L -> R.color.bd_red
+                    else -> R.color.bd_text_on_dark
+                }
+            )
+        )
+    }
+
+    /** v18: WARP tunnel proof line (handshake age + traffic counters). */
+    private fun refreshWarpStatus() {
+        val enabled = Prefs.isWarpEnabled(this)
+        val running = VpnState.isRunning
+        fun mb(bytes: Long): String =
+            String.format(java.util.Locale.US, "%.1f MB", bytes / 1_000_000.0)
+        binding.textWarpStatus.text = when {
+            !enabled -> getString(R.string.warp_status_off)
+            VpnState.warpMode && VpnState.warpHealthy -> getString(
+                R.string.warp_status_on,
+                VpnState.warpHandshakeAgeSec, mb(VpnState.warpRxBytes), mb(VpnState.warpTxBytes)
+            )
+            VpnState.warpMode -> getString(R.string.warp_status_down)
+            running && VpnState.warpFallback -> getString(R.string.warp_status_fallback)
+            running -> getString(R.string.warp_status_connecting)
+            else -> getString(R.string.warp_status_ready)
+        }
+        binding.textWarpStatus.setTextColor(
+            ContextCompat.getColor(
+                this,
+                when {
+                    enabled && VpnState.warpMode && VpnState.warpHealthy -> R.color.bd_green
+                    enabled && VpnState.warpMode -> R.color.bd_red
+                    enabled && running && VpnState.warpFallback -> R.color.bd_gold
                     else -> R.color.bd_text_on_dark
                 }
             )

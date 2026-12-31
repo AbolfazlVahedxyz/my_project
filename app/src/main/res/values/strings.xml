@@ -82,6 +82,15 @@
     <string name="relay_status_on">مسیر اختصاصی: %1$dms تا سرور بازی (رله %2$dms) • مستقیمِ بهینه: %3$dms</string>
     <string name="relay_status_on_nodirect">مسیر اختصاصی: %1$dms تا سرور بازی (رله %2$dms)</string>
     <string name="relay_status_down">رله در دسترس نیست؛ بازی مستقیم وصل است (fallback).</string>
+    <string name="warp_title">تونل WARP داخلی — مثل VPN واقعی</string>
+    <string name="warp_hint">ترافیک بازی از نزدیک‌ترین سرور Cloudflare رد می‌شود؛ دقیقاً مثل روشن‌کردن VPN، بدون سرور خارجی و بدون هیچ تنظیماتی. فقط کافی است BOOST را بزنی. اگر ساخت تونل ممکن نبود، خودکار به مسیر مستقیم برمی‌گردد و بازی قطع نمی‌شود. (اگر این روشن باشد، رلهٔ دستی بالا استفاده نمی‌شود.)</string>
+    <string name="warp_switch">فعال‌کردن تونل WARP داخلی</string>
+    <string name="warp_status_ready">تونل WARP آماده است؛ BOOST را بزن تا مثل VPN روشن شود.</string>
+    <string name="warp_status_off">تونل WARP خاموش است؛ بازی از مسیر مستقیم وصل می‌شود.</string>
+    <string name="warp_status_connecting">تونل WARP: در حال اتصال…</string>
+    <string name="warp_status_on">تونل WARP وصل است • هندشیک %1$d ثانیه پیش • دانلود %2$s • آپلود %3$s</string>
+    <string name="warp_status_down">تونل WARP قطع شده است؛ BOOST را خاموش و دوباره روشن کن.</string>
+    <string name="warp_status_fallback">تونل WARP در دسترس نبود؛ مسیر مستقیم فعال است و بازی وصل است.</string>
     <string name="route_opt_measuring">بهینه‌ساز مسیر بازی: در حال اندازه‌گیری بهترین سرور… چند ثانیه صبر کن.</string>
     <string name="route_opt_status">مسیر بهینه بازی: %1$s (%2$dms) • پاسخ پیش‌فرض DNS: %3$dms • کاندید بررسی‌شده: %4$d</string>
     <string name="route_opt_status_nobase">مسیر بهینه بازی: %1$s (%2$dms) • کاندید بررسی‌شده: %3$d</string>

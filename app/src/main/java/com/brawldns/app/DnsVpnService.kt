@@ -11,7 +11,13 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.system.OsConstants
 import android.util.Log
+import com.wireguard.android.backend.GoBackend
+import com.wireguard.android.backend.Tunnel
+import com.wireguard.config.Config
+import com.wireguard.crypto.Key
+import java.io.BufferedReader
 import java.io.FileInputStream
+import java.io.StringReader
 import java.io.FileOutputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -63,6 +69,7 @@ class DnsVpnService : VpnService() {
         const val EXTRA_FILTER = "extra_filter"
         const val EXTRA_BOOST = "extra_boost"
         const val EXTRA_BOOST_GAME = "extra_boost_game"
+        const val EXTRA_WARP = "extra_warp"
         const val ACTION_STOP = "com.brawldns.app.STOP"
         private const val TAG = "BrawlDNS"
         private const val TUN_ADDR = "10.0.0.2"
@@ -80,6 +87,8 @@ class DnsVpnService : VpnService() {
         private const val OPT_PROBE_TIMEOUT_MS = 900
         private const val OPT_MAX_CANDIDATES = 8
         private const val OPT_HARVEST_TIMEOUT_MS = 1500
+        private const val WARP_HANDSHAKE_TIMEOUT_MS = 10_000L
+        private const val WARP_STATS_INTERVAL_MS = 3_000L
         private val OPT_EXTRA_RESOLVERS = listOf("1.1.1.1", "8.8.8.8")
 
         /** Domains resolved into the cache at connect so joins feel instant (B8 prefetch). */
@@ -114,7 +123,8 @@ class DnsVpnService : VpnService() {
         val relayEnabled: Boolean = false,
         val relayHost: String = "",
         val relayPort: Int = 5353,
-        val relayToken: String = ""
+        val relayToken: String = "",
+        val warpEnabled: Boolean = false
     )
 
     @Volatile
@@ -132,6 +142,17 @@ class DnsVpnService : VpnService() {
 
     @Volatile
     private var relayForwarder: RelayForwarder? = null
+
+    /** v18: active WireGuard backend/tunnel while in WARP boost mode. */
+    @Volatile
+    private var warpBackend: GoBackend? = null
+
+    @Volatile
+    private var warpTunnel: Tunnel? = null
+
+    /** Set when WARP failed and the session fell back to the direct path. */
+    @Volatile
+    private var pendingWarpFallback = false
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent != null && ACTION_STOP == intent.action) {
@@ -168,7 +189,9 @@ class DnsVpnService : VpnService() {
             relayEnabled = Prefs.isRelayEnabled(this),
             relayHost = Prefs.getRelayHost(this),
             relayPort = Prefs.getRelayPort(this),
-            relayToken = Prefs.getRelayToken(this)
+            relayToken = Prefs.getRelayToken(this),
+            warpEnabled = intent?.getBooleanExtra(EXTRA_WARP, Prefs.isWarpEnabled(this))
+                ?: Prefs.isWarpEnabled(this)
         )
 
         if (running) stopVpn()
@@ -178,7 +201,12 @@ class DnsVpnService : VpnService() {
 
     private fun startVpn(cfg: Cfg) {
         createNotificationChannel()
-        val notification = buildNotification("DNS روشن است • ${cfg.label}")
+        val notifText = if (cfg.warpEnabled && cfg.boostEnabled) {
+            "WARP روشن است • ${cfg.label}"
+        } else {
+            "DNS روشن است • ${cfg.label}"
+        }
+        val notification = buildNotification(notifText)
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
@@ -192,11 +220,18 @@ class DnsVpnService : VpnService() {
             } catch (_: Exception) {
             }
         }
-        // v17: with a relay configured, harvest endpoint IPs BEFORE establish
-        // so their /32 routes are baked into this TUN (single start, no
-        // restart flapping). A generation CAS aborts cleanly when a
-        // stop/restart lands while harvesting.
-        if (cfg.relayEnabled && cfg.boostEnabled) {
+        // v18: BOOST with WARP on = real WireGuard tunnel through
+        // Cloudflare's edge (like a VPN). Our own TUN is NOT established in
+        // this mode; GoBackend owns it. Any failure falls back inside
+        // startWarpMode to the exact v17 direct/relay path below.
+        if (cfg.warpEnabled && cfg.boostEnabled) {
+            val claimGen = generation.incrementAndGet()
+            startWarpMode(cfg, claimGen)
+        } else if (cfg.relayEnabled && cfg.boostEnabled) {
+            // v17: with a relay configured, harvest endpoint IPs BEFORE establish
+            // so their /32 routes are baked into this TUN (single start, no
+            // restart flapping). A generation CAS aborts cleanly when a
+            // stop/restart lands while harvesting.
             val claimGen = generation.incrementAndGet()
             Thread {
                 val routeIps = runCatching { harvestRouteIps(cfg) }.getOrDefault(emptyList())
@@ -266,6 +301,12 @@ class DnsVpnService : VpnService() {
         running = true
         relayRouteIps = routeIps.toSet()
         VpnState.onStarted(cfg.label, cfg.boostEnabled, cfg.boostGameId)
+        if (pendingWarpFallback) {
+            // v18: this direct session exists because WARP failed; keep the
+            // UI honest about it (onStarted above reset the flag).
+            VpnState.recordWarp(false, -1L, 0L, 0L, "", fallback = true)
+            pendingWarpFallback = false
+        }
         LagSession.start(this, cfg.label, cfg.boostGameId)
         routeOptimizer.clear()
         pool = Executors.newFixedThreadPool(16)
@@ -281,6 +322,199 @@ class DnsVpnService : VpnService() {
             val fwd = RelayForwarder(cfg, tunOut, gen)
             relayForwarder = fwd
             fwd.start()
+        }
+    }
+
+    // ---------------------------------------------- v18 built-in WARP tunnel
+
+    /** Minimal [Tunnel] handle for the GoBackend lifecycle callbacks. */
+    private inner class WarpTunnelImpl : Tunnel {
+        override fun getName(): String = "brawldns-warp"
+
+        override fun onStateChange(newState: Tunnel.State) {
+            Log.i(TAG, "WarpTunnel state=$newState")
+        }
+    }
+
+    /**
+     * v18: BOOST through a real WireGuard/WARP tunnel (Cloudflare edge),
+     * exactly like turning on a VPN — no VPS, no manual setup. Our own TUN
+     * is NOT established in this mode (Android allows a single active VPN);
+     * GoBackend's service owns the TUN with a full-tunnel profile. Any
+     * failure (no consent, registration blocked, no handshake) falls back
+     * to the v17 direct/relay path so gameplay never hard-breaks.
+     */
+    private fun startWarpMode(cfg: Cfg, gen: Int) {
+        Thread {
+            var backend: GoBackend? = null
+            var tunnel: Tunnel? = null
+            try {
+                val resolved = WarpClient.resolve(this)
+                val endpointLabel = WarpClient.wireGuardEndpoint(resolved.config.endpoint)
+                Log.i(
+                    TAG,
+                    "WarpTunnel config ready endpoint=$endpointLabel " +
+                        "addrs=${resolved.config.v4}/${resolved.config.v6}"
+                )
+                val profileText = WarpClient.buildProfileText(resolved.privateKeyB64, resolved.config)
+                val wgConfig = Config.parse(BufferedReader(StringReader(profileText)))
+                backend = GoBackend(applicationContext)
+                tunnel = WarpTunnelImpl()
+                warpBackend = backend
+                warpTunnel = tunnel
+                backend.setState(tunnel, Tunnel.State.UP, wgConfig)
+                if (generation.get() != gen) {
+                    runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) }
+                    return@Thread
+                }
+                // Force the first packets through the new TUN so wireguard-go
+                // initiates a handshake immediately instead of waiting for
+                // game traffic (or the 25s keepalive).
+                triggerTunnelTraffic()
+                val deadline = System.currentTimeMillis() + WARP_HANDSHAKE_TIMEOUT_MS
+                var handshakeMs = 0L
+                while (System.currentTimeMillis() < deadline && generation.get() == gen) {
+                    handshakeMs = warpHandshakeMs(backend, tunnel, resolved.config.peerPublicKey)
+                    if (handshakeMs > 0) break
+                    Thread.sleep(500)
+                }
+                if (generation.get() != gen) return@Thread
+                if (handshakeMs <= 0) {
+                    runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) }
+                    warpFallback(cfg, gen, "no-handshake-${WARP_HANDSHAKE_TIMEOUT_MS}ms")
+                    return@Thread
+                }
+                running = true
+                VpnState.onWarpSession(cfg.label, true, cfg.boostGameId, endpointLabel)
+                LagSession.start(this, cfg.label, cfg.boostGameId)
+                LagSession.recordWarp("up_endpoint=$endpointLabel")
+                Log.i(TAG, "WarpTunnel UP endpoint=$endpointLabel handshake=ok")
+                startWarpStatsLoop(cfg, gen, backend, tunnel, endpointLabel, resolved.config.peerPublicKey)
+                startEgressFetch(gen)
+                startLagSampler(cfg, gen)
+            } catch (e: Exception) {
+                Log.w(TAG, "WarpTunnel failed (${e.message}), falling back to direct")
+                if (backend != null && tunnel != null) {
+                    runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) }
+                }
+                if (warpBackend === backend) {
+                    warpBackend = null
+                    warpTunnel = null
+                }
+                val why = (e.message ?: "warp-error").replace(' ', '_').take(80)
+                warpFallback(cfg, gen, why)
+            }
+        }.also { it.isDaemon = true; it.start() }
+    }
+
+    private fun warpFallback(cfg: Cfg, gen: Int, why: String) {
+        if (generation.get() != gen) return
+        pendingWarpFallback = true
+        VpnState.recordWarp(false, -1L, 0L, 0L, "", fallback = true)
+        LagSession.recordWarp("fallback_$why")
+        Log.w(TAG, "WarpTunnel FALLBACK direct: $why")
+        val routeIps = if (cfg.relayEnabled && cfg.boostEnabled) {
+            runCatching { harvestRouteIps(cfg) }.getOrDefault(emptyList())
+        } else {
+            emptyList()
+        }
+        if (generation.get() != gen) return
+        establishAndRun(cfg, routeIps, gen)
+    }
+
+    private fun warpHandshakeMs(backend: GoBackend, tunnel: Tunnel, peerPubB64: String): Long =
+        try {
+            // PeerStats is a Java record: component accessors are methods.
+            backend.getStatistics(tunnel).peer(Key.fromBase64(peerPubB64))
+                ?.latestHandshakeEpochMillis() ?: 0L
+        } catch (_: Exception) {
+            0L
+        }
+
+    /** One unprotected DNS packet: routes into the WARP TUN, forces a handshake. */
+    private fun triggerTunnelTraffic() {
+        var sock: DatagramSocket? = null
+        try {
+            sock = DatagramSocket()
+            sock.soTimeout = 3000
+            val payload = DnsPacket.buildQuery("one.one.one.one", DnsPacket.TYPE_A, 0xB0B0)
+            sock.send(
+                DatagramPacket(
+                    payload, payload.size,
+                    InetSocketAddress(InetAddress.getByName("1.1.1.1"), 53)
+                )
+            )
+            val buf = ByteArray(1024)
+            val pkt = DatagramPacket(buf, buf.size)
+            sock.receive(pkt)
+        } catch (_: Exception) {
+            // The handshake may still complete via keepalive; the poll decides.
+        } finally {
+            try {
+                sock?.close()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    /** v18: 3s tunnel telemetry — handshake age + byte counters -> UI + lag report. */
+    private fun startWarpStatsLoop(
+        cfg: Cfg,
+        gen: Int,
+        backend: GoBackend,
+        tunnel: Tunnel,
+        endpointLabel: String,
+        peerPubB64: String
+    ) {
+        Thread {
+            while (running && generation.get() == gen) {
+                try {
+                    val state = backend.getState(tunnel)
+                    if (state != Tunnel.State.UP) {
+                        Log.w(TAG, "WarpTunnel state changed to $state (revoked by system?)")
+                        VpnState.recordWarp(
+                            false, -1L,
+                            VpnState.warpRxBytes, VpnState.warpTxBytes, endpointLabel
+                        )
+                        LagSession.recordWarp("down_state=$state")
+                        break
+                    }
+                    val stats = backend.getStatistics(tunnel)
+                    val peer = stats.peer(Key.fromBase64(peerPubB64))
+                    val hs = peer?.latestHandshakeEpochMillis() ?: 0L
+                    val ageSec = if (hs > 0) {
+                        ((System.currentTimeMillis() - hs) / 1000).coerceAtLeast(0)
+                    } else {
+                        -1L
+                    }
+                    val healthy = ageSec in 0..120
+                    VpnState.recordWarp(healthy, ageSec, stats.totalRx(), stats.totalTx(), endpointLabel)
+                    LagSession.recordWarp("hs=${ageSec}s_rx=${stats.totalRx()}_tx=${stats.totalTx()}")
+                    Log.i(TAG, "WarpTunnel stats hsAge=${ageSec}s rx=${stats.totalRx()} tx=${stats.totalTx()}")
+                } catch (e: Exception) {
+                    Log.w(TAG, "WarpTunnel stats failed: ${e.message}")
+                }
+                try {
+                    Thread.sleep(WARP_STATS_INTERVAL_MS)
+                } catch (_: InterruptedException) {
+                    break
+                }
+            }
+        }.also { it.isDaemon = true; it.start() }
+    }
+
+    private fun stopWarpTunnel() {
+        val backend = warpBackend
+        val tunnel = warpTunnel
+        warpBackend = null
+        warpTunnel = null
+        if (backend != null && tunnel != null) {
+            try {
+                backend.setState(tunnel, Tunnel.State.DOWN, null)
+                Log.i(TAG, "WarpTunnel DOWN")
+            } catch (e: Exception) {
+                Log.w(TAG, "WarpTunnel down failed: ${e.message}")
+            }
         }
     }
 
@@ -539,6 +773,7 @@ class DnsVpnService : VpnService() {
     }
 
     private fun stopVpn() {
+        stopWarpTunnel()
         relayForwarder?.close()
         relayForwarder = null
         relayRouteIps = emptySet()

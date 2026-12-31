@@ -21,6 +21,10 @@ object Prefs {
     private const val KEY_RELAY_HOST = "relay_host"
     private const val KEY_RELAY_PORT = "relay_port"
     private const val KEY_RELAY_TOKEN = "relay_token"
+    private const val KEY_WARP_ENABLED = "warp_enabled"
+    private const val KEY_WARP_PRIVKEY = "warp_private_key"
+    private const val KEY_WARP_DEVICE_ID = "warp_device_id"
+    private const val KEY_WARP_TOKEN = "warp_access_token"
 
     private fun prefs(ctx: Context) =
         ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -115,6 +119,38 @@ object Prefs {
     fun getRelayToken(ctx: Context): String = prefs(ctx).getString(KEY_RELAY_TOKEN, "") ?: ""
     fun setRelayToken(ctx: Context, v: String) {
         prefs(ctx).edit().putString(KEY_RELAY_TOKEN, v.trim()).apply()
+    }
+
+    /**
+     * v18 built-in WARP tunnel (WireGuard via Cloudflare). ON by default:
+     * BOOST = VPN-like tunnel through Cloudflare's edge with zero setup.
+     * Turning it off restores the exact v17 direct/relay behavior.
+     */
+    fun isWarpEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_WARP_ENABLED, true)
+    fun setWarpEnabled(ctx: Context, v: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_WARP_ENABLED, v).apply()
+    }
+
+    /** Local WireGuard private key (base64). Generated once, never uploaded. */
+    fun getWarpPrivateKey(ctx: Context): String =
+        prefs(ctx).getString(KEY_WARP_PRIVKEY, "") ?: ""
+
+    fun setWarpPrivateKey(ctx: Context, v: String) {
+        prefs(ctx).edit().putString(KEY_WARP_PRIVKEY, v.trim()).apply()
+    }
+
+    fun getWarpDeviceId(ctx: Context): String =
+        prefs(ctx).getString(KEY_WARP_DEVICE_ID, "") ?: ""
+
+    fun setWarpDeviceId(ctx: Context, v: String) {
+        prefs(ctx).edit().putString(KEY_WARP_DEVICE_ID, v.trim()).apply()
+    }
+
+    fun getWarpToken(ctx: Context): String =
+        prefs(ctx).getString(KEY_WARP_TOKEN, "") ?: ""
+
+    fun setWarpToken(ctx: Context, v: String) {
+        prefs(ctx).edit().putString(KEY_WARP_TOKEN, v.trim()).apply()
     }
 
     /** Effective upstream for the service: custom IP wins over the preset. */
