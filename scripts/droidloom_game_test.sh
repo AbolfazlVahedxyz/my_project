@@ -33,7 +33,7 @@ note() { echo "==> $*"; echo "==> $*" >> "$REPORT"; }
 raw() { echo "$@" >> "$REPORT"; }
 # run bounded, append to report, return exit code
 runb() { local secs="$1"; shift; note "run (<=${secs}s): $*"; "$T" "$secs" "$@" >> "$REPORT" 2>&1; return $?; }
-raw "DROIDLOOM_REDROID_TEST v2 host_date=$(date -u +%FT%TZ 2>/dev/null) runner_kernel=$(uname -r) arch=$(uname -m)"
+raw "DROIDLOOM_REDROID_TEST v3 host_date=$(date -u +%FT%TZ 2>/dev/null) runner_kernel=$(uname -r) arch=$(uname -m)"
 
 GAME_APKS=""
 collect_apks() {
@@ -231,6 +231,23 @@ pkill -f "sway -c /tmp/sway-headless" >/dev/null 2>&1 || true
 # =====================================================================
 # Attempt 2: Redroid (only if Droidloom did not reach a stable launch)
 # =====================================================================
+launch_game() {
+  local comp=""
+  comp=$(adb -s "$SERIAL" shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$GAME" 2>/dev/null | tail -1 | tr -d '\r\n ')
+  raw "launcher component: ${comp:-none}"
+  if [ -n "$comp" ]; then
+    runb 120 adb -s "$SERIAL" shell am start -W -n "$comp" || true
+  else
+    runb 120 adb -s "$SERIAL" shell monkey -p "$GAME" -c android.intent.category.LAUNCHER 1 || true
+  fi
+  local i pid=""
+  for i in 2 4 6 8 10; do
+    sleep 2
+    pid=$(adb -s "$SERIAL" shell pidof "$GAME" 2>/dev/null | tr -d '\r\n ' || true)
+    raw "fastpoll t=+$((i))s pid=${pid:-none}"
+  done
+}
+
 attempt_redroid() {
   note "--- attempt 2: Redroid (Android in Docker) ---"
   sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" >>"$REPORT" 2>&1 || true
@@ -278,11 +295,12 @@ attempt_redroid() {
   runb 120 adb -s "$SERIAL" shell dumpsys package "$GAME" || true
   adb -s "$SERIAL" logcat -c >/dev/null 2>&1 || true
   note "launching game on redroid..."
-  runb 120 adb -s "$SERIAL" shell monkey -p "$GAME" -c android.intent.category.LAUNCHER 1 || true
+  launch_game
   local alive has_qogo=0
   alive=$(game_alive_polls redroid 6)
   adb -s "$SERIAL" logcat -d 2>/dev/null | grep -qiE 'qo\.G|FATAL EXCEPTION' && has_qogo=1 || true
-  runb 120 adb -s "$SERIAL" logcat -d || true
+  adb -s "$SERIAL" logcat -d -b all > "$ART/redroid-logcat-r1.txt" 2>/dev/null || true
+  adb -s "$SERIAL" logcat -d -b all 2>/dev/null | grep -E 'Start proc|ActivityManager|AndroidRuntime|DEBUG|titan|supercell|libnb|FATAL|qo\.G|signal|WIN DEATH|has died' | head -250 >> "$REPORT" || true
   adb -s "$SERIAL" exec-out screencap -p > "$ART/redroid-game.png" 2>/dev/null || true
   [ -s "$ART/redroid-game.png" ] && raw "screenshot: $ART/redroid-game.png" || true
   raw "redroid round1 alive=$alive qoG=$has_qogo"
@@ -294,31 +312,54 @@ attempt_redroid() {
   # ranchu (ro.kernel.qemu) is already absent; test whether the remaining
   # userspace tells (redroid fingerprint/model/hardware/libnb) are what the
   # game's anti-tamper reacts to.
-  note "redroid round2: spoof product identity props and relaunch"
-  runb 120 adb -s "$SERIAL" root || true
-  sleep 3
+  note "redroid round2: patch build.prop in-container (setprop ro.* is rejected), bind-mount, soft-reboot"
+  runb 300 docker exec redroid-bs sh -c '
+    id
+    mkdir -p /data/local/tmp/props
+    for d in system vendor product system_ext odm; do
+      if [ -f /$d/build.prop ]; then cp /$d/build.prop /data/local/tmp/props/$d.build.prop; fi
+    done
+    ls -la /data/local/tmp/props
+    for f in /data/local/tmp/props/*.build.prop; do
+      sed -i "s/^ro.product.model=.*/ro.product.model=Pixel 6/" "$f"
+      sed -i "s/^ro.product.device=.*/ro.product.device=oriole/" "$f"
+      sed -i "s/^ro.product.name=.*/ro.product.name=oriole/" "$f"
+      sed -i "s/^ro.product.brand=.*/ro.product.brand=google/" "$f"
+      sed -i "s/^ro.product.manufacturer=.*/ro.product.manufacturer=Google/" "$f"
+      sed -i "s/^ro.build.product=.*/ro.build.product=oriole/" "$f"
+      sed -i "s|^ro.build.fingerprint=.*|ro.build.fingerprint=google/oriole/oriole:12/SP1A.210812.016.C2/9985184:user/release-keys|" "$f"
+      sed -i "s/^ro.build.type=.*/ro.build.type=user/" "$f"
+      sed -i "s/^ro.build.tags=.*/ro.build.tags=release-keys/" "$f"
+      sed -i "s/^ro.hardware=.*/ro.hardware=qcom/" "$f"
+      sed -i "s/^ro.dalvik.vm.native.bridge=.*/ro.dalvik.vm.native.bridge=/" "$f"
+    done
+    grep -E "ro.product.model|ro.build.fingerprint" /data/local/tmp/props/*.build.prop
+    for d in system vendor product system_ext odm; do
+      if [ -f /data/local/tmp/props/$d.build.prop ]; then mount --bind /data/local/tmp/props/$d.build.prop /$d/build.prop; fi
+    done
+    echo bind-mounted-ok
+    grep -E "ro.product.model" /system/build.prop /vendor/build.prop 2>/dev/null
+  ' || true
+  runb 120 adb -s "$SERIAL" shell reboot || true
+  local i2 booted2=0
+  for i2 in $(seq 1 24); do
+    adb connect "$SERIAL" >>"$REPORT" 2>&1 || true
+    if [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then booted2=1; break; fi
+    sleep 10
+  done
+  raw "redroid round2 soft-reboot boot_completed=$booted2 after $((i2*10))s"
   adb connect "$SERIAL" >>"$REPORT" 2>&1 || true
-  adb -s "$SERIAL" shell setprop ro.product.model 'Pixel 6' >>"$REPORT" 2>&1 || true
-  adb -s "$SERIAL" shell setprop ro.product.device oriole >>"$REPORT" 2>&1 || true
-  adb -s "$SERIAL" shell setprop ro.product.name oriole >>"$REPORT" 2>&1 || true
-  adb -s "$SERIAL" shell setprop ro.product.brand google >>"$REPORT" 2>&1 || true
-  adb -s "$SERIAL" shell setprop ro.product.manufacturer Google >>"$REPORT" 2>&1 || true
-  adb -s "$SERIAL" shell setprop ro.build.product oriole >>"$REPORT" 2>&1 || true
-  adb -s "$SERIAL" shell setprop ro.build.fingerprint 'google/oriole/oriole:12/SP1A.210812.016.C2/9985184:user/release-keys' >>"$REPORT" 2>&1 || true
-  adb -s "$SERIAL" shell setprop ro.build.type user >>"$REPORT" 2>&1 || true
-  adb -s "$SERIAL" shell setprop ro.build.tags release-keys >>"$REPORT" 2>&1 || true
-  adb -s "$SERIAL" shell setprop ro.hardware qcom >>"$REPORT" 2>&1 || true
-  adb -s "$SERIAL" shell setprop ro.dalvik.vm.native.bridge '' >>"$REPORT" 2>&1 || true
   for p in ro.product.model ro.product.device ro.build.fingerprint ro.hardware ro.dalvik.vm.native.bridge; do
     raw "after-spoof prop $p=$(adb -s "$SERIAL" shell getprop "$p" 2>/dev/null | tr -d '\r')"
   done
   adb -s "$SERIAL" shell am force-stop "$GAME" >/dev/null 2>&1 || true
   adb -s "$SERIAL" logcat -c >/dev/null 2>&1 || true
-  runb 120 adb -s "$SERIAL" shell monkey -p "$GAME" -c android.intent.category.LAUNCHER 1 || true
+  launch_game
   local alive2 has_qogo2=0
   alive2=$(game_alive_polls redroid 6)
   adb -s "$SERIAL" logcat -d 2>/dev/null | grep -qiE 'qo\.G|FATAL EXCEPTION' && has_qogo2=1 || true
-  runb 120 adb -s "$SERIAL" logcat -d || true
+  adb -s "$SERIAL" logcat -d -b all > "$ART/redroid-logcat-r2.txt" 2>/dev/null || true
+  adb -s "$SERIAL" logcat -d -b all 2>/dev/null | grep -E 'Start proc|ActivityManager|AndroidRuntime|DEBUG|titan|supercell|libnb|FATAL|qo\.G|signal|WIN DEATH|has died' | head -250 >> "$REPORT" || true
   adb -s "$SERIAL" exec-out screencap -p > "$ART/redroid-game-r2.png" 2>/dev/null || true
   [ -s "$ART/redroid-game-r2.png" ] && raw "screenshot: $ART/redroid-game-r2.png" || true
   raw "redroid round2 alive=$alive2 qoG=$has_qogo2"
