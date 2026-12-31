@@ -55,4 +55,20 @@
     <string name="boost_status_on">Boost is on • best game server: %1$s (%2$dms)</string>
     <string name="boost_status_on_wait">Boost is on • finding the best game server…</string>
     <string name="boost_note">Boost means fast DNS plus automatic selection of the fastest reachable game server IP and a warmed-up connection before you enter the game. In-match ping depends on your ISP route to the game server and cannot be changed by DNS; this mode makes game loading and connecting fast and stable.</string>
+    <string name="lag_share_button">Share lag report</string>
+    <string name="lag_share_title">BrawlDNS lag report</string>
+    <string name="lag_no_data">No lag data yet — turn DNS/boost on and play a few seconds</string>
+    <string name="lag_live_empty">Lag log: no samples yet; turn DNS/boost on and play a few seconds.</string>
+    <string name="lag_live_saved">Lag log: a saved report from the previous run is available; tap the button below to share it.</string>
+    <string name="lag_live_lost">Lag log • %1$d samples • all lost (%2$d)</string>
+    <string name="lag_live_dns">Lag log • %1$d DNS queries • avg %2$dms | errors %3$d</string>
+    <string name="lag_live_nodns">Lag log • %1$d samples (lost %2$d) • RTT avg %3$dms | min %4$d | max %5$d | jitter %6$dms</string>
+    <string name="lag_live">Lag log • %1$d samples (lost %2$d) • RTT avg %3$dms | min %4$d | max %5$d | jitter %6$dms • DNS avg %7$dms | errors %8$d</string>
+    <string name="lag_dx_insufficient">Lag diagnosis: not enough data yet — play a few seconds with DNS on and the cause will be identified.</string>
+    <string name="lag_dx_dns_failing">Lag cause: your DNS server fails often / does not answer. Fix: pick another server or enable encrypted DoH mode; your ISP may be interfering with plain DNS.</string>
+    <string name="lag_dx_dns_slow">Slow connections: DNS answers are very slow (avg %1$dms). Try another server (Cloudflare/Google) or enable DoH mode.</string>
+    <string name="lag_dx_route_far">Lag cause: your traffic exits far away (%1$s in %2$s); DNS cannot change routing. Try a VPN with a nearby exit (EU/ME) or test on mobile data.</string>
+    <string name="lag_dx_unstable">Lag cause: your link is unstable (jitter %1$dms, lost %2$d of %3$d) — usually Wi-Fi/mobile signal. Use 5GHz Wi-Fi near the router and stop background downloads.</string>
+    <string name="lag_dx_congested">Lag cause: your ISP route to the game server is slow/congested (avg RTT %1$dms); this is not a DNS problem. Play off-peak or try a VPN with a better route; share the report with your ISP.</string>
+    <string name="lag_dx_healthy">Your DNS and route look healthy. If lag persists it is likely game-server side or momentary — test once on mobile data to separate Wi-Fi from ISP.</string>
 </resources>

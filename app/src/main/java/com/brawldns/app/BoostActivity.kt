@@ -237,6 +237,43 @@ class BoostActivity : AppCompatActivity() {
             else -> getString(R.string.lag_live_empty)
         }
         binding.textLagSummary.text = text
+        refreshLagVerdict(stats, queryCount, queryFail, dnsAvg)
+    }
+
+    /** v15 lag doctor: one evidence-based verdict + what to do about it. */
+    private fun refreshLagVerdict(
+        stats: LagSession.ProbeStats,
+        queryCount: Long,
+        queryFail: Long,
+        dnsAvg: Long
+    ) {
+        val colo = VpnState.egressColo.ifEmpty { null }
+        val dx = LagDiagnosis.diagnose(stats, queryCount, queryFail, dnsAvg, colo)
+        binding.textLagVerdict.text = when (dx.verdict) {
+            LagDiagnosis.Verdict.INSUFFICIENT_DATA -> getString(R.string.lag_dx_insufficient)
+            LagDiagnosis.Verdict.DNS_FAILING -> getString(R.string.lag_dx_dns_failing)
+            LagDiagnosis.Verdict.DNS_SLOW -> getString(R.string.lag_dx_dns_slow, dnsAvg)
+            LagDiagnosis.Verdict.ROUTE_FAR -> getString(
+                R.string.lag_dx_route_far,
+                colo ?: "?",
+                VpnState.egressLoc.ifEmpty { "?" }
+            )
+            LagDiagnosis.Verdict.LINK_UNSTABLE -> getString(
+                R.string.lag_dx_unstable, stats.jitterMs, stats.lost, stats.count
+            )
+            LagDiagnosis.Verdict.ROUTE_CONGESTED -> getString(R.string.lag_dx_congested, stats.avgMs)
+            LagDiagnosis.Verdict.HEALTHY -> getString(R.string.lag_dx_healthy)
+        }
+        binding.textLagVerdict.setTextColor(
+            ContextCompat.getColor(
+                this,
+                when (dx.verdict) {
+                    LagDiagnosis.Verdict.HEALTHY -> R.color.bd_green
+                    LagDiagnosis.Verdict.INSUFFICIENT_DATA -> R.color.bd_subtext_on_dark
+                    else -> R.color.bd_gold
+                }
+            )
+        )
     }
 
     private fun shareLagReport() {

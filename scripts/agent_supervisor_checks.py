@@ -71,8 +71,8 @@ for needle, label in [
     ("compileSdk 34", "compileSdk 34"),
     ("targetSdk 34", "targetSdk 34 (Android 14)"),
     ("minSdk 21", "minSdk 21 (wide Xiaomi compatibility)"),
-    ("versionCode 14", "versionCode 14"),
-    ('versionName "14.0"', 'versionName "14.0"'),
+    ("versionCode 15", "versionCode 15"),
+    ('versionName "15.0"', 'versionName "15.0"'),
     ("signingConfigs", "signing config present (A2)"),
     ("KEYSTORE_FILE", "release signing from CI secrets/env (A2)"),
     ("minifyEnabled true", "release minification on"),
@@ -233,6 +233,19 @@ check("C4 Lag v14", "boost screen lag summary + share", has(
     "app/src/main/res/layout/activity_boost.xml", "buttonShareLag"))
 check("C4 Lag v14", "lag unit tests present", has(
     "app/src/test/java/com/brawldns/app/LagSessionTest.kt", "summarize_basic"))
+check("C4 LagDoctor v15", "lag diagnosis engine present", has(
+    "app/src/main/java/com/brawldns/app/LagDiagnosis.kt", "object LagDiagnosis") and has(
+    "app/src/main/java/com/brawldns/app/LagDiagnosis.kt", "ROUTE_CONGESTED"))
+check("C4 LagDoctor v15", "egress exit fetch + near-colo logic", has(
+    "app/src/main/java/com/brawldns/app/EgressInfo.kt", "object EgressInfo") and has(
+    "app/src/main/java/com/brawldns/app/EgressInfo.kt", "isNearColo") and has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "startEgressFetch"))
+check("C4 LagDoctor v15", "boost verdict line + report diagnosis", has(
+    "app/src/main/java/com/brawldns/app/BoostActivity.kt", "refreshLagVerdict") and has(
+    "app/src/main/res/layout/activity_boost.xml", "textLagVerdict") and has(
+    "app/src/main/java/com/brawldns/app/LagSession.kt", "LagDiagnosis.diagnose"))
+check("C4 LagDoctor v15", "v15 unit tests present", has(
+    "app/src/test/java/com/brawldns/app/V15FeaturesTest.kt", "diagnose_congested"))
 check("C4 Runtime v15", "droidloom/redroid game-test workflow present", has(
     ".github/workflows/droidloom-game-test.yml", "droidloom_game_test.sh") and has(
     "scripts/droidloom_game_test.sh", "DROIDLOOM_RESULT"))

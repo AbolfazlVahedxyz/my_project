@@ -8,7 +8,7 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * v14 lag recorder: while a VPN/boost session runs, it collects upstream
+ * v14 lag recorder (+ v15 lag doctor verdict in reports): while a VPN/boost session runs, it collects upstream
  * probe RTT samples (a light UDP probe every ~3s from the service, plus the
  * watchdog samples) and real DNS query latencies, then renders a shareable
  * plain-text report. Samples are also appended to filesDir/lag_session.txt
@@ -60,6 +60,15 @@ object LagSession {
     var boostEndpointMs: Long = -1L
         private set
 
+    /** v15 egress exit info ("ip loc colo") + colo for the lag doctor. */
+    @Volatile
+    var egressDesc: String = ""
+        private set
+
+    @Volatile
+    var egressColo: String = ""
+        private set
+
     private val lock = Object()
     private val probes = ArrayList<Long>()
 
@@ -80,6 +89,8 @@ object LagSession {
             endedAtMs = 0L
             boostEndpointIp = ""
             boostEndpointMs = -1L
+            egressDesc = ""
+            egressColo = ""
             queryCount.set(0)
             queryFailCount.set(0)
             queryLatencyTotalMs.set(0)
@@ -127,6 +138,18 @@ object LagSession {
             boostEndpointMs = ms
             logFile?.let { f ->
                 runCatching { f.appendText("B ${System.currentTimeMillis()} $ip $ms\n") }
+            }
+        }
+    }
+
+    /** v15: egress exit point fetched once per session (see EgressInfo). */
+    fun recordEgress(ip: String, loc: String, colo: String) {
+        if (!active) return
+        synchronized(lock) {
+            egressDesc = listOf(ip, loc, colo).filter { it.isNotEmpty() }.joinToString(" ")
+            egressColo = colo
+            logFile?.let { f ->
+                runCatching { f.appendText("E ${System.currentTimeMillis()} $ip $loc $colo\n") }
             }
         }
     }
@@ -198,7 +221,9 @@ object LagSession {
                 avgQueryMs = -1L,
                 fromFile = true,
                 boostEndpointIp = parsed.boostEndpointIp,
-                boostEndpointMs = parsed.boostEndpointMs
+                boostEndpointMs = parsed.boostEndpointMs,
+                egress = parsed.egress,
+                egressColo = parsed.egressColo
             )
         }
         return renderReport(
@@ -213,7 +238,9 @@ object LagSession {
             avgQueryMs = avgQueryMs(),
             fromFile = false,
             boostEndpointIp = boostEndpointIp,
-            boostEndpointMs = boostEndpointMs
+            boostEndpointMs = boostEndpointMs,
+            egress = synchronized(lock) { egressDesc },
+            egressColo = synchronized(lock) { egressColo }
         )
     }
 
@@ -225,7 +252,9 @@ object LagSession {
         val boostEndpointIp: String,
         val boostEndpointMs: Long,
         val samples: List<Long>,
-        val stats: ProbeStats
+        val stats: ProbeStats,
+        val egress: String = "",
+        val egressColo: String = ""
     )
 
     private fun parseFile(ctx: Context): FileReport {
@@ -235,6 +264,8 @@ object LagSession {
         var boost = ""
         var boostEndpointIp = ""
         var boostEndpointMs = -1L
+        var egress = ""
+        var egressColo = ""
         val samples = ArrayList<Long>()
         runCatching {
             val f = File(ctx.applicationContext.filesDir, FILE_NAME)
@@ -255,13 +286,24 @@ object LagSession {
                             boostEndpointIp = bp.getOrNull(2) ?: boostEndpointIp
                             boostEndpointMs = bp.getOrNull(3)?.toLongOrNull() ?: boostEndpointMs
                         }
+                        line.startsWith("E ") -> {
+                            val ep = line.split(" ")
+                            val ip = ep.getOrNull(2) ?: ""
+                            val loc = ep.getOrNull(3) ?: ""
+                            val colo = ep.getOrNull(4) ?: ""
+                            egress = listOf(ip, loc, colo).filter { it.isNotEmpty() }.joinToString(" ")
+                            egressColo = colo
+                        }
                         line.startsWith("P ") ->
                             line.split(" ").getOrNull(2)?.toLongOrNull()?.let { samples.add(it) }
                     }
                 }
             }
         }
-        return FileReport(start, end, server, boost, boostEndpointIp, boostEndpointMs, samples, summarize(samples))
+        return FileReport(
+            start, end, server, boost, boostEndpointIp, boostEndpointMs,
+            samples, summarize(samples), egress, egressColo
+        )
     }
 
     fun renderReport(
@@ -276,7 +318,9 @@ object LagSession {
         avgQueryMs: Long,
         fromFile: Boolean,
         boostEndpointIp: String = "",
-        boostEndpointMs: Long = -1L
+        boostEndpointMs: Long = -1L,
+        egress: String = "",
+        egressColo: String = ""
     ): String {
         val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
         val sb = StringBuilder()
@@ -313,6 +357,17 @@ object LagSession {
         if (avgQueryMs >= 0) {
             sb.append("DNS latency avg ms: ").append(avgQueryMs).append("\n")
         }
+        if (egress.isNotEmpty()) {
+            sb.append("egress (public exit): ").append(egress).append("\n")
+        }
+        // v15 lag doctor verdict, computed from the same numbers above.
+        val dx = LagDiagnosis.diagnose(
+            stats, queryCount, queryFail, avgQueryMs,
+            egressColo.ifEmpty { null }
+        )
+        sb.append("diagnosis: ").append(dx.verdict.name)
+            .append(" — ").append(dx.headline).append("\n")
+        sb.append("advice: ").append(dx.advice).append("\n")
         if (fromFile) sb.append("source: saved session file (app was closed)\n")
         val tail = if (samples.size > MAX_REPORT_SAMPLES) {
             samples.takeLast(MAX_REPORT_SAMPLES)

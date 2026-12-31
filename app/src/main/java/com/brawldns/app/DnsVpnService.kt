@@ -229,6 +229,18 @@ class DnsVpnService : VpnService() {
         if (cfg.boostEnabled) startBoostWarmup(cfg, gen)
         if (cfg.failoverEnabled) startWatchdog(cfg, gen)
         startLagSampler(cfg, gen)
+        startEgressFetch(gen)
+    }
+
+    /** v15: once per session, learn where traffic exits (for the lag doctor). */
+    private fun startEgressFetch(gen: Int) {
+        Thread {
+            val e = EgressInfo.fetch() ?: return@Thread
+            if (!running || generation.get() != gen) return@Thread
+            VpnState.setEgress(e)
+            LagSession.recordEgress(e.ip, e.loc, e.colo)
+            Log.i(TAG, "egress ip=${e.ip} loc=${e.loc} colo=${e.colo}")
+        }.also { it.isDaemon = true; it.start() }
     }
 
     private fun stopVpn() {

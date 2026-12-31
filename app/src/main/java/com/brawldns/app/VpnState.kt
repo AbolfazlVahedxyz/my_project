@@ -39,6 +39,25 @@ object VpnState {
     @Volatile
     var lastProbeOk: Boolean = false
 
+    /** v15 egress (public exit) info from EgressInfo; "" = unknown. */
+    @Volatile
+    var egressIp: String = ""
+        private set
+
+    @Volatile
+    var egressLoc: String = ""
+        private set
+
+    @Volatile
+    var egressColo: String = ""
+        private set
+
+    fun setEgress(e: EgressInfo.Egress) {
+        egressIp = e.ip
+        egressLoc = e.loc
+        egressColo = e.colo
+    }
+
     /** v12 Game Boost: active boost session + best steered endpoint. */
     @Volatile
     var boostActive: Boolean = false
@@ -86,6 +105,9 @@ object VpnState {
         boostEndpointIp = ""
         boostEndpointMs = -1L
         boostRouteMs.clear()
+        egressIp = ""
+        egressLoc = ""
+        egressColo = ""
     }
 
     fun onStopped() {
