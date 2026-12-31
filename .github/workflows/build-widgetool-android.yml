@@ -32,10 +32,23 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK 35
+      - name: Install Android SDK 35 (manual command-line tools)
         run: |
+          set -e
+          SDK_ROOT="${ANDROID_HOME:-$HOME/android-sdk}"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          mkdir -p "$SDK_ROOT/cmdline-tools/latest"
+          curl -fsSL -o /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q /tmp/cmdtools.zip -d "$SDK_ROOT/cmdline-tools/latest"
+          # zip محتوا را مستقیم می‌ریزد؛ ساختار درست cmdline-tools/latest/bin بسازد:
+          if [ ! -f "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            mkdir -p /tmp/cmdtools-extracted
+            unzip -q -o /tmp/cmdtools.zip -d /tmp/cmdtools-extracted
+            cp -r /tmp/cmdtools-extracted/cmdline-tools/* "$SDK_ROOT/cmdline-tools/latest/" 2>/dev/null || true
+          fi
+          export PATH="$SDK_ROOT/cmdline-tools/latest/bin:$PATH"
+          mkdir -p widgetool/android
+          printf 'sdk.dir=%s\n' "$SDK_ROOT" > widgetool/android/local.properties
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
