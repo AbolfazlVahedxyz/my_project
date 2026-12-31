@@ -1,4 +1,8 @@
 PySide6>=6.6,<7
+# Fluent Design components (PrimaryPushButton, SegmentedWidget, InfoBar,
+# ProgressRing, CardWidget...) used by the panels; the app falls back to
+# plain Qt widgets if this is missing, so a failed install never bricks it.
+PySide6-Fluent-Widgets>=1.6
 PyMuPDF>=1.24
 wordfreq>=3.0
 pronouncing>=0.2

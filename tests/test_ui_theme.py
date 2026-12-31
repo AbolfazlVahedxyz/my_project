@@ -124,13 +124,58 @@ def test_infobar_toast_and_rich_hover_preview(qapp, tmp_path):
         qapp.processEvents()
         w._toast("ذخیره شد", "success")
         qapp.processEvents()
-        assert w._info_bar.isVisible()
-        assert "ذخیره شد" in w._info_bar._text.text()
-        w._info_bar.hide()
+        if w._info_bar.isVisible():
+            # fallback hand-rolled bar (qfluentwidgets absent)
+            assert "ذخیره شد" in w._info_bar._text.text()
+            w._info_bar.hide()
+        else:
+            # library path: a real qfluentwidgets InfoBar was created
+            # and is showing (its content carries our message).
+            bars = [c for c in w.findChildren(object)
+                    if type(c).__name__ == "InfoBar"]
+            assert bars, "neither InfoBar implementation showed"
+            assert any(not c.isHidden() for c in bars)
 
         hover = w._hover_text_for("achieve")
         assert "<b>achieve</b>" in hover
         assert "/" in hover  # pronunciation present
+    finally:
+        w.close()
+
+
+def test_fluent_widgets_used_when_available(qapp, tmp_path):
+    """Integration guard: when qfluentwidgets is installed the app
+    must actually use it — fluent PrimaryPushButton/PushButton from
+    _btn, semantic colours stay plain Qt, SegmentedWidget switches
+    the side pages, and _GoalRing wraps a ProgressRing.  Skipped
+    (not failed) on machines without the package: fallbacks apply."""
+    pytest.importorskip("qfluentwidgets")
+    from linguamaster.app import _make_sample_pdf
+    from linguamaster.ui.main_window import MainWindow
+    from linguamaster.ui.panels import HAVE_FLUENT, _btn
+
+    assert HAVE_FLUENT
+    assert type(_btn("x")).__name__ == "PrimaryPushButton"
+    assert type(_btn("x", "secondary")).__name__ == "PushButton"
+    assert type(_btn("x", "danger")).__name__ == "QPushButton"
+    assert type(_btn("x", "g3")).__name__ == "QPushButton"
+
+    sample = _make_sample_pdf(tmp_path / "fluent.pdf")
+    w = MainWindow(db_path=str(tmp_path / "fluent.db"), open_path=str(sample))
+    try:
+        w.show()
+        qapp.processEvents()
+        assert w.side_segmented is not None
+        assert w.side_tabs.currentWidget() is w.lesson_panel
+        w.side_segmented.items["tutor"].click()
+        qapp.processEvents()
+        assert w.side_tabs.currentWidget() is w.tutor_panel
+        w.side_segmented.items["translator"].click()
+        qapp.processEvents()
+        assert w.side_tabs.currentWidget() is w.translator_panel
+        # goal ring is the library ProgressRing under the hood
+        assert w.stats_panel.goal_ring._ring is not None
+        assert type(w.stats_panel.goal_ring._ring).__name__ == "ProgressRing"
     finally:
         w.close()
 

@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 from PySide6.QtCore import QSize, QTimer
-from PySide6.QtGui import QAction
+from PySide6.QtGui import QAction, QColor
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QSplitter,
+    QStackedWidget,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -48,6 +49,24 @@ from .panels import (
 )
 from .reader import ReaderWidget, pdf_paths_from_mime
 from .styles import make_app_icon, reader_background, stylesheet
+
+# PyQt-Fluent-Widgets (qfluentwidgets), same guarded integration as
+# panels.py: SegmentedWidget for the side panels + the library's own
+# InfoBar for toasts, with plain-Qt fallbacks when the package is
+# absent.  Theme is kept in sync in _apply_theme.
+try:
+    from qfluentwidgets import InfoBar as _FluentInfoBar
+    from qfluentwidgets import InfoBarPosition as _FluentInfoBarPosition
+    from qfluentwidgets import SegmentedWidget as _FluentSegmented
+    from qfluentwidgets import Theme as _FluentTheme
+    from qfluentwidgets import setTheme as _fluent_set_theme
+    from qfluentwidgets import setThemeColor as _fluent_set_color
+
+    HAVE_FLUENT = True
+except Exception:
+    _FluentInfoBar = _FluentInfoBarPosition = _FluentSegmented = None
+    _FluentTheme = _fluent_set_theme = _fluent_set_color = None
+    HAVE_FLUENT = False
 
 
 class _InfoBar(QFrame):
@@ -166,6 +185,11 @@ class MainWindow(QMainWindow):
         self.focus_sentence = ""
         self.focus_page = 0
 
+        # Fluent theme must be set BEFORE _build_ui creates any
+        # qfluentwidgets widgets: CardWidget (and friends) capture
+        # their theme stylesheet at creation, so syncing afterwards
+        # left chart cards painted light inside the dark theme.
+        self._sync_fluent_theme(self.settings["theme"])
         self._build_ui()
         self._info_bar = _InfoBar(self)
         self._connect()
@@ -239,12 +263,45 @@ class MainWindow(QMainWindow):
         self.lesson_panel = LessonPanel()
         self.tutor_panel = TutorPanel()
         self.translator_panel = TranslatorPanel(self.translator, self.dictionary)
-        self.side_tabs = QTabWidget()
-        self.side_tabs.addTab(self.lesson_panel, "درس")
-        self.side_tabs.addTab(self.tutor_panel, "معلم گفت‌وگویی")
-        self.side_tabs.addTab(self.translator_panel, "مترجم")
         splitter.addWidget(self.reader)
-        splitter.addWidget(self.side_tabs)
+        # Side panels: Fluent SegmentedWidget (the WinUI segmented
+        # control) over a QStackedWidget when qfluentwidgets is
+        # present; plain QTabWidget otherwise.  self.side_tabs is the
+        # stacked widget in both cases' API subset used elsewhere
+        # (setCurrentIndex/current stack), so callers don't care.
+        self._side_pages = {"lesson": self.lesson_panel,
+                            "tutor": self.tutor_panel,
+                            "translator": self.translator_panel}
+        self.side_segmented = None
+        if HAVE_FLUENT and _FluentSegmented is not None:
+            side_box = QWidget()
+            side_lay = QVBoxLayout(side_box)
+            side_lay.setContentsMargins(0, 0, 0, 0)
+            side_lay.setSpacing(8)
+            self.side_segmented = _FluentSegmented(side_box)
+            self.side_segmented.setFixedHeight(38)
+            for _key, _title in (("lesson", "درس"), ("tutor", "معلم گفت‌وگویی"),
+                                 ("translator", "مترجم")):
+                self.side_segmented.addItem(routeKey=_key, text=_title)
+            self.side_tabs = QStackedWidget()
+            for _pg in (self.lesson_panel, self.tutor_panel, self.translator_panel):
+                self.side_tabs.addWidget(_pg)
+            # Pivot.currentItemChanged emits the routeKey string.
+            # (addItem onClick is *not* used: the library invokes it
+            # with the clicked bool, which clobbered a default-arg
+            # lambda key — caught by the integration test below.)
+            self.side_segmented.currentItemChanged.connect(
+                lambda key: self.side_tabs.setCurrentWidget(self._side_pages[key]))
+            self.side_segmented.setCurrentItem("lesson")
+            side_lay.addWidget(self.side_segmented)
+            side_lay.addWidget(self.side_tabs, 1)
+            splitter.addWidget(side_box)
+        else:
+            self.side_tabs = QTabWidget()
+            self.side_tabs.addTab(self.lesson_panel, "درس")
+            self.side_tabs.addTab(self.tutor_panel, "معلم گفت‌وگویی")
+            self.side_tabs.addTab(self.translator_panel, "مترجم")
+            splitter.addWidget(self.side_tabs)
         splitter.setStretchFactor(0, 3)
         splitter.setStretchFactor(1, 2)
         splitter.setSizes([920, 500])
@@ -587,8 +644,20 @@ class MainWindow(QMainWindow):
         return "<br>".join(lines)
 
     def _toast(self, text: str, kind: str = "info") -> None:
-        """InfoBar-pattern notification (additive: the status bar
-        keeps its message too, so nothing that relied on it breaks)."""
+        """Notification toast (additive: the status bar keeps its
+        message too).  Uses the qfluentwidgets InfoBar component
+        when available; falls back to the hand-rolled _InfoBar."""
+        if HAVE_FLUENT and _FluentInfoBar is not None:
+            try:
+                fn = {"success": _FluentInfoBar.success,
+                      "warn": _FluentInfoBar.warning,
+                      "warning": _FluentInfoBar.warning,
+                      "error": _FluentInfoBar.error}.get(kind, _FluentInfoBar.info)
+                fn(title="", content=str(text), duration=3200,
+                   position=_FluentInfoBarPosition.TOP, parent=self)
+                return
+            except Exception:
+                pass
         try:
             self._info_bar.show_message(text, kind)
         except Exception:
@@ -771,9 +840,20 @@ class MainWindow(QMainWindow):
         self.settings_panel.online_box.blockSignals(False)
         self.statusBar().showMessage("ترجمه آنلاین " + ("فعال" if value else "غیرفعال") + " شد.", 3000)
 
+    @staticmethod
+    def _sync_fluent_theme(theme: str) -> None:
+        if not HAVE_FLUENT:
+            return
+        try:
+            _fluent_set_theme(_FluentTheme.DARK if theme == "dark" else _FluentTheme.LIGHT)
+            _fluent_set_color(QColor("#d97706" if theme == "sepia" else "#0d9488"))
+        except Exception:
+            pass
+
     def _apply_theme(self, theme: str) -> None:
         QApplication.instance().setStyleSheet(stylesheet(theme))
         self.reader.set_reader_background(reader_background(theme))
+        self._sync_fluent_theme(theme)
 
     def _apply_settings(self) -> None:
         values = self.settings_panel.values()

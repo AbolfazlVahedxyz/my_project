@@ -115,6 +115,7 @@ QLabel.fbOk { color: %(ok)s; font-weight: bold; font-size: 12pt; }
 QLabel.fbBad { color: %(bad)s; font-weight: bold; font-size: 12pt; }
 QLabel.fieldLabel { font-weight: bold; color: %(muted)s; }
 QFrame.card { background: %(panel)s; border: 1px solid %(border)s; border-radius: 16px; }
+QWidget.statContent { background: %(inset)s; }
 QFrame.barCard { background: %(panel)s; border: 1px solid %(border)s; border-radius: 14px; }
 QFrame.barCard QPushButton { padding: 7px 12px; }
 QFrame.barCard QLineEdit, QFrame.barCard QSpinBox { padding: 6px 10px; }

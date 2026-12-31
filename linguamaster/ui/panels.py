@@ -37,13 +37,74 @@ from PySide6.QtWidgets import (
 from ..core.lesson import Lesson
 from ..core.quiz import TestSession, build_test_items
 
+# ---------------------------------------------------------------------------
+# PyQt-Fluent-Widgets (qfluentwidgets) integration — the real library,
+# copied in as a dependency (requirements.txt), used where its Fluent
+# components beat our hand-rolled ones: PrimaryPushButton/PushButton
+# for primary/secondary actions, ComboBox/SpinBox/CheckBox/CardWidget
+# and ProgressRing.  Everything is guarded: without the package the
+# app falls back to plain Qt widgets + our QSS design system, so it
+# still runs (and stays fast) on a machine where pip hasn't run yet.
+# Coloured semantic buttons (danger/grade/option) deliberately stay
+# plain QPushButton — the Fluent button paints its own colours and
+# would swallow the rose/amber/violet grade scale.
+# ---------------------------------------------------------------------------
+try:
+    from qfluentwidgets import CardWidget as _FluentCard
+    from qfluentwidgets import CheckBox as _FluentCheck
+    from qfluentwidgets import ComboBox as _FluentCombo
+    from qfluentwidgets import PrimaryPushButton as _FluentPrimary
+    from qfluentwidgets import ProgressRing as _FluentRing
+    from qfluentwidgets import PushButton as _FluentButton
+    from qfluentwidgets import SpinBox as _FluentSpin
+
+    HAVE_FLUENT = True
+except Exception:  # ImportError or a broken/partial install
+    _FluentCard = _FluentCheck = _FluentCombo = None
+    _FluentPrimary = _FluentRing = _FluentButton = _FluentSpin = None
+    HAVE_FLUENT = False
+
 
 def _btn(text, cls=""):
-    b = QPushButton(text)
+    # Fluent components for the two workhorse styles; semantic
+    # colours (option/danger/g0/g3/g4/g5) stay Qt + QSS (see above).
+    if HAVE_FLUENT and cls == "":
+        b = _FluentPrimary(text)
+    elif HAVE_FLUENT and cls == "secondary":
+        b = _FluentButton(text)
+    else:
+        b = QPushButton(text)
     if cls:
         b.setProperty("class", cls)
         b.setObjectName(cls)
     return b
+
+
+def _combo():
+    return _FluentCombo() if HAVE_FLUENT else QComboBox()
+
+
+def _spinbox():
+    return _FluentSpin() if HAVE_FLUENT else QSpinBox()
+
+
+def _checkbox(text):
+    return _FluentCheck(text) if HAVE_FLUENT else QCheckBox(text)
+
+
+def _card_frame(parent=None):
+    """Chart/settings card: Fluent CardWidget when available."""
+    if HAVE_FLUENT:
+        card = _FluentCard(parent)
+        try:
+            card.setBorderRadius(16)
+        except Exception:
+            pass
+        return card
+    frame = QFrame(parent)
+    frame.setProperty("class", "card")
+    frame.setObjectName("card")
+    return frame
 
 
 def _label(text, word_wrap=True):
@@ -298,9 +359,9 @@ class TranslatorPanel(QWidget):
         self.dictionary = dictionary
         layout = QVBoxLayout(self)
         row = QHBoxLayout()
-        self.direction = QComboBox()
+        self.direction = _combo()
         self.direction.addItems(["انگلیسی ← فارسی", "فارسی ← انگلیسی"])
-        self.online_box = QCheckBox("ترجمه‌ی آنلاین (MyMemory) — نیازمند اینترنت")
+        self.online_box = _checkbox("ترجمه‌ی آنلاین (MyMemory) — نیازمند اینترنت")
         self.online_box.toggled.connect(self.onlineToggled.emit)
         row.addWidget(self.direction)
         row.addWidget(self.online_box)
@@ -370,7 +431,7 @@ class VocabPanel(QWidget):
         self.search = QLineEdit()
         self.search.setPlaceholderText("جست‌وجو در واژگان…")
         self.search.textChanged.connect(lambda: self.refresh())
-        self.status_combo = QComboBox()
+        self.status_combo = _combo()
         self.status_combo.addItems([self.STATUS_FA[s] for s in self.STATUS_ORDER])
         self.status_combo.currentIndexChanged.connect(lambda: self.refresh())
         self.count_label = _styled_label("", "infoPill", word_wrap=False)
@@ -500,7 +561,7 @@ class ReviewPanel(QWidget):
 
         layout = QVBoxLayout(self)
         top = QHBoxLayout()
-        self.mode_combo = QComboBox()
+        self.mode_combo = _combo()
         self.mode_combo.addItems(["فلش‌کارت", "آزمون چهارگزینه‌ای", "جای خالی"])
         self.mode_combo.currentIndexChanged.connect(lambda: self.restart())
         self.progress = QLabel("—")
@@ -855,10 +916,10 @@ class _LineChart(QWidget):
 class _GoalRing(QWidget):
     """Daily-goal progress ring.
 
-    Pattern borrowed from PyQt-Fluent-Widgets' ProgressRing and
-    Anki's deck-overview progress: one round-capped brand-gradient
-    arc with the completion percentage in the centre — readable at
-    a glance, paints in microseconds, no animation loop.
+    With PyQt-Fluent-Widgets installed this wraps the library's own
+    ProgressRing (the Fluent component) with a centred Persian
+    percentage label; without it, a hand-painted arc with identical
+    data semantics.  Same set_data(done, goal) either way.
     """
 
     def __init__(self, parent=None):
@@ -867,13 +928,43 @@ class _GoalRing(QWidget):
         self._goal = 20
         self.setMinimumSize(118, 118)
         self.setMaximumSize(134, 134)
+        self._ring = None
+        self._pct_label = None
+        if HAVE_FLUENT and _FluentRing is not None:
+            try:
+                lay = QVBoxLayout(self)
+                lay.setContentsMargins(0, 0, 0, 0)
+                self._ring = _FluentRing(self)
+                self._ring.setFixedSize(118, 118)
+                self._ring.setValue(0)
+                try:
+                    self._ring.setStrokeWidth(10)
+                except Exception:
+                    pass
+                lay.addWidget(self._ring)
+                self._pct_label = QLabel(self._ring)
+                self._pct_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            except Exception:
+                self._ring = None
+                self._pct_label = None
 
     def set_data(self, done, goal) -> None:
         self._done = max(0, int(done or 0))
         self._goal = max(1, int(goal or 20))
-        self.update()
+        if self._ring is not None:
+            pct = round(100 * min(1.0, self._done / self._goal))
+            self._ring.setValue(pct)
+            self._pct_label.setText(
+                f"<span style='font-size:16pt;font-weight:bold;color:#0d9488'>{pct}٪</span>"
+                f"<br><span style='font-size:9pt;color:#8ea2bc'>{self._done} از {self._goal}</span>")
+            self._pct_label.setGeometry(
+                self._ring.rect().adjusted(10, 28, -10, -28))
+        else:
+            self.update()
 
     def paintEvent(self, event):  # noqa: N802
+        if self._ring is not None:
+            return  # fluent ProgressRing paints itself
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = self.rect().adjusted(9, 9, -9, -9)
@@ -1029,9 +1120,7 @@ class _Heatmap(QWidget):
 
 def _chart_card(title: str, chart: QWidget) -> QFrame:
     """One chart on its own card with a section heading."""
-    frame = QFrame()
-    frame.setProperty("class", "card")
-    frame.setObjectName("card")
+    frame = _card_frame()
     box = QVBoxLayout(frame)
     box.setContentsMargins(16, 12, 16, 14)
     box.setSpacing(6)
@@ -1047,6 +1136,11 @@ class StatsPanel(QWidget):
         # taller than a small window: it lives in a scroll area so
         # nothing is ever squeezed/clipped at minimum window height.
         _content = QWidget()
+        # Themed backdrop for the scroll content: fluent CardWidgets
+        # paint translucent white and need a dark themed surface
+        # under them (default Fusion window colour is near-white).
+        _content.setProperty("class", "statContent")
+        _content.setObjectName("statContent")
         layout = QVBoxLayout(_content)
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(12)
@@ -1080,9 +1174,7 @@ class StatsPanel(QWidget):
         _goal_row.setSpacing(18)
         _goal_row.addWidget(self.goal_ring)
         _goal_row.addLayout(_goal_box, 1)
-        _goal_card = QFrame()
-        _goal_card.setProperty("class", "card")
-        _goal_card.setObjectName("card")
+        _goal_card = _card_frame()
         _goal_card.setLayout(_goal_row)
         _goal_row.setContentsMargins(18, 12, 18, 12)
         layout.addWidget(_goal_card)
@@ -1152,7 +1244,7 @@ class TestPanel(QWidget):
         layout = QVBoxLayout(self)
         setup = QHBoxLayout()
         setup.addWidget(_label("تعداد سؤال:"))
-        self.count_combo = QComboBox()
+        self.count_combo = _combo()
         self.count_combo.addItems(["۱۰", "۲۰", "۳۰"])
         self.count_combo.setCurrentIndex(1)
         setup.addWidget(self.count_combo)
@@ -1446,8 +1538,8 @@ class SettingsPanel(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         layout = QVBoxLayout(self)
-        self.online_box = QCheckBox("ترجمه و تعریف آنلاین هنگام نیاز (MyMemory / Wiktionary)")
-        self.tts_box = QCheckBox("گفتن صداها با صدای سیستم (Text-to-Speech)")
+        self.online_box = _checkbox("ترجمه و تعریف آنلاین هنگام نیاز (MyMemory / Wiktionary)")
+        self.tts_box = _checkbox("گفتن صداها با صدای سیستم (Text-to-Speech)")
         self.tts_box.setChecked(True)
         self.rate_slider = QSlider(Qt.Orientation.Horizontal)
         self.rate_slider.setRange(-10, 10)
@@ -1455,16 +1547,16 @@ class SettingsPanel(QWidget):
         self.rate_slider.valueChanged.connect(self._rate_changed)
         # Voice picker, populated lazily on first show (enumerating
         # SAPI voices spawns PowerShell — not at panel construction).
-        self.voice_combo = QComboBox()
+        self.voice_combo = _combo()
         self.voice_combo.addItem("خودکار (طبیعی‌ترین صدای موجود)", "")
         self._voices_loaded = False
         self._pending_voice = ""
-        self.goal_spin = QSpinBox()
+        self.goal_spin = _spinbox()
         self.goal_spin.setRange(1, 500)
         self.goal_spin.setValue(20)
-        self.theme_combo = QComboBox()
+        self.theme_combo = _combo()
         self.theme_combo.addItems(["تیره", "روشن", "کِرِمی (سپیا)"])
-        self.zoom_spin = QSpinBox()
+        self.zoom_spin = _spinbox()
         self.zoom_spin.setRange(50, 300)
         self.zoom_spin.setValue(115)
         self.zoom_spin.setSuffix("٪")
@@ -1482,9 +1574,7 @@ class SettingsPanel(QWidget):
             return row
 
         def _card(title, rows):
-            frame = QFrame()
-            frame.setProperty("class", "card")
-            frame.setObjectName("card")
+            frame = _card_frame()
             box = QVBoxLayout(frame)
             box.setContentsMargins(18, 14, 18, 16)
             box.setSpacing(12)
