@@ -5,7 +5,7 @@ import re
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QSize, QTimer
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QApplication,
@@ -45,7 +45,7 @@ from .panels import (
     VocabPanel,
 )
 from .reader import ReaderWidget, pdf_paths_from_mime
-from .styles import reader_background, stylesheet
+from .styles import make_app_icon, reader_background, stylesheet
 
 
 class MainWindow(QMainWindow):
@@ -54,15 +54,24 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("LinguaMaster — معلم زبان از روی کتاب شما")
         self.resize(1420, 920)
         self.setMinimumSize(1050, 650)
+        _icon = make_app_icon()
+        if _icon is not None:
+            self.setWindowIcon(_icon)
 
         self.db = Database(db_path or core_paths.database_path())
+        # One-time visual migration: the redesigned dark theme becomes
+        # the default on first launch after the update (existing users
+        # keep full freedom to switch back in تنظیمات afterwards).
+        if self.db.get_setting("ui_v2", "") != "1":
+            self.db.set_setting("theme", "dark")
+            self.db.set_setting("ui_v2", "1")
         self.settings = {
             "online": self.db.get_setting("online", "0") == "1",
             "tts": self.db.get_setting("tts", "1") == "1",
             "tts_rate": self._float_setting("tts_rate", 0.0),
             "tts_voice": self.db.get_setting("tts_voice", "") or "",
             "daily_goal": int(self._float_setting("daily_goal", 20)),
-            "theme": self.db.get_setting("theme", "light") or "light",
+            "theme": self.db.get_setting("theme", "dark") or "dark",
             "zoom": self._float_setting("zoom", 1.15),
         }
         self.dictionary = Dictionary(cache=self.db, online=self.settings["online"])
@@ -156,8 +165,11 @@ class MainWindow(QMainWindow):
         # Reading tab: reader + right-hand teaching panel
         reading = QWidget()
         reading_layout = QVBoxLayout(reading)
-        reading_layout.setContentsMargins(8, 8, 8, 8)
+        reading_layout.setContentsMargins(12, 12, 12, 12)
+        reading_layout.setSpacing(10)
         splitter = QSplitter()
+        splitter.setHandleWidth(7)
+        splitter.setChildrenCollapsible(False)
         self.reader = ReaderWidget()
         self.lesson_panel = LessonPanel()
         self.tutor_panel = TutorPanel()
@@ -198,6 +210,9 @@ class MainWindow(QMainWindow):
         self.status_book = QLabel("کتابی باز نیست")
         self.status_page = QLabel("")
         self.status_stats = QLabel("")
+        for _lbl in (self.status_book, self.status_page, self.status_stats):
+            _lbl.setProperty("class", "statusPill")
+            _lbl.setObjectName("statusPill")
         # Permanent (right-hand) side: plain addWidget shares the left
         # slot with showMessage() and the texts overlapped into mush.
         self.statusBar().addPermanentWidget(self.status_book)
@@ -207,6 +222,8 @@ class MainWindow(QMainWindow):
     def _build_toolbar(self) -> None:
         toolbar = self.addToolBar("ابزارها")
         toolbar.setMovable(False)
+        toolbar.setObjectName("mainToolbar")
+        toolbar.setIconSize(QSize(18, 18))
 
         def act(text, slot, shortcut=""):
             a = QAction(text, self)

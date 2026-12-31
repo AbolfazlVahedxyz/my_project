@@ -6,11 +6,12 @@ import html
 import re
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QPainter, QColor
+from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -18,7 +19,9 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMessageBox,
     QPlainTextEdit,
+    QProgressBar,
     QPushButton,
+    QScrollArea,
     QSlider,
     QSpinBox,
     QTabWidget,
@@ -44,6 +47,14 @@ def _btn(text, cls=""):
 def _label(text, word_wrap=True):
     lb = QLabel(text)
     lb.setWordWrap(word_wrap)
+    return lb
+
+
+def _styled_label(text, cls, word_wrap=True):
+    lb = QLabel(text)
+    lb.setWordWrap(word_wrap)
+    lb.setProperty("class", cls)
+    lb.setObjectName(cls)
     return lb
 
 
@@ -114,10 +125,12 @@ class LessonPanel(QWidget):
         super().__init__(parent)
         self.lesson: Lesson | None = None
         layout = QVBoxLayout(self)
-        self.title = QLabel("هنوز چیزی انتخاب نشده است")
-        self.title.setWordWrap(True)
-        self.title.setStyleSheet("font-size: 16pt; font-weight: bold;")
+        layout.setContentsMargins(14, 14, 14, 14)
+        layout.setSpacing(10)
+        self.title = _styled_label("هنوز چیزی انتخاب نشده است", "titleWord")
         self.meta = QLabel("روی یک کلمه کلیک کنید یا روی یک جمله دابل‌کلیک کنید تا درس همان‌جا باز شود.")
+        self.meta.setProperty("class", "hintMuted")
+        self.meta.setObjectName("hintMuted")
         self.meta.setWordWrap(True)
         layout.addWidget(self.title)
         layout.addWidget(self.meta)
@@ -151,7 +164,12 @@ class LessonPanel(QWidget):
         self.quiz_box = QVBoxLayout()
         self.quiz_label = _label("آزمون این درس پس از انتخاب متن نمایش داده می‌شود.")
         self.quiz_box.addWidget(self.quiz_label)
-        layout.addLayout(self.quiz_box)
+        self.quiz_box.setContentsMargins(14, 10, 14, 10)
+        _quiz_frame = QFrame()
+        _quiz_frame.setProperty("class", "quizCard")
+        _quiz_frame.setObjectName("quizCard")
+        _quiz_frame.setLayout(self.quiz_box)
+        layout.addWidget(_quiz_frame)
         self._set_enabled(False)
 
     def _set_enabled(self, enabled: bool) -> None:
@@ -249,15 +267,21 @@ class TutorPanel(QWidget):
             self.input.clear()
 
     def append_exchange(self, user: str, assistant: str) -> None:
+        # Chat bubbles: the user's words ride on a translucent indigo
+        # tint (readable on every theme); the teacher's name is teal.
+        # Plain-text content is unchanged — only presentation bubbles.
         self.chat.append(
-            f'<p dir="{dominant_dir(user)}"><b>شما:</b> {html.escape(user)}</p>')
-        self.chat.append("<p><b>معلم:</b></p>")
+            f'<p dir="{dominant_dir(user)}">'
+            f'<span style="background-color: rgba(99,102,241,0.30);">'
+            f'<b>شما:</b> {html.escape(user)}</span></p>')
+        self.chat.append('<p><b><span style="color:#0d9488;">معلم:</span></b></p>')
         self.chat.append(rich_lines_html(assistant))
         self.chat.append("")
 
     def append_system(self, text: str) -> None:
         self.chat.append(
-            f'<p dir="{dominant_dir(text)}"><i>{html.escape(text)}</i></p>')
+            f'<p dir="{dominant_dir(text)}">'
+            f'<span style="color:#7c8a99;"><i>{html.escape(text)}</i></span></p>')
 
 
 # ---------------------------------------------------------------------------
@@ -347,8 +371,10 @@ class VocabPanel(QWidget):
         self.status_combo = QComboBox()
         self.status_combo.addItems([self.STATUS_FA[s] for s in self.STATUS_ORDER])
         self.status_combo.currentIndexChanged.connect(lambda: self.refresh())
+        self.count_label = _styled_label("", "infoPill", word_wrap=False)
         row.addWidget(self.search, 1)
         row.addWidget(self.status_combo)
+        row.addWidget(self.count_label)
         layout.addLayout(row)
 
         self.table = QTableWidget(0, 6)
@@ -358,7 +384,7 @@ class VocabPanel(QWidget):
         layout.addWidget(self.table, 1)
 
         btns = QHBoxLayout()
-        self._delete_btn = _btn("حذف انتخاب‌شده")
+        self._delete_btn = _btn("حذف انتخاب‌شده", "danger")
         self._known_btn = _btn("علامت «می‌دانم»")
         self._learning_btn = _btn("علامت «در حال یادگیری»")
         self._review_btn = _btn("مرور همین‌ها")
@@ -392,6 +418,7 @@ class VocabPanel(QWidget):
     def refresh(self) -> None:
         status = self.STATUS_ORDER[self.status_combo.currentIndex()]
         self.rows = self.db.list_vocab(status=status, query=self.search.text().strip())
+        self.count_label.setText(f"{len(self.rows)} کلمه")
         self.table.setRowCount(0)
         for row in self.rows:
             r = self.table.rowCount(); self.table.insertRow(r)
@@ -483,9 +510,13 @@ class ReviewPanel(QWidget):
         top.addWidget(restart_btn)
         layout.addLayout(top)
 
-        self.prompt = QLabel("برای شروع مرور، دکمه‌ی «شروع دوباره» را بزنید.")
-        self.prompt.setWordWrap(True)
-        self.prompt.setStyleSheet("font-size: 18pt; font-weight: bold; padding: 16px;")
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setRange(0, 1)
+        self.progress_bar.setValue(0)
+        self.progress_bar.setTextVisible(True)
+        layout.addWidget(self.progress_bar)
+
+        self.prompt = _styled_label("برای شروع مرور، دکمه‌ی «شروع دوباره» را بزنید.", "promptBig")
         self.prompt.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.prompt)
 
@@ -502,12 +533,12 @@ class ReviewPanel(QWidget):
         layout.addWidget(self.answer_edit)
 
         row = QHBoxLayout()
-        self._reveal_btn = _btn("نمایش پاسخ")
+        self._reveal_btn = _btn("نمایش پاسخ", "secondary")
         self._reveal_btn.clicked.connect(self._reveal)
-        self._again_btn = _btn("دوباره ۰")
-        self._hard_btn = _btn("سخت ۳")
-        self._good_btn = _btn("خوب ۴")
-        self._easy_btn = _btn("آسان ۵")
+        self._again_btn = _btn("دوباره ۰", "g0")
+        self._hard_btn = _btn("سخت ۳", "g3")
+        self._good_btn = _btn("خوب ۴", "g4")
+        self._easy_btn = _btn("آسان ۵", "g5")
         for b, g in ((self._again_btn, 0), (self._hard_btn, 3), (self._good_btn, 4), (self._easy_btn, 5)):
             b.clicked.connect(lambda _=False, grade=g: self._grade_current(grade))
             row.addWidget(b)
@@ -561,8 +592,12 @@ class ReviewPanel(QWidget):
             self.answer_edit.hide()
             self._reveal_btn.setEnabled(False)
             self.progress.setText("—")
+            self.progress_bar.setRange(0, 1)
+            self.progress_bar.setValue(0)
             return
         self.progress.setText(f"{self.index + 1} از {len(self.queue)}  •  سررسید امروز: {len(self.db.due_vocab(1000))}")
+        self.progress_bar.setRange(0, len(self.queue))
+        self.progress_bar.setValue(self.index)
         mode = self.mode_combo.currentIndex()
         self.back.setPlainText("")
         if mode == 0:
@@ -656,6 +691,8 @@ class ReviewPanel(QWidget):
             self._clear_options()
             self._set_grade_enabled(False)
             self.progress.setText(f"{len(self.queue)} از {len(self.queue)}")
+            self.progress_bar.setRange(0, len(self.queue))
+            self.progress_bar.setValue(len(self.queue))
             return
         self._show_current()
 
@@ -677,28 +714,59 @@ class _BarChart(QWidget):
         self.update()
 
     def paintEvent(self, event):  # noqa: N802
+        # Transparent background: the chart sits on a theme card, so it
+        # must never paint its own panel colour (the old fixed-white
+        # fill rendered as a glaring white box in the dark theme).
+        # Colours below are mid-tone brand hues that stay legible on
+        # the light, dark and sepia cards alike.
         painter = QPainter(self)
-        painter.fillRect(self.rect(), QColor("#ffffff"))
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         if not self.data:
-            painter.setPen(QColor("#71808d"))
+            painter.setPen(QColor("#7c8a99"))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "داده‌ای نیست")
             painter.end()
             return
-        maxv = max([d.get(self.key, 0) for d in self.data] + [1])
         w, h = self.width(), self.height()
-        bar_w = max(18, (w - 40) // max(1, len(self.data)))
+        top, bottom = 26, h - 34
+        plot_h = max(20, bottom - top)
+        maxv = max([float(d.get(self.key, 0) or 0) for d in self.data] + [1.0]) * 1.15
+        # faint horizontal gridlines at quartiles of the scale
+        painter.setPen(QPen(QColor(127, 140, 160, 45), 1))
+        for frac in (0.25, 0.5, 0.75, 1.0):
+            y = int(bottom - plot_h * frac)
+            painter.drawLine(10, y, w - 10, y)
+        n = len(self.data)
+        slot = max(12.0, (w - 20) / n)
+        bar_w = max(10.0, min(54.0, slot * 0.62))
+        value_font = QFont(painter.font())
+        value_font.setPointSize(10)
+        value_font.setBold(True)
+        painter.setFont(QFont("Segoe UI", 9))
         for i, d in enumerate(self.data):
-            v = int(d.get(self.key, 0))
-            bh = int((h - 55) * v / maxv)
-            x = 20 + i * bar_w + 4
-            y = h - 30 - bh
-            painter.setBrush(QColor("#0f766e"))
-            painter.setPen(QColor("#0f766e"))
-            painter.drawRect(x, y, bar_w - 8, max(2, bh))
-            painter.setPen(QColor("#17202a"))
-            painter.drawText(x, h - 12, d.get("day", "")[5:])
-            if v:
-                painter.drawText(x, y - 6, str(v))
+            v = float(d.get(self.key, 0) or 0)
+            bh = plot_h * v / maxv
+            cx = 10 + slot * i + slot / 2
+            x = cx - bar_w / 2
+            y = bottom - bh
+            if v > 0:
+                grad = QLinearGradient(0, y, 0, bottom)
+                grad.setColorAt(0.0, QColor("#818cf8"))
+                grad.setColorAt(1.0, QColor("#14b8a6"))
+                painter.setBrush(grad)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.drawRoundedRect(x, y, bar_w, max(6.0, bh), 6, 6)
+                painter.setFont(value_font)
+                painter.setPen(QColor("#0d9488"))
+                painter.drawText(int(cx - slot / 2), int(y - 22),
+                                 int(slot), 16, Qt.AlignmentFlag.AlignCenter, str(int(v)))
+                painter.setFont(QFont("Segoe UI", 9))
+            else:
+                painter.setBrush(QColor(127, 140, 160, 80))
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.drawRoundedRect(x, bottom - 4, bar_w, 4, 2, 2)
+            painter.setPen(QColor("#7c8a99"))
+            painter.drawText(int(cx - slot / 2), bottom + 8, int(slot), 16,
+                             Qt.AlignmentFlag.AlignCenter, str(d.get("day", ""))[5:])
         painter.end()
 
 
@@ -716,76 +784,130 @@ class _LineChart(QWidget):
         self.update()
 
     def paintEvent(self, event):  # noqa: N802
+        # Same transparent-card rule as _BarChart: no own background,
+        # brand-gradient stroke, translucent area fill under the line,
+        # and the latest score called out in a solid chip.
         painter = QPainter(self)
-        painter.fillRect(self.rect(), QColor("#ffffff"))
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         w, h = self.width(), self.height()
         if not self.values:
-            painter.setPen(QColor("#71808d"))
+            painter.setPen(QColor("#7c8a99"))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter,
                              "هنوز آزمونی ثبت نشده است")
             painter.end()
             return
-        left, right, top, bottom = 44, w - 14, 14, h - 26
+        left, right, top, bottom = 46, w - 16, 24, h - 24
         plot_w, plot_h = max(10, right - left), max(10, bottom - top)
-        painter.setPen(QColor("#d5dde4"))
+        painter.setFont(QFont("Segoe UI", 9))
         for pct in (0, 25, 50, 75, 100):
             y = bottom - int(plot_h * pct / 100)
+            painter.setPen(QPen(QColor(127, 140, 160, 45), 1))
             painter.drawLine(left, y, right, y)
-            painter.setPen(QColor("#71808d"))
-            painter.drawText(6, y + 4, f"{pct}٪")
-            painter.setPen(QColor("#d5dde4"))
+            painter.setPen(QColor("#7c8a99"))
+            painter.drawText(4, y - 7, 38, 14, Qt.AlignmentFlag.AlignRight, f"{pct}٪")
         n = len(self.values)
         pts = []
         for i, v in enumerate(self.values):
             x = left + (plot_w * i // max(1, n - 1)) if n > 1 else left + plot_w // 2
             y = bottom - int(plot_h * max(0.0, min(100.0, v)) / 100)
             pts.append((x, y))
-        painter.setPen(QPen(QColor("#0f766e"), 2))
-        for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
-            painter.drawLine(x1, y1, x2, y2)
-        painter.setBrush(QColor("#0f766e"))
-        painter.setPen(QColor("#0f766e"))
+        if len(pts) > 1:
+            area = QPainterPath()
+            area.moveTo(pts[0][0], pts[0][1])
+            for x, y in pts[1:]:
+                area.lineTo(x, y)
+            area.lineTo(pts[-1][0], bottom)
+            area.lineTo(pts[0][0], bottom)
+            area.closeSubpath()
+            painter.fillPath(area, QColor(99, 102, 241, 42))
+            grad = QLinearGradient(left, 0, right, 0)
+            grad.setColorAt(0.0, QColor("#14b8a6"))
+            grad.setColorAt(1.0, QColor("#6366f1"))
+            pen = QPen(grad, 3)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+            painter.setPen(pen)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+                painter.drawLine(x1, y1, x2, y2)
         for x, y in pts:
-            painter.drawEllipse(x - 3, y - 3, 6, 6)
+            painter.setBrush(QColor("#6366f1"))
+            painter.setPen(QPen(QColor("#ffffff"), 2))
+            painter.drawEllipse(x - 4, y - 4, 8, 8)
         if pts:
-            painter.setPen(QColor("#17202a"))
-            painter.drawText(pts[-1][0] - 30, pts[-1][1] - 8,
-                             f"{self.values[-1]:.0f}٪")
+            label = f"{self.values[-1]:.0f}٪"
+            font = QFont("Segoe UI", 10)
+            font.setBold(True)
+            painter.setFont(font)
+            tw = painter.fontMetrics().horizontalAdvance(label) + 16
+            lx = min(max(left, pts[-1][0] - tw // 2), max(left, right - tw))
+            ly = max(2, pts[-1][1] - 32)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor("#6366f1"))
+            painter.drawRoundedRect(lx, ly, tw, 22, 11, 11)
+            painter.setPen(QColor("#ffffff"))
+            painter.drawText(lx, ly + 2, tw, 19, Qt.AlignmentFlag.AlignCenter, label)
         painter.end()
+
+
+def _chart_card(title: str, chart: QWidget) -> QFrame:
+    """One chart on its own card with a section heading."""
+    frame = QFrame()
+    frame.setProperty("class", "card")
+    frame.setObjectName("card")
+    box = QVBoxLayout(frame)
+    box.setContentsMargins(16, 12, 16, 14)
+    box.setSpacing(6)
+    box.addWidget(_styled_label(title, "sectionTitle"))
+    box.addWidget(chart)
+    return frame
 
 
 class StatsPanel(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
-        layout = QVBoxLayout(self)
+        # The content (8 stat cards + 3 chart cards + history) is
+        # taller than a small window: it lives in a scroll area so
+        # nothing is ever squeezed/clipped at minimum window height.
+        _content = QWidget()
+        layout = QVBoxLayout(_content)
+        layout.setContentsMargins(16, 16, 16, 16)
+        layout.setSpacing(12)
         grid = QHBoxLayout()
+        grid.setSpacing(10)
         self.cards = {}
         for key, title in (("streak", "روزهای پیاپی"), ("xp", "مجموع XP"), ("level", "سطح"),
                            ("due", "کلمات سررسید امروز"), ("known", "معروف"), ("learning", "در حال یادگیری"),
                            ("total", "کل واژگان"), ("books", "کتاب‌ها")):
             box = QVBoxLayout()
-            val = QLabel("۰"); val.setStyleSheet("font-size: 20pt; font-weight: bold; color: #0f766e;")
+            box.setContentsMargins(8, 12, 8, 12)
+            val = _styled_label("۰", "statVal", word_wrap=False)
             val.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            cap = _label(title); cap.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            cap = _styled_label(title, "hintMuted")
+            cap.setAlignment(Qt.AlignmentFlag.AlignCenter)
             box.addWidget(val); box.addWidget(cap)
-            wrap = QWidget(); wrap.setLayout(box); wrap.setObjectName("card"); wrap.setProperty("class", "card")
+            wrap = QFrame(); wrap.setLayout(box); wrap.setObjectName("card"); wrap.setProperty("class", "card")
             grid.addWidget(wrap, 1)
             self.cards[key] = val
         layout.addLayout(grid)
-        self.goal_label = _label("هدف روزانه: —")
+        self.goal_label = _styled_label("هدف روزانه: —", "infoPill")
         layout.addWidget(self.goal_label)
-        layout.addWidget(_label("مرورهای ۷ روز گذشته:"))
         self.chart = _BarChart(key="reviews")
-        layout.addWidget(self.chart)
-        layout.addWidget(_label("دقایق خواندن در ۷ روز گذشته:"))
+        layout.addWidget(_chart_card("مرورهای ۷ روز گذشته", self.chart))
         self.read_chart = _BarChart(key="minutes")
-        layout.addWidget(self.read_chart)
-        layout.addWidget(_label("نمره‌ی آزمون‌های اخیر (٪):"))
+        layout.addWidget(_chart_card("دقایق خواندن در ۷ روز گذشته", self.read_chart))
         self.score_chart = _LineChart()
-        layout.addWidget(self.score_chart)
+        layout.addWidget(_chart_card("نمره‌ی آزمون‌های اخیر (٪)", self.score_chart))
         self.history = QListWidget()
         layout.addWidget(self.history, 1)
         layout.addStretch(1)
+        _scroll = QScrollArea()
+        _scroll.setWidgetResizable(True)
+        _scroll.setFrameShape(QFrame.Shape.NoFrame)
+        _scroll.setWidget(_content)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(_scroll)
 
     def refresh(self, stats: dict, daily_goal: int = 20) -> None:
         self.cards["streak"].setText(str(stats.get("streak", 0)))
@@ -845,11 +967,16 @@ class TestPanel(QWidget):
         # -- question view -------------------------------------------------
         self._q = QWidget()
         ql = QVBoxLayout(self._q)
-        self.progress_label = _label("")
+        ql.setSpacing(12)
+        self.progress_label = _styled_label("", "infoPill")
         ql.addWidget(self.progress_label)
-        self.prompt_label = QLabel("")
-        self.prompt_label.setWordWrap(True)
-        self.prompt_label.setStyleSheet("font-size: 15pt; font-weight: bold;")
+        self.qbar = QProgressBar()
+        self.qbar.setRange(0, 1)
+        self.qbar.setValue(0)
+        self.qbar.setTextVisible(False)
+        ql.addWidget(self.qbar)
+        self.prompt_label = _styled_label("", "promptBig")
+        self.prompt_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         ql.addWidget(self.prompt_label)
         self.prompt_fa_label = _label("")
         ql.addWidget(self.prompt_fa_label)
@@ -872,9 +999,9 @@ class TestPanel(QWidget):
         # -- result view -----------------------------------------------------
         self._r = QWidget()
         rl = QVBoxLayout(self._r)
-        self.score_label = QLabel("")
-        self.score_label.setWordWrap(True)
-        self.score_label.setStyleSheet("font-size: 20pt; font-weight: bold; color: #0f766e;")
+        rl.setSpacing(12)
+        self.score_label = _styled_label("", "scoreBanner")
+        self.score_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         rl.addWidget(self.score_label)
         self.analysis_label = _label("")
         rl.addWidget(self.analysis_label)
@@ -942,6 +1069,8 @@ class TestPanel(QWidget):
         self.progress_label.setText(
             f"سؤال {self.session.index + 1} از {len(self.session.items)}"
             + (f" • درست تا اینجا: {correct}" if answered else ""))
+        self.qbar.setRange(0, len(self.session.items))
+        self.qbar.setValue(self.session.index)
         self.prompt_label.setText(item.prompt)
         self.prompt_fa_label.setText(item.prompt_fa or "")
         while self.options_box.count():
@@ -960,7 +1089,7 @@ class TestPanel(QWidget):
             self.answer_edit.setVisible(False)
             self.check_btn.setVisible(False)
             for opt in item.options:
-                b = _btn(str(opt), "secondary")
+                b = _btn(str(opt), "option")
                 b.clicked.connect(lambda _=False, o=str(opt): self._submit(o))
                 self.options_box.addWidget(b)
         self._q.setVisible(True)
@@ -981,6 +1110,12 @@ class TestPanel(QWidget):
         explain = (item.explain_fa or item.explain_en or "").strip()
         if explain and explain != item.answer:
             fb += f"\n{explain}"
+        # Colour the verdict (fbOk/fbBad in styles.py) and refresh the
+        # question progress bar to include this answered question.
+        self.feedback_label.setProperty("class", "fbOk" if ok else "fbBad")
+        self.feedback_label.style().unpolish(self.feedback_label)
+        self.feedback_label.style().polish(self.feedback_label)
+        self.qbar.setValue(self.session.index + 1)
         self.feedback_label.setText(fb)
         self.answer_edit.setEnabled(False)
         self.check_btn.setEnabled(False)
@@ -1129,29 +1264,49 @@ class SettingsPanel(QWidget):
         self.goal_spin.setRange(1, 500)
         self.goal_spin.setValue(20)
         self.theme_combo = QComboBox()
-        self.theme_combo.addItems(["روشن", "تیره", "کِرِمی (سپیا)"])
+        self.theme_combo.addItems(["تیره", "روشن", "کِرِمی (سپیا)"])
         self.zoom_spin = QSpinBox()
         self.zoom_spin.setRange(50, 300)
         self.zoom_spin.setValue(115)
         self.zoom_spin.setSuffix("٪")
 
-        form_rows = [
+        def _field_row(label, widget):
+            row = QHBoxLayout()
+            if isinstance(label, str):
+                lbl = QLabel(label)
+                lbl.setProperty("class", "fieldLabel")
+                lbl.setObjectName("fieldLabel")
+                row.addWidget(lbl)
+            else:
+                row.addWidget(label)
+            row.addWidget(widget, 1)
+            return row
+
+        def _card(title, rows):
+            frame = QFrame()
+            frame.setProperty("class", "card")
+            frame.setObjectName("card")
+            box = QVBoxLayout(frame)
+            box.setContentsMargins(18, 14, 18, 16)
+            box.setSpacing(12)
+            box.addWidget(_styled_label(title, "sectionTitle"))
+            for lab, wid in rows:
+                box.addLayout(_field_row(lab, wid))
+            return frame
+
+        layout.setContentsMargins(16, 16, 16, 16)
+        layout.setSpacing(14)
+        layout.addWidget(_card("ترجمه و صدا", [
             ("ترجمه آنلاین:", self.online_box),
             ("صدای سیستم:", self.tts_box),
             (self.rate_label, self.rate_slider),
             ("صدای گفتار:", self.voice_combo),
+        ]))
+        layout.addWidget(_card("هدف و ظاهر", [
             ("هدف مرور روزانه:", self.goal_spin),
             ("پوسته:", self.theme_combo),
             ("زوم پیش‌فرض خواندن:", self.zoom_spin),
-        ]
-        for label, widget in form_rows:
-            row = QHBoxLayout()
-            if isinstance(label, str):
-                row.addWidget(QLabel(label))
-            else:
-                row.addWidget(label)
-            row.addWidget(widget, 1)
-            layout.addLayout(row)
+        ]))
         apply_btn = _btn("اعمال تنظیمات")
         apply_btn.clicked.connect(self.applyRequested.emit)
         layout.addWidget(apply_btn)
@@ -1195,7 +1350,7 @@ class SettingsPanel(QWidget):
         self.voice_combo.blockSignals(False)
 
     def values(self) -> dict:
-        themes = ["light", "dark", "sepia"]
+        themes = ["dark", "light", "sepia"]
         return {
             "online": self.online_box.isChecked(),
             "tts": self.tts_box.isChecked(),
@@ -1216,7 +1371,7 @@ class SettingsPanel(QWidget):
             if idx >= 0:
                 self.voice_combo.setCurrentIndex(idx)
         self.goal_spin.setValue(int(values.get("daily_goal", 20)))
-        themes = ["light", "dark", "sepia"]
+        themes = ["dark", "light", "sepia"]
         theme = values.get("theme", "light")
         if theme in themes:
             self.theme_combo.setCurrentIndex(themes.index(theme))

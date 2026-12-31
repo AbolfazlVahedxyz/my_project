@@ -26,6 +26,7 @@ from pathlib import Path
 from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QRunnable, QThreadPool, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -260,12 +261,16 @@ class PdfPageView(QWidget):
         else:
             painter.setPen(QColor("#8a97a3"))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, f"صفحه {self.page + 1}")
-        # Page edge: subtle inner shadow on the far edges + a hairline
-        # border so the sheet reads as a physical page on the viewer chrome.
+        # Page edge: a soft drop shadow on the far edges + a hairline
+        # border so the sheet reads as a physical page floating over
+        # the viewer chrome (two-step falloff, still just 2 fills —
+        # painting runs on every scroll frame, so keep it cheap).
         r = self.rect()
-        painter.fillRect(r.right() - 3, r.top(), 3, r.height(), QColor(0, 0, 0, 26))
-        painter.fillRect(r.left(), r.bottom() - 3, r.width(), 3, QColor(0, 0, 0, 26))
-        painter.setPen(QPen(QColor(0, 0, 0, 60), 1))
+        painter.fillRect(r.right() - 7, r.top() + 4, 7, r.height() - 4, QColor(0, 0, 0, 14))
+        painter.fillRect(r.right() - 3, r.top(), 3, r.height(), QColor(0, 0, 0, 34))
+        painter.fillRect(r.left() + 4, r.bottom() - 7, r.width() - 4, 7, QColor(0, 0, 0, 14))
+        painter.fillRect(r.left(), r.bottom() - 3, r.width(), 3, QColor(0, 0, 0, 34))
+        painter.setPen(QPen(QColor(0, 0, 0, 70), 1))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawRect(r.adjusted(0, 0, -1, -1))
         # saved highlights / current selection (line-merged soft bands,
@@ -525,13 +530,19 @@ class ReaderWidget(QWidget):
         self._page_spin = QSpinBox()
         self._page_spin.setMinimum(1)
         self._page_spin.setPrefix("صفحه ")
-        self._page_spin.setMinimumWidth(96)
+        self._page_spin.setMinimumWidth(126)
         self._page_label = QLabel("—")
+        self._page_label.setMinimumWidth(86)
         self._zoom_out = QPushButton("−")
         self._zoom_in = QPushButton("+")
         self._zoom_label = QLabel("۱۱۵٪")
+        self._zoom_label.setProperty("class", "zoomLabel")
+        self._zoom_label.setObjectName("zoomLabel")
+        self._zoom_label.setMinimumWidth(52)
+        self._zoom_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._fit_btn = QPushButton("عرض صفحه")
         self._find_edit = QLineEdit()
+        self._find_edit.setMinimumWidth(178)
         self._find_edit.setPlaceholderText("جست‌وجو در کتاب…")
         self._find_prev = QPushButton("▲")
         self._find_next = QPushButton("▼")
@@ -540,21 +551,43 @@ class ReaderWidget(QWidget):
             w.setObjectName("secondary")
             w.setProperty("class", "secondary")
             w.setStyleSheet("")
-        header.addWidget(self._prev_btn)
-        header.addWidget(self._page_spin)
-        header.addWidget(self._page_label)
-        header.addWidget(self._next_btn)
-        header.addSpacing(10)
-        header.addWidget(self._zoom_out)
-        header.addWidget(self._zoom_label)
-        header.addWidget(self._zoom_in)
-        header.addWidget(self._fit_btn)
-        header.addStretch(1)
-        header.addWidget(QLabel("جست‌وجو:"))
-        header.addWidget(self._find_edit)
-        header.addWidget(self._find_prev)
-        header.addWidget(self._find_next)
-        root.addLayout(header)
+        # Two rows inside the floating bar card: paging/zoom on top,
+        # full-width search below.  One row never fit the reader
+        # column (the controls' minimum widths exceed it), which made
+        # buttons overlap and clip at narrower window sizes.
+        row1 = QHBoxLayout()
+        row1.setSpacing(8)
+        row1.addWidget(self._prev_btn)
+        row1.addWidget(self._page_spin)
+        row1.addWidget(self._page_label)
+        row1.addWidget(self._next_btn)
+        row1.addSpacing(10)
+        row1.addWidget(self._zoom_out)
+        row1.addWidget(self._zoom_label)
+        row1.addWidget(self._zoom_in)
+        row1.addWidget(self._fit_btn)
+        row1.addStretch(1)
+        row2 = QHBoxLayout()
+        row2.setSpacing(8)
+        _search_lbl = QLabel("جست‌وجو:")
+        _search_lbl.setProperty("class", "fieldLabel")
+        row2.addWidget(_search_lbl)
+        row2.addWidget(self._find_edit, 1)
+        row2.addWidget(self._find_prev)
+        row2.addWidget(self._find_next)
+        header = QVBoxLayout()
+        header.addLayout(row1)
+        header.addLayout(row2)
+        header.setContentsMargins(12, 8, 12, 8)
+        header.setSpacing(8)
+        # The whole control row lives on one floating card (``barCard``
+        # in styles.py) so the reader chrome reads as one designed
+        # surface instead of loose widgets on the window gradient.
+        _bar = QFrame()
+        _bar.setProperty("class", "barCard")
+        _bar.setObjectName("barCard")
+        _bar.setLayout(header)
+        root.addWidget(_bar)
 
         self._scroll = QScrollArea()
         self._scroll.setWidgetResizable(False)
@@ -563,8 +596,8 @@ class ReaderWidget(QWidget):
         self._content.setAcceptDrops(True)
         # Neutral grey around pages (like other PDF viewers) instead of the
         # platform default, which renders near-black on some Windows setups.
-        self._content.setStyleSheet("background-color: #5a5e63;")
-        self._scroll.viewport().setStyleSheet("background-color: #5a5e63;")
+        self._content.setStyleSheet("background-color: #0c1626;")
+        self._scroll.viewport().setStyleSheet("background-color: #0c1626;")
         self._scroll.viewport().installEventFilter(self)  # Ctrl+wheel zoom on margins
         # Pages are positioned manually (virtualised); no layout manager.
         self._scroll.setWidget(self._content)
@@ -572,6 +605,8 @@ class ReaderWidget(QWidget):
             "کتابی باز نشده است.\n"
             "فایل PDF را همین‌جا رها کنید (Drag & Drop) یا با «باز کردن PDF» یک کتاب زبان را انتخاب کنید؛\n"
             "روی هر کلمه کلیک کنید تا درس همان‌جا باز شود.")
+        self._empty.setProperty("class", "emptyState")
+        self._empty.setObjectName("emptyState")
         self._empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._empty.setWordWrap(True)
         self._empty.setAcceptDrops(True)
@@ -1511,7 +1546,7 @@ class ReaderWidget(QWidget):
     def dragEnterEvent(self, event):  # noqa: N802
         if pdf_paths_from_mime(event.mimeData()):
             event.acceptProposedAction()
-            self._scroll.setStyleSheet("QScrollArea { border: 2px dashed #0f766e; }")
+            self._scroll.setStyleSheet("QScrollArea { border: 3px dashed #14b8a6; }")
         else:
             event.ignore()
 

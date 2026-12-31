@@ -1,0 +1,102 @@
+import os
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+import pytest
+
+pytest.importorskip("PySide6.QtWidgets")
+
+from PySide6.QtWidgets import QApplication, QFrame, QScrollArea  # noqa: E402
+
+
+@pytest.fixture(scope="session")
+def qapp():
+    app = QApplication.instance() or QApplication([])
+    yield app
+
+
+def test_all_themes_render_complete_stylesheets():
+    """Design-system guard: every theme must expand every placeholder
+    (a missing key would crash startup with a %-formatting KeyError)
+    and carry the brand gradient + the component classes the panels
+    rely on (secondary/option/grade buttons, cards, score banner)."""
+    from linguamaster.ui.styles import THEMES, reader_background, stylesheet
+
+    for theme in THEMES:
+        css = stylesheet(theme)
+        assert "%(" not in css, theme
+        assert "qlineargradient" in css, theme
+        for marker in ("QPushButton.secondary", "QPushButton.option",
+                       "QPushButton.g0", "QPushButton.danger",
+                       "QLabel.scoreBanner", "QFrame.barCard",
+                       "QFrame.quizCard", "QProgressBar", "QLabel.emptyState"):
+            assert marker in css, (theme, marker)
+        assert reader_background(theme)
+    # unknown theme falls back to dark instead of raising
+    assert stylesheet("nope") == stylesheet("dark")
+
+
+def test_app_icon_and_charts_paint(qapp):
+    """The programmatic icon and both chart painters must render
+    without error; charts sit on theme cards (transparent), so they
+    must not require the old fixed-white fill path."""
+    from linguamaster.ui.panels import _BarChart, _LineChart
+    from linguamaster.ui.styles import make_app_icon
+
+    icon = make_app_icon()
+    assert icon is not None
+    assert not icon.pixmap(128, 128).isNull()
+
+    bars = _BarChart(key="reviews")
+    bars.set_data([{"day": "2026-12-30", "reviews": 0},
+                   {"day": "2026-12-31", "reviews": 7}])
+    pix = bars.grab()
+    assert not pix.isNull() and pix.width() > 0
+
+    line = _LineChart()
+    line.set_data([40.0, 100.0])
+    assert not line.grab().isNull()
+    line.set_data([])  # empty state paints too
+
+
+def test_fresh_install_defaults_to_dark_and_migration_runs_once(qapp, tmp_path):
+    """Dark is the new default; the one-time migration must not
+    override an explicit user choice afterwards."""
+    from linguamaster.ui.main_window import MainWindow
+
+    db = str(tmp_path / "theme.db")
+    w = MainWindow(db_path=db)
+    try:
+        assert w.settings["theme"] == "dark"
+        assert w.db.get_setting("theme") == "dark"
+        assert w.db.get_setting("ui_v2") == "1"
+        w.db.set_setting("theme", "sepia")  # user changed their mind
+    finally:
+        w.close()
+    w2 = MainWindow(db_path=db)
+    try:
+        assert w2.settings["theme"] == "sepia"  # respected, not re-forced
+    finally:
+        w2.close()
+
+
+def test_stats_panel_scrolls_and_reader_header_is_two_row_card(qapp, tmp_path):
+    """Layout guards from the visual QA round: the stats content is
+    taller than a minimum-size window, so it must live in a scroll
+    area (previously charts were clipped); the reader controls live
+    on one barCard frame with minimum widths that cannot overlap."""
+    from linguamaster.app import _make_sample_pdf
+    from linguamaster.ui.main_window import MainWindow
+
+    sample = _make_sample_pdf(tmp_path / "hdr.pdf")
+    w = MainWindow(db_path=str(tmp_path / "hdr.db"), open_path=str(sample))
+    try:
+        assert w.stats_panel.findChildren(QScrollArea)
+        assert w.stats_panel.chart.minimumHeight() >= 140
+        bars = [f for f in w.reader.findChildren(QFrame)
+                if f.property("class") == "barCard"]
+        assert bars, "reader header card missing"
+        assert w.reader._page_spin.minimumWidth() >= 110
+        assert w.reader._find_edit.minimumWidth() >= 140
+    finally:
+        w.close()

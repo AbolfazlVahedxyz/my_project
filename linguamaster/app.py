@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from .core import paths as core_paths
-from .ui.styles import stylesheet
+from .ui.styles import make_app_icon, stylesheet
 
 APP_NAME = "LinguaMaster"
 ORG = "LinguaMaster"
@@ -109,7 +109,17 @@ def main(argv: list[str] | None = None) -> int:
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setOrganizationName(ORG)
-    app.setStyleSheet(stylesheet("light"))
+    # Fusion + our QSS renders identically (and much more crisply) on
+    # every platform — in particular it avoids the dated Windows-classic
+    # combo/scrollbar chrome under the custom stylesheet.
+    try:
+        app.setStyle("Fusion")
+    except Exception:
+        pass
+    icon = make_app_icon()
+    if icon is not None:
+        app.setWindowIcon(icon)
+    app.setStyleSheet(stylesheet("dark"))
 
     if args.self_test:
         return run_self_test(db_path=args.db_path)
