@@ -60,7 +60,12 @@ jobs:
           set +e
           sed -n '/\[Interface\]/,$p' v2ray_agent/free_server/warp_fast.conf > /tmp/fast.conf
           sudo wg-quick up /tmp/fast.conf 2>&1 | tail -3
+          # inside the tunnel the host resolver is unreachable (only 1.1.1.1 is
+          # allowed through WARP), so point the system at Cloudflare's DNS
+          echo "nameserver 1.1.1.1" | sudo tee /etc/resolv.conf > /dev/null
           sleep 2
+          curl -s -o /dev/null -w "dns ok, http %{http_code}\n" --max-time 20 https://example.com/ \
+            | tee -a ci-results/warp_speed/speed.log
           P="-sS --max-time 40 --socks5-hostname 127.0.0.1:10808"
           {
             echo "== exit ==";      curl $P https://api.country.is
