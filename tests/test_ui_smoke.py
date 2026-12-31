@@ -73,34 +73,24 @@ def test_rich_lines_bidi_directions():
     assert dominant_dir("What does this word mean?") == "ltr"
 
 
-def test_tutor_typed_prompts_answer_without_error(qapp, tmp_path):
-    """Regression: the tutor appeared dead / answered with garbage.
-    With a word focused, typed questions must produce real answers
-    (no error placeholder, growing chat).  (The canned quick-action
-    button row was removed at the user's request — typing replaced it.)"""
-    sample = _make_sample_pdf(tmp_path / "tutor.pdf")
-    window = MainWindow(db_path=str(tmp_path / "tutor.db"), open_path=str(sample))
+def test_reading_screen_has_only_lesson_panel(qapp, tmp_path):
+    """User request: the conversational-tutor and translator sections
+    are gone from the reading screen.  The lesson panel (which carries
+    meaning/grammar/examples for every click) is the only side panel,
+    and it still renders bidi-safe HTML after a word selection."""
+    sample = _make_sample_pdf(tmp_path / "lessononly.pdf")
+    window = MainWindow(db_path=str(tmp_path / "lessononly.db"), open_path=str(sample))
     try:
+        assert not hasattr(window, "tutor_panel")
+        assert not hasattr(window, "translator_panel")
         window._show_word("achieve", "You will achieve your goal.", 0)
         assert window.lesson_panel.lesson is not None
         # Lesson body renders bidi-safe HTML, not a scrambled blob.
         assert "rtl" in window.lesson_panel.body.toHtml()
-        prompts = [
-            "ترجمه‌ی جمله / کلمه‌ی انتخاب‌شده را بگو",
-            "معنی مهم‌ترین کلمه‌ی جمله‌ی انتخابی را بگو",
-            "گرامر جمله‌ی انتخاب‌شده را توضیح بده",
-            "برای کلمه‌ی انتخاب‌شده مثال بزن",
-            "از من آزمون بگیر",
-        ]
-        last_len = 0
-        for prompt in prompts:
-            window.tutor_panel.input.setText(prompt)
-            window.tutor_panel._send()
-            qapp.processEvents()
-            text = window.tutor_panel.chat.toPlainText()
-            assert "پاسخ ساخته نشد" not in text
-            assert len(text) > last_len
-            last_len = len(text)
+        # The lesson panel sits in the reading splitter (not hidden
+        # inside a tab stack) and the reader is its neighbour.
+        assert window.lesson_panel.parentWidget() is not None
+        assert window.reader.parentWidget() is not None
     finally:
         window.close()
 
@@ -116,8 +106,6 @@ def test_reading_panels_have_no_extra_buttons(qapp, tmp_path):
     try:
         lesson_texts = {b.text() for b in window.lesson_panel.findChildren(QPushButton)}
         assert lesson_texts == {"ذخیره در واژگان", "می‌دانم ✓", "گفتن"}, lesson_texts
-        tutor_texts = {b.text() for b in window.tutor_panel.findChildren(QPushButton)}
-        assert tutor_texts == {"ارسال"}, tutor_texts
     finally:
         window.close()
 

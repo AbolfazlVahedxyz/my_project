@@ -146,8 +146,8 @@ def test_infobar_toast_and_rich_hover_preview(qapp, tmp_path):
 def test_fluent_widgets_used_when_available(qapp, tmp_path):
     """Integration guard: when qfluentwidgets is installed the app
     must actually use it — fluent PrimaryPushButton/PushButton from
-    _btn, semantic colours stay plain Qt, SegmentedWidget switches
-    the side pages, and _GoalRing wraps a ProgressRing.  Skipped
+    _btn, semantic colours stay plain Qt, and _GoalRing wraps a
+    ProgressRing.  Skipped
     (not failed) on machines without the package: fallbacks apply."""
     pytest.importorskip("qfluentwidgets")
     from linguamaster.app import _make_sample_pdf
@@ -165,14 +165,10 @@ def test_fluent_widgets_used_when_available(qapp, tmp_path):
     try:
         w.show()
         qapp.processEvents()
-        assert w.side_segmented is not None
-        assert w.side_tabs.currentWidget() is w.lesson_panel
-        w.side_segmented.items["tutor"].click()
-        qapp.processEvents()
-        assert w.side_tabs.currentWidget() is w.tutor_panel
-        w.side_segmented.items["translator"].click()
-        qapp.processEvents()
-        assert w.side_tabs.currentWidget() is w.translator_panel
+        # Side segmented control went away with the tutor/translator
+        # sections; the lesson panel sits directly in the splitter.
+        assert getattr(w, "side_segmented", None) is None
+        assert w.lesson_panel.parentWidget() is not None
         # goal ring is the library ProgressRing under the hood
         assert w.stats_panel.goal_ring._ring is not None
         assert type(w.stats_panel.goal_ring._ring).__name__ == "ProgressRing"

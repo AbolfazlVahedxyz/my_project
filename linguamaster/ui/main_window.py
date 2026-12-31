@@ -20,7 +20,6 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QSplitter,
-    QStackedWidget,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -35,7 +34,6 @@ from ..core.pdf_text import PdfBook
 from ..core.speech import SpeechService
 from ..core.text_utils import detect_language, normalize_text, sentence_around, words as text_words
 from ..core.translator import Translator
-from ..core.tutor import OfflineTutor
 from .panels import (
     LessonPanel,
     NotesPanel,
@@ -43,8 +41,6 @@ from .panels import (
     SettingsPanel,
     StatsPanel,
     TestPanel,
-    TranslatorPanel,
-    TutorPanel,
     VocabPanel,
 )
 from .reader import ReaderWidget, pdf_paths_from_mime
@@ -57,14 +53,13 @@ from .styles import make_app_icon, reader_background, stylesheet
 try:
     from qfluentwidgets import InfoBar as _FluentInfoBar
     from qfluentwidgets import InfoBarPosition as _FluentInfoBarPosition
-    from qfluentwidgets import SegmentedWidget as _FluentSegmented
     from qfluentwidgets import Theme as _FluentTheme
     from qfluentwidgets import setTheme as _fluent_set_theme
     from qfluentwidgets import setThemeColor as _fluent_set_color
 
     HAVE_FLUENT = True
 except Exception:
-    _FluentInfoBar = _FluentInfoBarPosition = _FluentSegmented = None
+    _FluentInfoBar = _FluentInfoBarPosition = None
     _FluentTheme = _fluent_set_theme = _fluent_set_color = None
     HAVE_FLUENT = False
 
@@ -161,7 +156,6 @@ class MainWindow(QMainWindow):
         self.translator = Translator(self.dictionary, online=self.settings["online"])
         self.grammar = GrammarAnalyzer(self.dictionary)
         self.lessons = LessonEngine(self.dictionary, self.translator, self.grammar)
-        self.tutor = OfflineTutor(self.dictionary, translator=self.translator)
         # Text-to-speech engine/plugin loading can take seconds on Windows;
         # create it lazily on first use instead of at startup.
         self._speech: SpeechService | None = None
@@ -261,47 +255,12 @@ class MainWindow(QMainWindow):
         splitter.setChildrenCollapsible(False)
         self.reader = ReaderWidget()
         self.lesson_panel = LessonPanel()
-        self.tutor_panel = TutorPanel()
-        self.translator_panel = TranslatorPanel(self.translator, self.dictionary)
         splitter.addWidget(self.reader)
-        # Side panels: Fluent SegmentedWidget (the WinUI segmented
-        # control) over a QStackedWidget when qfluentwidgets is
-        # present; plain QTabWidget otherwise.  self.side_tabs is the
-        # stacked widget in both cases' API subset used elsewhere
-        # (setCurrentIndex/current stack), so callers don't care.
-        self._side_pages = {"lesson": self.lesson_panel,
-                            "tutor": self.tutor_panel,
-                            "translator": self.translator_panel}
-        self.side_segmented = None
-        if HAVE_FLUENT and _FluentSegmented is not None:
-            side_box = QWidget()
-            side_lay = QVBoxLayout(side_box)
-            side_lay.setContentsMargins(0, 0, 0, 0)
-            side_lay.setSpacing(8)
-            self.side_segmented = _FluentSegmented(side_box)
-            self.side_segmented.setFixedHeight(38)
-            for _key, _title in (("lesson", "درس"), ("tutor", "معلم گفت‌وگویی"),
-                                 ("translator", "مترجم")):
-                self.side_segmented.addItem(routeKey=_key, text=_title)
-            self.side_tabs = QStackedWidget()
-            for _pg in (self.lesson_panel, self.tutor_panel, self.translator_panel):
-                self.side_tabs.addWidget(_pg)
-            # Pivot.currentItemChanged emits the routeKey string.
-            # (addItem onClick is *not* used: the library invokes it
-            # with the clicked bool, which clobbered a default-arg
-            # lambda key — caught by the integration test below.)
-            self.side_segmented.currentItemChanged.connect(
-                lambda key: self.side_tabs.setCurrentWidget(self._side_pages[key]))
-            self.side_segmented.setCurrentItem("lesson")
-            side_lay.addWidget(self.side_segmented)
-            side_lay.addWidget(self.side_tabs, 1)
-            splitter.addWidget(side_box)
-        else:
-            self.side_tabs = QTabWidget()
-            self.side_tabs.addTab(self.lesson_panel, "درس")
-            self.side_tabs.addTab(self.tutor_panel, "معلم گفت‌وگویی")
-            self.side_tabs.addTab(self.translator_panel, "مترجم")
-            splitter.addWidget(self.side_tabs)
+        # Reading screen side: only the lesson panel (the tutor
+        # and translator sections were removed at the user's
+        # request; the lesson already carries meaning, grammar
+        # and examples for every click).
+        splitter.addWidget(self.lesson_panel)
         splitter.setStretchFactor(0, 3)
         splitter.setStretchFactor(1, 2)
         splitter.setSizes([920, 500])
@@ -326,7 +285,6 @@ class MainWindow(QMainWindow):
         self.settings_panel = SettingsPanel()
         self.tabs.addTab(self.settings_panel, "تنظیمات")
         self.settings_panel.set_values(self.settings)
-        self.translator_panel.set_online(self.settings["online"])
 
         self._build_toolbar()
         self.status_book = QLabel("کتابی باز نیست")
@@ -370,7 +328,6 @@ class MainWindow(QMainWindow):
 
     # -- wiring ---------------------------------------------------------------------
     def _connect(self) -> None:
-        self.tutor.book_text_provider = self.reader.book_text
         self.reader.ocr_store = self.db  # persistent OCR cache across sessions
         self.reader.hover_provider = self._hover_text_for
         self.reader.wordSelected.connect(self._on_word_hit)
@@ -387,8 +344,6 @@ class MainWindow(QMainWindow):
         self.lesson_panel.speakText.connect(self._speak)
         self.lesson_panel.lookupWord.connect(self._lookup_word)
 
-        self.tutor_panel.sendMessage.connect(self._ask_tutor)
-        self.translator_panel.onlineToggled.connect(self._set_online)
 
         self.vocab_panel.wordActivated.connect(self._activate_vocab_word)
         self.vocab_panel.reviewSelected.connect(self._review_rows)
@@ -451,7 +406,6 @@ class MainWindow(QMainWindow):
         self.focus_sentence = ""
         self.focus_word = ""
         self.lesson_panel.clear()
-        self.tutor_panel.append_system(self.tutor.greet(row.get("title") or path.stem))
         self.status_book.setText(f"{row.get('title') or path.name}")
         self._update_status_stats()
         self.refresh_panels()
@@ -798,15 +752,6 @@ class MainWindow(QMainWindow):
         if text:
             self._speak(text)
 
-    # -- tutor -----------------------------------------------------------------------------------
-    def _ask_tutor(self, text: str) -> None:
-        try:
-            answer = self.tutor.respond(
-                text, context_sentence=self.focus_sentence, focus_word=self.focus_word)
-        except Exception as exc:
-            answer = f"پاسخ ساخته نشد: {exc}"
-        self.tutor_panel.append_exchange(text, answer)
-
     # -- page / settings ---------------------------------------------------------------------------
     def _on_page_changed(self, page: int) -> None:
         self.status_page.setText(f"صفحه {page + 1} از {self.reader.page_count}")
@@ -834,7 +779,6 @@ class MainWindow(QMainWindow):
         self.settings["online"] = bool(value)
         self.dictionary.online = bool(value)
         self.translator.online = bool(value)
-        self.translator_panel.set_online(bool(value))
         self.settings_panel.online_box.blockSignals(True)
         self.settings_panel.online_box.setChecked(bool(value))
         self.settings_panel.online_box.blockSignals(False)
@@ -866,7 +810,6 @@ class MainWindow(QMainWindow):
         self.settings.update(values)
         self.dictionary.online = bool(values["online"])
         self.translator.online = bool(values["online"])
-        self.translator_panel.set_online(bool(values["online"]))
         if self._speech is not None:
             self._speech.set_rate(float(values["tts_rate"]))
             self._speech.set_voice(values.get("tts_voice", ""))
@@ -925,8 +868,7 @@ class MainWindow(QMainWindow):
             "۳) روی یک جمله دابل‌کلیک کنید: ترجمه، جدول کلمه‌به‌کلمه و تحلیل گرامری جمله نمایش داده می‌شود.\n"
             "۴) با کشیدن موس روی صفحه چند کلمه/جمله را انتخاب کنید.\n"
             "۵) کلمه‌ها را با «ذخیره در واژگان» وارد مرور هوشمند (SRS) کنید؛ برای کلمه‌های معروف «می‌دانم» را بزنید.\n"
-            "۶) در تب «معلم گفت‌وگویی» از استاد آفلاین سؤال بپرسید: ترجمه، معنی، گرامر، مثال، آزمون.\n"
-            "۷) در تب «مرور» فلش‌کارت و آزمون تمرین کنید تا کلمه‌ها در حافظه بمانند.\n"
+            "۶) در تب «مرور» فلش‌کارت و آزمون تمرین کنید تا کلمه‌ها در حافظه بمانند.\n"
             "میانبرها: Ctrl+O باز کردن، Ctrl+F جست‌وجو، Ctrl+B نشانک، Ctrl+S ذخیره‌ی کلمه، Ctrl+T گفتن.\n"
             "داده‌ها محلی ذخیره می‌شوند؛ ترجمه آنلاین (MyMemory/Wiktionary) فقط با فعال‌کردن گزینه‌اش در تنظیمات استفاده می‌شود."
         )
