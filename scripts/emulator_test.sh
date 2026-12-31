@@ -84,19 +84,41 @@ tap_by() { # $1 = mode (rid|text|text_contains)  $2 = value  $3 = dump tag
 # Mirror image for elements at the TOP of a long ScrollView (MainActivity's
 # buttonToggle): when scrolled down it is absent from dumps, so swipe back
 # to the top between tap attempts.
+# Screen size for swipe geometry (emulator resolution varies; hardcoded
+# coords from an assumed 1080x2400 panel can fall off-screen on others).
+_screen_wh() {
+  local sz w h
+  sz=$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1)
+  w=$(printf '%s' "$sz" | cut -dx -f1); h=$(printf '%s' "$sz" | cut -dx -f2)
+  if [ -z "$w" ] || [ -z "$h" ]; then w=1080; h=2400; fi
+  echo "$w $h"
+}
+
 tap_at_top() { # $1 = rid value, $2 = dump tag
-  for _s in 1 2 3; do
+  local wh w h x
+  wh=$(_screen_wh); w=$(echo $wh | cut -d' ' -f1); h=$(echo $wh | cut -d' ' -f2); x=$((w / 2))
+  for _s in 1 2 3 4; do
     if (tap_by rid "$1" "$2") 2>/dev/null; then return 0; fi
-    adb shell input swipe 540 500 540 1500 300
+    adb shell input swipe $x $((h * 20 / 100)) $x $((h * 62 / 100)) 300
     sleep 1
   done
   (tap_by rid "$1" "$2") || true
 }
 
 tap_after_scroll() { # $1 = rid value, $2 = dump tag
+  local wh w h x
+  wh=$(_screen_wh); w=$(echo $wh | cut -d' ' -f1); h=$(echo $wh | cut -d' ' -f2); x=$((w / 2))
+  # v19 layout is taller: buttonBoost sits much further down. Swipe up in
+  # rounds (dump-check between each via tap_by), then a few partial swipes
+  # back down in case an earlier swipe overshot the button.
+  for _s in 1 2 3 4 5 6; do
+    if (tap_by rid "$1" "$2") 2>/dev/null; then return 0; fi
+    adb shell input swipe $x $((h * 75 / 100)) $x $((h * 20 / 100)) 250
+    sleep 1
+  done
   for _s in 1 2 3; do
     if (tap_by rid "$1" "$2") 2>/dev/null; then return 0; fi
-    adb shell input swipe 540 1600 540 500 300
+    adb shell input swipe $x $((h * 35 / 100)) $x $((h * 55 / 100)) 250
     sleep 1
   done
   (tap_by rid "$1" "$2") || true
