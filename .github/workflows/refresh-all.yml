@@ -54,6 +54,42 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: claim the next slot before doing any work
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF: ${{ github.ref_name }}
+        run: |
+          set +e
+          REPO="${{ github.repository }}"
+          BASE="repos/$REPO/actions/workflows/refresh-all.yml"
+
+          # Dispatch FIRST, while this run is still going. The successor waits in
+          # the concurrency queue, so the chain never has a gap and — because it
+          # is already queued — no sibling run can add a second one. Dispatching
+          # at the end instead made the chain multiply: several runs finished at
+          # the same moment, each saw an empty queue and each added a successor.
+          queued=$(gh api "$BASE/runs?per_page=30" \
+            --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and .head_branch == \"$REF\" and (.status == \"queued\" or .status == \"waiting\"))] | length" 2>/dev/null)
+          case "$queued" in ''|*[!0-9]*) echo "run list unreadable"; queued=0 ;; esac
+          echo "already queued: $queued"
+          if [ "$queued" -gt 0 ]; then
+            echo "a successor is already queued — not adding one"
+            result="skipped"
+          else
+            gh api -X POST "$BASE/dispatches" -f ref="$REF" >/tmp/dispatch.out 2>&1
+            rc=$?
+            result=$([ $rc -eq 0 ] && echo dispatched || echo "failed:$rc")
+          fi
+          echo "baton: $result"
+          { echo "time=$(date -u +%FT%TZ)"; echo "queued_seen=$queued"; echo "baton=$result";
+            [ -s /tmp/dispatch.out ] && head -c 300 /tmp/dispatch.out; } > v2ray_agent/.chain-status
+          git add v2ray_agent/.chain-status
+          git commit -q -m "ci: chain status [skip ci]" || true
+          git fetch -q origin "$REF" || true
+          git rebase "origin/$REF" >/dev/null 2>&1 || true
+          git push -q origin "HEAD:$REF" || true
+
       - name: Loop
         run: |
           set +e
@@ -101,55 +137,17 @@ jobs:
           done
           echo "window finished (PASSES=$PASSES)"
 
-      - name: hand the baton to the next run
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REF: ${{ github.ref_name }}
+      - name: hold the cadence
+        if: always() && github.ref == 'refs/heads/main'
         run: |
           set +e
-          REPO="${{ github.repository }}"
-          WF="refresh-all.yml"
-          BASE="repos/$REPO/actions/workflows/$WF"
-
-          # Count only WAITING runs. A running one is the chain itself and a
-          # stale queued one is already a successor, so anything waiting means
-          # "do not add another". Ignoring in_progress keeps this from stalling
-          # when a sibling run overlaps.
-          queued=$(gh api "$BASE/runs?per_page=30" \
-            --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and .head_branch == \"$REF\" and (.status == \"queued\" or .status == \"waiting\"))] | length" 2>/dev/null)
-          case "$queued" in
-            ''|*[!0-9]*) echo "run list unreadable, dispatching anyway"; queued=0 ;;
-          esac
-          # Keep the cadence at ~15 minutes instead of hammering every three.
-          if [ "$REF" = "main" ]; then
-            started=$(date -d "${{ github.run_started_at }}" +%s 2>/dev/null || echo 0)
-            if [ "$started" -gt 0 ]; then
-              slack=$(( 900 - ( $(date +%s) - started ) ))
-              if [ "$slack" -gt 0 ]; then
-                echo "sleeping ${slack}s so the next pass starts in about 15 minutes"
-                sleep "$slack"
-              fi
-            fi
+          started=$(date -d "${{ github.run_started_at }}" +%s 2>/dev/null || echo 0)
+          [ "$started" -le 0 ] && exit 0
+          slack=$(( 900 - ( $(date +%s) - started ) ))
+          if [ "$slack" -gt 0 ]; then
+            echo "sleeping ${slack}s so the next pass starts about 15 minutes after this one"
+            sleep "$slack"
           fi
-          echo "waiting runs: $queued"
-          if [ "$queued" -gt 0 ]; then
-            echo "a successor is already waiting — not dispatching"
-            code=skipped
-          else
-            gh api -X POST "$BASE/dispatches" -f ref="$REF" >/tmp/dispatch.out 2>&1
-            rc=$?
-            code=$([ $rc -eq 0 ] && echo 204 || echo "failed:$rc")
-            echo "dispatch result: $code"
-          fi
-
-          { echo "time=$(date -u +%FT%TZ)"; echo "waiting=$queued"; echo "dispatch=$code";
-            [ -s /tmp/dispatch.out ] && head -c 300 /tmp/dispatch.out; } > v2ray_agent/.chain-status
-          git add v2ray_agent/.chain-status
-          git commit -q -m "ci: chain status [skip ci]" || true
-          git fetch -q origin "$REF" || true
-          git rebase "origin/$REF" >/dev/null 2>&1 || true
-          git push -q origin "HEAD:$REF" || true
 
   window2:
     runs-on: ubuntu-22.04
