@@ -39,6 +39,7 @@ from .panels import (
     ReviewPanel,
     SettingsPanel,
     StatsPanel,
+    TestPanel,
     TranslatorPanel,
     TutorPanel,
     VocabPanel,
@@ -178,6 +179,9 @@ class MainWindow(QMainWindow):
 
         self.review_panel = ReviewPanel(self.db, self.dictionary)
         self.tabs.addTab(self.review_panel, "مرور (SRS)")
+
+        self.test_panel = TestPanel(self.db, self.dictionary, self.lessons)
+        self.tabs.addTab(self.test_panel, "آزمون")
 
         self.stats_panel = StatsPanel()
         self.tabs.addTab(self.stats_panel, "پیشرفت")
@@ -696,6 +700,10 @@ class MainWindow(QMainWindow):
             pass
         try:
             self.notes_panel.refresh()
+        except Exception:
+            pass
+        try:
+            self.test_panel.refresh()
         except Exception:
             pass
         self._update_status_stats(stats)

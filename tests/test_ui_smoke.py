@@ -156,6 +156,44 @@ def test_ctrl_wheel_zoom(qapp, tmp_path):
         window.close()
 
 
+def test_panel_runs_quiz_and_records_score(qapp, tmp_path):
+    """آزمون end-to-end: start a test, answer everything correctly via
+    the panel's own handlers, land on the score screen, and find the
+    attempt persisted for the پیشرفت charts.  Also checks the آزمون
+    tab exists and the stats charts accept the new data keys."""
+    sample = _make_sample_pdf(tmp_path / "quiz.pdf")
+    window = MainWindow(db_path=str(tmp_path / "quiz.db"), open_path=str(sample))
+    try:
+        titles = [window.tabs.tabText(i) for i in range(window.tabs.count())]
+        assert any(t == "آزمون" for t in titles), titles
+        window._show_word("achieve", "You will achieve your goal.", 0)
+        window._save_current_vocab("learning")
+
+        panel = window.test_panel
+        assert panel.start_test() is True
+        assert panel.session is not None and panel.session.items
+        guard = 0
+        while panel.session is not None and not panel.session.done and guard < 60:
+            item = panel.session.current
+            panel._submit(item.answer)   # always the correct answer
+            panel._advance()
+            guard += 1
+        assert panel.session.done
+        res = panel.session.result()
+        assert res["correct"] == res["total"] > 0
+        assert "نمره" in panel.score_label.text()
+        assert "٪" in panel.score_label.text()
+        attempts = window.db.recent_test_attempts()
+        assert len(attempts) == 1 and attempts[0]["pct"] == 100.0
+
+        # پیشرفت charts consume the new keys without raising.
+        window.refresh_panels()
+        qapp.processEvents()
+        assert window.stats_panel.score_chart.values == [100.0]
+    finally:
+        window.close()
+
+
 def test_big_book_loads_in_batches_without_blocking(qapp, tmp_path):
     """Opening a many-page book must not require building every page widget
     synchronously (that froze the UI: Windows reported "Not Responding")."""

@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.lesson import Lesson
+from ..core.quiz import TestSession, build_test_items
 
 
 def _btn(text, cls=""):
@@ -663,10 +664,13 @@ class ReviewPanel(QWidget):
 # Stats panel
 # ---------------------------------------------------------------------------
 class _BarChart(QWidget):
-    def __init__(self, parent=None):
+    """Simple daily bars; `key` selects the numeric field per day dict."""
+
+    def __init__(self, parent=None, key: str = "reviews"):
         super().__init__(parent)
         self.data: list[dict] = []
-        self.setMinimumHeight(170)
+        self.key = key
+        self.setMinimumHeight(150)
 
     def set_data(self, data: list[dict]) -> None:
         self.data = list(data or [])
@@ -680,11 +684,11 @@ class _BarChart(QWidget):
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "داده‌ای نیست")
             painter.end()
             return
-        maxv = max([d.get("reviews", 0) for d in self.data] + [1])
+        maxv = max([d.get(self.key, 0) for d in self.data] + [1])
         w, h = self.width(), self.height()
         bar_w = max(18, (w - 40) // max(1, len(self.data)))
         for i, d in enumerate(self.data):
-            v = int(d.get("reviews", 0))
+            v = int(d.get(self.key, 0))
             bh = int((h - 55) * v / maxv)
             x = 20 + i * bar_w + 4
             y = h - 30 - bh
@@ -695,6 +699,58 @@ class _BarChart(QWidget):
             painter.drawText(x, h - 12, d.get("day", "")[5:])
             if v:
                 painter.drawText(x, y - 6, str(v))
+        painter.end()
+
+
+class _LineChart(QWidget):
+    """Percentage-over-attempts line (test scores). Zero-dep QPainter —
+    deliberately not QtCharts/matplotlib: nothing extra to install."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.values: list[float] = []
+        self.setMinimumHeight(150)
+
+    def set_data(self, values) -> None:
+        self.values = [float(v) for v in (values or [])]
+        self.update()
+
+    def paintEvent(self, event):  # noqa: N802
+        painter = QPainter(self)
+        painter.fillRect(self.rect(), QColor("#ffffff"))
+        w, h = self.width(), self.height()
+        if not self.values:
+            painter.setPen(QColor("#71808d"))
+            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter,
+                             "هنوز آزمونی ثبت نشده است")
+            painter.end()
+            return
+        left, right, top, bottom = 44, w - 14, 14, h - 26
+        plot_w, plot_h = max(10, right - left), max(10, bottom - top)
+        painter.setPen(QColor("#d5dde4"))
+        for pct in (0, 25, 50, 75, 100):
+            y = bottom - int(plot_h * pct / 100)
+            painter.drawLine(left, y, right, y)
+            painter.setPen(QColor("#71808d"))
+            painter.drawText(6, y + 4, f"{pct}٪")
+            painter.setPen(QColor("#d5dde4"))
+        n = len(self.values)
+        pts = []
+        for i, v in enumerate(self.values):
+            x = left + (plot_w * i // max(1, n - 1)) if n > 1 else left + plot_w // 2
+            y = bottom - int(plot_h * max(0.0, min(100.0, v)) / 100)
+            pts.append((x, y))
+        painter.setPen(QPen(QColor("#0f766e"), 2))
+        for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+            painter.drawLine(x1, y1, x2, y2)
+        painter.setBrush(QColor("#0f766e"))
+        painter.setPen(QColor("#0f766e"))
+        for x, y in pts:
+            painter.drawEllipse(x - 3, y - 3, 6, 6)
+        if pts:
+            painter.setPen(QColor("#17202a"))
+            painter.drawText(pts[-1][0] - 30, pts[-1][1] - 8,
+                             f"{self.values[-1]:.0f}٪")
         painter.end()
 
 
@@ -718,8 +774,15 @@ class StatsPanel(QWidget):
         layout.addLayout(grid)
         self.goal_label = _label("هدف روزانه: —")
         layout.addWidget(self.goal_label)
-        self.chart = _BarChart()
+        layout.addWidget(_label("مرورهای ۷ روز گذشته:"))
+        self.chart = _BarChart(key="reviews")
         layout.addWidget(self.chart)
+        layout.addWidget(_label("دقایق خواندن در ۷ روز گذشته:"))
+        self.read_chart = _BarChart(key="minutes")
+        layout.addWidget(self.read_chart)
+        layout.addWidget(_label("نمره‌ی آزمون‌های اخیر (٪):"))
+        self.score_chart = _LineChart()
+        layout.addWidget(self.score_chart)
         self.history = QListWidget()
         layout.addWidget(self.history, 1)
         layout.addStretch(1)
@@ -737,10 +800,240 @@ class StatsPanel(QWidget):
         self.goal_label.setText(
             f"هدف امروز: {today.get('reviews',0)} از {daily_goal} مرور  •  کلمات جدید امروز: {today.get('new_words',0)}  •  جمله‌های ذخیره‌شده: {stats.get('phrases',0)}")
         self.chart.set_data(stats.get("last7", []))
+        self.read_chart.set_data([
+            {"day": d.get("day", ""), "minutes": int(d.get("seconds", 0)) // 60}
+            for d in stats.get("last7", [])
+        ])
+        self.score_chart.set_data([t.get("pct", 0) for t in stats.get("test_scores", [])])
         self.history.clear()
         for d in reversed(stats.get("last7", [])):
             self.history.addItem(
                 f"{d.get('day','')}:  {d.get('reviews',0)} مرور، {d.get('new_words',0)} کلمه‌ی جدید، {d.get('xp',0)} XP")
+
+
+# ---------------------------------------------------------------------------
+# Test panel (آزمون): timed-feeling quiz runs over saved vocab with
+# instant grading, a final score, per-type analysis, wrong-word retry,
+# and attempts persisted for the پیشرفت charts.
+# ---------------------------------------------------------------------------
+class TestPanel(QWidget):
+    _TYPE_FA = {"fa_meaning": "معنی فارسی", "fill_blank": "جای خالی", "dictation": "دیکته"}
+
+    def __init__(self, db, dictionary, lessons, parent=None):
+        super().__init__(parent)
+        self.db = db
+        self.dictionary = dictionary
+        self.lessons = lessons
+        self.session: TestSession | None = None
+        self._pending = False
+        self._wrong_words: list[str] = []
+
+        layout = QVBoxLayout(self)
+        setup = QHBoxLayout()
+        setup.addWidget(_label("تعداد سؤال:"))
+        self.count_combo = QComboBox()
+        self.count_combo.addItems(["۱۰", "۲۰", "۳۰"])
+        self.count_combo.setCurrentIndex(1)
+        setup.addWidget(self.count_combo)
+        self.start_btn = _btn("شروع آزمون")
+        self.start_btn.clicked.connect(lambda: self.start_test())
+        setup.addWidget(self.start_btn)
+        self.source_label = _label("")
+        setup.addWidget(self.source_label, 1)
+        layout.addLayout(setup)
+
+        # -- question view -------------------------------------------------
+        self._q = QWidget()
+        ql = QVBoxLayout(self._q)
+        self.progress_label = _label("")
+        ql.addWidget(self.progress_label)
+        self.prompt_label = QLabel("")
+        self.prompt_label.setWordWrap(True)
+        self.prompt_label.setStyleSheet("font-size: 15pt; font-weight: bold;")
+        ql.addWidget(self.prompt_label)
+        self.prompt_fa_label = _label("")
+        ql.addWidget(self.prompt_fa_label)
+        self.options_box = QVBoxLayout()
+        ql.addLayout(self.options_box)
+        self.answer_edit = QLineEdit()
+        self.answer_edit.setPlaceholderText("پاسخت را بنویس… (Enter)")
+        self.answer_edit.returnPressed.connect(lambda: self._submit(self.answer_edit.text()))
+        ql.addWidget(self.answer_edit)
+        self.check_btn = _btn("ثبت پاسخ")
+        self.check_btn.clicked.connect(lambda: self._submit(self.answer_edit.text()))
+        ql.addWidget(self.check_btn)
+        self.feedback_label = _label("")
+        ql.addWidget(self.feedback_label)
+        self.next_btn = _btn("سؤال بعدی ▶")
+        self.next_btn.clicked.connect(self._advance)
+        ql.addWidget(self.next_btn)
+        layout.addWidget(self._q)
+
+        # -- result view -----------------------------------------------------
+        self._r = QWidget()
+        rl = QVBoxLayout(self._r)
+        self.score_label = QLabel("")
+        self.score_label.setWordWrap(True)
+        self.score_label.setStyleSheet("font-size: 20pt; font-weight: bold; color: #0f766e;")
+        rl.addWidget(self.score_label)
+        self.analysis_label = _label("")
+        rl.addWidget(self.analysis_label)
+        rl.addWidget(_label("اشتباه‌ها (برای مرور):"))
+        self.wrong_list = QListWidget()
+        rl.addWidget(self.wrong_list, 1)
+        btn_row = QHBoxLayout()
+        self.retry_wrong_btn = _btn("تمرین دوباره‌ی اشتباه‌ها", "secondary")
+        self.retry_wrong_btn.clicked.connect(
+            lambda: self.start_test(only_words=self._wrong_words))
+        self.new_test_btn = _btn("آزمون جدید", "secondary")
+        self.new_test_btn.clicked.connect(lambda: self.start_test())
+        btn_row.addWidget(self.retry_wrong_btn)
+        btn_row.addWidget(self.new_test_btn)
+        rl.addLayout(btn_row)
+        layout.addWidget(self._r, 1)
+        layout.addStretch(1)
+
+        self._q.setVisible(False)
+        self._r.setVisible(False)
+        self.refresh()
+
+    # -- data ---------------------------------------------------------------
+    def refresh(self) -> None:
+        try:
+            n = len(self.db.list_vocab())
+        except Exception:
+            n = 0
+        self.source_label.setText(
+            f"واژگان ذخیره‌شده: {n} کلمه" if n else
+            "هنوز کلمه‌ای ذخیره نشده؛ آزمون از واژگان عمومی دیکشنری ساخته می‌شود")
+
+    def start_test(self, only_words=None) -> bool:
+        count = (10, 20, 30)[self.count_combo.currentIndex()]
+        rows = self.db.list_vocab()
+        items = build_test_items(self.lessons, self.dictionary, rows,
+                                 count=count, only_words=only_words)
+        if not items:
+            self.source_label.setText(
+                "سؤال کافی ساخته نشد؛ اول چند کلمه از کتاب ذخیره کنید "
+                "(روی کلمه کلیک کنید ← ذخیره در واژگان).")
+            self.session = None
+            return False
+        if only_words:
+            src = "اشتباه‌های آزمون قبلی"
+        elif len(rows) >= 3:
+            src = "واژگان ذخیره‌شده‌ی شما"
+        else:
+            src = "واژگان عمومی دیکشنری"
+        self.source_label.setText(f"منبع سؤال‌ها: {src} • {len(items)} سؤال")
+        self.session = TestSession(items)
+        self._pending = False
+        self._show_question()
+        return True
+
+    # -- flow -----------------------------------------------------------------
+    def _show_question(self) -> None:
+        if self.session is None or self.session.done:
+            self._finish()
+            return
+        item = self.session.current
+        self._pending = False
+        answered = len(self.session.answers)
+        correct = sum(1 for a in self.session.answers if a["ok"])
+        self.progress_label.setText(
+            f"سؤال {self.session.index + 1} از {len(self.session.items)}"
+            + (f" • درست تا اینجا: {correct}" if answered else ""))
+        self.prompt_label.setText(item.prompt)
+        self.prompt_fa_label.setText(item.prompt_fa or "")
+        while self.options_box.count():
+            w = self.options_box.takeAt(0).widget()
+            if w is not None:
+                w.deleteLater()
+        self.answer_edit.clear()
+        self.feedback_label.setText("")
+        self.next_btn.setVisible(False)
+        self.next_btn.setText("سؤال بعدی ▶")
+        if item.is_free_text:
+            self.answer_edit.setVisible(True)
+            self.check_btn.setVisible(True)
+            self.answer_edit.setFocus()
+        else:
+            self.answer_edit.setVisible(False)
+            self.check_btn.setVisible(False)
+            for opt in item.options:
+                b = _btn(str(opt), "secondary")
+                b.clicked.connect(lambda _=False, o=str(opt): self._submit(o))
+                self.options_box.addWidget(b)
+        self._q.setVisible(True)
+        self._r.setVisible(False)
+
+    def _submit(self, choice: str) -> None:
+        if self.session is None or self.session.done or self._pending:
+            return
+        item = self.session.current
+        if item is None:
+            return
+        ok = self.session.answer(choice or "")
+        self._pending = True
+        if ok:
+            fb = "درست بود ✓ آفرین!"
+        else:
+            fb = f"غلط بود ✗ — پاسخ درست: {item.answer}"
+        explain = (item.explain_fa or item.explain_en or "").strip()
+        if explain and explain != item.answer:
+            fb += f"\n{explain}"
+        self.feedback_label.setText(fb)
+        self.answer_edit.setEnabled(False)
+        self.check_btn.setEnabled(False)
+        for i in range(self.options_box.count()):
+            w = self.options_box.itemAt(i).widget()
+            if w is not None:
+                w.setEnabled(False)
+        self.next_btn.setText("دیدن نتیجه ▶" if self.session.done else "سؤال بعدی ▶")
+        self.next_btn.setVisible(True)
+        self.next_btn.setFocus()
+
+    def _advance(self) -> None:
+        if self.session is None:
+            return
+        self.answer_edit.setEnabled(True)
+        self.check_btn.setEnabled(True)
+        if self.session.done:
+            self._finish()
+        else:
+            self._show_question()
+
+    def _finish(self) -> None:
+        if self.session is None:
+            return
+        res = self.session.result()
+        try:
+            self.db.save_test_attempt(res["total"], res["correct"], {
+                "per_type": res["per_type"], "wrong": res["wrong"],
+                "seconds": res["seconds"],
+            })
+        except Exception:
+            pass
+        self.score_label.setText(
+            f"نمره: {res['pct']:.0f}٪   ({res['correct']} از {res['total']} درست)")
+        lines = [f"زمان آزمون: {res['seconds']:.0f} ثانیه"]
+        for qtype, fa in self._TYPE_FA.items():
+            slot = res["per_type"].get(qtype)
+            if slot and slot["total"]:
+                lines.append(
+                    f"{fa}: {slot['correct']}/{slot['total']} ({round(100*slot['correct']/slot['total'])}٪)")
+        if res["wrong"]:
+            lines.append(
+                f"{len(res['wrong'])} اشتباه داشتی؛ روی «تمرین دوباره‌ی اشتباه‌ها» بزن تا فقط همان‌ها را کار کنی.")
+        else:
+            lines.append("همه درست! همین‌طور ادامه بده.")
+        self.analysis_label.setText("\n".join(lines))
+        self.wrong_list.clear()
+        for w in res["wrong"]:
+            self.wrong_list.addItem(f"{w['word']} ← {w['correct_answer']}")
+        self._wrong_words = [w["word"] for w in res["wrong"] if w["word"]]
+        self.retry_wrong_btn.setEnabled(bool(self._wrong_words))
+        self._q.setVisible(False)
+        self._r.setVisible(True)
 
 
 # ---------------------------------------------------------------------------

@@ -117,6 +117,13 @@ CREATE TABLE IF NOT EXISTS activity (
     xp INTEGER DEFAULT 0,
     seconds INTEGER DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS test_attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts TEXT NOT NULL,
+    total INTEGER NOT NULL,
+    correct INTEGER NOT NULL,
+    detail TEXT NOT NULL DEFAULT '{}'
+);
 CREATE TABLE IF NOT EXISTS ocr_pages (
     book_path TEXT NOT NULL,
     page INTEGER NOT NULL,
@@ -475,6 +482,29 @@ class Database:
         if seconds > 0:
             self._log_activity(seconds=int(seconds))
 
+    # -- test attempts (آزمون) --------------------------------------------------
+    def save_test_attempt(self, total: int, correct: int, detail: dict) -> int:
+        ts = srs.iso(srs.utcnow())
+        cur = self.conn.execute(
+            "INSERT INTO test_attempts(ts,total,correct,detail) VALUES(?,?,?,?)",
+            (ts, int(total), int(correct),
+             json.dumps(detail or {}, ensure_ascii=False)))
+        self.conn.commit()
+        return int(cur.lastrowid)
+
+    def recent_test_attempts(self, limit: int = 30) -> list[dict]:
+        """Oldest→newest recent attempts with percentage scores (chart-ready)."""
+        rows = self.conn.execute(
+            "SELECT ts,total,correct FROM test_attempts ORDER BY id DESC LIMIT ?",
+            (int(limit),)).fetchall()
+        out = []
+        for ts, total, correct in reversed(rows):
+            out.append({
+                "ts": ts, "total": int(total), "correct": int(correct),
+                "pct": round(100.0 * correct / total, 1) if total else 0.0,
+            })
+        return out
+
     def stats(self) -> dict:
         def one(sql, params=()):
             row = self.conn.execute(sql, params).fetchone()
@@ -505,12 +535,14 @@ class Database:
         for offset in range(6, -1, -1):
             d = (date.today() - timedelta(days=offset)).isoformat()
             row = self.conn.execute(
-                "SELECT COALESCE(SUM(reviews),0), COALESCE(SUM(new_words),0), COALESCE(SUM(xp),0) "
-                "FROM activity WHERE day=?", (d,)).fetchone()
-            last7.append({"day": d, "reviews": int(row[0]), "new_words": int(row[1]), "xp": int(row[2])})
+                "SELECT COALESCE(SUM(reviews),0), COALESCE(SUM(new_words),0), COALESCE(SUM(xp),0), "
+                "COALESCE(SUM(seconds),0) FROM activity WHERE day=?", (d,)).fetchone()
+            last7.append({"day": d, "reviews": int(row[0]), "new_words": int(row[1]),
+                          "xp": int(row[2]), "seconds": int(row[3])})
         return {
             "total_words": int(total), "known": int(known), "learning": int(learning),
             "new": int(new_count), "due": int(due), "books": int(books), "phrases": int(phrases),
             "reviews_today": int(reviews_today), "xp": int(xp_total), "level": level,
             "streak": streak, "last7": last7,
+            "test_scores": self.recent_test_attempts(30),
         }
