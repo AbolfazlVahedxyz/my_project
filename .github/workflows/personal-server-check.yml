@@ -183,29 +183,10 @@ jobs:
           tail -400 /tmp/st/server.log > /tmp/server-tail.log || true
           exit "$rc"
 
-      - name: publish diagnostics to the branch
-        if: always()
-        run: |
-          set +e
-          mkdir -p ci-results/personal_selftest
-          cp /tmp/verify.log ci-results/personal_selftest/verify.log 2>/dev/null
-          cp /tmp/server-tail.log ci-results/personal_selftest/server.log 2>/dev/null
-          cp /tmp/st/config.json ci-results/personal_selftest/config.json 2>/dev/null
-          cp /tmp/sb/sub.txt ci-results/personal_selftest/sub.txt 2>/dev/null
-          cp /tmp/mine.json ci-results/personal_selftest/mine.json 2>/dev/null
-          cp /tmp/xray-client.log ci-results/personal_selftest/client.log 2>/dev/null
-          cp /tmp/client-*.log ci-results/personal_selftest/ 2>/dev/null
-          cp /tmp/keys.log ci-results/personal_selftest/keys.log 2>/dev/null
-          cp /tmp/reality_probe.log ci-results/personal_selftest/reality_probe.log 2>/dev/null
-          cp /tmp/ss_shapes.log ci-results/personal_selftest/ss_shapes.log 2>/dev/null
-          cp /tmp/selftest.log /tmp/verify_wg.log ci-results/personal_selftest/ 2>/dev/null
-          cp /tmp/xray_test.log ci-results/personal_selftest/xray_test.log 2>/dev/null
-          git config user.email "agent@arena.local"
-          git config user.name "Arena Agent"
-          git add -f ci-results/personal_selftest/
-          git commit -q -m "ci: personal-server selftest diagnostics [skip ci]" || true
-          git push origin "HEAD:${GITHUB_REF_NAME}" || true
-
+      # NOTE: diagnostics used to be committed to the branch. They contain
+      # private key material (x25519/REALITY pairs, full share links), so they
+      # must NOT be published to a public repository — they are uploaded as a
+      # private build artifact instead (visible to repo collaborators only).
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -213,7 +194,19 @@ jobs:
           path: |
             /tmp/mine.json
             /tmp/st/server.log
+            /tmp/st/config.json
+            /tmp/keys.log
+            /tmp/sb/sub.txt
+            /tmp/verify.log
+            /tmp/verify_wg.log
+            /tmp/selftest.log
+            /tmp/reality_probe.log
+            /tmp/ss_shapes.log
+            /tmp/xray_test.log
+            /tmp/xray-client.log
+            /tmp/client-*.log
           if-no-files-found: ignore
+          retention-days: 14
 
   verify-sub:
     name: verify MY server from outside Iran

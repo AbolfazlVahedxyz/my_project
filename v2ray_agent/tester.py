@@ -26,12 +26,13 @@ import subprocess
 import tempfile
 import time
 import zipfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
 import requests
 
+from netutil import ca_verify
 from parser import Config
 
 DEFAULT_TEST_URL = "https://www.gstatic.com/generate_204"
@@ -109,7 +110,7 @@ def download_xray(dest_dir: Optional[str] = None,
     download_urls: list[str] = []
 
     try:
-        r = requests.get(api, timeout=30, headers=headers)
+        r = requests.get(api, timeout=30, headers=headers, verify=ca_verify())
         r.raise_for_status()
         release = r.json()
         for item in release.get("assets", []):
@@ -136,7 +137,7 @@ def download_xray(dest_dir: Optional[str] = None,
         try:
             for attempt in range(3):
                 try:
-                    with requests.get(url, stream=True, timeout=180,
+                    with requests.get(url, stream=True, timeout=180, verify=ca_verify(),
                                       headers={"User-Agent": "v2ray-config-agent/1.0",
                                                "Accept": "application/octet-stream"}) as r:
                         r.raise_for_status()
@@ -156,12 +157,17 @@ def download_xray(dest_dir: Optional[str] = None,
                 for member in zf.namelist():
                     if Path(member).name in ("xray", "xray.exe"):
                         with zf.open(member) as src, open(target, "wb") as out:
-                            shutil.copyfileobj(out, src)
+                            shutil.copyfileobj(src, out)
                         break
-            os.unlink(tmp_path)
         except Exception as exc:
             logger(f"  ! download failed: {exc}")
             continue
+        finally:
+            if tmp_path:
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
 
         try:
             target.chmod(target.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
@@ -536,7 +542,6 @@ def selftest(xray_bin: str = "", logger=print) -> bool:
     import uuid as _uuid
 
     server_port = _free_port()
-    client_port = _free_port()
     uid = str(_uuid.uuid4())
     server_cfg = {
         "log": {"loglevel": "warning"},

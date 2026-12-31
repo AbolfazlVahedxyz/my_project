@@ -19,7 +19,7 @@ import base64
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Optional
 from urllib.parse import parse_qs, unquote, urlparse
 
 # Fallback used for HTML / markdown pages where several share links are glued

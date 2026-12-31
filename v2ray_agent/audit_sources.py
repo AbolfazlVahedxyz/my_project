@@ -28,8 +28,9 @@ try:
     import requests
 except ImportError:  # pragma: no cover
     print("requests is required: pip install requests", file=sys.stderr)
-    raise SystemExit(2)
+    raise SystemExit(2) from None
 
+from netutil import ca_verify  # noqa: E402
 from sources import SOURCES  # noqa: E402
 
 API = "https://api.github.com"
@@ -46,20 +47,8 @@ def _headers(token: str, raw: bool = False) -> dict:
     return h
 
 
-def _verify():
-    """همان منطق collector: اگر TLS محیط با گواهی سفارشی رهگیری می‌شود،
-    باندل سیستم را ترجیح می‌دهیم."""
-    import os
-
-    env = os.environ.get("REQUESTS_CA_BUNDLE") or os.environ.get("CURL_CA_BUNDLE")
-    if env:
-        return env
-    system_bundle = "/etc/ssl/certs/ca-certificates.crt"
-    return system_bundle if os.path.exists(system_bundle) else True
-
-
 def _get(url: str, token: str = "", raw: bool = False, timeout: int = 30):
-    return requests.get(url, headers=_headers(token, raw), timeout=timeout, verify=_verify())
+    return requests.get(url, headers=_headers(token, raw), timeout=timeout, verify=ca_verify())
 
 
 def repo_meta(repo: str, token: str) -> dict:

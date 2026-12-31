@@ -40,7 +40,7 @@ from collector import collect
 from iran_check import IranChecker
 from parser import Config
 from sources import SOURCES
-from tester import _free_port, _wait_port, build_xray_config, download_xray, find_xray
+from tester import _free_port, _wait_port, build_xray_config, download_xray, find_xray, ss_outbound_shape
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36")
@@ -238,15 +238,16 @@ def _exit_country(port: int, timeout: int = 8) -> tuple[str, str]:
 # ---------------------------------------------------------------------- #
 # per config test
 # ---------------------------------------------------------------------- #
-    # قبل از هر تست، شکل درست outbound شادوساکس را از خود xray بپرس
-    try:
-        ss_outbound_shape(bin_path)
-    except Exception:
-        pass
-
 def test_config_sites(bin_path: str, cfg: Config, timeout: int = 8,
                       min_mbps: float = 1.0) -> tuple[dict | None, str]:
     """Test one config.  Returns (result, reason) — reason is '' on success."""
+    # قبل از هر تست، شکل درست outbound شادوساکس را از خود xray بپرس
+    # (نتیجه کش می‌شود، پس این فقط بار اول هزینه دارد)
+    if cfg.protocol == "ss":
+        try:
+            ss_outbound_shape(bin_path)
+        except Exception:
+            pass
     # xray-core فاقد outbound برای hysteria2/tuic است؛ ساختن کانفیگ برایشان
     # فقط client را می‌کشد پایین و آمار xray_start را الکی بالا می‌برد.
     if cfg.protocol in ("hysteria2", "tuic"):

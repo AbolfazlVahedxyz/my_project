@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+
+# Local secrets & personal data — never commit these
+vpn_merge/raw/
+vpn_merge/out/
+ci-results/personal_selftest/
+
+# Build artifacts
+out/

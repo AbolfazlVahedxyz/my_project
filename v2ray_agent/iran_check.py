@@ -28,12 +28,13 @@ TCP check result payload (one entry per node):
 from __future__ import annotations
 
 import json
-import os
 import time
 from pathlib import Path
 from typing import Optional
 
 import requests
+
+from netutil import ca_verify
 
 API = "https://check-host.net"
 
@@ -108,8 +109,7 @@ class IranChecker:
         params = [("host", host)]
         for node in self.nodes:
             params.append(("node", node))
-        delay = 5.0
-        for attempt in range(4):
+        for _attempt in range(4):
             if self._failures >= self.max_failures:
                 self.logger("  ! too many check-host failures — stopping the "
                             "Iran phase (results stay 'unknown')")
@@ -121,7 +121,7 @@ class IranChecker:
             self._last_submit = time.time()
             try:
                 r = requests.get(f"{API}/check-tcp", params=params, headers=HEADERS,
-                                 timeout=self.timeout)
+                                 timeout=self.timeout, verify=ca_verify())
                 if r.status_code == 429:
                     self._failures += 1
                     self._successes = 0
@@ -155,7 +155,7 @@ class IranChecker:
     def _fetch(self, request_id: str) -> dict:
         try:
             r = requests.get(f"{API}/check-result/{request_id}", headers=HEADERS,
-                             timeout=self.timeout)
+                             timeout=self.timeout, verify=ca_verify())
             r.raise_for_status()
             return r.json()
         except Exception:
@@ -262,7 +262,7 @@ class IranChecker:
                 results[f"{ip}:{port}"] = entry
                 cache[f"{ip}:{port}"] = entry
 
-        for rid, (ip, port) in list(pending.items()):
+        for _rid, (ip, port) in list(pending.items()):
             results.setdefault(f"{ip}:{port}", {
                 "reachable": False, "ok": 0, "total": len(self.nodes),
                 "rtt_ms": None, "checked": False})

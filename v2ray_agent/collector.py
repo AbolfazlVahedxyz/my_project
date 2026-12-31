@@ -13,7 +13,6 @@ Results are de-duplicated by :attr:`Config.key`, keeping the first occurrence
 """
 from __future__ import annotations
 
-import json
 import os
 import re
 import time
@@ -23,7 +22,8 @@ from typing import Callable, Optional
 
 import requests
 
-from parser import Config, parse_share_link, parse_subscription
+from netutil import ca_verify
+from parser import Config, parse_subscription
 
 USER_AGENT = "Mozilla/5.0 (compatible; v2ray-config-agent/1.0)"
 
@@ -65,19 +65,8 @@ def _headers(token: str = "", raw: bool = False) -> dict:
 
 
 def _ca_verify():
-    """CA bundle for requests.
-
-    Some sandboxes / corporate networks intercept TLS with a custom certificate
-    that is present in the system bundle but not in certifi's.  Preferring the
-    system bundle when it exists keeps the agent working in both worlds.
-    """
-    env = os.environ.get("REQUESTS_CA_BUNDLE") or os.environ.get("CURL_CA_BUNDLE")
-    if env:
-        return env
-    system_bundle = "/etc/ssl/certs/ca-certificates.crt"
-    if os.path.exists(system_bundle):
-        return system_bundle
-    return True
+    """CA bundle for requests (shared implementation in netutil)."""
+    return ca_verify()
 
 
 def _get(url: str, headers: dict, params: Optional[dict] = None,
@@ -234,7 +223,7 @@ def collect(sources: list[Source], token: str = "",
             continue
 
         added = 0
-        for text, origin in texts:
+        for text, _origin in texts:
             for cfg in parse_subscription(text, source=src.id):
                 existing = seen.get(cfg.key)
                 if existing is not None:

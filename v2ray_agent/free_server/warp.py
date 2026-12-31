@@ -308,7 +308,6 @@ def cmd_verify(args) -> int:
     endpoints = [best["endpoint"]] + [e for e in best.get("all", []) if e != best["endpoint"]]
     endpoints = endpoints[: max(1, args.tries)]
 
-    ordered = [name for name, *_ in SITES]
     for endpoint in endpoints:
         socks = _free_port()
         tmpdir = Path(tempfile.mkdtemp(prefix="warp-"))
