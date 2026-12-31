@@ -1,7 +1,9 @@
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@67.219.151.70:19999#PR 🇵🇷 | @Raydikalx | A558FE
+vless://dafdc760-10ee-48dd-810e-de7c37b798f2@2.27.14.26:443?type=grpc&security=reality&sni=zov.pikofiles.lat&fp=chrome&pbk=FiuQgYIDbCD-XwIkJSRNRmzUAlxx2rhfeYgTQlE9mX4&serviceName=grpc&mode=gun&encryption=none#SE 🇸🇪 | @Raydikalx | C8CA64
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@140.150.199.42:19999#US 🇺🇸 | @Raydikalx | F909EF
-ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@140.150.199.26:19999#US 🇺🇸 | @Raydikalx | 2200EE
 ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M=@173.244.56.6:443#US 🇺🇸 | @Raydikalx | C86ABA
+ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.186:8080#NL 🇳🇱 | @Raydikalx | BA9EC2
 vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@62.210.91.2:23576?encryption=none&flow=xtls-rprx-vision&fp=&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&security=reality&sni=fuck.rkn&type=tcp#FR 🇫🇷 | @Raydikalx | 955475
-vless://68e18236-7c1d-4649-b7a1-34a530e50b16@193.111.204.15:443?flow=xtls-rprx-vision&security=reality&sni=ru-370-ebky.tunel-to-russia.site&fp=firefox&pbk=uXCJpaM8kiQqEk2iUmkjUX7zr9MH6LfZbhIIm4r-MEQ&sid=b356976679db14e3#RU 🇷🇺 | @Raydikalx | C0924C
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@140.150.199.26:19999#US 🇺🇸 | @Raydikalx | 2200EE
 vless://06285b43-b428-4512-9e49-715154406d4a@plcdn-a1.msemse.ru:443?security=reality&encryption=none&pbk=0pHfu_qLUW9ZwWoc-XD86zA3eunem5_xCptVmBs3lTA&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=plcdn-a1.msemse.ru&sid=58b281371fb21d07#PL 🇵🇱 | @Raydikalx | 1386CF
+vless://68e18236-7c1d-4649-b7a1-34a530e50b16@193.111.204.15:443?flow=xtls-rprx-vision&security=reality&sni=ru-370-ebky.tunel-to-russia.site&fp=firefox&pbk=uXCJpaM8kiQqEk2iUmkjUX7zr9MH6LfZbhIIm4r-MEQ&sid=b356976679db14e3#RU 🇷🇺 | @Raydikalx | C0924C
