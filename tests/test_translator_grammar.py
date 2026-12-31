@@ -104,3 +104,25 @@ def test_sentence_lesson_picks_one_sentence_and_hides_offline_salad(dictionary, 
     assert "جوان چه کسی" not in sl.body_fa          # no word-salad Persian
     assert "voraciously" in sl.body_fa              # listed as unknown instead
     assert not hasattr(sl, "quiz")  # quick-exercise section removed (user request)
+
+
+def test_sentence_lesson_full_text_is_uncapped_for_speech(dictionary, translator, grammar):
+    """User: text past a limit was not read completely. The lesson
+    still teaches ONE capped sentence, but full_text (what «گفتن»
+    speaks) keeps the whole input — beyond 320 chars and across
+    multiple sentences."""
+    engine = LessonEngine(dictionary, translator, grammar)
+    parts = ["She has been reading this book since morning"]
+    parts += ["practising every single day without stopping"] * 3
+    parts += ["walking to the quiet library near her home in the early light"] * 2
+    long_sent = " and ".join(parts) + "."
+    assert len(long_sent) > 320
+    sl = engine.sentence_lesson(long_sent, "reading")
+    assert sl.full_text == long_sent
+    assert sl.sentence.endswith("…") and len(sl.sentence) <= 321
+
+    para = ("The youngest who reads voraciously does not gain wisdom. "
+            "A young man who has steeped himself in every novel can get her hands on wisdom.")
+    sl2 = engine.sentence_lesson(para, "voraciously")
+    assert sl2.full_text == para
+    assert sl2.sentence.startswith("The youngest")  # still ONE teaching sentence

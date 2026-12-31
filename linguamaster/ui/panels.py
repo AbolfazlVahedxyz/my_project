@@ -236,7 +236,9 @@ class LessonPanel(QWidget):
         if self.lesson.entry is not None:
             text = self.lesson.entry.word
         elif self.lesson.sentence:
-            text = self.lesson.sentence
+            # Read the COMPLETE selected text (uncapped), not the
+            # one sentence the lesson teaches from.
+            text = self.lesson.full_text or self.lesson.sentence
         if text:
             self.speakText.emit(text)
 

@@ -40,6 +40,11 @@ class Lesson:
     entry: Entry | None = None
     sentence: str = ""
     sentence_fa: str = ""
+    # Complete, uncapped text the «گفتن» (speak) button must read.
+    # The lesson itself teaches one (possibly display-capped)
+    # sentence, but speech reads everything the user selected —
+    # even a whole page.  (User: long text was cut off mid-way.)
+    full_text: str = ""
     glosses: list[dict] = field(default_factory=list)
     grammar: list[dict] = field(default_factory=list)
     tips_fa: list[str] = field(default_factory=list)
@@ -169,12 +174,14 @@ class LessonEngine:
             kind="word", title=title,
             body_en="\n".join(lines_en), body_fa="\n".join(lines_fa),
             entry=entry, sentence=sentence, sentence_fa=sentence_fa,
+            full_text=sentence,
             glosses=[gloss.to_dict()], grammar=[], tips_fa=tips,
         )
 
     # -- sentence lesson -----------------------------------------------------
     def sentence_lesson(self, sentence: str, focus_word: str = "") -> Lesson:
         sentence = normalize_text(sentence).strip()
+        full_text = sentence  # uncapped original, for speech
         # A "sentence" arriving from OCR flow text is often a whole
         # paragraph; a lesson must teach ONE sentence — the one holding the focus
         # word when known, else the first.
@@ -226,6 +233,7 @@ class LessonEngine:
             kind="sentence", title=truncate(sentence, 90),
             body_en="\n".join(lines_en), body_fa="\n".join(lines_fa),
             entry=None, sentence=sentence, sentence_fa=fa_explain,
+            full_text=full_text,
             glosses=glosses, grammar=[h.to_dict() for h in analysis.hints],
             tips_fa=tips,
         )

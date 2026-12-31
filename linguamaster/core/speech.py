@@ -18,6 +18,7 @@ the PowerShell command line.  Nothing here ever raises.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 from dataclasses import dataclass
 
@@ -108,6 +109,47 @@ def _decide_backend(preferred_voice: str, sapi_best: VoiceInfo | None,
     if edge_ok:
         return "edge"
     return "sapi" if sapi_best is not None else "qt"
+
+
+def _chunk_text(text: str, limit: int = 900) -> list[str]:
+    """Split long text into <=limit-char chunks for synthesis.
+
+    Sentence boundaries are preferred, very long sentences are
+    split at word boundaries — content is never dropped, so even
+    a whole page is read completely (user request).  Joining the
+    chunks with single spaces reproduces the original words.
+    """
+    text = (text or "").strip()
+    if not text:
+        return []
+    if len(text) <= limit:
+        return [text]
+    units: list[str] = []
+    for part in re.split(r"(?<=[.!?])\s+", text.replace("\n", " ")):
+        part = part.strip()
+        while part:
+            if len(part) <= limit:
+                units.append(part)
+                part = ""
+            else:
+                cut = part.rfind(" ", 0, limit)
+                if cut <= 0:
+                    cut = limit
+                units.append(part[:cut].strip())
+                part = part[cut:].strip()
+    chunks: list[str] = []
+    cur = ""
+    for u in units:
+        if not u:
+            continue
+        if cur and len(cur) + 1 + len(u) > limit:
+            chunks.append(cur)
+            cur = u
+        else:
+            cur = f"{cur} {u}" if cur else u
+    if cur:
+        chunks.append(cur)
+    return chunks
 
 
 _VOICES_CACHE: list[VoiceInfo] | None = None
@@ -238,13 +280,34 @@ class SpeechService:
 
             import edge_tts
 
+            # Long text (up to a whole page) is synthesized chunk by
+            # chunk and concatenated, so nothing is cut off and no
+            # single request times out mid-page.
+            chunks = _chunk_text(text)
+            if not chunks:
+                return False
+            timeout_each = 12 if len(chunks) == 1 else 30
             fd, path = tempfile.mkstemp(prefix="linguamaster_tts_", suffix=".mp3")
             os.close(fd)
+            voice_name = self._edge_voice_name()
 
             async def _run() -> None:
-                await asyncio.wait_for(
-                    edge_tts.Communicate(text, self._edge_voice_name()).save(path),
-                    timeout=12)
+                with open(path, "wb") as out:
+                    for chunk in chunks:
+                        pfd, part = tempfile.mkstemp(
+                            prefix="linguamaster_tts_part_", suffix=".mp3")
+                        os.close(pfd)
+                        try:
+                            await asyncio.wait_for(
+                                edge_tts.Communicate(chunk, voice_name).save(part),
+                                timeout=timeout_each)
+                            with open(part, "rb") as fh:
+                                out.write(fh.read())
+                        finally:
+                            try:
+                                os.remove(part)
+                            except Exception:
+                                pass
 
             asyncio.run(_run())
             if not (os.path.exists(path) and os.path.getsize(path) > 1024):
@@ -279,15 +342,24 @@ class SpeechService:
                     "[System.Speech.Synthesis.VoiceGender]::Female, "
                     "[System.Speech.Synthesis.VoiceAge]::Adult) } catch {}; "
                 )
+            # The text travels via a temp FILE, not an env var: a
+            # whole page of text must never hit an env-block ceiling.
+            import tempfile
+
+            tfd, tpath = tempfile.mkstemp(
+                prefix="linguamaster_tts_", suffix=".txt")
+            os.close(tfd)
+            with open(tpath, "w", encoding="utf-8") as fh:
+                fh.write(text)
             ps = (
                 "Add-Type -AssemblyName System.Speech; "
                 "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
                 + select
                 + "$s.Rate = [int]$env:LINGUAMASTER_TTS_RATE; "
-                "$s.Speak($env:LINGUAMASTER_TTS_TEXT)"
+                "$s.Speak([System.IO.File]::ReadAllText($env:LINGUAMASTER_TTS_FILE))"
             )
             env = dict(os.environ)
-            env["LINGUAMASTER_TTS_TEXT"] = text
+            env["LINGUAMASTER_TTS_FILE"] = tpath
             env["LINGUAMASTER_TTS_RATE"] = str(int(round(max(-1.0, min(1.0, self._rate_f)) * 5)))
             self._sapi_proc = subprocess.Popen(
                 ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],

@@ -81,3 +81,81 @@ def test_speak_without_qt_engine_never_raises():
         # exotic setups, which must still not raise).
         assert result in (True, False)
     svc.stop()  # must not raise with nothing playing
+
+
+def test_chunk_text_reads_whole_page_without_losing_words():
+    """User: even a whole page must be read completely. Long text is
+    chunked on sentence/word boundaries; every word survives and no
+    chunk exceeds the synthesis limit."""
+    from linguamaster.core.speech import _chunk_text
+
+    page = " ".join(
+        f"Sentence number {i} is about reading books every day."
+        for i in range(120))
+    assert len(page) > 6000
+    chunks = _chunk_text(page)
+    assert len(chunks) > 1
+    assert all(0 < len(c) <= 900 for c in chunks)
+    assert " ".join(chunks).split() == page.split()
+
+    # One giant sentence: hard-split at word boundaries, still whole.
+    giant = " ".join(["reading"] * 2000)
+    chunks = _chunk_text(giant)
+    assert all(len(c) <= 900 for c in chunks)
+    assert " ".join(chunks).split() == giant.split()
+
+    assert _chunk_text("") == []
+    assert _chunk_text("   ") == []
+    assert _chunk_text("short text.") == ["short text."]
+
+
+def test_speak_edge_synthesizes_every_chunk(monkeypatch):
+    """A page-length text goes through several Edge requests whose
+    audio is concatenated in order — nothing is read only halfway."""
+    import sys
+    import types
+
+    import linguamaster.core.speech as speech_mod
+    from linguamaster.core.speech import SpeechService, _chunk_text
+
+    calls = []
+
+    class FakeCommunicate:
+        def __init__(self, text, voice):
+            calls.append(text)
+
+        async def save(self, path):
+            with open(path, "wb") as fh:
+                fh.write(b"MP3:" + self._marker() + b"x" * 600)
+
+        def _marker(self):
+            return calls[-1][:12].encode()
+
+    fake = types.ModuleType("edge_tts")
+    fake.Communicate = FakeCommunicate
+    monkeypatch.setitem(sys.modules, "edge_tts", fake)
+    monkeypatch.setattr(speech_mod, "_edge_importable", lambda: True)
+
+    played = {}
+
+    class FakePlayer:
+        def setSource(self, url):
+            played["path"] = url.toLocalFile()
+
+        def play(self):
+            played["played"] = True
+
+    svc = SpeechService()
+    monkeypatch.setattr(svc, "_edge_player", lambda: FakePlayer())
+
+    page = " ".join(
+        f"Sentence number {i} is about reading books every day."
+        for i in range(80))
+    assert svc._speak_edge(page) is True
+    expected = _chunk_text(page)
+    assert calls == expected and len(calls) > 1
+    assert played.get("played") is True
+    with open(played["path"], "rb") as fh:
+        blob = fh.read()
+    positions = [blob.index(c[:12].encode()) for c in expected]
+    assert positions == sorted(positions)  # chunks in reading order

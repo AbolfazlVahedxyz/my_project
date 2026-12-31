@@ -103,6 +103,29 @@ def test_reading_screen_has_only_lesson_panel(qapp, tmp_path):
         window.close()
 
 
+def test_lesson_speak_reads_complete_text(qapp, tmp_path):
+    """User: text beyond a limit was not read fully. The lesson
+    panel's «گفتن» must emit the complete selected text (uncapped),
+    even though the lesson itself teaches one capped sentence."""
+    sample = _make_sample_pdf(tmp_path / "speakfull.pdf")
+    window = MainWindow(db_path=str(tmp_path / "speakfull.db"), open_path=str(sample))
+    try:
+        para = ("The youngest who reads voraciously does not gain wisdom. " * 3
+                + "A young man who has steeped himself in every novel "
+                  "can get her hands on wisdom.")
+        window._show_sentence(para, 0, "voraciously")
+        assert window.lesson_panel.lesson is not None
+        heard = []
+        window.lesson_panel.speakText.connect(heard.append)
+        window.lesson_panel._speak()
+        assert heard, "speak button emitted nothing"
+        assert heard[0] == para                 # complete, uncapped
+        assert "…" not in heard[0]
+        assert window.focus_sentence == para    # Ctrl+T path is full too
+    finally:
+        window.close()
+
+
 def test_reading_panels_have_no_extra_buttons(qapp, tmp_path):
     """Declutter guard (user request): the reading screen's panels
     carry only buttons that do distinct work — no canned tutor row,
