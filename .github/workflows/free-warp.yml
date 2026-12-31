@@ -51,13 +51,20 @@ jobs:
           if [ "$ok" != "1" ]; then echo "xray download failed" >&2; exit 1; fi
           /tmp/xbin/xray version | head -1
 
-      - name: gen key (no account, no card)
+      - name: key (reuse the published one, else register a fresh one)
         working-directory: v2ray_agent/free_server
         env:
           XRAY_BIN: /tmp/xbin/xray
         run: |
           set +e
-          [ -f warp_key.json ] || python3 warp.py gen --force 2>&1 | tee /tmp/warp_gen.log
+          # warp_key.json is never committed (see .gitignore): it carries the
+          # registration license/client_id. Rebuild it from warp.conf so the
+          # key stays stable across runs; only register a brand-new key when
+          # there is nothing to reuse.
+          if [ ! -f warp_key.json ]; then
+            python3 reuse_key.py 2>&1 | tee /tmp/warp_reuse.log
+            [ -f warp_key.json ] || python3 warp.py gen --force 2>&1 | tee /tmp/warp_gen.log
+          fi
           echo "gen exit=${PIPESTATUS[0]}"; exit 0
 
       - name: scan endpoints

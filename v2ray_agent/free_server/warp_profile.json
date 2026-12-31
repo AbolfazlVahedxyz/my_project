@@ -30,7 +30,7 @@
       "address": [
         "172.16.0.2/32"
       ],
-      "private_key": "qNmLYT7kXv64YVQi5/CsQJmWGzyKuj+UGp3iMdQVIWM=",
+      "private_key": "4EH0paAiSOJqvYbuaw2aM1rcb0S+Vehqs6bsMhCB8mo=",
       "peers": [
         {
           "address": "162.159.192.1",
@@ -57,7 +57,34 @@
       "address": [
         "172.16.0.2/32"
       ],
-      "private_key": "qNmLYT7kXv64YVQi5/CsQJmWGzyKuj+UGp3iMdQVIWM=",
+      "private_key": "4EH0paAiSOJqvYbuaw2aM1rcb0S+Vehqs6bsMhCB8mo=",
+      "peers": [
+        {
+          "address": "162.159.192.1",
+          "port": 942,
+          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 25,
+          "reserved": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "type": "wireguard",
+      "tag": "warp-3",
+      "system": false,
+      "mtu": 1360,
+      "address": [
+        "172.16.0.2/32"
+      ],
+      "private_key": "4EH0paAiSOJqvYbuaw2aM1rcb0S+Vehqs6bsMhCB8mo=",
       "peers": [
         {
           "address": "162.159.192.1",
@@ -83,7 +110,8 @@
       "tag": "auto",
       "outbounds": [
         "warp-1",
-        "warp-2"
+        "warp-2",
+        "warp-3"
       ],
       "url": "https://www.gstatic.com/generate_204",
       "interval": "1m",
