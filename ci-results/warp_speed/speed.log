@@ -1,8 +1,11 @@
-payload: speed.cloudflare.com (172.66.0.218), 8 MB per sample
+payload: speed.cloudflare.com (162.159.140.220), 8 MB per sample
   162.159.192.1:500           0.00 Mbps
   162.159.192.1:854           0.00 Mbps
+  162.159.192.1:859           0.00 Mbps
   162.159.192.1:864           0.00 Mbps
+  162.159.192.1:878           0.00 Mbps
   162.159.192.1:880           0.00 Mbps
+  162.159.192.1:890           0.00 Mbps
   162.159.192.1:891           0.00 Mbps
   162.159.192.1:894           0.00 Mbps
   162.159.192.1:903           0.00 Mbps
@@ -12,34 +15,31 @@ payload: speed.cloudflare.com (172.66.0.218), 8 MB per sample
   162.159.192.1:939           0.00 Mbps
   162.159.192.1:943           0.00 Mbps
   162.159.192.1:945           0.00 Mbps
+  162.159.192.1:946           0.00 Mbps
   162.159.192.1:955           0.00 Mbps
   162.159.192.1:968           0.00 Mbps
+  162.159.192.1:987           0.00 Mbps
+  162.159.192.1:988           0.00 Mbps
   162.159.192.1:1002          0.00 Mbps
   162.159.192.1:1010          0.00 Mbps
   162.159.192.1:1014          0.00 Mbps
-  162.159.192.1:1018          0.00 Mbps
-  162.159.192.1:1074          0.00 Mbps
-  162.159.192.1:1180          0.00 Mbps
-  162.159.192.1:1701          0.00 Mbps
-  162.159.192.1:1843          0.00 Mbps
-  162.159.192.1:2371          0.00 Mbps
 هیچ endpoint ای از این ماشین جواب نداد
 dns ok, http 200
 == exit ==
-{"ip":"20.55.127.133","country":"US"}== tiktok ==
-455384 B in 1.199653s
+{"ip":"52.159.245.169","country":"US"}== tiktok ==
+455210 B in 0.460596s
 == instagram ==
-401806 B in 0.481121s
+401773 B in 0.301985s
 == 10MB ==
-101524904 B/s
+93051820 B/s
 usage: build_warp_profile.py [-h] --conf CONF [--more [MORE ...]] [--out OUT]
 build_warp_profile.py: error: the following arguments are required: --conf
 sing-box: profile OK
 == через sing-box profile ==
 == exit ==
-{"ip":"104.28.196.77","country":"US"}== tiktok ==
-450454 B in 0.516214s
+{"ip":"104.28.201.73","country":"US"}== tiktok ==
+453279 B in 1.542725s
 == instagram ==
-401760 B in 0.256903s
+0 B in 0.106769s
 == 10MB ==
-117074 B/s
+113910 B/s
