@@ -34,10 +34,24 @@ dump_ui() { # $1 = local output file
 
 tap_by() { # $1 = mode (rid|text|text_contains)  $2 = value  $3 = dump tag
   local dumpf="$ART/dump_$3.xml"
-  dump_ui "$dumpf"
-  local coords
-  coords=$(python3 scripts/ui_tap.py "$dumpf" "$1" "$2" 2>/dev/null || true)
-  [ -n "$coords" ] || fail "UI element not found (mode=$1 value=$2)"
+  local coords=""
+  # Retry: uiautomator dumps taken mid-transition (scroll/animation/app
+  # start) can miss views that are actually on screen. Re-dump a few times
+  # before declaring the element absent. (v18: larger APK/startup shifted
+  # timings enough to trip this at buttonToggle.)
+  for _try in 1 2 3 4; do
+    dump_ui "$dumpf"
+    coords=$(python3 scripts/ui_tap.py "$dumpf" "$1" "$2" 2>/dev/null || true)
+    [ -n "$coords" ] && break
+    sleep 2
+  done
+  if [ -z "$coords" ]; then
+    local focus
+    focus=$(adb shell dumpsys window windows 2>/dev/null | grep -m1 "mCurrentFocus" | tr -d '\r' | cut -c1-120 || true)
+    local dumpsize
+    dumpsize=$(wc -c < "$dumpf" 2>/dev/null || echo "?")
+    fail "UI element not found (mode=$1 value=$2) focus=[$focus] dumpsize=$dumpsize"
+  fi
   note "tapping [$1=$2] at $coords"
   adb shell input tap $coords
 }
