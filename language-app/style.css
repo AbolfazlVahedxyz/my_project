@@ -156,6 +156,8 @@ main{max-width:1100px; margin:0 auto; padding:0 22px 60px}
 .match-item.sel{border-color:var(--accent2)}
 .match-item.done{border-color:var(--green); opacity:.5; pointer-events:none}
 .match-item.wrong{border-color:var(--red); background:#3d1f1f}
+.review-shortcuts{margin:6px 0 10px; text-align:center}
+.flashcard:focus-visible{outline:3px solid var(--accent2); outline-offset:4px}
 
 /* ---------- Tutor ---------- */
 .tutor-box{display:flex; flex-direction:column; height:calc(100vh - 210px); min-height:480px}

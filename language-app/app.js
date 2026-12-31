@@ -633,7 +633,8 @@ function showReviewCard(){
   const c = reviewQueue[reviewIdx];
   box.innerHTML =
     '<div class="review-progress">کارت '+(reviewIdx+1)+' از '+reviewQueue.length+'</div>'+
-    '<div class="flashcard" id="fc">'+
+    '<p class="hint review-shortcuts">Space برای رو کردن کارت · کلیدهای ۱ تا ۴ برای امتیاز</p>'+
+    '<div class="flashcard" id="fc" tabindex="0" role="button" aria-label="فلش‌کارت؛ برای رو کردن Space یا Enter بزن">'+
       '<div class="fc-word">'+escapeHtml(c.word)+'</div>'+
       (reviewFlipped ? '' : '<div class="fc-hint">برای دیدن معنی کلیک کن 👆</div>')+
     '</div>'+
@@ -1137,6 +1138,34 @@ $('saveSettingsBtn').addEventListener('click', ()=>{
   renderBook();
   if(saved) toast('💾 تنظیمات ذخیره شد');
   else toast('تنظیمات فقط در این جلسه ماند؛ ذخیره‌ی دائمی ممکن نشد.');
+});
+
+/* ---------------- Keyboard and accessibility shortcuts ---------------- */
+function isTypingTarget(target){
+  return !!(target && (target.isContentEditable || (target.matches && target.matches('input, textarea, select'))));
+}
+document.addEventListener('keydown', event=>{
+  if(event.key === 'Escape'){
+    if(!$('settingsModal').hidden){ $('settingsModal').hidden = true; return; }
+    if(!$('noteModal').hidden){ $('noteModal').hidden = true; return; }
+    if(!$('wordPopup').hidden){ popupRequest++; $('wordPopup').hidden = true; }
+    return;
+  }
+  if(event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
+  const target = event.target;
+  const onButton = target && target.closest && target.closest('button');
+  const cardsActive = $('tab-cards').classList.contains('active');
+  const flashcard = $('fc');
+  if(cardsActive && flashcard && !reviewFlipped && (event.key === ' ' || event.key === 'Enter') && !onButton){
+    event.preventDefault();
+    flashcard.click();
+    return;
+  }
+  const gradeRow = $('gradeRow');
+  if(!cardsActive || !gradeRow || gradeRow.hidden) return;
+  const gradeKeys = {'1':'0','2':'3','3':'4','4':'5','۱':'0','۲':'3','۳':'4','۴':'5'};
+  const grade = gradeKeys[event.key] && gradeRow.querySelector('[data-q="'+gradeKeys[event.key]+'"]');
+  if(grade){ event.preventDefault(); grade.click(); }
 });
 
 /* ---------------- Init ---------------- */

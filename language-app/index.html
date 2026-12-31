@@ -162,8 +162,8 @@
       <div class="card video-box">
         <video id="player" controls playsinline></video>
         <div id="dualSub" class="dual-sub">
-          <div class="sub-orig" id="subOrig">زیرنویس اینجا نمایش داده می‌شه…</div>
-          <div class="sub-trans" id="subTrans"></div>
+          <div class="sub-orig" id="subOrig" aria-live="polite">زیرنویس اینجا نمایش داده می‌شه…</div>
+          <div class="sub-trans" id="subTrans" aria-live="polite"></div>
         </div>
       </div>
       <div class="card sub-list-box">
@@ -392,7 +392,7 @@
   </div>
 </div>
 
-<div id="toast" class="toast" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="app.js"></script>
 <script src="data/dictionary-data.js"></script>
