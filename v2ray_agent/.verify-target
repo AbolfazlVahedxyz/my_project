@@ -1,0 +1,5 @@
+# وقتی worker خودت را ساختی، فقط همین دو خط را پر کن و کامیت کن؛
+# workflow «Verify a deployed worker» خودش اجرا می‌شود و نتیجه را در
+# ci-results/verify_worker/ می‌نویسد.
+host=
+uuid=

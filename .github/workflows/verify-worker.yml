@@ -10,6 +10,12 @@ name: Verify a deployed worker
 # Everything happens on GitHub's runners; nothing is installed on your device.
 
 on:
+  # workflow_dispatch only appears once the file is on the default branch, and
+  # this lives on a feature branch — so the target is also read from a file.
+  # Editing v2ray_agent/.verify-target and pushing is enough to run a check.
+  push:
+    paths:
+      - "v2ray_agent/.verify-target"
   workflow_dispatch:
     inputs:
       host:
@@ -38,22 +44,32 @@ jobs:
       - name: Work out the UUID
         id: ids
         run: |
+          TARGET="v2ray_agent/.verify-target"
           HOST="${{ inputs.host }}"
-          HOST="${HOST#https://}"; HOST="${HOST#http://}"; HOST="${HOST%%/*}"
           UUID="${{ inputs.uuid }}"
+          PATH_FROM_WORKER="${{ inputs.path }}"
+          if [ -f "$TARGET" ]; then
+            HOST=$(grep -E '^host' "$TARGET" | cut -d= -f2- | xargs)
+            UUID=$(grep -E '^uuid' "$TARGET" | cut -d= -f2- | xargs)
+            PATH_FROM_WORKER=$(grep -E '^path' "$TARGET" | cut -d= -f2- | xargs)
+            echo "target file: $HOST"
+          fi
+          [ -z "$PATH_FROM_WORKER" ] && PATH_FROM_WORKER="/"
+          HOST="${HOST#https://}"; HOST="${HOST#http://}"; HOST="${HOST%%/*}"
           if [ -z "$UUID" ]; then
-            UUID=$(python3 v2ray_agent/cf_worker/derive_uuid.py "$HOST" "${{ inputs.path }}")
+            UUID=$(python3 v2ray_agent/cf_worker/derive_uuid.py "$HOST" "$PATH_FROM_WORKER")
             echo "no uuid given, derived one from the host"
           fi
           echo "host=$HOST" >> "$GITHUB_OUTPUT"
           echo "uuid=$UUID" >> "$GITHUB_OUTPUT"
+          echo "worker_path=$PATH_FROM_WORKER" >> "$GITHUB_OUTPUT"
 
       - name: Build the profile for that worker
         run: |
           python3 v2ray_agent/cf_worker/build_cf_profile.py \
             --host "${{ steps.ids.outputs.host }}" \
             --uuid "${{ steps.ids.outputs.uuid }}" \
-            --path "${{ inputs.path }}" \
+            --path "${{ steps.ids.outputs.worker_path }}" \
             --out /tmp/profile.json
 
       - name: Get xray and sing-box
