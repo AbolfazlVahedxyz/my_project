@@ -23,7 +23,7 @@ import time
 from collections import OrderedDict
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QPointF, QRectF, QRunnable, QThreadPool, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QRunnable, QThreadPool, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -192,6 +192,7 @@ class PdfPageView(QWidget):
     pdfDropped = Signal(str)
     clickMissed = Signal(int, float, float)  # page + PDF point with no word (scanned page?)
     regionMissed = Signal(int, tuple)        # page + PDF rect dragged over a scanned page
+    zoomRequested = Signal(float)            # Ctrl+wheel over the page: zoom factor
 
     def __init__(self, book: PdfBook, page: int, zoom: float = 1.2, parent=None):
         super().__init__(parent)
@@ -267,10 +268,11 @@ class PdfPageView(QWidget):
         painter.setPen(QPen(QColor(0, 0, 0, 60), 1))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawRect(r.adjusted(0, 0, -1, -1))
-        # saved highlights / current selection
-        painter.setPen(QPen(QColor("#e67e22"), 1.2))
-        painter.setBrush(QColor(255, 213, 79, 80))
-        for rect in self.overlays:
+        # saved highlights / current selection (line-merged bands,
+        # not a cage of per-word boxes)
+        painter.setPen(QPen(QColor("#e67e22"), 1))
+        painter.setBrush(QColor(255, 213, 79, 70))
+        for rect in self._merged_overlay_rects():
             painter.drawRect(self._to_display(rect))
         if self.selection_rect_pt is not None:
             painter.setBrush(QColor(45, 212, 191, 70))
@@ -278,7 +280,48 @@ class PdfPageView(QWidget):
             painter.drawRect(self._to_display(self.selection_rect_pt))
         painter.end()
 
+    def _merged_overlay_rects(self) -> list[tuple]:
+        """Merge word rects sharing a text line into one soft band.
+        Drawing a border around every word made a selected paragraph
+        look like a cage of little boxes (user screenshot)."""
+        rects = []
+        for r in self.overlays:
+            try:
+                rects.append((float(r[0]), float(r[1]), float(r[2]), float(r[3])))
+            except Exception:
+                continue
+        buckets: dict[int, list[tuple]] = {}
+        for r in rects:
+            buckets.setdefault(round(((r[1] + r[3]) / 2) / 8), []).append(r)
+        out: list[tuple] = []
+        for bucket in sorted(buckets):
+            cur = None
+            for r in sorted(buckets[bucket], key=lambda r: r[0]):
+                if cur is not None and r[0] <= cur[2] + 26:
+                    cur = (min(cur[0], r[0]), min(cur[1], r[1]),
+                           max(cur[2], r[2]), max(cur[3], r[3]))
+                else:
+                    if cur is not None:
+                        out.append(cur)
+                    cur = r
+            if cur is not None:
+                out.append(cur)
+        # slight padding so the band hugs the glyphs
+        return [(x0 - 2, y0 - 1.5, x1 + 2, y1 + 1.5) for (x0, y0, x1, y1) in out]
+
     # -- mouse ------------------------------------------------------------------
+    def wheelEvent(self, event):  # noqa: N802 (Qt naming)
+        # Ctrl+wheel zooms (the toolbar +/- alone was undiscoverable:
+        # "زوم نداره").  Plain wheel is NOT consumed here, so the
+        # scroll area keeps scrolling.
+        if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            delta = event.angleDelta().y()
+            if delta:
+                self.zoomRequested.emit(1.15 if delta > 0 else 1 / 1.15)
+                event.accept()
+                return
+        super().wheelEvent(event)
+
     def mousePressEvent(self, event):  # noqa: N802
         if event.button() == Qt.MouseButton.LeftButton:
             self._press = event.position()
@@ -522,6 +565,7 @@ class ReaderWidget(QWidget):
         # platform default, which renders near-black on some Windows setups.
         self._content.setStyleSheet("background-color: #5a5e63;")
         self._scroll.viewport().setStyleSheet("background-color: #5a5e63;")
+        self._scroll.viewport().installEventFilter(self)  # Ctrl+wheel zoom on margins
         # Pages are positioned manually (virtualised); no layout manager.
         self._scroll.setWidget(self._content)
         self._empty = QLabel(
@@ -665,6 +709,7 @@ class ReaderWidget(QWidget):
         view.pdfDropped.connect(self.pdfDropped.emit)
         view.clickMissed.connect(self._on_click_missed)
         view.regionMissed.connect(self._on_region_missed)
+        view.zoomRequested.connect(lambda f: self.set_zoom(self.zoom * f))
         view.hover_provider = self.hover_provider
         pending = self._pending_overlays.get(page)
         if pending:
@@ -1282,6 +1327,17 @@ class ReaderWidget(QWidget):
         self._set_current(page)
         self._materialize()
         self._schedule_render()
+
+    def eventFilter(self, obj, event):  # noqa: N802 (Qt naming)
+        # Ctrl+wheel over the scroll viewport margins zooms too (page
+        # views handle Ctrl+wheel over the page via zoomRequested).
+        if (obj is self._scroll.viewport() and event.type() == QEvent.Type.Wheel
+                and event.modifiers() & Qt.KeyboardModifier.ControlModifier):
+            delta = event.angleDelta().y()
+            if delta:
+                self.set_zoom(self.zoom * (1.15 if delta > 0 else 1 / 1.15))
+            return True
+        return super().eventFilter(obj, event)
 
     def set_zoom(self, zoom: float) -> None:
         zoom = max(0.5, min(3.0, float(zoom)))

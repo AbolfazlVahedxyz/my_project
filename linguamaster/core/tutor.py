@@ -16,9 +16,13 @@ from .translator import Translator
 
 
 class OfflineTutor:
-    def __init__(self, dictionary: Dictionary, book_text_provider=None):
+    def __init__(self, dictionary: Dictionary, book_text_provider=None,
+                 translator: Translator | None = None):
         self.dictionary = dictionary
-        self.translator = Translator(dictionary)
+        # Shared instance when the app provides one, so the online flag
+        # the user toggles in the UI also applies to tutor answers
+        # (previously the tutor always answered offline).
+        self.translator = translator or Translator(dictionary)
         self.grammar = GrammarAnalyzer(dictionary)
         self.lessons = LessonEngine(dictionary, self.translator, self.grammar)
         self.book_text_provider = book_text_provider  # callable(page:int)->str
@@ -61,11 +65,14 @@ class OfflineTutor:
             return en_words[-1]
         return ""
 
-    def _word_answer(self, word: str, example: bool = False) -> str:
+    def _word_answer(self, word: str, example: bool = False,
+                     context_sentence: str = "") -> str:
         if not word:
             return ("Which word do you mean? Click a word in the PDF, or type: معنی <word>\n"
                     "کدام کلمه منظورتان است؟ روی کلمه‌ای در PDF کلیک کنید یا بنویسید: معنی <word>")
-        lesson = self.lessons.word_lesson(word)
+        # Pass the book sentence through: an unknown word's lesson is
+        # useless without "In your book: …" + its glossed translation.
+        lesson = self.lessons.word_lesson(word, context_sentence)
         e = lesson.entry
         out = [lesson.body_en, ""]
         if lesson.body_fa.strip():
@@ -102,7 +109,7 @@ class OfflineTutor:
         if wants_quiz:
             target = focus_word or self._extract_target(msg)
             if target:
-                answer = self._word_answer(target)
+                answer = self._word_answer(target, context_sentence=context_sentence)
                 answer += "\n\nحالا پاسخ دهید: معنی انگلیسی بالا را از بر بگویید، سپس یک جمله‌ی جدید با آن بسازید."
             else:
                 answer = ("Let's do a quick check. Tell me one word from the page you remember, "
@@ -113,7 +120,7 @@ class OfflineTutor:
         elif wants_translate:
             target = self._extract_target(msg)
             if target and len(word_list(target)) == 1:
-                answer = self._word_answer(target)
+                answer = self._word_answer(target, context_sentence=context_sentence)
             elif target:
                 answer = self._sentence_answer(target)
             elif context_sentence:
@@ -130,7 +137,8 @@ class OfflineTutor:
                     if e is not None and (entry_best is None or e.freq < entry_best.freq):
                         entry_best = e
                 target = entry_best.word if entry_best else ""
-            answer = self._word_answer(target, example=wants_example)
+            answer = self._word_answer(target, example=wants_example,
+                                       context_sentence=context_sentence)
         elif greeting and len(word_list(msg)) <= 3:
             answer = ("Hello! I'm your reading tutor. Click any word or sentence in the PDF and I will teach it right here.\n"
                       "سلام! من معلم خواندن شما هستم. روی هر کلمه یا جمله‌ای در PDF کلیک کنید تا همان‌جا آموزشش دهم.")

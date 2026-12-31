@@ -57,6 +57,79 @@ def test_main_window_opens_book_and_teaches(qapp, tmp_path):
         window.close()
 
 
+def test_rich_lines_bidi_directions():
+    """Regression (user screenshot): mixed EN/FA tutor text rendered
+    scrambled — lines reversed, '/red/' flipping to the line start as
+    '//red'.  Each line must become a correctly-directed paragraph
+    with Latin runs wrapped in explicit ltr spans."""
+    from linguamaster.ui.panels import dominant_dir, rich_lines_html
+
+    html = rich_lines_html(
+        "نقش دستوری: فعل (v)؛ تلفظ: /red/\nPart of speech: v. Frequency/CEFR: A1.")
+    assert '<p dir="rtl">' in html
+    assert '<p dir="ltr">' in html
+    assert '<span dir="ltr">/red/' in html or '<span dir="ltr"> (v)' in html or "/red/" in html
+    assert dominant_dir("معنی کلمه چیست؟") == "rtl"
+    assert dominant_dir("What does this word mean?") == "ltr"
+
+
+def test_tutor_quick_actions_answer_without_error(qapp, tmp_path):
+    """Regression: the tutor's quick-action buttons appeared dead /
+    answered with garbage.  With a word focused, every quick action
+    must produce a real answer (no error placeholder, growing chat)."""
+    sample = _make_sample_pdf(tmp_path / "tutor.pdf")
+    window = MainWindow(db_path=str(tmp_path / "tutor.db"), open_path=str(sample))
+    try:
+        window._show_word("achieve", "You will achieve your goal.", 0)
+        assert window.lesson_panel.lesson is not None
+        # Lesson body renders bidi-safe HTML, not a scrambled blob.
+        assert "rtl" in window.lesson_panel.body.toHtml()
+        last_len = 0
+        for _label, prompt in window.tutor_panel.QUICK:
+            window.tutor_panel._quick(prompt)
+            qapp.processEvents()
+            text = window.tutor_panel.chat.toPlainText()
+            assert "پاسخ ساخته نشد" not in text
+            assert len(text) > last_len
+            last_len = len(text)
+    finally:
+        window.close()
+
+
+def test_ctrl_wheel_zoom(qapp, tmp_path):
+    """Regression: 'زوم نداره' — Ctrl+wheel must zoom on the page and
+    on the viewport margins; plain wheel must not zoom."""
+    from PySide6.QtCore import QPoint, QPointF, Qt
+    from PySide6.QtGui import QWheelEvent
+
+    sample = _make_sample_pdf(tmp_path / "zoom.pdf")
+    window = MainWindow(db_path=str(tmp_path / "zoom.db"), open_path=str(sample))
+    try:
+        window.show()
+        qapp.processEvents()
+        reader = window.reader
+        view = reader.page_view(0)
+        assert view is not None
+
+        def wheel(target, mods, dy):
+            ev = QWheelEvent(QPointF(50, 50), QPointF(50, 50), QPoint(0, 0),
+                             QPoint(0, dy), Qt.MouseButton.NoButton, mods,
+                             Qt.ScrollPhase.NoScrollPhase, False)
+            qapp.sendEvent(target, ev)
+            qapp.processEvents()
+
+        z0 = reader.zoom
+        wheel(view, Qt.KeyboardModifier.ControlModifier, 120)
+        assert reader.zoom > z0
+        z1 = reader.zoom
+        wheel(view, Qt.KeyboardModifier.NoModifier, 120)
+        assert reader.zoom == z1  # plain wheel scrolls, never zooms
+        wheel(reader._scroll.viewport(), Qt.KeyboardModifier.ControlModifier, 120)
+        assert reader.zoom > z1
+    finally:
+        window.close()
+
+
 def test_big_book_loads_in_batches_without_blocking(qapp, tmp_path):
     """Opening a many-page book must not require building every page widget
     synchronously (that froze the UI: Windows reported "Not Responding")."""

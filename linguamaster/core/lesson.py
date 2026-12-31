@@ -54,6 +54,20 @@ class Lesson:
         return "\n".join(parts)
 
 
+def _unknown_words(glosses) -> list[str]:
+    """Gloss tokens the offline dictionary could not translate, in
+    order, de-duplicated — i.e. exactly the words worth learning
+    from this sentence."""
+    out: list[str] = []
+    seen: set[str] = set()
+    for g in glosses or []:
+        tok = getattr(g, "token", "") or ""
+        if tok and not getattr(g, "known", True) and tok.lower() not in seen:
+            seen.add(tok.lower())
+            out.append(tok)
+    return out
+
+
 def _blank_out(sentence: str, word: str) -> str:
     pattern = re.compile(r"\b" + re.escape(word) + r"\b", re.IGNORECASE)
     return pattern.sub("_____", sentence, count=1)
@@ -75,17 +89,37 @@ class LessonEngine:
         if sentence:
             tr = self.translator.translate_sentence(sentence)
             sentence_fa = tr.persian
-        pos_fa = {
-            "n": "اسم", "v": "فعل", "adj": "صفت", "adv": "قید", "prep": "حرف اضافه",
-            "conj": "حرف ربط", "pron": "ضمیر", "modal": "فعل وجهی", "article": "حرف تعریف",
-            "det": "تعیین‌کننده", "interj": "عبارت تعجبی", "phrase": "عبارت",
-        }.get(entry.pos, entry.pos)
+        pos_fa_map = {
+            "n": "اسم", "noun": "اسم", "v": "فعل", "verb": "فعل",
+            "adj": "صفت", "adjective": "صفت", "adv": "قید", "adverb": "قید",
+            "prep": "حرف اضافه", "preposition": "حرف اضافه",
+            "conj": "حرف ربط", "conjunction": "حرف ربط",
+            "pron": "ضمیر", "pronoun": "ضمیر",
+            "modal": "فعل وجهی", "article": "حرف تعریف",
+            "det": "تعیین‌کننده", "determiner": "تعیین‌کننده",
+            "interj": "عبارت تعجبی", "interjection": "عبارت تعجبی",
+            "phrase": "عبارت",
+        }
+        pos_fa = pos_fa_map.get(entry.pos, entry.pos)
         lines_en: list[str] = []
         lines_fa: list[str] = []
-        title = f"{entry.word}  /{entry.ipa}/" if entry.ipa else entry.word
+        ipa_disp = entry.ipa.strip("/") if entry.ipa else ""
+        title = f"{entry.word}  /{ipa_disp}/" if ipa_disp else entry.word
         if entry.pos:
             lines_en.append(f"Part of speech: {entry.pos}. Frequency/CEFR: {entry.cefr or '—'}.")
-            lines_fa.append(f"نقش دستوری: {pos_fa} ({entry.pos})؛ سطح تقریبی: {entry.cefr or '—'}؛ تلفظ: /{entry.ipa}/")
+        # Persian meta line: only the parts that exist (an empty IPA used
+        # to render a bare "تلفظ: //" — and guessed full-form POS values
+        # like "adverb" duplicated when the short map missed them).
+        fa_bits: list[str] = []
+        if entry.pos:
+            fa_bits.append(f"نقش دستوری: {pos_fa}"
+                           + (f" ({entry.pos})" if pos_fa != entry.pos else ""))
+        if entry.cefr:
+            fa_bits.append(f"سطح تقریبی: {entry.cefr}")
+        if ipa_disp:
+            fa_bits.append(f"تلفظ: /{ipa_disp}/")
+        if fa_bits:
+            lines_fa.append("؛ ".join(fa_bits))
         if entry.en_def:
             lines_en.append(f"Monolingual definition (English only): {entry.en_def}")
         else:
@@ -110,6 +144,9 @@ class LessonEngine:
             lines_en.append("")
             lines_en.append(f"In your book: “{sentence}”")
             lines_fa.append(f"در جمله‌ی کتاب شما: {sentence_fa}")
+            unknowns = _unknown_words(tr.glosses)
+            if unknowns:
+                lines_fa.append("کلمات ناشناخته در این جمله: " + "، ".join(unknowns[:12]))
         if entry.syn:
             lines_en.append(f"Synonyms: {', '.join(entry.syn)}")
             lines_fa.append(f"مترادف‌ها: {', '.join(entry.syn)}")
@@ -171,11 +208,19 @@ class LessonEngine:
         tr = self.translator.translate_sentence(sentence)
         analysis = self.grammar.analyze(sentence)
         lines_en: list[str] = [f"Sentence: “{sentence}”"]
-        lines_fa: list[str] = [f"ترجمه (دوطبقه): {tr.persian}"]
+        lines_fa: list[str] = []
         if tr.source == "online":
-            lines_fa.append("این ترجمه با ترجمه‌ی آنلاین تکمیل شده و در حافظه‌ی برنامه ذخیره شده است.")
+            lines_fa.append(f"ترجمه: {tr.persian}")
+            lines_fa.append("این ترجمه آنلاین است و در حافظه‌ی برنامه ذخیره می‌شود.")
         else:
-            lines_fa.append("ترجمه‌ی بالا آفلاین و کلمه‌به‌کلمه است؛ جدول پایین معنی هر کلمه را نشان می‌دهد.")
+            # Be honest about what offline glossing is: word-by-word
+            # substitution in English order is NOT Persian prose.
+            lines_fa.append(f"معنی کلمه‌به‌کلمه (آفلاین — ترتیب فارسی رعایت نشده): {tr.persian}")
+            lines_fa.append("برای ترجمه‌ی روان، «ترجمه‌ی آنلاین» را فعال کنید. جدول کلمه‌به‌کلمه‌ی پایین معنی هر کلمه را نشان می‌دهد.")
+        unknowns = _unknown_words(tr.glosses)
+        if unknowns:
+            lines_fa.append("کلمات ناشناخته در این جمله (برای یادگیری): "
+                            + "، ".join(unknowns[:12]))
         if analysis.subject or analysis.verb_phrase:
             lines_en.append(f"Building blocks — subject: {analysis.subject or '—'} | verb phrase: {analysis.verb_phrase or '—'} | rest: {analysis.object_phrase or '—'}")
             lines_fa.append(f"اجزای جمله — فاعل: {analysis.subject or '—'} | عبارت فعلی: {analysis.verb_phrase or '—'} | بقیه جمله: {analysis.object_phrase or '—'}")

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import html
+import re
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QPainter, QColor
@@ -48,6 +49,61 @@ def _label(text, word_wrap=True):
 # ---------------------------------------------------------------------------
 # Lesson panel
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# Bidi-safe rich text: mixed EN/FA in one paragraph renders scrambled
+# (lines reversed, quotes/slashes flipping to the wrong end — the
+# tutor-chat disaster in the user screenshot).  Each line becomes its
+# own paragraph whose direction follows the dominant script, and runs
+# of the other script are wrapped in explicit dir= spans.
+# ---------------------------------------------------------------------------
+_FA_CHAR = re.compile(r"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFD\uFE70-\uFEFF]")
+_LATIN_CHAR = re.compile(r"[A-Za-z0-9]")
+
+
+def _script_runs(text: str) -> list[tuple[str, bool]]:
+    runs: list[tuple[str, bool]] = []
+    cur = ""
+    cur_fa: bool | None = None
+    for ch in text:
+        fa = bool(_FA_CHAR.match(ch))
+        if cur_fa is None or fa == cur_fa:
+            cur += ch
+            cur_fa = fa
+        else:
+            runs.append((cur, cur_fa))
+            cur, cur_fa = ch, fa
+    if cur:
+        runs.append((cur, bool(cur_fa)))
+    return runs
+
+
+def dominant_dir(text: str) -> str:
+    fa = sum(len(c) for c, f in _script_runs(text or "") if f)
+    other = sum(len(c) for c, f in _script_runs(text or "")
+                if not f and _LATIN_CHAR.search(c))
+    return "rtl" if fa > 0 and fa >= other else "ltr"
+
+
+def rich_lines_html(text: str) -> str:
+    out: list[str] = []
+    for line in (text or "").split("\n"):
+        if not line.strip():
+            out.append("<p></p>")
+            continue
+        rtl = dominant_dir(line) == "rtl"
+        parts: list[str] = []
+        for chunk, is_fa in _script_runs(line):
+            esc = html.escape(chunk)
+            if rtl and not is_fa and _LATIN_CHAR.search(chunk):
+                parts.append(f'<span dir="ltr">{esc}</span>')
+            elif not rtl and is_fa:
+                parts.append(f'<span dir="rtl">{esc}</span>')
+            else:
+                parts.append(esc)
+        out.append(f'<p dir="{"rtl" if rtl else "ltr"}">' + "".join(parts) + "</p>")
+    return "".join(out)
+
+
 class LessonPanel(QWidget):
     saveWord = Signal(str)          # status: learning | known
     speakText = Signal(str)
@@ -139,7 +195,7 @@ class LessonPanel(QWidget):
             if e.freq:
                 meta_bits.append(f"فرکانس: {e.freq:.1f}")
         self.meta.setText("  •  ".join(b for b in meta_bits if b) or lesson.kind)
-        self.body.setPlainText(lesson.to_text())
+        self.body.setHtml(rich_lines_html(lesson.to_text()))
         self.gloss.setRowCount(0)
         for g in lesson.glosses:
             r = self.gloss.rowCount()
@@ -213,13 +269,15 @@ class TutorPanel(QWidget):
             self.input.clear()
 
     def append_exchange(self, user: str, assistant: str) -> None:
-        self.chat.append(f"<b>شما:</b> {html.escape(user)}")
-        safe = html.escape(assistant).replace("\n", "<br>")
-        self.chat.append(f"<b>معلم:</b><br>{safe}")
+        self.chat.append(
+            f'<p dir="{dominant_dir(user)}"><b>شما:</b> {html.escape(user)}</p>')
+        self.chat.append("<p><b>معلم:</b></p>")
+        self.chat.append(rich_lines_html(assistant))
         self.chat.append("")
 
     def append_system(self, text: str) -> None:
-        self.chat.append(f"<i>{html.escape(text)}</i>")
+        self.chat.append(
+            f'<p dir="{dominant_dir(text)}"><i>{html.escape(text)}</i></p>')
 
 
 # ---------------------------------------------------------------------------
@@ -270,14 +328,16 @@ class TranslatorPanel(QWidget):
         if self.direction.currentIndex() == 0:
             tr = self.translator.translate_sentence(text, use_online=online)
             src = {"offline": "آفلاین (دیکشنری داخلی)", "online": "آنلاین (MyMemory)", "cache": "حافظه"}.get(tr.source, tr.source)
-            self.output.setPlainText(f"ترجمه ({src}):\n{tr.persian}\n\nترجمه‌ی کلمه‌به‌کلمه‌ی آفلاین:\n{tr.persian_offline}")
+            self.output.setHtml(rich_lines_html(
+                f"ترجمه ({src}):\n{tr.persian}\n\nترجمه‌ی کلمه‌به‌کلمه‌ی آفلاین:\n{tr.persian_offline}"))
             for g in tr.glosses:
                 r = self.table.rowCount(); self.table.insertRow(r)
                 for c, v in enumerate([g.token, g.lemma, g.pos, g.fa]):
                     self.table.setItem(r, c, QTableWidgetItem(str(v)))
         else:
             tr = self.translator.translate_sentence(text)
-            self.output.setPlainText("معادل‌های پیشنهادی (آفلاین):\n" + tr.persian)
+            self.output.setHtml(rich_lines_html(
+                "معادل‌های پیشنهادی (آفلاین):\n" + tr.persian))
             for g in tr.glosses:
                 r = self.table.rowCount(); self.table.insertRow(r)
                 for c, v in enumerate([g.token, g.lemma, g.pos, g.fa]):

@@ -265,7 +265,9 @@ class Translator:
                     # known word with no Persian equivalent (articles): skip in assembly
                     continue
                 else:
-                    pieces.append(f"[{piece_word}]")
+                    # Keep the English word bare in the flow (brackets
+                    # looked broken); lessons list unknowns separately.
+                    pieces.append(piece_word)
             i += 1
         offline = " ".join(p if p in ".,!?;:…" else p for p in pieces)
         offline = re.sub(r"\s+([.,!?;:…])", r"\1", offline).strip()

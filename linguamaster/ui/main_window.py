@@ -67,7 +67,7 @@ class MainWindow(QMainWindow):
         self.translator = Translator(self.dictionary, online=self.settings["online"])
         self.grammar = GrammarAnalyzer(self.dictionary)
         self.lessons = LessonEngine(self.dictionary, self.translator, self.grammar)
-        self.tutor = OfflineTutor(self.dictionary)
+        self.tutor = OfflineTutor(self.dictionary, translator=self.translator)
         # Text-to-speech engine/plugin loading can take seconds on Windows;
         # create it lazily on first use instead of at startup.
         self._speech: SpeechService | None = None
