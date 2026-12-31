@@ -50,6 +50,12 @@ def fresh_links() -> list[str]:
         links = [line.strip() for line in text.splitlines()
                  if line.strip().startswith(PREFIXES)]
         print(f"  {len(links)} کانفیگ از {url.split('/my_project/')[1].split('/')[0]}")
+        if len(links) >= 5:
+            # main is the list that the five-minute job rewrites, so it wins as
+            # soon as it has a usable number of configs; the older branch is only
+            # a fallback for the days when main is empty.
+            best = links
+            break
         if len(links) > len(best):
             best = links
     return best

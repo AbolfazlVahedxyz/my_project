@@ -39,19 +39,35 @@ jobs:
         run: pip install -q -r v2ray_agent/requirements.txt
 
       - name: download sing-box + xray
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           mkdir -p /tmp/bin
-          SB=$(curl -fsSL https://api.github.com/repos/SagerNet/sing-box/releases/latest \
-               | python3 -c 'import json,sys;print(json.load(sys.stdin)["tag_name"])')
+          # The unauthenticated API is rate limited per IP and runner IPs are
+          # shared, so this used to fail with 403 before anything downloaded.
+          SB=$(curl -fsSL --retry 3 \
+                 -H "Authorization: Bearer ${GH_TOKEN}" \
+                 -H "Accept: application/vnd.github+json" \
+                 -H "User-Agent: refresh-bot" \
+                 https://api.github.com/repos/SagerNet/sing-box/releases/latest \
+               | python3 -c 'import json,sys;print(json.load(sys.stdin)["tag_name"])' 2>/dev/null || true)
+          [ -z "$SB" ] && SB=v1.14.13
           echo "sing-box $SB"
-          curl -fsSL -o /tmp/sb.tar.gz "https://github.com/SagerNet/sing-box/releases/download/${SB}/sing-box-${SB#v}-linux-amd64.tar.gz"
+          got=""
+          for V in "$SB" v1.14.13 v1.12.0; do
+            url="https://github.com/SagerNet/sing-box/releases/download/${V}/sing-box-${V#v}-linux-amd64.tar.gz"
+            if curl -fsSL --retry 3 -o /tmp/sb.tar.gz "$url"; then echo "got $url"; got=1; break; fi
+          done
+          [ -z "$got" ] && { echo "::error::sing-box download failed"; exit 1; }
           tar -xzf /tmp/sb.tar.gz -C /tmp
-          install -m755 "$(find /tmp -name sing-box -type f | head -1)" /tmp/bin/sing-box
+          install -m755 "$(find /tmp -maxdepth 3 -name sing-box -type f | head -1)" /tmp/bin/sing-box
           /tmp/bin/sing-box version | head -2
-          for TAG in v26.12.22 v25.9.11; do
-            if curl -fsSL -o /tmp/xray.zip "https://github.com/XTLS/Xray-core/releases/download/${TAG}/Xray-linux-64.zip"; then
-              unzip -o -j /tmp/xray.zip xray -d /tmp/bin >/dev/null && chmod +x /tmp/bin/xray && break
+
+          for TAG in v26.12.31 v26.12.22 v25.9.11 v25.3.6; do
+            if curl -fsSL --retry 3 -o /tmp/xray.zip \
+                 "https://github.com/XTLS/Xray-core/releases/download/${TAG}/Xray-linux-64.zip"; then
+              if unzip -o -j /tmp/xray.zip xray -d /tmp/bin >/dev/null; then chmod +x /tmp/bin/xray; echo "xray $TAG"; break; fi
             fi
           done
           /tmp/bin/xray version | head -1
