@@ -242,8 +242,11 @@ class MainWindow(QMainWindow):
 
     # -- UI construction ----------------------------------------------------------
     def _build_ui(self) -> None:
-        self.tabs = QTabWidget()
-        self.setCentralWidget(self.tabs)
+        # The reading screen is the only visible page: the tab strip
+        # under the header was removed at the user's request.  The
+        # study panels below are still constructed (so data refresh,
+        # settings values and internal wiring keep working) but,
+        # with no tab bar, they are no longer shown anywhere.
 
         # Reading tab: reader + right-hand teaching panel
         reading = QWidget()
@@ -265,26 +268,22 @@ class MainWindow(QMainWindow):
         splitter.setStretchFactor(1, 2)
         splitter.setSizes([920, 500])
         reading_layout.addWidget(splitter)
-        self.tabs.addTab(reading, "خواندن و یادگیری")
+        self.setCentralWidget(reading)
 
-        self.vocab_panel = VocabPanel(self.db)
-        self.tabs.addTab(self.vocab_panel, "واژگان")
-
-        self.review_panel = ReviewPanel(self.db, self.dictionary)
-        self.tabs.addTab(self.review_panel, "مرور (SRS)")
-
-        self.test_panel = TestPanel(self.db, self.dictionary, self.lessons)
-        self.tabs.addTab(self.test_panel, "آزمون")
-
-        self.stats_panel = StatsPanel()
-        self.tabs.addTab(self.stats_panel, "پیشرفت")
-
-        self.notes_panel = NotesPanel(self.db)
-        self.tabs.addTab(self.notes_panel, "یادداشت‌ها")
-
-        self.settings_panel = SettingsPanel()
-        self.tabs.addTab(self.settings_panel, "تنظیمات")
+        # Study panels: constructed but hidden (no tab strip anymore).
+        self.vocab_panel = VocabPanel(self.db, self)
+        self.review_panel = ReviewPanel(self.db, self.dictionary, self)
+        self.test_panel = TestPanel(self.db, self.dictionary, self.lessons, self)
+        self.stats_panel = StatsPanel(self)
+        self.notes_panel = NotesPanel(self.db, self)
+        self.settings_panel = SettingsPanel(self)
         self.settings_panel.set_values(self.settings)
+        # Children of a shown window become visible by default in Qt;
+        # hide them explicitly so nothing paints over the reader.
+        for _hidden in (self.vocab_panel, self.review_panel,
+                        self.test_panel, self.stats_panel,
+                        self.notes_panel, self.settings_panel):
+            _hidden.hide()
 
         self._build_toolbar()
         self.status_book = QLabel("کتابی باز نیست")
@@ -305,12 +304,16 @@ class MainWindow(QMainWindow):
         toolbar.setObjectName("mainToolbar")
         toolbar.setIconSize(QSize(18, 18))
 
-        # User request: the header carries only the library button.
-        # The other commands that used to sit here are duplicated by
-        # the reader/lesson panels (search box, save-word, speak) or
-        # now live inside the library dialog (open a new PDF).  Their
-        # keyboard shortcuts keep working as window-level actions —
-        # present, but taking no header space.
+        # Header: open-PDF + library (both restored/kept at the
+        # user's request — opening a new book must always be one
+        # click away).  The other former header commands are
+        # duplicated by the reader/lesson panels (search box,
+        # save-word, speak); their keyboard shortcuts keep working
+        # as window-level actions — present, but taking no space.
+        open_action = QAction("باز کردن PDF", self)
+        open_action.setShortcut("Ctrl+O")
+        open_action.triggered.connect(self._open_dialog)
+        toolbar.addAction(open_action)
         library_action = QAction("کتابخانه", self)
         library_action.triggered.connect(self._show_library)
         toolbar.addAction(library_action)
@@ -322,7 +325,6 @@ class MainWindow(QMainWindow):
             self.addAction(a)  # window-level only; not shown anywhere
             return a
 
-        shortcut("باز کردن PDF", self._open_dialog, "Ctrl+O")
         shortcut("نشانک", self._add_bookmark, "Ctrl+B")
         shortcut("هایلایت انتخاب", self._highlight_current, "Ctrl+H")
         shortcut("ذخیره کلمه", lambda: self._save_current_vocab("learning"), "Ctrl+S")
@@ -672,7 +674,6 @@ class MainWindow(QMainWindow):
             self._show_word(word, self.focus_sentence, self.focus_page)
 
     def _activate_vocab_word(self, word: str) -> None:
-        self.tabs.setCurrentIndex(0)
         if self.current_book is None:
             self._show_word(word, "")
             return
@@ -873,17 +874,18 @@ class MainWindow(QMainWindow):
             pass
 
     def _review_rows(self, rows: list[dict]) -> None:
-        self.tabs.setCurrentIndex(2)
+        # No tab strip anymore: the review panel is hidden, but
+        # restarting it keeps its data/state consistent.
         self.review_panel.restart(rows)
 
     def _show_help(self) -> None:
         text = (
             "راهنمای سریع LinguaMaster\n\n"
-            "۱) از هدر «کتابخانه» را بزنید و «باز کردن PDF جدید» را انتخاب کنید (میانبر: Ctrl+O)، یا فایل PDF را از Explorer روی پنجره برنامه بکشید و رها کنید (Drag & Drop).\n"
+            "۱) با دکمه‌ی «باز کردن PDF» در هدر (میانبر: Ctrl+O) کتاب انگلیسی‌تان را باز کنید، یا فایل PDF را از Explorer روی پنجره برنامه بکشید و رها کنید (Drag & Drop).\n"
             "۲) روی یک کلمه کلیک کنید: معنی فارسی (دوزبانه)، تعریف انگلیسی (تک‌زبانه)، تلفظ، مثال، مترادف/متضاد و خانواده‌ی کلمه همان‌جا نمایش داده می‌شود.\n"
             "۳) روی یک جمله دابل‌کلیک کنید: ترجمه، جدول کلمه‌به‌کلمه و تحلیل گرامری جمله نمایش داده می‌شود.\n"
             "۴) با کشیدن موس روی صفحه چند کلمه/جمله را انتخاب کنید.\n"
-            "۵) کلمه‌ها را با «ذخیره در واژگان» وارد مرور هوشمند (SRS) کنید؛ برای کلمه‌های معروف «می‌دانم» را بزنید.\n"
+            "۵) کلمه‌ها را با «ذخیره در واژگان» وارد مرور هوشمند (SRS) کنید.\n"
             "۶) در تب «مرور» فلش‌کارت و آزمون تمرین کنید تا کلمه‌ها در حافظه بمانند.\n"
             "میانبرها: Ctrl+O باز کردن، Ctrl+F جست‌وجو، Ctrl+B نشانک، Ctrl+S ذخیره‌ی کلمه، Ctrl+T گفتن.\n"
             "داده‌ها محلی ذخیره می‌شوند؛ ترجمه آنلاین (MyMemory/Wiktionary) فقط با فعال‌کردن گزینه‌اش در تنظیمات استفاده می‌شود."

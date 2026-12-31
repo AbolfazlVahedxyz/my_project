@@ -35,10 +35,12 @@ def test_main_window_opens_book_and_teaches(qapp, tmp_path):
         assert window.focus_sentence.startswith("She")
         window._highlight_current()
         assert window.db.list_phrases()
-        # tabs exist
-        titles = [window.tabs.tabText(i) for i in range(window.tabs.count())]
-        assert any("خواندن" in t for t in titles)
-        assert any("واژگان" in t for t in titles)
+        # Tab strip under the header removed (user request): the
+        # reading screen is the central widget, shown directly; the
+        # study panels still exist as objects but stay hidden.
+        assert not hasattr(window, "tabs")
+        assert window.centralWidget() is not None
+        assert window.vocab_panel.isHidden() and window.test_panel.isHidden()
         # a real mouse click on the word "achieve" must open its lesson
         window.show()
         qapp.processEvents()
@@ -111,16 +113,17 @@ def test_reading_panels_have_no_extra_buttons(qapp, tmp_path):
     window = MainWindow(db_path=str(tmp_path / "declutter.db"), open_path=str(sample))
     try:
         lesson_texts = {b.text() for b in window.lesson_panel.findChildren(QPushButton)}
-        assert lesson_texts == {"ذخیره در واژگان", "می‌دانم ✓", "گفتن"}, lesson_texts
+        assert lesson_texts == {"ذخیره در واژگان", "گفتن"}, lesson_texts  # «می‌دانم» removed (user request)
     finally:
         window.close()
 
 
-def test_header_toolbar_has_only_library_button(qapp, tmp_path):
-    """User request: every header section except «کتابخانه» is gone.
-    The removed commands keep working through their keyboard
-    shortcuts (window-level actions, invisible in the header), and
-    opening a new PDF is offered inside the library dialog."""
+def test_header_toolbar_has_open_and_library_buttons(qapp, tmp_path):
+    """Header = open-PDF + library (user request: open-PDF restored,
+    everything else stays out).  The other commands keep working
+    through their keyboard shortcuts (window-level actions,
+    invisible in the header), and opening a new PDF is also
+    offered inside the library dialog."""
     from PySide6.QtWidgets import QToolBar
 
     sample = _make_sample_pdf(tmp_path / "header.pdf")
@@ -129,8 +132,9 @@ def test_header_toolbar_has_only_library_button(qapp, tmp_path):
         toolbars = window.findChildren(QToolBar)
         assert len(toolbars) == 1
         texts = [a.text() for a in toolbars[0].actions()]
-        assert texts == ["کتابخانه"], texts
+        assert texts == ["باز کردن PDF", "کتابخانه"], texts
         shortcuts = {a.shortcut().toString() for a in window.actions()}
+        shortcuts |= {a.shortcut().toString() for a in toolbars[0].actions()}
         assert {"Ctrl+O", "Ctrl+B", "Ctrl+H", "Ctrl+S", "Ctrl+T", "Ctrl+F"} <= shortcuts
     finally:
         window.close()
@@ -203,12 +207,13 @@ def test_panel_runs_quiz_and_records_score(qapp, tmp_path):
     """آزمون end-to-end: start a test, answer everything correctly via
     the panel's own handlers, land on the score screen, and find the
     attempt persisted for the پیشرفت charts.  Also checks the آزمون
-    tab exists and the stats charts accept the new data keys."""
+    panel object exists (tab strip removed — it is just not shown)
+    and the stats charts accept the new data keys."""
     sample = _make_sample_pdf(tmp_path / "quiz.pdf")
     window = MainWindow(db_path=str(tmp_path / "quiz.db"), open_path=str(sample))
     try:
-        titles = [window.tabs.tabText(i) for i in range(window.tabs.count())]
-        assert any(t == "آزمون" for t in titles), titles
+        assert window.test_panel is not None  # hidden panel, no tab strip
+        assert not hasattr(window, "tabs")
         window._show_word("achieve", "You will achieve your goal.", 0)
         window._save_current_vocab("learning")
 
@@ -265,11 +270,17 @@ def test_big_book_loads_in_batches_without_blocking(qapp, tmp_path):
         assert window.reader.current_page == 59
         view = window.reader.page_view(59)
         assert view is not None
-        # Visible pages eventually rasterise via the deferred render timer.
-        for _ in range(50):
+        # Visible pages eventually rasterise via the deferred render
+        # timer (real-time wait, like the crop-OCR test below — a
+        # bare processEvents spin can outrun the timer interval).
+        import time as _time
+
+        _deadline = _time.time() + 10
+        while _time.time() < _deadline:
             qapp.processEvents()
             if view.pixmap is not None:
                 break
+            _time.sleep(0.02)
         assert view.pixmap is not None
     finally:
         window.close()

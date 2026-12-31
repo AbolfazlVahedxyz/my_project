@@ -180,7 +180,7 @@ def rich_lines_html(text: str) -> str:
 
 
 class LessonPanel(QWidget):
-    saveWord = Signal(str)          # status: learning | known
+    saveWord = Signal(str)          # status: "learning"
     speakText = Signal(str)
     lookupWord = Signal(str)
 
@@ -199,18 +199,17 @@ class LessonPanel(QWidget):
         layout.addWidget(self.meta)
 
         row = QHBoxLayout()
-        # Only the three actions that earn their space: save to SRS,
-        # mark known, listen.  (Copy-lesson duplicated selecting the
-        # text; highlight still lives on the Ctrl+H menu action.)
+        # Only the two actions that earn their space: save to SRS,
+        # listen.  (The «می‌دانم» button was removed at the user's
+        # request; copy-lesson duplicated selecting the text;
+        # highlight still lives on the Ctrl+H menu action.)
         self._save_btn = _btn("ذخیره در واژگان")
-        self._known_btn = _btn("می‌دانم ✓", "secondary")
         self._speak_btn = _btn("گفتن", "secondary")
-        for b in (self._save_btn, self._known_btn, self._speak_btn):
+        for b in (self._save_btn, self._speak_btn):
             b.setEnabled(False)
             row.addWidget(b)
         layout.addLayout(row)
         self._save_btn.clicked.connect(lambda: self.saveWord.emit("learning"))
-        self._known_btn.clicked.connect(lambda: self.saveWord.emit("known"))
         self._speak_btn.clicked.connect(self._speak)
 
         self.tabs = QTabWidget()
@@ -227,7 +226,7 @@ class LessonPanel(QWidget):
         self._set_enabled(False)
 
     def _set_enabled(self, enabled: bool) -> None:
-        for b in (self._save_btn, self._known_btn, self._speak_btn):
+        for b in (self._save_btn, self._speak_btn):
             b.setEnabled(enabled)
 
     def _speak(self) -> None:
