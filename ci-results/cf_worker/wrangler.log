@@ -1,0 +1,14 @@
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+Your Worker has access to the following bindings:
+Binding                                                Resource                  Mode
+env.UUID ("11111111-2222-3333-4444-555555555555")      Environment Variable      local
+env.PATH ("/")                                         Environment Variable      local
+
+⎔ Starting local server...
+[wrangler:info] Ready on http://127.0.0.1:8787
+[wrangler:info] GET / 200 OK (11ms)
+[wrangler:info] GET / 200 OK (3ms)
+[wrangler:info] GET / 101 Switching Protocols (4ms)
+[wrangler:info] GET / 101 Switching Protocols (3ms)
