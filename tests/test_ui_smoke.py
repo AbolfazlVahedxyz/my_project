@@ -200,20 +200,27 @@ def test_idle_prefetch_caches_following_pages(qapp, tmp_path):
     try:
         reader.open_book(str(path))
         qapp.processEvents()
-        # Simulate the current page's OCR having finished (idle precondition).
+        # Opening the book must NOT start OCR immediately (scrolling
+        # through pages costs zero OCR); work starts at idle-settle.
+        assert not reader._ocr_pending
+        reader._prefetch_next_pages()  # the settle handler
+        assert 0 in reader._ocr_pending  # visible/current page scheduled
+        assert 1 in reader._ocr_pending  # one page look-ahead prefetched
+        assert 2 not in reader._ocr_pending  # ...and no further conveyor
+        # Simulate those pages finishing (as _on_ocr_done would leave them).
+        for p in (0, 1):
+            reader.book.set_ocr_words(p, [])
+            reader._ocr_complete.add(p)
         reader._ocr_pending.clear()
-        reader._prefetch_next_pages()
-        assert 1 in reader._ocr_pending  # next page prefetched
-        assert 2 in reader._ocr_pending  # the one after too
-        assert 0 not in reader._ocr_pending  # current page not re-queued
-        # Anchor: a second round for the SAME page must be a no-op.  This
-        # is what stops idle-prefetch from chaining page-to-page forever
-        # (the old behaviour pegged the CPU at 100% while sitting open).
-        reader._ocr_pending.clear()
+        # Anchor: settling AGAIN on the same page schedules nothing new.
+        # This is what stops idle-prefetch from chaining page-to-page
+        # forever (the old behaviour pegged the CPU at 100% while open).
         reader._prefetch_next_pages()
         assert not reader._ocr_pending
-        # ...but settling on a NEW page allows a fresh round.
+        # ...but settling on a NEW page allows a fresh look-ahead round.
         reader._current_page = 1
+        reader._ocr_wanted.clear()
+        reader._ocr_wanted.add(1)
         reader._prefetch_next_pages()
         assert 2 in reader._ocr_pending
     finally:

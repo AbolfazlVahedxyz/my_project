@@ -139,7 +139,7 @@ class PdfBook:
         words = self._ocr_cache.get(page)
         return list(words) if words is not None else None
 
-    def ocr_page(self, page: int, engine, dpi: float = 170.0) -> list[tuple]:
+    def ocr_page(self, page: int, engine, dpi: float = 160.0) -> list[tuple]:
         """OCR one page image with the given engine; cache + return words
         in PDF points (fitz-style tuples).  Safe to call on a throwaway
         PdfBook in a worker thread, then hand the words to the main book

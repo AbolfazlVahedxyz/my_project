@@ -219,6 +219,47 @@ class TesseractEngine:
         return out
 
 
+_ORT_CAPPED = False
+
+
+def _cap_onnx_threads() -> None:
+    """Limit every ONNX session to 2 intra-op threads.
+
+    Uncapped, each OCR burst grabs all cores (100% CPU, hot laptop,
+    janky UI for everything else).  RapidOCR builds its sessions via
+    onnxruntime.InferenceSession without exposing SessionOptions, so
+    wrap that factory before importing rapidocr_onnxruntime.  (The
+    global thread-pool API is unusable here: with a global pool ORT
+    requires use_per_session_threads=False, which RapidOCR does not
+    set, and session creation raises RuntimeError.)"""
+    global _ORT_CAPPED
+    if _ORT_CAPPED:
+        return
+    _ORT_CAPPED = True
+    try:
+        import onnxruntime as _ort
+
+        _orig = _ort.InferenceSession
+
+        def _capped(*args, **kwargs):
+            opts = kwargs.get("sess_options")
+            if opts is None and len(args) > 1:
+                opts = args[1]
+            if opts is None:
+                opts = _ort.SessionOptions()
+                kwargs["sess_options"] = opts
+            try:
+                opts.intra_op_num_threads = 2
+                opts.inter_op_num_threads = 1
+            except Exception:
+                pass
+            return _orig(*args, **kwargs)
+
+        _ort.InferenceSession = _capped
+    except Exception:
+        pass
+
+
 class RapidOcrEngine:
     name = "rapidocr"
 
@@ -232,12 +273,15 @@ class RapidOcrEngine:
                     "unclip_ratio": 2.0, "use_cls": False}
 
     def __init__(self):
+        _cap_onnx_threads()  # before rapidocr binds InferenceSession
         from rapidocr_onnxruntime import RapidOCR
 
-        # Bundled PP-OCR models; no download.  max_side_len=1800 at 170 dpi
-        # measured identical accuracy to 2400/200dpi on dense pages while
-        # ~25% faster (detector cost grows with input size).
-        self._engine = RapidOCR(max_side_len=1800)
+        # Bundled PP-OCR models; no download.  Full-page OCR runs at
+        # 160 dpi / max_side_len=1500 (see PdfBook.ocr_page): detector
+        # cost grows with image area, and this ~40% cheaper profile
+        # keeps laptops cool while the high-quality crop path rescues
+        # any word the bulk pass misses when the user clicks it.
+        self._engine = RapidOCR(max_side_len=1500)
         self._lock = threading.Lock()
 
     def ocr_png(self, png_bytes: bytes) -> list[tuple]:

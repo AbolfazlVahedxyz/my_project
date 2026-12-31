@@ -45,7 +45,7 @@ from ..core.text_utils import normalize_text, sentence_around
 _MARGIN = 18
 _SPACING = 18
 _BUFFER_PAGES = 2          # extra page views kept materialised on each side
-_PIXMAP_CACHE_SIZE = 10    # bounded LRU of rendered pages
+_PIXMAP_CACHE_SIZE = 6     # bounded LRU of rendered pages (memory)
 _SEARCH_TICK_SECONDS = 0.008
 
 
@@ -438,7 +438,7 @@ class ReaderWidget(QWidget):
         self.hover_provider = None  # callable(word) -> tooltip text (set by MainWindow)
         self._idle_timer = QTimer(self)
         self._idle_timer.setSingleShot(True)
-        self._idle_timer.setInterval(2500)
+        self._idle_timer.setInterval(1500)
         self._idle_timer.timeout.connect(self._prefetch_next_pages)
         self._ocr_wanted: set[int] = set()
         self._pending_click: tuple[int, float, float] | None = None
@@ -691,10 +691,14 @@ class ReaderWidget(QWidget):
         for page in range(lo, hi + 1):
             if page not in self._pages:
                 self._pages[page] = self._make_view(page)
-        # Pre-recognise scanned pages that are (about to be) on screen so
-        # the first click on them is instant.  The wanted-set tells queued
-        # OCR workers to skip pages the user has already scrolled past.
-        # Mutate in place: queued workers hold a reference to this set.
+        # Track which unscanned pages matter right now (visible/current/
+        # pending-click pages), but do NOT start OCR during the scroll
+        # itself: fast flipping used to queue a burst of full-page OCRs
+        # that saturated the CPU for minutes.  Scheduling is deferred to
+        # the idle-settle handler (_prefetch_next_pages), which fires
+        # 1.5s after scrolling stops.  Clicks still get the instant crop
+        # path.  Mutate the wanted-set in place: queued workers hold a
+        # reference to it and skip pages no longer wanted.
         self._ocr_wanted.clear()
         self._ocr_wanted.update(range(vis_lo, vis_hi + 1))
         self._ocr_wanted.add(self._current_page)
@@ -702,8 +706,6 @@ class ReaderWidget(QWidget):
             self._ocr_wanted.add(self._pending_click[0])
         if self._pending_region is not None:
             self._ocr_wanted.add(self._pending_region[0])
-        for page in range(vis_lo, vis_hi + 1):
-            self._schedule_ocr(page)
         self._arm_idle_prefetch()
 
     def page_view(self, page: int) -> PdfPageView | None:
@@ -734,21 +736,26 @@ class ReaderWidget(QWidget):
         self._idle_timer.start()  # restart = debounce while scrolling
 
     def _prefetch_next_pages(self) -> None:
+        """Idle-settle handler (fires 1.5s after the last scroll/click):
+        OCR the currently wanted pages (visible/current), then prefetch
+        ONE page ahead.  Scheduling the visible pages here instead of in
+        _materialize means fast scrolling costs zero OCR; the anchor
+        means at most one look-ahead round per visited page, so the
+        reader can never again conveyor-OCR the whole book at 100% CPU
+        while merely sitting open.  The anchor is set only when the
+        look-ahead actually runs, so a round postponed by in-flight OCR
+        still happens on the next settle."""
         if self.book is None or self._ocr_pending:
             return
-        # ONE round per visited page.  Without this anchor, completion of
-        # each prefetched page re-armed the timer and the reader OCR'd
-        # the entire book back-to-back at 100% CPU while merely sitting
-        # open (fans screaming, laptop cooking).  The anchor is only set
-        # when a round actually runs, so a round postponed by in-flight
-        # OCR still happens later.
+        for page in sorted(self._ocr_wanted):
+            self._schedule_ocr(page)
         if self._prefetch_anchor == self._current_page:
             return
         self._prefetch_anchor = self._current_page
-        for page in (self._current_page + 1, self._current_page + 2):
-            if 0 <= page < self.page_count:
-                self._ocr_wanted.add(page)
-                self._schedule_ocr(page)
+        nxt = self._current_page + 1
+        if nxt < self.page_count:
+            self._ocr_wanted.add(nxt)
+            self._schedule_ocr(nxt)
 
     def set_reader_background(self, color: str) -> None:
         """Viewer chrome colour around pages (follows the app theme)."""
@@ -1111,7 +1118,8 @@ class ReaderWidget(QWidget):
         dpr = view.devicePixelRatioF() or 1.0
         zoom_render = self.zoom * max(1.0, min(2.0, dpr))
         try:
-            width, height, channels, stride, data = self.book.render_rgb(view.page, zoom_render)
+            width, height, channels, stride, data = self.book.render_rgb(
+                view.page, zoom_render, max_dim=2000)
         except Exception:
             return
         if width <= 0 or height <= 0 or not data:
