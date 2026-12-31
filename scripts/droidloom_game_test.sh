@@ -33,7 +33,7 @@ note() { echo "==> $*"; echo "==> $*" >> "$REPORT"; }
 raw() { echo "$@" >> "$REPORT"; }
 # run bounded, append to report, return exit code
 runb() { local secs="$1"; shift; note "run (<=${secs}s): $*"; "$T" "$secs" "$@" >> "$REPORT" 2>&1; return $?; }
-raw "DROIDLOOM_REDROID_TEST v6 host_date=$(date -u +%FT%TZ 2>/dev/null) runner_kernel=$(uname -r) arch=$(uname -m)"
+raw "DROIDLOOM_REDROID_TEST v7 host_date=$(date -u +%FT%TZ 2>/dev/null) runner_kernel=$(uname -r) arch=$(uname -m)"
 
 GAME_APKS=""
 collect_apks() {
@@ -54,8 +54,8 @@ collect_apks() {
   [ -n "$(echo "$GAME_APKS" | tr -d ' ')" ]
 }
 
-game_alive_polls() { # $1=label $2=total polls (10s apart) -> echo count of alive polls
-  local label="$1" polls="$2" alive=0 i pid=""
+game_alive_polls() { # $1=label $2=total polls (10s apart) -> echo count of SAME-pid polls (respawn-loop proof)
+  local label="$1" polls="$2" alive=0 i pid="" first_pid="" same_pid=0
   for i in $(seq 1 "$polls"); do
     sleep 10
     if [ "$label" = "droidloom" ]; then
@@ -63,10 +63,14 @@ game_alive_polls() { # $1=label $2=total polls (10s apart) -> echo count of aliv
     else
       pid=$(adb -s "$SERIAL" shell pidof "$GAME" 2>/dev/null | tr -d '\r\n ' || true)
     fi
-    if [ -n "$pid" ]; then alive=$((alive+1)); fi
-    raw "observe[$label] t=+$((i*10))s pid=${pid:-none} alive_polls=$alive"
+    if [ -n "$pid" ]; then
+      alive=$((alive+1))
+      if [ -z "$first_pid" ]; then first_pid="$pid"; fi
+      if [ "$pid" = "$first_pid" ]; then same_pid=$((same_pid+1)); fi
+    fi
+    raw "observe[$label] t=+$((i*10))s pid=${pid:-none} alive_polls=$alive first_pid=${first_pid:-none} same_pid_polls=$same_pid"
   done
-  echo "$alive"
+  echo "$same_pid"
 }
 
 # =====================================================================
@@ -320,6 +324,9 @@ for a in sys.argv[1:]:
   adb -s "$SERIAL" logcat -c >/dev/null 2>&1 || true
   note "launching game on redroid[$LBL]..."
   launch_game
+  sleep 3
+  note "redroid[$LBL] first-death evidence (tombstone/debug window):"
+  adb -s "$SERIAL" logcat -d -b all 2>/dev/null | grep -E 'DEBUG|tombstone|backtrace|Fatal signal|>>>|pid: [0-9]+, tid:|libnb|houdini|libc\s*:|AndroidRuntime|am_crash' | head -80 >> "$REPORT" || true
   local alive has_qogo=0
   alive=$(game_alive_polls redroid 6)
   adb -s "$SERIAL" logcat -d 2>/dev/null | grep -qiE 'qo\.G|FATAL EXCEPTION|UnsatisfiedLinkError' && has_qogo=1 || true
@@ -419,21 +426,24 @@ run_redroid_attempts() {
   adb -s "$SERIAL" logcat -c >/dev/null 2>&1 || true
   launch_game
   runb 60 adb -s "$SERIAL" shell am clear-task "$GAME" >>"$REPORT" 2>&1 || true
-  local j hpid="" stable=0
+  local j hpid="" stable=0 first_hpid=""
   for j in $(seq 1 7); do
     sleep 10
     hpid=$(adb -s "$SERIAL" shell pidof "$GAME" 2>/dev/null | tr -d '\r\n ' || true)
-    [ -n "$hpid" ] && stable=$((stable+1))
-    raw "r11hold t=+$((j*10))s pid=${hpid:-none} stable_polls=$stable"
+    if [ -n "$hpid" ]; then
+      [ -z "$first_hpid" ] && first_hpid="$hpid"
+      [ "$hpid" = "$first_hpid" ] && stable=$((stable+1))
+    fi
+    raw "r11hold t=+$((j*10))s pid=${hpid:-none} first_pid=${first_hpid:-none} same_pid_polls=$stable"
   done
   adb -s "$SERIAL" logcat -d -b all > "$ART/redroid-logcat-r11hold.txt" 2>/dev/null || true
   adb -s "$SERIAL" logcat -d -b all 2>/dev/null | grep -E 'Start proc|AndroidRuntime|FATAL|has died|am_crash|am_proc_died' | head -120 >> "$REPORT" || true
   adb -s "$SERIAL" exec-out screencap -p > "$ART/redroid-r11hold.png" 2>/dev/null || true
   [ -s "$ART/redroid-r11hold.png" ] && raw "screenshot: $ART/redroid-r11hold.png" || true
   if [ "$stable" -ge 4 ]; then
-    echo "LAUNCH_STABLE_R11HOLD stable_polls=$stable"
+    echo "LAUNCH_STABLE_R11HOLD same_pid_polls=$stable"
   else
-    echo "CRASHED_EARLY r11hold stable_polls=$stable"
+    echo "CRASHED_EARLY r11hold same_pid_polls=$stable"
   fi
 }
 
