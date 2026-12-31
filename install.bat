@@ -1,5 +1,6 @@
 @echo off
-rem LinguaMaster one-time installer: dependencies + OCR engine check.
+rem LinguaMaster one-time installer: dependencies + OCR check
+rem + automatic download of the natural local Piper voice model.
 cd /d "%~dp0"
 rem The OCR stack (onnxruntime / pyclipper) has wheels only up to
 rem Python 3.12. Prefer 3.12, then 3.11; refuse 3.13+ fast.
@@ -31,6 +32,24 @@ echo.
 echo Verifying the OCR engine can actually start...
 %PYEXE% -c "import rapidocr_onnxruntime, onnxruntime, cv2; print('OCR engine OK')"
 if errorlevel 1 goto FAIL
+echo.
+echo Downloading the natural local voice (Piper en_US-amy-medium, one time, ~63 MB)...
+set "VOICE_URL=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium"
+if not exist voices mkdir voices
+if not exist "voices\en_US-amy-medium.onnx" (
+  curl -L --fail --retry 3 --progress-bar -o "voices\en_US-amy-medium.onnx" "%VOICE_URL%/en_US-amy-medium.onnx" || powershell -NoProfile -Command "Invoke-WebRequest -UseBasicParsing -Uri $env:VOICE_URL/en_US-amy-medium.onnx -OutFile voices\en_US-amy-medium.onnx"
+)
+if not exist "voices\en_US-amy-medium.onnx.json" (
+  curl -L --fail --retry 3 --progress-bar -o "voices\en_US-amy-medium.onnx.json" "%VOICE_URL%/en_US-amy-medium.onnx.json" || powershell -NoProfile -Command "Invoke-WebRequest -UseBasicParsing -Uri $env:VOICE_URL/en_US-amy-medium.onnx.json -OutFile voices\en_US-amy-medium.onnx.json"
+)
+for %%F in ("voices\en_US-amy-medium.onnx") do if %%~zF LSS 10000000 echo WARNING: downloaded voice file looks incomplete - delete voices\en_US-amy-medium.onnx and run install.bat again.
+if exist "voices\en_US-amy-medium.onnx" if exist "voices\en_US-amy-medium.onnx.json" goto VOICE_OK
+echo WARNING: voice download failed (check the internet connection and run install.bat again).
+echo Manual alternative: the two files and links are in voices\README.txt
+goto VOICE_DONE
+:VOICE_OK
+echo Natural local voice installed into voices\ (fully offline from now on).
+:VOICE_DONE
 echo.
 echo Installation DONE. Close this window and double-click run.bat to start.
 pause
