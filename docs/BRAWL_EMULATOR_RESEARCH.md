@@ -65,3 +65,22 @@ workflow جدید `droidloom-game-test.yml` + اسکریپت `scripts/droidloom_
 - GitHub waydroid_script (تزریق houdini/libndk): https://github.com/casualsnek/waydroid_script — ایشوی #1951: https://github.com/waydroid/waydroid/issues/1951
 - GitHub MrUnimaxYT/EmulatorDetector-for-Unity (سیگنال‌های تشخیص): https://github.com/MrUnimaxYT/EmulatorDetector-for-Unity
 - XDA — Emulator detection bypass techniques: https://xdaforums.com/t/advanced-android-emulator-bypass-techniques-for-high-security-apps-cashapp-revolut-healthcare-more.4704704/
+
+---
+
+## نتیجه نهایی تست واقعی (CI — ۷ اجرا، آخرین: v7 / run 52944639494)
+
+**حکم قطعی: روی هیچ‌یک از مسیرهای قابل‌تست در CI، بازی به پروسس پایدار نمی‌رسد.**
+
+| مسیر | نتیجه واقعی | شاهد |
+|---|---|---|
+| QEMU/x86 رسمی (ranchu) | بسته‌شده: مرگ ~۳ ثانیه با `qo.G` — تشخیص در سطح کرنل (`ro.kernel.qemu` داخلی init، `uname -m=x86_64`) | کمپین v1–v42 + probe 1–9 |
+| Droidloom روی رانر GitHub | `ENV_BLOCKED` قطعی: نیازمند GPU واقعی (AMD/Intel/NVIDIA/Adreno/Mali)؛ رانر فقط vkms دارد — روی میزبان self-hosted با GPU باید تست شود | خطای دقیق setup در هر ۷ اجرا |
+| Redroid 12/13 (64only) | `UnsatisfiedLinkError`: کتابخانه `libsupercell_brawlstars.so` یافت نشد (فقط split‏ `armeabi-v7a` وجود دارد) | run 5/6/7 |
+| Redroid 12/13 استاندارد | `dlopen ... is for EM_ARM (40) instead of EM_386 (3)` — native bridge ۳۲بیتی روی این ایمیج‌ها خراب است | run 5/6/7 |
+| Redroid 11 استاندارد | کتابخانه با libnb لود می‌شود اما پروسس ~۰٫۳ ثانیه بعد از هر شروع، بی‌صدا (بدون استثنای جاوا) می‌میرد و سیستم فوراً respawn می‌کند — حلقه بی‌نهایت مرگ/شروع؛ هیچ pid واحدی حتی یک بازه ۱۰ ثانیه‌ای دوام نیاورد (pid در هر poll عوض شد: 9774→10323→…→12519) | run 5/6/7؛ معیار v7 = «همان pid در ≥۴ poll» → `same_pid_polls=1` |
+| Redroid 11 + clear-task (r11hold) | clear-task هم کمکی نکرد؛ pidها همچنان churn شدند | run 7 |
+
+نکته روش‌شناسی: در run 6 یک `LAUNCH_STABLE` کاذب ثبت شد چون نمونه‌برداری pidof، پروسس‌های موقتِ حلقه respawn را «زنده» شمرد. در v7 معیار به «بقای همان pid» اصلاح شد و حکم صحیح `CRASHED_EARLY` صادر شد. جزئیات کامل هر ۷ اجرا: `docs/DROIDLOOM_GAME_TEST_REPORT.md` (۸۰۳۳ خط).
+
+نتیجه عملی: اجرای Brawl Stars فقط روی (۱) گوشی واقعی، (۲) امولاتورهای تجاری با ایمیج اختصاصی وصله‌شده توسط وندور (BlueStacks/LDPlayer/MuMu — و هر آپدیت بازی معمولاً تا وصله وندور می‌شکندشان)، یا (۳) Droidloom روی میزبان لینوکسی با GPU واقعی ممکن است. Redroid روی x86 به‌علت نبود/خرابی native bridge سی‌ودوبیتی و مرگ بی‌صدای نیتیو زیر libnb، مسیر بن‌بست است.
