@@ -1,11 +1,11 @@
 Xray 26.12.22 (Xray, Penetrates Everything.) cb0b20e (go1.27.5 linux/amd64)
 A unified platform for anti-censorship.
-2026/12/31 07:23:57.252241 [Info] infra/conf/serial: Reading config: &{Name:/tmp/cf_local.json Format:json}
-2026/12/31 07:23:57.252909 [Warning] common/errors: The feature WebSocket transport (with ALPN http/1.1, etc.) is deprecated, not recommended for using and might be removed. Please migrate to XHTTP H2 & H3 as soon as possible.
-2026/12/31 07:23:57.252923 [Warning] common/errors: This feature "host" in "headers" is deprecated, will be removed soon and being migrated to independent "host". Please update your config(s) according to release note and documentation before removal.
-2026/12/31 07:23:57.253430 [Warning] core: Xray 26.12.22 started
-2026/12/31 07:24:01.247929 from tcp:127.0.0.1:35374 accepted tcp:api.country.is:443
-2026/12/31 07:24:01.548239 from tcp:127.0.0.1:35384 accepted tcp:www.gstatic.com:443
-2026/12/31 07:24:01.592612 from tcp:127.0.0.1:35396 accepted tcp:www.google.com:443
-2026/12/31 07:24:01.677505 from tcp:127.0.0.1:35402 accepted tcp:www.tiktok.com:443
-2026/12/31 07:24:02.096853 from tcp:127.0.0.1:35412 accepted tcp:www.instagram.com:443
+2026/12/31 08:54:58.137141 [Info] infra/conf/serial: Reading config: &{Name:/tmp/cf_local.json Format:json}
+2026/12/31 08:54:58.137488 [Warning] common/errors: The feature WebSocket transport (with ALPN http/1.1, etc.) is deprecated, not recommended for using and might be removed. Please migrate to XHTTP H2 & H3 as soon as possible.
+2026/12/31 08:54:58.137496 [Warning] common/errors: This feature "host" in "headers" is deprecated, will be removed soon and being migrated to independent "host". Please update your config(s) according to release note and documentation before removal.
+2026/12/31 08:54:58.137792 [Warning] core: Xray 26.12.22 started
+2026/12/31 08:55:02.135888 from tcp:127.0.0.1:42382 accepted tcp:api.country.is:443
+2026/12/31 08:55:02.440592 from tcp:127.0.0.1:42396 accepted tcp:www.gstatic.com:443
+2026/12/31 08:55:02.479634 from tcp:127.0.0.1:42412 accepted tcp:www.google.com:443
+2026/12/31 08:55:02.576251 from tcp:127.0.0.1:42424 accepted tcp:www.tiktok.com:443
+2026/12/31 08:55:02.972186 from tcp:127.0.0.1:42430 accepted tcp:www.instagram.com:443
