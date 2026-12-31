@@ -54,6 +54,13 @@ python3 build_cf_profile.py --host myvpn.<اسم‌حساب>.workers.dev \
 
 فایل `cf_profile.json` را در Hiddify: `+` → Add profile → Import from file.
 
+اگر اپراتورت DPI سخت‌گیر دارد (همراه اول/ایرانسل)، تکه‌تکه‌کردن ClientHello را
+هم اضافه کن:
+
+```bash
+python3 build_cf_profile.py --host ... --uuid ... --fragment 1-3
+```
+
 ## ۳) اگر روی موبایل وصل شد ولی هیچ سایتی باز نشد
 
 این حالت روی **همراه اول و ایرانسل** عادی است: اسم `*.workers.dev` در SNI

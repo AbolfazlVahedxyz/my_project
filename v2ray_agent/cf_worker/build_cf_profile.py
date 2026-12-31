@@ -13,8 +13,8 @@ What it does, and why each part exists:
     stays swappable;
   * every such IP becomes a separate outbound and they are all put behind one
     ``urltest`` group, so a dead address is replaced within seconds;
-  * ``fragment`` splits the TLS ClientHello, which is what makes DPI on MCI /
-    Irancell give up;
+  * every address also carries the worker's name as SNI, because Cloudflare
+    answers 403 to a ``*.workers.dev`` site addressed by any other name;
   * ``?ed=2048`` asks for 0-RTT early data, i.e. fewer round trips.
 
 Hiddify: add profile → import file. Anything sing-box based works as well.
@@ -60,15 +60,17 @@ def resolve(host: str) -> list[str]:
 
 
 def outbound(tag: str, address: str, host: str, uuid: str, path: str,
-             port: int, fragment: bool) -> dict:
+             port: int, fragment: str = "") -> dict:
     tls = {
         "enabled": True,
         "server_name": host,
         "utls": {"enabled": True, "fingerprint": "chrome"},
     }
     if fragment:
-        tls["fragment"] = True
-        tls["record_fragment"] = True
+        # sing-box 1.15 turned this into a size range string and deprecated
+        # record_fragment, so it is opt-in: a wrong value here makes the whole
+        # profile fail to load, and Hiddify has the same switch in its UI.
+        tls["fragment"] = fragment
     return {
         "type": "vless",
         "tag": tag,
@@ -90,7 +92,7 @@ def outbound(tag: str, address: str, host: str, uuid: str, path: str,
 
 
 def build(host: str, uuid: str, path: str, extra_ips: list[str],
-          port: int, fragment: bool) -> dict:
+          port: int, fragment: str = "") -> dict:
     addresses = []
     for ip in resolve(host) + extra_ips + CLEAN_IPS:
         if ip and ip not in addresses:
@@ -142,13 +144,14 @@ def main() -> int:
     ap.add_argument("--path", default="/", help="worker PATH variable (default /)")
     ap.add_argument("--port", type=int, default=443)
     ap.add_argument("--ips", nargs="*", default=[], help="extra addresses to try first")
-    ap.add_argument("--no-fragment", action="store_true",
-                    help="disable ClientHello fragmentation")
+    ap.add_argument("--fragment", default="",
+                    help='TLS fragmentation range, e.g. "1-3" (empty = leave it '
+                         'to the client; Hiddify has the same switch in its UI)')
     ap.add_argument("--out", default="cf_profile.json")
     args = ap.parse_args()
 
     profile = build(args.host, args.uuid, args.path, args.ips, args.port,
-                    not args.no_fragment)
+                    args.fragment)
     Path(args.out).write_text(json.dumps(profile, indent=2), encoding="utf-8")
 
     first = next(m for m in profile["outbounds"] if m["tag"].startswith("cf-"))
