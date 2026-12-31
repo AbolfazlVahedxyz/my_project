@@ -29,8 +29,8 @@ permissions:
   contents: write
 
 env:
-  CHAIN_MAX: "30"
-  PASS_SLEEP: "600"
+  CHAIN_MAX: "60"
+  PASS_SLEEP: "180"
 
 jobs:
   refresh:
@@ -50,7 +50,7 @@ jobs:
       - name: Wait before refreshing
         if: steps.chain.outputs.count < env.CHAIN_MAX
         run: |
-          echo "sleeping ${PASS_SLEEP}s so updates land every ~10 minutes"
+          echo "sleeping ${PASS_SLEEP}s so updates land every few minutes"
           sleep "$PASS_SLEEP"
 
       - name: Re-measure the WARP endpoints
@@ -82,7 +82,8 @@ jobs:
           git config user.email "agent@arena.local"
           git config user.name "refresh bot"
           git add -A v2ray_agent
-          git commit -m "ci: refresh artifacts (pass $count) [skip ci]"
+          # no [skip ci] here: this commit's push is what starts the next pass
+          git commit -m "ci: refresh artifacts (pass $count)"
           for attempt in 1 2 3; do
             git fetch origin "$GITHUB_REF_NAME"
             git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break
