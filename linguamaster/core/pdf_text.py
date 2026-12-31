@@ -174,13 +174,27 @@ class PdfBook:
         clip = fitz.Rect(max(0.0, x0), max(0.0, y0), min(page_w, x1), min(page_h, y1))
         if clip.width <= 4 or clip.height <= 4:
             return []
+        # RapidOCR's detector silently returns NOTHING for very
+        # wide/short strips (a one-line drag selection is ~25:1;
+        # measured: 1084x126px strip -> 0 words, same strip padded
+        # -> 37 words).  Render an expanded clip (white page margin
+        # around the region, clamped to the page) keeping the aspect
+        # detectable, then map boxes back through the expanded
+        # clip's origin.  Neighbouring words outside the requested
+        # rect come along — harmless: word_at/words_in_rect filter
+        # by point/rect, and the reader merges overlaps.
+        pad_x = 28.0
+        need_h = max(clip.height + 56.0, (clip.width + 2 * pad_x) / 4.0)
+        pad_y = max(0.0, (need_h - clip.height) / 2.0)
+        exp = fitz.Rect(max(0.0, clip.x0 - pad_x), max(0.0, clip.y0 - pad_y),
+                        min(page_w, clip.x1 + pad_x), min(page_h, clip.y1 + pad_y))
         zoom = dpi / 72.0
-        pix = self.doc[page].get_pixmap(matrix=fitz.Matrix(zoom, zoom), clip=clip)
+        pix = self.doc[page].get_pixmap(matrix=fitz.Matrix(zoom, zoom), clip=exp)
         boxes = engine.ocr_png(pix.tobytes("png"))
         words = []
         for (bx0, by0, bx1, by1, text, _conf) in boxes:
-            words.append((clip.x0 + bx0 / zoom, clip.y0 + by0 / zoom,
-                          clip.x0 + bx1 / zoom, clip.y0 + by1 / zoom, text))
+            words.append((exp.x0 + bx0 / zoom, exp.y0 + by0 / zoom,
+                          exp.x0 + bx1 / zoom, exp.y0 + by1 / zoom, text))
         return words
 
     def _flow_text(self, page: int) -> tuple[str, list[int]]:
@@ -259,11 +273,21 @@ class PdfBook:
             rx0, rx1 = rx1, rx0
         if ry1 < ry0:
             ry0, ry1 = ry1, ry0
+        words = self.page_words(page)
         hits: list[tuple] = []
-        for w in self.page_words(page):
+        for w in words:
             cx, cy = (w[0] + w[2]) / 2, (w[1] + w[3]) / 2
             if rx0 <= cx <= rx1 and ry0 <= cy <= ry1:
                 hits.append(w)
+        if not hits:
+            # OCR sometimes merges two text lines into one tall box
+            # whose centre falls between the lines — outside a thin
+            # drag rect even though the box covers it.  Fall back to
+            # box/rect overlap so such regions still answer instead
+            # of silently selecting nothing.
+            for w in words:
+                if w[0] <= rx1 and w[2] >= rx0 and w[1] <= ry1 and w[3] >= ry0:
+                    hits.append(w)
         hits.sort(key=lambda w: (round(w[1] / 4), w[0]))
         # join lines with spaces; keep simple flow text
         text = " ".join(str(w[4]) for w in hits)

@@ -113,3 +113,32 @@ def test_ui_click_and_doubleclick_on_scanned_page(tmp_path):
         assert window.focus_sentence.startswith("She"), window.focus_sentence
     finally:
         window.close()
+
+
+def test_ocr_region_wide_short_strip_returns_words(tmp_path):
+    """Regression: RapidOCR's detector returns NOTHING for wide/short
+    strips (a one-line drag selection is ~15:1).  ocr_region pads the
+    clip to a detectable aspect — a thin line strip must still OCR."""
+    path = build_scanned_pdf(tmp_path / "strip.pdf", [PAGE1])
+    with PdfBook(path) as book:
+        engine = ocr_module.get_engine()
+        # ~510x35pt strip over the first text line (aspect ~15:1).
+        words = book.ocr_region(0, (40.0, 40.0, 550.0, 75.0), engine, dpi=150.0)
+        texts = [str(w[4]).strip(".,").lower() for w in words]
+        assert texts, "wide/short strip OCR returned no words"
+        assert "reading" in texts, texts
+
+
+def test_words_in_rect_overlap_fallback_for_merged_boxes(tmp_path):
+    """Regression: when OCR merges two lines into one tall box, its
+    centre falls between the lines — outside a thin drag rect.
+    words_in_rect must fall back to box/rect overlap instead of
+    silently returning nothing."""
+    path = build_scanned_pdf(tmp_path / "merged.pdf", [PAGE1])
+    with PdfBook(path) as book:
+        # One tall "merged" box spanning two lines: centre y=65.
+        book.set_ocr_words(0, [(48.0, 40.0, 300.0, 90.0, "merged words here")])
+        # Thin rect over the TOP line only: box centre (65) is outside
+        # [44, 58], so the centre rule misses; overlap must rescue it.
+        text, hits = book.words_in_rect(0, (50.0, 44.0, 290.0, 58.0))
+        assert "merged" in text and hits

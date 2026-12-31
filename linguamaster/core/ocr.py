@@ -390,10 +390,14 @@ def get_crop_engine():
     """Second engine instance reserved for fast region (crop) OCR.
 
     RapidOCR sessions are serialised per instance (``_lock`` in
-    ``ocr_png``).  A crop that must answer a user click *now* would queue
-    behind a multi-second full-page OCR on the shared engine; a dedicated
-    instance (a few MB) lets the crop run concurrently.  Tesseract is
-    stateless per call, so it simply reuses the main engine."""
+    ``ocr_png``).  With a single shared engine, a click-crop queues
+    behind every running full-page OCR (measured: 5.6s to answer one
+    click while settle-OCR held the lock).  A dedicated instance lets
+    the crop run concurrently; the cost is a second set of ONNX
+    sessions (~370MB peak RSS measured).  Created lazily on the first
+    crop, so merely reading a scanned book never pays for it.
+    Tesseract is stateless per call, so it simply reuses the main
+    engine."""
     global _CROP_ENGINE, _CROP_ENGINE_TRIED
     main = get_engine()
     if not isinstance(main, RapidOcrEngine):

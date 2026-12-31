@@ -120,10 +120,11 @@ class _OcrRunnable(QRunnable):
 class _CropRunnable(QRunnable):
     """OCR only the small region the user clicked/dragged (fast path).
 
-    Runs on the dedicated crop engine so it never queues behind a
-    multi-second full-page OCR.  Results are partial (one band of the
-    page) and are used to answer the pending click/region immediately;
-    the full-page OCR still runs in the background and overwrites them."""
+    Runs at HighPriority on the reader's OCR pool, on the dedicated
+    crop engine, so it never queues behind a running full-page OCR
+    (inferences serialise per engine instance).  Results are partial
+    (one band of the page) and answer the pending click/region
+    immediately; the full-page OCR follows in the background."""
 
     def __init__(self, path: str, page: int, rect_pt, kind: str, payload,
                  signals: _OcrSignals, generation: int):
@@ -141,7 +142,9 @@ class _CropRunnable(QRunnable):
         try:
             engine = ocr_module.get_crop_engine()
             with PdfBook(self._path) as tmp:
-                words = tmp.ocr_region(self._page, self._rect, engine, dpi=170.0)
+                # dpi150 measured same word recovery as 170 on dense
+                # pages and ~20% cheaper; 140 began dropping words.
+                words = tmp.ocr_region(self._page, self._rect, engine, dpi=150.0)
         except Exception:
             words = None
         try:
@@ -170,18 +173,16 @@ def _tiny_png() -> bytes:
 
 
 class _WarmRunnable(QRunnable):
-    """Create the OCR engines in the background (model-load latency hidden
-    behind page rendering instead of blocking the first click).  Both the
-    main and the crop engine get a real warm-up inference: creating the
-    session lazily inside the first click would add its first-inference
-    latency to that click."""
+    """Create the OCR engine in the background (model-load latency hidden
+    behind page rendering instead of blocking the first click) and run
+    one real warm-up inference: creating the session lazily inside the
+    first click would add its first-inference latency to that click."""
 
     def run(self) -> None:  # noqa: N802 (Qt naming)
-        for getter in (ocr_module.get_engine, ocr_module.get_crop_engine):
-            try:
-                getter().ocr_png(_tiny_png())
-            except Exception:
-                pass
+        try:
+            ocr_module.get_engine().ocr_png(_tiny_png())
+        except Exception:
+            pass
 
 
 class PdfPageView(QWidget):
@@ -446,6 +447,18 @@ class ReaderWidget(QWidget):
         self._ocr_signals = _OcrSignals(self)
         self._ocr_signals.done.connect(self._on_ocr_done)
         self._ocr_signals.cropDone.connect(self._on_crop_done)
+        # Dedicated OCR pool, capped at three threads: two full-page
+        # OCRs can occupy threads (one actually computing, one waiting
+        # on the engine lock) while a click-crop still gets a slot.
+        # Crops run at HighPriority so they jump ahead of queued
+        # full-page OCR.  (The global pool previously let settle-OCR,
+        # look-ahead OCR, warm-up and crops pile up unboundedly — on a
+        # 2-core laptop every one of them slowed every other.)
+        self._ocr_pool = QThreadPool(self)
+        try:
+            self._ocr_pool.setMaxThreadCount(3)
+        except Exception:
+            pass
 
         self._render_timer = QTimer(self)
         self._render_timer.setSingleShot(True)
@@ -749,6 +762,8 @@ class ReaderWidget(QWidget):
             return
         for page in sorted(self._ocr_wanted):
             self._schedule_ocr(page)
+        if self._pending_click is not None or self._pending_region is not None:
+            return  # user is mid-selection; don't launch look-ahead OCR now
         if self._prefetch_anchor == self._current_page:
             return
         self._prefetch_anchor = self._current_page
@@ -775,7 +790,13 @@ class ReaderWidget(QWidget):
         if self.book is None or page in self._ocr_pending:
             return
         try:
-            if self.book.has_text_layer(page) or self.book.ocr_words(page) is not None:
+            # NOTE: partial (crop) words must NOT block full-page OCR.
+            # ocr_words(page) is not None merely means *some* words are
+            # installed (e.g. an earlier click-crop); only a completed
+            # full-page pass (or DB cache, handled below) makes the page
+            # done.  The old guard let one warm-up crop suppress the
+            # full-page OCR of that page forever.
+            if self.book.has_text_layer(page) or page in self._ocr_complete:
                 return
         except Exception:
             return
@@ -793,7 +814,7 @@ class ReaderWidget(QWidget):
         self._idle_timer.stop()
         self._refresh_page_label()
         task = _OcrRunnable(self.book_path, page, self._ocr_signals, self._ocr_wanted)
-        pool = QThreadPool.globalInstance()
+        pool = self._ocr_pool
         urgent = (
             page == self._current_page
             or (self._pending_click is not None and self._pending_click[0] == page)
@@ -814,17 +835,26 @@ class ReaderWidget(QWidget):
         if self.book is None:
             return
         if not words:
-            if self._pending_click and self._pending_click[0] == page:
-                self._pending_click = None
-            if self._pending_region and self._pending_region[0] == page:
-                self._pending_region = None
             # Transient failures (e.g. engine still warming up) get a
             # limited retry for pages the user is actually looking at.
+            # The pending click/region SURVIVES a retry: clearing it
+            # here (old behaviour) silently ate the user's click
+            # whenever a transient failure preceded the successful
+            # retry — the click vanished and nothing ever replayed it.
             retries = self._ocr_retries.get(page, 0)
             lo, hi = self._visible_pages()
-            if retries < 2 and lo <= page <= hi and not self.book.has_text_layer(page):
+            try:
+                scanned = not self.book.has_text_layer(page)
+            except Exception:
+                scanned = False
+            if retries < 2 and lo <= page <= hi and scanned:
                 self._ocr_retries[page] = retries + 1
                 self._schedule_ocr(page)
+            else:
+                if self._pending_click and self._pending_click[0] == page:
+                    self._pending_click = None
+                if self._pending_region and self._pending_region[0] == page:
+                    self._pending_region = None
             if page == self._current_page:
                 self._arm_idle_prefetch()
             return
@@ -854,6 +884,12 @@ class ReaderWidget(QWidget):
                     view.selection_rect_pt = hit.rect
                     view.update()
                 self.wordSelected.emit(hit)
+            else:
+                # Full OCR finished but still no word at the click
+                # point (misread there): tell the user instead of
+                # silently dropping the click.
+                self.notice.emit(
+                    "کلمه‌ی کلیک‌شده با OCR پیدا نشد؛ دوباره کلیک کنید یا صفحه را بزرگ کنید.")
         pending_region = self._pending_region
         if pending_region is not None and pending_region[0] == page:
             self._pending_region = None
@@ -865,6 +901,9 @@ class ReaderWidget(QWidget):
             if text:
                 word_rects = [(float(h[0]), float(h[1]), float(h[2]), float(h[3])) for h in hits]
                 self.regionSelected.emit(text, page, rect, word_rects)
+            else:
+                self.notice.emit(
+                    "متنی در ناحیه‌ی انتخاب‌شده پیدا نشد؛ دوباره انتخاب کنید.")
         if page == self._current_page:
             self._arm_idle_prefetch()
 
@@ -891,7 +930,7 @@ class ReaderWidget(QWidget):
         crop = (max(0.0, x0 - 20.0), max(0.0, y0 - 20.0),
                 min(pw, x1 + 20.0), min(ph, y1 + 20.0))
         self._schedule_crop_ocr(page, crop, "region", tuple(rect))
-        self._schedule_full_ocr_soon(page)
+        # Full-page OCR is scheduled from _on_crop_done, after this crop.
         self.notice.emit("در حال تشخیص سریع ناحیه‌ی انتخاب‌شده…")
 
     def _on_click_missed(self, page: int, x_pt: float = 0.0, y_pt: float = 0.0) -> None:
@@ -915,7 +954,7 @@ class ReaderWidget(QWidget):
         # Fast path first: OCR only the band around the click and answer
         # in well under a second; full-page OCR follows in the background.
         self._schedule_crop_ocr(page, self._click_crop_rect(page, x, y), "click", (x, y))
-        self._schedule_full_ocr_soon(page)
+        # Full-page OCR is scheduled from _on_crop_done, after this crop.
         self.notice.emit("در حال تشخیص سریع کلمه‌ی کلیک‌شده…")
 
     def _click_crop_rect(self, page: int, x: float, y: float) -> tuple:
@@ -933,7 +972,7 @@ class ReaderWidget(QWidget):
             return
         task = _CropRunnable(self.book_path, page, rect_pt, kind, payload,
                              self._ocr_signals, self._ocr_generation)
-        pool = QThreadPool.globalInstance()
+        pool = self._ocr_pool
         try:
             pool.start(task, QThreadPool.Priority.HighPriority)
         except Exception:
@@ -957,7 +996,39 @@ class ReaderWidget(QWidget):
         # Give the crop job a head start on the CPU; on few-core machines
         # two detector passes at once mostly contend.  If the crop misses,
         # the full page simply starts a little later.
-        QTimer.singleShot(1500, _fire)
+        QTimer.singleShot(800, _fire)
+
+    def _merge_page_words(self, page: int, new_words) -> list:
+        """Union freshly OCR'd crop words into the page's (possibly
+        partial) word list.  New crop words win where they overlap
+        previously installed partial words; coverage elsewhere is kept.
+        In-memory only — partial coverage is never persisted as a
+        whole page (full-page OCR overwrites via _on_ocr_done)."""
+        try:
+            existing = self.book.ocr_words(page) or []
+        except Exception:
+            existing = []
+        fresh = list(new_words or [])
+        if not existing:
+            return fresh
+        kept = []
+        for w in existing:
+            try:
+                wx0, wy0, wx1, wy1 = float(w[0]), float(w[1]), float(w[2]), float(w[3])
+            except Exception:
+                continue
+            overlaps = False
+            for n in fresh:
+                try:
+                    if not (wx1 < float(n[0]) - 2.0 or float(n[2]) + 2.0 < wx0
+                            or wy1 < float(n[1]) - 2.0 or float(n[3]) + 2.0 < wy0):
+                        overlaps = True
+                        break
+                except Exception:
+                    continue
+            if not overlaps:
+                kept.append(w)
+        return kept + fresh
 
     def _on_crop_done(self, page: int, words, kind: str, payload, generation: int) -> None:
         if generation != self._ocr_generation or self.book is None:
@@ -965,11 +1036,17 @@ class ReaderWidget(QWidget):
         if not (0 <= page < self.page_count):
             return
         installed = False
-        if words and page not in self._ocr_complete and self.book.ocr_words(page) is None:
+        if words and page not in self._ocr_complete:
             try:
-                # In-memory only: partial coverage must never be persisted
-                # as if it were the whole page.  Full-page OCR overwrites.
-                self.book.set_ocr_words(page, words)
+                # Merge into any partial coverage already installed by
+                # earlier crops.  (Discarding the new crop whenever the
+                # page already had *some* words made every click below
+                # the first crop's band hang until full-page OCR — the
+                # reported "selection does nothing / is very slow" bug.)
+                # In-memory only: partial coverage must never be
+                # persisted as if it were the whole page.
+                self.book.set_ocr_words(
+                    page, self._merge_page_words(page, words))
                 installed = True
             except Exception:
                 installed = False
@@ -1002,6 +1079,12 @@ class ReaderWidget(QWidget):
                 word_rects = [(float(h[0]), float(h[1]), float(h[2]), float(h[3])) for h in hits]
                 self.regionSelected.emit(text, page, rect, word_rects)
             # Empty: keep the pending region; full-page OCR replays it.
+        if kind in ("click", "region"):
+            # The fast crop answered (or missed/failed); complete the
+            # page in the background shortly after, without contending
+            # with this crop for the CPU in the same instant.  _on_ocr_done
+            # replays any still-pending click/region when it lands.
+            self._schedule_full_ocr_soon(page)
         if page == self._current_page:
             self._arm_idle_prefetch()
 
@@ -1017,20 +1100,14 @@ class ReaderWidget(QWidget):
             return
         if not scanned:
             return
+        # Tiny warm-up inference only.  (A full-width top-band crop used
+        # to run here too: measured ~2 CPU-seconds at every book open,
+        # and the partial words it installed then suppressed the real
+        # full-page OCR and discarded later click-crops — see the
+        # guards in _schedule_ocr/_on_crop_done.)
         try:
-            QThreadPool.globalInstance().start(
+            self._ocr_pool.start(
                 _WarmRunnable(), QThreadPool.Priority.LowPriority)
-        except Exception:
-            pass
-        # Real warm-up inference for the crop engine on the current page's
-        # top band.  The recognised words are installed too, so the top
-        # lines are clickable even before the full page finishes.
-        try:
-            page = self._current_page
-            if self.book.ocr_words(page) is None:
-                pw, ph = self.book.page_size_pt(page)
-                self._schedule_crop_ocr(
-                    page, (0.0, 0.0, pw, min(ph, 120.0)), "warm", None)
         except Exception:
             pass
 
