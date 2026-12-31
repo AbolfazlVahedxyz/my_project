@@ -1,0 +1,6 @@
+# Deploy button target: https://deploy.workers.cloudflare.com/?url=https://github.com/AbolfazlVahedxyz/my_project
+# The proxy lives in v2ray_agent/cf_worker/_worker.js; this file only exists so
+# Cloudflare's one-click deploy can find it from the repository root.
+name = "vless-worker"
+main = "v2ray_agent/cf_worker/_worker.js"
+compatibility_date = "2025-01-01"

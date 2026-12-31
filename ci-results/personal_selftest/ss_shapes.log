@@ -1,0 +1,12 @@
+FAIL  inline   chacha20-ietf-poly1305     Failed to start: main: failed to load config files: [/tmp/tmpo_cce28n.json] > infra/conf: failed to build outbound confi
+FAIL  inline   aes-256-gcm                Failed to start: main: failed to load config files: [/tmp/tmpfbic2es0.json] > infra/conf: failed to build outbound confi
+FAIL  inline   aes-128-gcm                Failed to start: main: failed to load config files: [/tmp/tmpbmbfilze.json] > infra/conf: failed to build outbound confi
+FAIL  inline   2022-blake3-aes-128-gcm    Failed to start: main: failed to load config files: [/tmp/tmputc0fqg_.json] > infra/conf: failed to build outbound confi
+FAIL  inline   2022-blake3-aes-256-gcm    Failed to start: main: failed to load config files: [/tmp/tmpk1gxnr_c.json] > infra/conf: failed to build outbound confi
+PASS  servers  chacha20-ietf-poly1305     
+PASS  servers  aes-256-gcm                
+PASS  servers  aes-128-gcm                
+PASS  servers  2022-blake3-aes-128-gcm    
+PASS  servers  2022-blake3-aes-256-gcm    
+
+5 combination(s) rejected by this xray

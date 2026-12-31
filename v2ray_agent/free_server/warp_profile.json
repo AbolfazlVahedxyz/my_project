@@ -1,0 +1,124 @@
+{
+  "log": {
+    "level": "warn"
+  },
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "tag": "cf",
+        "server": "1.1.1.1",
+        "detour": "warp-1"
+      }
+    ],
+    "final": "cf"
+  },
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "mixed-in",
+      "listen": "127.0.0.1",
+      "listen_port": 10808
+    }
+  ],
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "warp-1",
+      "system": false,
+      "mtu": 1280,
+      "address": [
+        "172.16.0.2/32"
+      ],
+      "private_key": "4PiXyB4f5KEh/uB0uoeTAtbYbZy0/OcZ9PAvoaeEyFE=",
+      "peers": [
+        {
+          "address": "162.159.192.1",
+          "port": 894,
+          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 25,
+          "reserved": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "type": "wireguard",
+      "tag": "warp-2",
+      "system": false,
+      "mtu": 1360,
+      "address": [
+        "172.16.0.2/32"
+      ],
+      "private_key": "4PiXyB4f5KEh/uB0uoeTAtbYbZy0/OcZ9PAvoaeEyFE=",
+      "peers": [
+        {
+          "address": "162.159.192.1",
+          "port": 942,
+          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 25,
+          "reserved": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "type": "wireguard",
+      "tag": "warp-3",
+      "system": false,
+      "mtu": 1360,
+      "address": [
+        "172.16.0.2/32"
+      ],
+      "private_key": "4PiXyB4f5KEh/uB0uoeTAtbYbZy0/OcZ9PAvoaeEyFE=",
+      "peers": [
+        {
+          "address": "162.159.192.1",
+          "port": 955,
+          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 25,
+          "reserved": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "urltest",
+      "tag": "auto",
+      "outbounds": [
+        "warp-1",
+        "warp-2",
+        "warp-3"
+      ],
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "1m",
+      "tolerance": 20
+    }
+  ],
+  "route": {
+    "final": "auto"
+  }
+}

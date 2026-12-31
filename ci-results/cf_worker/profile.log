@@ -1,0 +1,9 @@
+پروفایل: /tmp/cf_profile.json
+سرورها: 10 (urltest، هر ۳۰ ثانیه)
+
+لینک تک‌سروره:
+vless://11111111-2222-3333-4444-555555555555@104.16.132.229:443?encryption=none&security=tls&sni=example.workers.dev&type=ws&host=example.workers.dev&path=/%3Fed%3D2048&fp=chrome#cf-example
+vless://11111111-2222-3333-4444-555555555555@104.16.132.229:443?encryption=none&security=tls&sni=example.workers.dev&type=ws&host=example.workers.dev&path=/%3Fed%3D2048&fp=chrome#cf-example
+sing-box version 1.12.9
+sing-box: profile OK
+sing-box: fragment (bool) variant OK

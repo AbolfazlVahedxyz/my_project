@@ -144,3 +144,54 @@ reports/<date>/
 
 - هیچ کلید/رمزی در مخزن ذخیره نمی‌شود؛ فقط متغیرهای محیطی خوانده می‌شوند.
 - `cache/`، `out/`، `bin/` و `reports/` در `.gitignore` هستند.
+
+---
+
+## 🩺 سلامت منابع (واقعیت تلخ)
+
+```bash
+python3 audit_sources.py            # وضعیت هر منبع: زنده؟ چند روز کهنه؟ چند کانفیگ؟
+python3 audit_sources.py --json
+```
+
+اندازه‌گیری ۲۰۲۶-۱۲-۲۹ نشان داد بیشتر «منبع»های معروف یک **استخر مشترک** هستند:
+
+| منبع | سرور یکتا | هم‌پوشانی با `radikal-verified` |
+|---|---:|---:|
+| `radikal-verified` | ۲۷۱۲ | ۱۰۰٪ |
+| `mahdibland/Eternity` | ۲۰۰ | ۹۷٪ |
+| `caa-iran` | ۴۵۴ | ۶۶٫۵٪ |
+| `collector-vless` | ۴۷۳ | ۳۱٪ |
+| `ALIILAPRO/sub.txt` | ۲۹۳ | ۲۲٪ |
+| `mahdibland/EternityAir` | ۶۰ | ۰٪ |
+| `penvpn-top` | ۱۹ | ۰٪ |
+
+یعنی لیست‌های «مختلف» عملاً همان سرورها را می‌دهند؛ همان‌ها هم بین همه تقسیم
+می‌شوند و در چند ساعت مسدود/اشباع می‌شوند. به همین دلیل:
+
+* منابع کم‌هم‌پوشانی (`mahdibland-eternityair`، `aliilapro-sub`) به `sources.py` اضافه شدند؛
+* `radikal-verified` به اولویت آخر (۳۰) رفت؛
+* «تست‌شده از ایران» فقط ادعای منبع است، نه تأیید واقعی. تأیید واقعی = تونل xray
+  (`check_sites.py` / `personal_agent.py`).
+
+## 🧪 تست روی خط خودت (مهم‌ترین قدم)
+
+```bash
+# روی کامپیوتر خودت در ایران؛ VPN فعلی را خاموش کن
+bash make_my_config.sh            # لینوکس/مک
+make_my_config.bat                # ویندوز
+```
+`personal_agent.py --local` هر کاندید را با تونل واقعی xray باز می‌کند، اینستاگرام/
+یوتیوب/تلگرام را چک می‌کند و فقط آن‌هایی که روی **خط خودت** جواب می‌دهند را در
+`sub_personal.txt` می‌نویسد.
+
+## 🏠 سرور اختصاصی (تنها چیزی که واقعاً پایدار است)
+
+```bash
+# روی VPS تازه (Ubuntu/Debian)
+sudo bash personal_server/setup.sh          # نصب + کلید تازه + لینک ساب
+sudo bash personal_server/setup.sh rotate   # چرخاندن کلیدها (لینک ثابت می‌ماند)
+sudo bash personal_server/setup.sh show
+```
+VLESS+REALITY روی ۴۴۳ و Shadowsocks-2022 روی ۸۴۴۳ می‌سازد و لینک ثابت
+`http://SERVER_IP:8080/sub.txt` می‌دهد؛ هیچ‌کس دیگری از آن استفاده نمی‌کند.

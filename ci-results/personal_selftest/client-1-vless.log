@@ -1,0 +1,21 @@
+Xray 25.9.11 (Xray, Penetrates Everything.) 3edfb0e (go1.25.1 linux/amd64)
+A unified platform for anti-censorship.
+2026/12/30 12:18:50.604088 [Info] infra/conf/serial: Reading config: &{Name:/tmp/xraysite-wvwa0rpw/config.json Format:json}
+2026/12/30 12:18:50.606022 [Warning] core: Xray 25.9.11 started
+2026/12/30 12:18:50.703723 from tcp:127.0.0.1:41060 accepted tcp:www.gstatic.com:443 [socks-in >> proxy]
+2026/12/30 12:18:55.747389 from tcp:127.0.0.1:41076 accepted tcp:www.gstatic.com:443 [socks-in >> proxy]
+2026/12/30 12:18:55.779427 from tcp:127.0.0.1:41078 accepted tcp:www.google.com:443 [socks-in >> proxy]
+2026/12/30 12:18:55.885801 from tcp:127.0.0.1:41080 accepted tcp:www.youtube.com:443 [socks-in >> proxy]
+2026/12/30 12:18:56.093548 from tcp:127.0.0.1:41092 accepted tcp:telegram.org:443 [socks-in >> proxy]
+2026/12/30 12:18:56.388053 from tcp:127.0.0.1:41102 accepted tcp:gemini.google.com:443 [socks-in >> proxy]
+2026/12/30 12:18:56.535220 from tcp:127.0.0.1:41116 accepted tcp:www.tiktok.com:443 [socks-in >> proxy]
+2026/12/30 12:18:56.848202 from tcp:127.0.0.1:41124 accepted tcp:www.instagram.com:443 [socks-in >> proxy]
+2026/12/30 12:18:57.233506 from tcp:127.0.0.1:41132 accepted tcp:www.tiktok.com:443 [socks-in >> proxy]
+2026/12/30 12:18:57.520105 from tcp:127.0.0.1:41144 accepted tcp:www.instagram.com:443 [socks-in >> proxy]
+2026/12/30 12:18:57.935732 from tcp:127.0.0.1:41150 accepted tcp:i.instagram.com:443 [socks-in >> proxy]
+2026/12/30 12:18:58.080994 from tcp:127.0.0.1:41160 accepted tcp:api16-normal-c-useast1a.tiktokv.com:443 [socks-in >> proxy]
+2026/12/30 12:18:58.631038 from tcp:127.0.0.1:41164 accepted tcp:api.country.is:443 [socks-in >> proxy]
+2026/12/30 12:18:58.796401 from tcp:127.0.0.1:41174 accepted tcp:github.com:443 [socks-in >> proxy]
+2026/12/30 12:18:58.910710 from tcp:127.0.0.1:41176 accepted tcp:release-assets.githubusercontent.com:443 [socks-in >> proxy]
+2026/12/30 12:18:58.983191 from tcp:127.0.0.1:41186 accepted tcp:telegram.org:443 [socks-in >> proxy]
+2026/12/30 12:18:59.255768 from tcp:127.0.0.1:41192 accepted tcp:td.telegram.org:443 [socks-in >> proxy]

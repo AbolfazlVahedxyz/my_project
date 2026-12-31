@@ -1,0 +1,3807 @@
+{
+  "tested_from": "GitHub Actions runner (ubuntu-latest)",
+  "iran_vantage": "check-host.net IR nodes",
+  "sites": [
+    "google",
+    "youtube",
+    "telegram",
+    "gemini",
+    "tiktok",
+    "instagram"
+  ],
+  "min_mbps": 4.0,
+  "runner_mbps": 299.02,
+  "count": 34,
+  "rejects": {
+    "site": 73,
+    "no_latency": 20,
+    "slow": 9,
+    "xray_start": 6,
+    "high_ping": 6,
+    "flake": 1
+  },
+  "collection_stats": [
+    {
+      "source": "penvpn-top",
+      "label": "PenVPN — تست‌شده از داخل ایران، مرتب‌شده بر اساس پینگ",
+      "added": 30,
+      "iran_verified": true,
+      "fast": false,
+      "priority": 1
+    },
+    {
+      "source": "radikal-iran",
+      "label": "Raydikal — IRAN READY (TCP reachable + 500KB transfer from Iran)",
+      "added": 145,
+      "iran_verified": true,
+      "fast": false,
+      "priority": 2
+    },
+    {
+      "source": "radikal-fast",
+      "label": "Raydikal — FAST (median delay < 800ms در ۳ اجرا)",
+      "added": 3579,
+      "iran_verified": false,
+      "fast": true,
+      "priority": 3
+    },
+    {
+      "source": "caa-iran",
+      "label": "CAA_V2ray — لیست تأییدشده برای ایران",
+      "added": 238,
+      "iran_verified": true,
+      "fast": false,
+      "priority": 3
+    },
+    {
+      "source": "mahsafree-mtn",
+      "label": "MahsaFreeConfig — کانفیگ رایگان ایران (MTN)",
+      "added": 11,
+      "iran_verified": true,
+      "fast": false,
+      "priority": 4
+    },
+    {
+      "source": "barryfar-all",
+      "label": "barry-far/V2ray-Config — All_Configs_Sub (۲۹۵۰ ستاره، روزانه)",
+      "added": 3978,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 4
+    },
+    {
+      "source": "barryfar-16",
+      "label": "barry-far/V2ray-Config — Sub16 (زیرمجموعهٔ کوچک‌تر)",
+      "added": 0,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 4
+    },
+    {
+      "source": "solispirit-all",
+      "label": "SoliSpirit/v2ray-configs — all_configs",
+      "added": 2837,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 4
+    },
+    {
+      "source": "morpheus-rapo",
+      "label": "morpheusadam/v2ray-config — rapo.txt",
+      "added": 0,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 4
+    },
+    {
+      "source": "namiranet",
+      "label": "NamiraNet/V2Configs — results.txt",
+      "added": 22,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 4
+    },
+    {
+      "source": "mahsafree-mci",
+      "label": "MahsaFreeConfig — کانفیگ رایگان ایران (همراه اول)",
+      "added": 3,
+      "iran_verified": true,
+      "fast": false,
+      "priority": 5
+    },
+    {
+      "source": "mahdibland-eternityair",
+      "label": "V2RayAggregator — EternityAir (۶۰ سرور، هم‌پوشانی ~۰٪ با استخر رایج)",
+      "added": 61,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 5
+    },
+    {
+      "source": "aliilapro-sub",
+      "label": "ALIILAPRO — ساب base64 (۲۹۳ سرور، هم‌پوشانی ~۲۲٪)",
+      "added": 0,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 6
+    },
+    {
+      "source": "penvpn-all",
+      "label": "PenVPN — همه کانفیگ‌های برتر",
+      "added": 75,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 7
+    },
+    {
+      "source": "mahdibland-eternity",
+      "label": "V2RayAggregator — Eternity (۲۰۰ سرور تست‌شده، هم‌پوشانی ۹۷٪)",
+      "added": 0,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 7
+    },
+    {
+      "source": "collector-vless",
+      "label": "V2ray-Collector — VLESS",
+      "added": 245,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 8
+    },
+    {
+      "source": "collector-vmess",
+      "label": "V2ray-Collector — VMess",
+      "added": 6,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 9
+    },
+    {
+      "source": "collector-ss",
+      "label": "V2ray-Collector — Shadowsocks",
+      "added": 20,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 10
+    },
+    {
+      "source": "configfree-web",
+      "label": "Configfree — کانفیگ رایگان (آپدیت هر ۲ ساعت)",
+      "added": 0,
+      "iran_verified": true,
+      "fast": false,
+      "priority": 11
+    },
+    {
+      "source": "tconfig-web",
+      "label": "tconfig — گردآوری از کانال‌های تلگرام",
+      "added": 0,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 12
+    },
+    {
+      "source": "github-search",
+      "label": "GitHub search — مخازن v2ray config تازه",
+      "added": 0,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 20
+    },
+    {
+      "source": "github-search-iran",
+      "label": "GitHub search — کانفیگ ایران",
+      "added": 0,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 21
+    },
+    {
+      "source": "search-vless",
+      "label": "GitHub search — vless configs (تازه)",
+      "added": 0,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 22
+    },
+    {
+      "source": "search-sub",
+      "label": "GitHub search — v2ray subscription (تازه)",
+      "added": 0,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 22
+    },
+    {
+      "source": "search-free-vpn",
+      "label": "GitHub search — free vpn config (تازه)",
+      "added": 0,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 22
+    },
+    {
+      "source": "search-tiktok",
+      "label": "GitHub search — tiktok vpn config",
+      "added": 0,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 23
+    },
+    {
+      "source": "search-instagram",
+      "label": "GitHub search — instagram vpn config",
+      "added": 0,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 23
+    },
+    {
+      "source": "search-hysteria",
+      "label": "GitHub search — hysteria2 configs",
+      "added": 0,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 23
+    },
+    {
+      "source": "radikal-verified",
+      "label": "Raydikal — VERIFIED (real proxied request succeeded)",
+      "added": 236,
+      "iran_verified": false,
+      "fast": false,
+      "priority": 30
+    }
+  ],
+  "winners": [
+    {
+      "protocol": "vless",
+      "name": "FR 🇫🇷 | @Raydikalx | 475D58",
+      "address": "62.210.91.10",
+      "port": 23576,
+      "link": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@62.210.91.10:23576?security=reality&type=raw&sni=fuck.rkn&fp=chrome&flow=xtls-rprx-vision&sid=01&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&encryption=none#FR 🇫🇷 | @Raydikalx | 475D58",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "radikal-verified"
+      ],
+      "ping_ms": 615,
+      "jitter_ms": 2,
+      "mbps": 23.56,
+      "tg_mbps": 24.54,
+      "exit_country": "FR",
+      "exit_ip": "62.210.91.10",
+      "sites": {
+        "google_latency": {
+          "ms": 615,
+          "jitter_ms": 2
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 928,
+          "bytes": 58002,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1010,
+          "bytes": 88566,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 671,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1088,
+          "bytes": 108370,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1469,
+          "bytes": 95146,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1124,
+          "bytes": 102585,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1326,
+          "bytes": 95031,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1110,
+          "bytes": 102637,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 751,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1393,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 81.4,
+      "quality_mbps": 23.56,
+      "score": 145.1
+    },
+    {
+      "protocol": "ss",
+      "name": "NL 🇳🇱 | @Raydikalx | D0A757",
+      "address": "82.38.31.210",
+      "port": 8080,
+      "link": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.210:8080#NL 🇳🇱 | @Raydikalx | D0A757",
+      "sources": [
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "mahdibland-eternity",
+        "collector-ss",
+        "radikal-verified"
+      ],
+      "ping_ms": 489,
+      "jitter_ms": 9,
+      "mbps": 24.29,
+      "tg_mbps": 24.91,
+      "exit_country": "NL",
+      "exit_ip": "193.29.139.234",
+      "sites": {
+        "google_latency": {
+          "ms": 489,
+          "jitter_ms": 9
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 1053,
+          "bytes": 87468,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 975,
+          "bytes": 89332,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 496,
+          "bytes": 6091,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 1345,
+          "bytes": 388,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1262,
+          "bytes": 95005,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1197,
+          "bytes": 102546,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1979,
+          "bytes": 95177,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1160,
+          "bytes": 102562,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 653,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1136,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 84.7,
+      "quality_mbps": 24.29,
+      "score": 146.5
+    },
+    {
+      "protocol": "ss",
+      "name": "NL 🇳🇱 | @Raydikalx | E338FE",
+      "address": "82.38.31.185",
+      "port": 8080,
+      "link": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.185:8080#NL 🇳🇱 | @Raydikalx | E338FE",
+      "sources": [
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "collector-ss",
+        "radikal-verified"
+      ],
+      "ping_ms": 504,
+      "jitter_ms": 19,
+      "mbps": 24.69,
+      "tg_mbps": 24.88,
+      "exit_country": "NL",
+      "exit_ip": "193.29.139.152",
+      "sites": {
+        "google_latency": {
+          "ms": 504,
+          "jitter_ms": 19
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 927,
+          "bytes": 88005,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 941,
+          "bytes": 89343,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 507,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 859,
+          "bytes": 386,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1171,
+          "bytes": 95378,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1052,
+          "bytes": 102580,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1274,
+          "bytes": 94946,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 925,
+          "bytes": 102569,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 697,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1076,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 87.0,
+      "quality_mbps": 24.69,
+      "score": 147.8
+    },
+    {
+      "protocol": "ss",
+      "name": "NL 🇳🇱 | @Raydikalx | B10C19",
+      "address": "82.38.31.187",
+      "port": 8080,
+      "link": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.187:8080#NL 🇳🇱 | @Raydikalx | B10C19",
+      "sources": [
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "mahdibland-eternity",
+        "radikal-verified"
+      ],
+      "ping_ms": 503,
+      "jitter_ms": 33,
+      "mbps": 24.7,
+      "tg_mbps": 25.79,
+      "exit_country": "NL",
+      "exit_ip": "193.29.139.152",
+      "sites": {
+        "google_latency": {
+          "ms": 503,
+          "jitter_ms": 33
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 1000,
+          "bytes": 87613,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 994,
+          "bytes": 89397,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 530,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 949,
+          "bytes": 388,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1168,
+          "bytes": 95192,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1042,
+          "bytes": 102590,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1325,
+          "bytes": 95302,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1073,
+          "bytes": 102726,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 655,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1050,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 88.4,
+      "quality_mbps": 24.7,
+      "score": 149.1
+    },
+    {
+      "protocol": "vless",
+      "name": "FR 🇫🇷 | @Raydikalx | 260660",
+      "address": "193.111.124.139",
+      "port": 443,
+      "link": "vless://a9516e9e-dda7-42d0-8e6d-0ec3f0a514d5@193.111.124.139:443?flow=xtls-rprx-vision&security=reality&sni=media.receptnik.com&fp=firefox&pbk=8h8t5eBWL9oERK7xWHQLFJE5j6sZdgNDQAs3EGnNbho&sid=b76dcf9e1183fe1b&encryption=none&type=tcp#FR 🇫🇷 | @Raydikalx | 260660",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 644,
+      "jitter_ms": 156,
+      "mbps": 23.92,
+      "tg_mbps": 25.19,
+      "exit_country": "FR",
+      "exit_ip": "141.11.113.95",
+      "sites": {
+        "google_latency": {
+          "ms": 644,
+          "jitter_ms": 156
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 908,
+          "bytes": 89860,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 950,
+          "bytes": 89109,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 791,
+          "bytes": 6091,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 937,
+          "bytes": 388,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1310,
+          "bytes": 95845,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1140,
+          "bytes": 102551,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1190,
+          "bytes": 95446,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1066,
+          "bytes": 102634,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 755,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1426,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 87.0,
+      "quality_mbps": 23.92,
+      "score": 149.7
+    },
+    {
+      "protocol": "vless",
+      "name": "NL 🇳🇱 | @Raydikalx | 2A97EE",
+      "address": "51.158.206.34",
+      "port": 23576,
+      "link": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@51.158.206.34:23576?encryption=none&flow=xtls-rprx-vision&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&security=reality&sid=01&sni=fuck.rkn&type=tcp#NL 🇳🇱 | @Raydikalx | 2A97EE",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "radikal-verified"
+      ],
+      "ping_ms": 625,
+      "jitter_ms": 3,
+      "mbps": 24.27,
+      "tg_mbps": 25.2,
+      "exit_country": "NL",
+      "exit_ip": "51.158.206.34",
+      "sites": {
+        "google_latency": {
+          "ms": 625,
+          "jitter_ms": 3
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 1019,
+          "bytes": 66180,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1060,
+          "bytes": 89306,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 650,
+          "bytes": 6089,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 941,
+          "bytes": 388,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1461,
+          "bytes": 95972,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1172,
+          "bytes": 103007,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1324,
+          "bytes": 95235,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1165,
+          "bytes": 102154,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 778,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 429,
+          "ms": 1226,
+          "bytes": 19,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 89.1,
+      "quality_mbps": 24.27,
+      "score": 150.9
+    },
+    {
+      "protocol": "ss",
+      "name": "NL 🇳🇱 | @Raydikalx | BA9EC2",
+      "address": "82.38.31.186",
+      "port": 8080,
+      "link": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.186:8080#NL 🇳🇱 | @Raydikalx | BA9EC2",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "mahdibland-eternity",
+        "collector-ss",
+        "radikal-verified"
+      ],
+      "ping_ms": 506,
+      "jitter_ms": 19,
+      "mbps": 21.3,
+      "tg_mbps": 25.05,
+      "exit_country": "NL",
+      "exit_ip": "193.29.139.152",
+      "sites": {
+        "google_latency": {
+          "ms": 506,
+          "jitter_ms": 19
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 969,
+          "bytes": 87426,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 989,
+          "bytes": 89551,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 535,
+          "bytes": 6091,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 763,
+          "bytes": 386,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1224,
+          "bytes": 95772,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 957,
+          "bytes": 102585,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1232,
+          "bytes": 95593,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1160,
+          "bytes": 101869,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 849,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1146,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 88.6,
+      "quality_mbps": 21.3,
+      "score": 159.0
+    },
+    {
+      "protocol": "vless",
+      "name": "DE 🇩🇪 | @Raydikalx | C812FC",
+      "address": "192.178.41.13",
+      "port": 443,
+      "link": "vless://800a232e-97a0-4025-a3ab-afe7636ccacb@192.178.41.13:443/?type=ws&encryption=none&flow=&host=tm-google-cloud-304667657444.europe-west3.run.app&path=/&security=tls&sni=play.google.com&alpn=http/1.1&fp=chrome#DE 🇩🇪 | @Raydikalx | C812FC",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "radikal-verified"
+      ],
+      "ping_ms": 546,
+      "jitter_ms": 56,
+      "mbps": 22.95,
+      "tg_mbps": 21.04,
+      "exit_country": "DE",
+      "exit_ip": "45.157.233.184",
+      "sites": {
+        "google_latency": {
+          "ms": 546,
+          "jitter_ms": 56
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 809,
+          "bytes": 66824,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 939,
+          "bytes": 89099,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 617,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 894,
+          "bytes": 108368,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1177,
+          "bytes": 84331,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1223,
+          "bytes": 102821,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1130,
+          "bytes": 84244,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1048,
+          "bytes": 102662,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 702,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1098,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 87.7,
+      "quality_mbps": 21.04,
+      "score": 159.0
+    },
+    {
+      "protocol": "vless",
+      "name": "NL 🇳🇱 | @Raydikalx | 20D5F5",
+      "address": "51.158.203.6",
+      "port": 9149,
+      "link": "vless://859b7d71-a9fc-4234-8e03-42eb876a170a@51.158.203.6:9149?security=reality&type=tcp&sni=estwl.nl&fp=chrome&flow=xtls-rprx-vision&sid=8c01e365&pbk=jGmjU0vrRXCnIwn0rVatYKf5ihWZhMvqidp2ceY1QAM&encryption=none#NL 🇳🇱 | @Raydikalx | 20D5F5",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "radikal-verified"
+      ],
+      "ping_ms": 650,
+      "jitter_ms": 3,
+      "mbps": 20.92,
+      "tg_mbps": 23.77,
+      "exit_country": "NL",
+      "exit_ip": "51.158.203.6",
+      "sites": {
+        "google_latency": {
+          "ms": 650,
+          "jitter_ms": 3
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 1011,
+          "bytes": 59014,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1326,
+          "bytes": 88753,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 654,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1495,
+          "bytes": 108350,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1421,
+          "bytes": 95954,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1640,
+          "bytes": 102797,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1396,
+          "bytes": 95654,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1473,
+          "bytes": 101962,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1125,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1240,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 92.2,
+      "quality_mbps": 20.92,
+      "score": 163.9
+    },
+    {
+      "protocol": "vless",
+      "name": "FR 🇫🇷 | @Raydikalx | 165A21",
+      "address": "62.210.91.2",
+      "port": 23576,
+      "link": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@62.210.91.2:23576?encryption=none&flow=xtls-rprx-vision&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&security=reality&sid=01&sni=fuck.rkn&type=tcp#FR 🇫🇷 | @Raydikalx | 165A21",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "radikal-verified"
+      ],
+      "ping_ms": 618,
+      "jitter_ms": 0,
+      "mbps": 24.51,
+      "tg_mbps": 23.7,
+      "exit_country": "FR",
+      "exit_ip": "62.210.91.2",
+      "sites": {
+        "google_latency": {
+          "ms": 618,
+          "jitter_ms": 0
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 943,
+          "bytes": 57551,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1032,
+          "bytes": 88940,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 674,
+          "bytes": 6089,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1092,
+          "bytes": 108340,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1251,
+          "bytes": 95565,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1338,
+          "bytes": 103210,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1291,
+          "bytes": 94665,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1419,
+          "bytes": 102908,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 689,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1286,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 104.1,
+      "quality_mbps": 23.7,
+      "score": 167.4
+    },
+    {
+      "protocol": "vless",
+      "name": "CH 🇨🇭 | @Raydikalx | 15C43B",
+      "address": "45.90.59.15",
+      "port": 443,
+      "link": "vless://3950b45e-740d-4dca-ac95-505ec8534592@45.90.59.15:443?security=reality&encryption=none&pbk=P7S4UPFlQbmiBr4txyy8NZIMTrmO3UdxyH16WBU-YzY&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=www.cloudflare.com&sid=19253fae84102271#CH 🇨🇭 | @Raydikalx | 15C43B",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "aliilapro-sub",
+        "radikal-verified"
+      ],
+      "ping_ms": 716,
+      "jitter_ms": 74,
+      "mbps": 19.74,
+      "tg_mbps": 21.14,
+      "exit_country": "CH",
+      "exit_ip": "2a05:9406::1369",
+      "sites": {
+        "google_latency": {
+          "ms": 716,
+          "jitter_ms": 74
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 1065,
+          "bytes": 65894,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1100,
+          "bytes": 86585,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 781,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1282,
+          "bytes": 108211,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1328,
+          "bytes": 96194,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1186,
+          "bytes": 103503,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1361,
+          "bytes": 95406,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1187,
+          "bytes": 103435,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 840,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 5760,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 94.3,
+      "quality_mbps": 19.74,
+      "score": 170.3
+    },
+    {
+      "protocol": "vless",
+      "name": "NL 🇳🇱 | @Raydikalx | 7D05DE",
+      "address": "48.102.166.22",
+      "port": 8443,
+      "link": "vless://cc762291-9400-426b-893d-c946555e8686@48.102.166.22:8443?security=reality&encryption=none&pbk=hLQbbeuZdQVBrvZhTI74BibmjwSFH1BArc4Oy6KOyDg&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=193-23-194-191.sslip.io&sid=97ea7a5dbc614b8b#NL 🇳🇱 | @Raydikalx | 7D05DE",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 913,
+      "jitter_ms": 98,
+      "mbps": 15.8,
+      "tg_mbps": 16.68,
+      "exit_country": "NL",
+      "exit_ip": "193.23.194.191",
+      "sites": {
+        "google_latency": {
+          "ms": 913,
+          "jitter_ms": 98
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 1375,
+          "bytes": 87385,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1351,
+          "bytes": 90196,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 951,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 1342,
+          "bytes": 388,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1612,
+          "bytes": 95534,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1361,
+          "bytes": 102592,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1599,
+          "bytes": 94648,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1730,
+          "bytes": 102580,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 997,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 429,
+          "ms": 1399,
+          "bytes": 19,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 75.7,
+      "quality_mbps": 15.8,
+      "score": 170.6
+    },
+    {
+      "protocol": "vless",
+      "name": "NL 🇳🇱 | @Raydikalx | 41F8ED",
+      "address": "51.158.206.26",
+      "port": 23576,
+      "link": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@51.158.206.26:23576?encryption=none&flow=xtls-rprx-vision&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&security=reality&sid=01&sni=fuck.rkn&type=tcp#NL 🇳🇱 | @Raydikalx | 41F8ED",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "radikal-verified"
+      ],
+      "ping_ms": 622,
+      "jitter_ms": 3,
+      "mbps": 24.25,
+      "tg_mbps": 19.18,
+      "exit_country": "NL",
+      "exit_ip": "51.158.206.26",
+      "sites": {
+        "google_latency": {
+          "ms": 622,
+          "jitter_ms": 3
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 1076,
+          "bytes": 57695,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1041,
+          "bytes": 88808,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 651,
+          "bytes": 6091,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 985,
+          "bytes": 388,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1284,
+          "bytes": 95575,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1217,
+          "bytes": 104020,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1385,
+          "bytes": 95485,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1147,
+          "bytes": 104016,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 772,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1232,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 92.8,
+      "quality_mbps": 19.18,
+      "score": 171.0
+    },
+    {
+      "protocol": "vmess",
+      "name": "US 🇺🇸 | @Raydikalx | 0F951C",
+      "address": "openai.com",
+      "port": 443,
+      "link": "vmess://eyJhZGQiOiJvcGVuYWkuY29tIiwiYWlkIjoiMCIsImFscG4iOiIiLCJmcCI6IiIsImhvc3QiOiJyYWlzaW5nLWJydW5ldHRlLXBvaW50aW5nLW9yYml0LnRyeWNsb3VkZmxhcmUuY29tIiwiaWQiOiJlNmIzOWJhZS1lZTM3LTQ1NjUtYjhhZi04YmIzNTE4OTAxM2IiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ3cyIsInBhdGgiOiIvZTZiMzliYWUtZWUzNy00NTY1LWI4YWYtOGJiMzUxODkwMTNiLXZtZXNzIiwicGNzIjoiIiwicG9ydCI6IjQ0MyIsInBzIjoiVVMg8J+HuvCfh7ggfCBAUmF5ZGlrYWx4IHwgMEY5NTFDIiwic2N5IjoiYXV0byIsInNuaSI6InJhaXNpbmctYnJ1bmV0dGUtcG9pbnRpbmctb3JiaXQudHJ5Y2xvdWRmbGFyZS5jb20iLCJ0bHMiOiJ0bHMiLCJ0eXBlIjoibm9uZSIsInYiOiIyIiwidmNuIjoiIn0=",
+      "sources": [
+        "radikal-iran",
+        "barryfar-all",
+        "barryfar-16",
+        "solispirit-all",
+        "aliilapro-sub",
+        "radikal-verified"
+      ],
+      "ping_ms": 578,
+      "jitter_ms": 255,
+      "mbps": 40.33,
+      "tg_mbps": 40.33,
+      "exit_country": "US",
+      "exit_ip": "108.165.122.252",
+      "sites": {
+        "google_latency": {
+          "ms": 578,
+          "jitter_ms": 255
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 1133,
+          "bytes": 68457,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1023,
+          "bytes": 86138,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 745,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1011,
+          "bytes": 115944,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1264,
+          "bytes": 83771,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 762,
+          "bytes": 103597,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 720,
+          "bytes": 84339,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 702,
+          "bytes": 103634,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1061,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 980,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 150.7,
+      "quality_mbps": 40.33,
+      "score": 188.2
+    },
+    {
+      "protocol": "ss",
+      "name": "DE 🇩🇪 | @Raydikalx | C0B126",
+      "address": "52.215.207.87",
+      "port": 443,
+      "link": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6bXdnOFFlb1RnRmt2aEhHNWt1aEl5Ui90VjdZOGVRK3I1TnpORUNJemFROD0@52.215.207.87:443#DE 🇩🇪 | @Raydikalx | C0B126",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "radikal-verified"
+      ],
+      "ping_ms": 586,
+      "jitter_ms": 244,
+      "mbps": 14.32,
+      "tg_mbps": 28.09,
+      "exit_country": "DE",
+      "exit_ip": "163.123.193.4",
+      "sites": {
+        "google_latency": {
+          "ms": 586,
+          "jitter_ms": 244
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 756,
+          "bytes": 57680,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 882,
+          "bytes": 89091,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1324,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 996,
+          "bytes": 386,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1209,
+          "bytes": 84162,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1149,
+          "bytes": 101739,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1304,
+          "bytes": 83693,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1920,
+          "bytes": 102834,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 571,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1551,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 92.2,
+      "quality_mbps": 14.32,
+      "score": 196.9
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | 0FC6C0",
+      "address": "185.95.231.156",
+      "port": 443,
+      "link": "vless://1f8cf47a-b66a-4916-979f-26edfcf44eea@185.95.231.156:443?flow=xtls-rprx-vision&fp=random&host=www.apple.com&pbk=8eXftARun6KH38UZhuqIfPR1VF2DLS9RMBZEnF5k6To&security=reality&sid=a3a578ab&sni=www.apple.com&type=tcp#US 🇺🇸 | @Raydikalx | 0FC6C0",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 267,
+      "jitter_ms": 4,
+      "mbps": 38.19,
+      "tg_mbps": 35.26,
+      "exit_country": "US",
+      "exit_ip": "185.95.231.156",
+      "sites": {
+        "google_latency": {
+          "ms": 267,
+          "jitter_ms": 4
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 455,
+          "bytes": 66021,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 488,
+          "bytes": 86153,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 504,
+          "bytes": 6089,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 673,
+          "bytes": 388,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 602,
+          "bytes": 89413,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 558,
+          "bytes": 102573,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 716,
+          "bytes": 89516,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 490,
+          "bytes": 102529,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 367,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 429,
+          "ms": 975,
+          "bytes": 19,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 163.6,
+      "quality_mbps": 35.26,
+      "score": 206.1
+    },
+    {
+      "protocol": "vless",
+      "name": "CA 🇨🇦 | @Raydikalx | 31AC44",
+      "address": "209.200.246.148",
+      "port": 443,
+      "link": "vless://ca52e2b6-fb9f-4dac-b6dc-49da9923f251@209.200.246.148:443?security=reality&type=tcp&packetEncoding=xudp&sni=www.cloudflare.com&fp=chrome&flow=xtls-rprx-vision&sid=f98843107912e782&pbk=uTmb-ytXsx8p0fkBz7A76SHpWk7_oVutIA4LGTE8BQk#CA 🇨🇦 | @Raydikalx | 31AC44",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 377,
+      "jitter_ms": 67,
+      "mbps": 38.07,
+      "tg_mbps": 28.15,
+      "exit_country": "CA",
+      "exit_ip": "209.200.246.148",
+      "sites": {
+        "google_latency": {
+          "ms": 377,
+          "jitter_ms": 67
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 644,
+          "bytes": 65912,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 623,
+          "bytes": 86132,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1648,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 3739,
+          "bytes": 108171,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1614,
+          "bytes": 684,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 654,
+          "bytes": 102578,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 670,
+          "bytes": 686,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 703,
+          "bytes": 102771,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 645,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 5887,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 169.7,
+      "quality_mbps": 28.15,
+      "score": 223.0
+    },
+    {
+      "protocol": "vmess",
+      "name": "CA 🇨🇦 | @Raydikalx | 714864",
+      "address": "23.162.200.198",
+      "port": 18000,
+      "link": "vmess://eyJhZGQiOiIyMy4xNjIuMjAwLjE5OCIsImFpZCI6MCwiaG9zdCI6ImF2Z29iZWF0Lm9yZyIsImlkIjoiZjhjOGRjM2QtMGQzNy00NmIwLThiMzQtYTcyMzI4ODJmY2ZlIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBvcnQiOiIxODAwMCIsInBzIjoiQ0Eg8J+HqPCfh6YgfCBAUmF5ZGlrYWx4IHwgNzE0ODY0Iiwic25pIjoiYXZnb2JlYXQub3JnIiwidGxzIjoiIiwidHlwZSI6Im5vbmUiLCJ2IjoiMiJ9",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "barryfar-16",
+        "solispirit-all",
+        "radikal-verified"
+      ],
+      "ping_ms": 835,
+      "jitter_ms": 1279,
+      "mbps": 19.51,
+      "tg_mbps": 31.94,
+      "exit_country": "CA",
+      "exit_ip": "23.162.200.198",
+      "sites": {
+        "google_latency": {
+          "ms": 835,
+          "jitter_ms": 1279
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 416,
+          "bytes": 68470,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 472,
+          "bytes": 86109,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 457,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 562,
+          "bytes": 386,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 478,
+          "bytes": 690,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 505,
+          "bytes": 103216,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 440,
+          "bytes": 686,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 494,
+          "bytes": 103198,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 257,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 902,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 174.7,
+      "quality_mbps": 19.51,
+      "score": 251.6
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | 01CC3B",
+      "address": "195.211.96.208",
+      "port": 443,
+      "link": "vless://bf52369e-108b-424a-b8fb-d6fd92bfd50f@195.211.96.208:443?encryption=none&flow=xtls-rprx-vision&fp=firefox&pbk=LsbkcJqc1hp5C-k5oaXjKFpE2_OmtbJOOvgpsq8gSH4&security=reality&sni=usa6.alpaca-community.com&type=tcp#US 🇺🇸 | @Raydikalx | 01CC3B",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "radikal-verified"
+      ],
+      "ping_ms": 55,
+      "jitter_ms": 25,
+      "mbps": 133.26,
+      "tg_mbps": 29.32,
+      "exit_country": "US",
+      "exit_ip": "195.211.96.219",
+      "sites": {
+        "google_latency": {
+          "ms": 55,
+          "jitter_ms": 25
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 141,
+          "bytes": 65950,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1159,
+          "bytes": 85978,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 479,
+          "bytes": 6089,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1738,
+          "bytes": 112320,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1261,
+          "bytes": 84320,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 499,
+          "bytes": 102575,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 343,
+          "bytes": 84262,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 459,
+          "bytes": 102591,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 153,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 703,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 209.6,
+      "quality_mbps": 29.32,
+      "score": 260.8
+    },
+    {
+      "protocol": "vless",
+      "name": "RO 🇷🇴 | @Raydikalx | A05761",
+      "address": "81.180.93.162",
+      "port": 858,
+      "link": "vless://fd2d497a-8aa5-4786-a0ef-5ac778d249f3@81.180.93.162:858?encryption=none&flow=xtls-rprx-vision&fp=chrome&pbk=pkXw-bIo_cCG58wzJX_U2IDxnLnrevJk3Zdo4ft2eTE&security=reality&sid=b25fad35f7a026d8&sni=mobile.telekom.ro&type=tcp#RO 🇷🇴 | @Raydikalx | A05761",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 994,
+      "jitter_ms": 0,
+      "mbps": 12.1,
+      "tg_mbps": 8.11,
+      "exit_country": "RO",
+      "exit_ip": "81.180.93.173",
+      "sites": {
+        "google_latency": {
+          "ms": 994,
+          "jitter_ms": 0
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 1492,
+          "bytes": 66729,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1586,
+          "bytes": 89000,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 953,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1733,
+          "bytes": 108137,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1518,
+          "bytes": 684,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1586,
+          "bytes": 102577,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1486,
+          "bytes": 686,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1377,
+          "bytes": 102691,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1093,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 429,
+          "ms": 1597,
+          "bytes": 19,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 78.1,
+      "quality_mbps": 8.11,
+      "score": 263.1
+    },
+    {
+      "protocol": "vless",
+      "name": "NL 🇳🇱 | @Raydikalx | 282A9F",
+      "address": "11a3aet.al1.safetunn.shop",
+      "port": 443,
+      "link": "vless://3bdb9b1b-7d0f-4ec0-a9b5-e141ea66ce2d@11a3aet.al1.safetunn.shop:443?security=reality&encryption=none&pbk=7hfcirs6-nnlG8lUlMjxMjAkDYYqcTQ68QtZXFy6SWI&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=11a3aet.al1.safetunn.shop&sid=8a554f2a5bffb13f#NL 🇳🇱 | @Raydikalx | 282A9F",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 858,
+      "jitter_ms": 93,
+      "mbps": 16.55,
+      "tg_mbps": 18.09,
+      "exit_country": "NL",
+      "exit_ip": "82.27.77.182",
+      "sites": {
+        "google_latency": {
+          "ms": 858,
+          "jitter_ms": 93
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 5389,
+          "bytes": 67739,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1167,
+          "bytes": 86597,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 754,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 5283,
+          "bytes": 108198,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 5564,
+          "bytes": 96710,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1542,
+          "bytes": 102540,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 5644,
+          "bytes": 96441,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1437,
+          "bytes": 102630,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 904,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 5388,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 172.8,
+      "quality_mbps": 16.55,
+      "score": 263.4
+    },
+    {
+      "protocol": "vless",
+      "name": "DE 🇩🇪 | @Raydikalx | 40DC2A",
+      "address": "de2.lalibobi.online",
+      "port": 443,
+      "link": "vless://7e0bf8a1-f160-419a-bdb9-a6d3fd6431fa@de2.lalibobi.online:443?security=reality&encryption=none&pbk=TTD2h-hUhD39pZfEOQtAjsTTR1LpN9034M2QjDSi8yE&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=rheinmode.rtxownerez.com&sid=569eb4ca6edbd45f#DE 🇩🇪 | @Raydikalx | 40DC2A",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "aliilapro-sub",
+        "radikal-verified"
+      ],
+      "ping_ms": 829,
+      "jitter_ms": 57,
+      "mbps": 18.51,
+      "tg_mbps": 19.27,
+      "exit_country": "DE",
+      "exit_ip": "157.173.27.140",
+      "sites": {
+        "google_latency": {
+          "ms": 829,
+          "jitter_ms": 57
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 1319,
+          "bytes": 88564,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1330,
+          "bytes": 86686,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 825,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 1041,
+          "bytes": 388,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1530,
+          "bytes": 83249,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1863,
+          "bytes": 103181,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1454,
+          "bytes": 84213,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1464,
+          "bytes": 103746,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 896,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1342,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 188.4,
+      "quality_mbps": 18.51,
+      "score": 269.4
+    },
+    {
+      "protocol": "ss",
+      "name": "US 🇺🇸 | @Raydikalx | C86ABA",
+      "address": "173.244.56.6",
+      "port": 443,
+      "link": "ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M@173.244.56.6:443#US 🇺🇸 | @Raydikalx | C86ABA",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "mahdibland-eternity",
+        "radikal-verified"
+      ],
+      "ping_ms": 146,
+      "jitter_ms": 15,
+      "mbps": 75.36,
+      "tg_mbps": 29.35,
+      "exit_country": "US",
+      "exit_ip": "173.244.56.6",
+      "sites": {
+        "google_latency": {
+          "ms": 146,
+          "jitter_ms": 15
+        },
+        "google": {
+          "ok": true,
+          "code": 302,
+          "ms": 165,
+          "bytes": 372,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 357,
+          "bytes": 85928,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 579,
+          "bytes": 6089,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 354,
+          "bytes": 108097,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 539,
+          "bytes": 83564,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 507,
+          "bytes": 102638,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 604,
+          "bytes": 84363,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 551,
+          "bytes": 102580,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 231,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 761,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 224.3,
+      "quality_mbps": 29.35,
+      "score": 275.4
+    },
+    {
+      "protocol": "vmess",
+      "name": "US 🇺🇸 | @Raydikalx | 0F101D",
+      "address": "84.17.41.2",
+      "port": 18000,
+      "link": "vmess://eyJhZGQiOiI4NC4xNy40MS4yIiwiYWlkIjowLCJob3N0IjoiIiwiaWQiOiJmOGM4ZGMzZC0wZDM3LTQ2YjAtOGIzNC1hNzIzMjg4MmZjZmUiLCJuZXQiOiJ0Y3AiLCJwYXRoIjoiIiwicG9ydCI6IjE4MDAwIiwicHMiOiJVUyDwn4e68J+HuCB8IEBSYXlkaWthbHggfCAwRjEwMUQiLCJzbmkiOiJqcDAxLmEwYS54eXoiLCJ0bHMiOiIiLCJ0eXBlIjoibm9uZSIsInYiOiIyIn0=",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "solispirit-all",
+        "radikal-verified"
+      ],
+      "ping_ms": 44,
+      "jitter_ms": 2,
+      "mbps": 183.41,
+      "tg_mbps": 30.88,
+      "exit_country": "US",
+      "exit_ip": "84.17.41.2",
+      "sites": {
+        "google_latency": {
+          "ms": 44,
+          "jitter_ms": 2
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 142,
+          "bytes": 61158,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 275,
+          "bytes": 85983,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 481,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 505,
+          "bytes": 386,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 488,
+          "bytes": 84169,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 468,
+          "bytes": 102912,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 629,
+          "bytes": 84412,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 466,
+          "bytes": 102894,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 138,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 842,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 228.5,
+      "quality_mbps": 30.88,
+      "score": 277.1
+    },
+    {
+      "protocol": "vless",
+      "name": "DE 🇩🇪 | @Raydikalx | D0A053",
+      "address": "104.21.46.87",
+      "port": 443,
+      "link": "vless://1bcc3093-5dc5-45a1-becc-4bf133cb1267@104.21.46.87:443?alpn=h3&fp=chrome&fragment=3-3%2C0-1%2Ctlshello&headerType=&host=lunex.zonexbest.xyz&path=/Lunex&security=tls&sni=lunex.zonexbest.xyz&type=ws#DE 🇩🇪 | @Raydikalx | D0A053",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 800,
+      "jitter_ms": 141,
+      "mbps": 7.51,
+      "tg_mbps": 18.55,
+      "exit_country": "DE",
+      "exit_ip": "2.27.20.54",
+      "sites": {
+        "google_latency": {
+          "ms": 800,
+          "jitter_ms": 141
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 1340,
+          "bytes": 89436,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1232,
+          "bytes": 88990,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 748,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1571,
+          "bytes": 108461,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 2316,
+          "bytes": 83857,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1265,
+          "bytes": 102819,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1439,
+          "bytes": 83709,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1565,
+          "bytes": 102802,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 856,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1650,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 81.9,
+      "quality_mbps": 7.51,
+      "score": 281.6
+    },
+    {
+      "protocol": "ss",
+      "name": "US 🇺🇸 | @Raydikalx | E2EDF3",
+      "address": "173.244.56.9",
+      "port": 443,
+      "link": "ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M@173.244.56.9:443#US 🇺🇸 | @Raydikalx | E2EDF3",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "mahdibland-eternity",
+        "radikal-verified"
+      ],
+      "ping_ms": 134,
+      "jitter_ms": 1,
+      "mbps": 77.96,
+      "tg_mbps": 23.73,
+      "exit_country": "US",
+      "exit_ip": "173.244.56.9",
+      "sites": {
+        "google_latency": {
+          "ms": 134,
+          "jitter_ms": 1
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 275,
+          "bytes": 68637,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 391,
+          "bytes": 86207,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 554,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 371,
+          "bytes": 113410,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 469,
+          "bytes": 84518,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 657,
+          "bytes": 102685,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 525,
+          "bytes": 84342,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 679,
+          "bytes": 102694,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 246,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 799,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 219.9,
+      "quality_mbps": 23.73,
+      "score": 283.1
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | 47E914",
+      "address": "15.204.97.216",
+      "port": 23576,
+      "link": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@15.204.97.216:23576?flow=xtls-rprx-vision&fp=random&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&security=reality&sni=fuck.rkn&type=tcp#US 🇺🇸 | @Raydikalx | 47E914",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 58,
+      "jitter_ms": 6,
+      "mbps": 281.88,
+      "tg_mbps": 27.14,
+      "exit_country": "US",
+      "exit_ip": "2604:2dc0:200:26d8::",
+      "sites": {
+        "google_latency": {
+          "ms": 58,
+          "jitter_ms": 6
+        },
+        "google": {
+          "ok": true,
+          "code": 302,
+          "ms": 66,
+          "bytes": 372,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 296,
+          "bytes": 85605,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 522,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 300,
+          "bytes": 402,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 3089,
+          "bytes": 84325,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 493,
+          "bytes": 102617,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 474,
+          "bytes": 84386,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 412,
+          "bytes": 102526,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 110,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 818,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 242.9,
+      "quality_mbps": 27.14,
+      "score": 298.2
+    },
+    {
+      "protocol": "vless",
+      "name": "NL 🇳🇱 | @Raydikalx | DE1F07",
+      "address": "xinnusvpn.duckdns.org",
+      "port": 8443,
+      "link": "vless://c90395e6-2140-47ad-a54d-9b166729d3ef@xinnusvpn.duckdns.org:8443?encryption=none&fp=ios&host=xinnusvpn.duckdns.org&path=/wsnl&security=tls&sni=xinnusvpn.duckdns.org&type=ws#NL 🇳🇱 | @Raydikalx | DE1F07",
+      "sources": [
+        "radikal-iran",
+        "radikal-verified"
+      ],
+      "ping_ms": 1026,
+      "jitter_ms": 101,
+      "mbps": 23.66,
+      "tg_mbps": 19.42,
+      "exit_country": "NL",
+      "exit_ip": "5.129.238.144",
+      "sites": {
+        "google_latency": {
+          "ms": 1026,
+          "jitter_ms": 101
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 1303,
+          "bytes": 67948,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1397,
+          "bytes": 86041,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1047,
+          "bytes": 6091,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 1474,
+          "bytes": 108194,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1450,
+          "bytes": 91250,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1359,
+          "bytes": 102648,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1242,
+          "bytes": 91316,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1395,
+          "bytes": 102626,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1138,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1311,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 269.4,
+      "quality_mbps": 19.42,
+      "score": 346.6
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | B2DCED",
+      "address": "04535dt.us8.h1clayd.click",
+      "port": 443,
+      "link": "vless://cda0862a-0f87-4be9-8ed8-1d0c9e382839@04535dt.us8.h1clayd.click:443?headerType=none&host=04535dt.us8.h1clayd.click&path=%2F&pbk=UoS8qZ74hP_ECcncCz55lzvlcVss3R7VA0WYZE0YQCY&security=reality&sid=ba2a3dce62b99092&sni=04535dt.us8.h1clayd.click&type=tcp&fp=firefox#US 🇺🇸 | @Raydikalx | B2DCED",
+      "sources": [
+        "radikal-iran",
+        "radikal-verified"
+      ],
+      "ping_ms": 1500,
+      "jitter_ms": 905,
+      "mbps": 12.89,
+      "tg_mbps": 12.58,
+      "exit_country": "US",
+      "exit_ip": "173.214.164.110",
+      "sites": {
+        "google_latency": {
+          "ms": 1500,
+          "jitter_ms": 905
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 1663,
+          "bytes": 65958,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1828,
+          "bytes": 85838,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1305,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 1588,
+          "bytes": 388,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 2107,
+          "bytes": 83842,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1768,
+          "bytes": 102937,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1891,
+          "bytes": 84466,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1733,
+          "bytes": 102955,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1129,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 1686,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 229.6,
+      "quality_mbps": 12.58,
+      "score": 348.8
+    },
+    {
+      "protocol": "vless",
+      "name": "SG 🇸🇬 | @Raydikalx | A409A0",
+      "address": "141.193.213.20",
+      "port": 2096,
+      "link": "vless://76fbf097-5e11-4d39-9cb5-838960308c98@141.193.213.20:2096?fp=chrome&host=specialforces.asia&security=tls&sni=specialforces.asia&type=ws#SG 🇸🇬 | @Raydikalx | A409A0",
+      "sources": [
+        "radikal-iran",
+        "radikal-verified"
+      ],
+      "ping_ms": 858,
+      "jitter_ms": 57,
+      "mbps": 4.52,
+      "tg_mbps": 4.44,
+      "exit_country": "SG",
+      "exit_ip": "2402:a7c0:3003:105:1c00:11ff:fe00:234",
+      "sites": {
+        "google_latency": {
+          "ms": 858,
+          "jitter_ms": 57
+        },
+        "google": {
+          "ok": true,
+          "code": 302,
+          "ms": 1455,
+          "bytes": 372,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 2992,
+          "bytes": 86145,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1890,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 1705,
+          "bytes": 402,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1096,
+          "bytes": 683,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 2308,
+          "bytes": 102637,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1364,
+          "bytes": 688,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 2888,
+          "bytes": 102663,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 2719,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 5253,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 21.4,
+      "quality_mbps": 4.44,
+      "score": 359.2
+    },
+    {
+      "protocol": "vless",
+      "name": "US 🇺🇸 | @Raydikalx | B5E24A",
+      "address": "15.204.97.219",
+      "port": 23576,
+      "link": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@15.204.97.219:23576?flow=xtls-rprx-vision&fp=chrome&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&security=reality&sni=fuck.rkn&type=tcp#US 🇺🇸 | @Raydikalx | B5E24A",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "radikal-verified"
+      ],
+      "ping_ms": 59,
+      "jitter_ms": 3,
+      "mbps": 97.62,
+      "tg_mbps": 9.18,
+      "exit_country": "US",
+      "exit_ip": "2604:2dc0:200:26db::",
+      "sites": {
+        "google_latency": {
+          "ms": 59,
+          "jitter_ms": 3
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 138,
+          "bytes": 68718,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 259,
+          "bytes": 85850,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 507,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 554,
+          "bytes": 402,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 429,
+          "bytes": 84429,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 563,
+          "bytes": 103234,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 382,
+          "bytes": 84310,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 746,
+          "bytes": 103373,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 109,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 656,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 237.0,
+      "quality_mbps": 9.18,
+      "score": 400.4
+    },
+    {
+      "protocol": "vless",
+      "name": "SG 🇸🇬 | @Raydikalx | 0B544E",
+      "address": "104.26.13.54",
+      "port": 2096,
+      "link": "vless://76fbf097-5e11-4d39-9cb5-838960308c98@104.26.13.54:2096?vcn=specialforces.asia&path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&security=tls&alpn=h2&encryption=none&host=specialforces.asia&fp=chrome&type=ws&allowInsecure=0&sni=specialforces.asia#SG 🇸🇬 | @Raydikalx | 0B544E",
+      "sources": [
+        "radikal-iran",
+        "radikal-verified"
+      ],
+      "ping_ms": 1472,
+      "jitter_ms": 149,
+      "mbps": 3.89,
+      "tg_mbps": 4.44,
+      "exit_country": "SG",
+      "exit_ip": "2402:a7c0:3003:105:1c00:11ff:fe00:234",
+      "sites": {
+        "google_latency": {
+          "ms": 1472,
+          "jitter_ms": 149
+        },
+        "google": {
+          "ok": true,
+          "code": 302,
+          "ms": 1659,
+          "bytes": 372,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 3603,
+          "bytes": 85571,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1978,
+          "bytes": 6719,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 302,
+          "ms": 1885,
+          "bytes": 404,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1818,
+          "bytes": 685,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 2403,
+          "bytes": 102739,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1498,
+          "bytes": 686,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 2464,
+          "bytes": 102626,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 1701,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 6783,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 84.0,
+      "quality_mbps": 3.89,
+      "score": 469.6
+    },
+    {
+      "protocol": "vmess",
+      "name": "CA 🇨🇦 | @Raydikalx | A53DAC",
+      "address": "134.195.196.211",
+      "port": 18000,
+      "link": "vmess://eyJhZGQiOiIxMzQuMTk1LjE5Ni4yMTEiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiZjhjOGRjM2QtMGQzNy00NmIwLThiMzQtYTcyMzI4ODJmY2ZlIiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBjcyI6IiIsInBvcnQiOiIxODAwMCIsInBzIjoiQ0Eg8J+HqPCfh6YgfCBAUmF5ZGlrYWx4IHwgQTUzREFDIiwic2N5IjoiYXV0byIsInNuaSI6IiIsInRscyI6IiIsInR5cGUiOiJub25lIiwidiI6IjIiLCJ2Y24iOiIifQ==",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "solispirit-all",
+        "aliilapro-sub",
+        "radikal-verified"
+      ],
+      "ping_ms": 194,
+      "jitter_ms": 6,
+      "mbps": 30.86,
+      "tg_mbps": 4.37,
+      "exit_country": "CA",
+      "exit_ip": "134.195.196.211",
+      "sites": {
+        "google_latency": {
+          "ms": 194,
+          "jitter_ms": 6
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 457,
+          "bytes": 68352,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 485,
+          "bytes": 86208,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 471,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 578,
+          "bytes": 113812,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 441,
+          "bytes": 688,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 534,
+          "bytes": 102566,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 409,
+          "bytes": 685,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 562,
+          "bytes": 102578,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 265,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 782,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 169.2,
+      "quality_mbps": 4.37,
+      "score": 512.4
+    },
+    {
+      "protocol": "ss",
+      "name": "US 🇺🇸 | @Raydikalx | EBEE6F",
+      "address": "43.173.115.131",
+      "port": 36666,
+      "link": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpJMU5kcUNLNXdQN1VDNE1kNGFScA==@43.173.115.131:36666#US 🇺🇸 | @Raydikalx | EBEE6F",
+      "sources": [
+        "radikal-iran",
+        "radikal-fast",
+        "barryfar-all",
+        "solispirit-all",
+        "collector-ss",
+        "radikal-verified"
+      ],
+      "ping_ms": 265,
+      "jitter_ms": 281,
+      "mbps": 4.58,
+      "tg_mbps": 6.13,
+      "exit_country": "US",
+      "exit_ip": "43.173.115.131",
+      "sites": {
+        "google_latency": {
+          "ms": 265,
+          "jitter_ms": 281
+        },
+        "google": {
+          "ok": true,
+          "code": 200,
+          "ms": 229,
+          "bytes": 68301,
+          "marker": true
+        },
+        "youtube": {
+          "ok": true,
+          "code": 200,
+          "ms": 1211,
+          "bytes": 85800,
+          "marker": true
+        },
+        "telegram": {
+          "ok": true,
+          "code": 200,
+          "ms": 696,
+          "bytes": 6090,
+          "marker": true
+        },
+        "gemini": {
+          "ok": true,
+          "code": 200,
+          "ms": 702,
+          "bytes": 117454,
+          "marker": true
+        },
+        "tiktok": {
+          "ok": true,
+          "code": 200,
+          "ms": 1101,
+          "bytes": 686,
+          "marker": true
+        },
+        "instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 614,
+          "bytes": 102610,
+          "marker": true
+        },
+        "tiktok_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 1177,
+          "bytes": 686,
+          "marker": true
+        },
+        "instagram_2": {
+          "ok": true,
+          "code": 200,
+          "ms": 2921,
+          "bytes": 102579,
+          "marker": true
+        },
+        "app_instagram": {
+          "ok": true,
+          "code": 200,
+          "ms": 158,
+          "bytes": 15,
+          "marker": true
+        },
+        "app_tiktok": {
+          "ok": false,
+          "code": 200,
+          "ms": 824,
+          "bytes": 0,
+          "marker": false
+        },
+        "app_hits": {
+          "ok": true,
+          "hits": 1
+        }
+      },
+      "iran_reachable": true,
+      "iran_ok": 4,
+      "iran_rtt_ms": 232.1,
+      "quality_mbps": 4.58,
+      "score": 559.6
+    }
+  ]
+}

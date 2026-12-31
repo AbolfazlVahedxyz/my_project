@@ -29,7 +29,6 @@ on:
         default: "full"
   push:
     branches:
-      - arena/b9cc6881-my-project
       - main
 
 concurrency:
@@ -43,7 +42,7 @@ permissions:
 jobs:
   live-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 150
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GMAIL_USER: ${{ secrets.GMAIL_USER }}
@@ -99,7 +98,29 @@ jobs:
           cp -f out/agent.log ../ci-results/agent.log 2>/dev/null || true
           cp -f out/site_winners.json ../ci-results/site_winners.json 2>/dev/null || true
           cp -f out/report.md ../ci-results/report.md 2>/dev/null || true
+          mkdir -p ../ci-results/history
+          cp -f out/site_winners.json "../ci-results/history/$(date -u +%Y%m%dT%H%M).json" 2>/dev/null || true
+          python3 survivors_history.py --history ../ci-results/history \
+            --current ../ci-results/site_winners.json --out sub_stable.txt \
+            --min-runs "${MIN_RUNS:-3}" 2>&1 | tail -25 || true
+          echo "===== sub_stable.txt ====="
+          wc -l sub_stable.txt 2>/dev/null || true
           cd "$GITHUB_WORKSPACE"
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            # اجرای آزمایشی روی یک برنچ: نتیجه به همان برنچ برگردانده می‌شود
+            # (main دست‌نخورده می‌ماند تا فقط انتشار رسمی روی آن بنشیند)
+            echo "::notice::run on ${GITHUB_REF} — results are pushed back to ${GITHUB_REF_NAME}"
+            cp -f v2ray_agent/sub.txt ../ci-results/sub.txt 2>/dev/null || true
+            cp -f v2ray_agent/sub_personal.txt ../ci-results/sub_personal.txt 2>/dev/null || true
+            cp -f v2ray_agent/sub_stable.txt ../ci-results/sub_stable.txt 2>/dev/null || true
+            git config user.email "agent@arena.local"
+            git config user.name "Arena Agent"
+            git add -f ci-results/ v2ray_agent/sub.txt v2ray_agent/sub_personal.txt \
+                        v2ray_agent/sub_stable.txt v2ray_agent/cache/iran_reach.json
+            git commit -m "ci: live-test results on ${GITHUB_REF_NAME} [skip ci]" || true
+            git push origin "HEAD:${GITHUB_REF_NAME}" || true
+            exit 0
+          fi
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
           BASE=$(git rev-parse HEAD)
@@ -116,14 +137,17 @@ jobs:
           cp -f /tmp/sub.new.txt v2ray_agent/sub.txt
           git add -f v2ray_agent/sub.txt v2ray_agent/cache/iran_reach.json
           git commit -m "ci: hourly v2ray sub.txt update [skip ci]" || true
-          git fetch -q origin arena/b9cc6881-my-project || true
+          git fetch -q origin main || true
           git rebase FETCH_HEAD || true
-          git push origin "HEAD:arena/b9cc6881-my-project" || true
+          git push origin "HEAD:main" || true
 
       - name: upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: v2ray-results
-          path: ci-results/
+          path: |
+            ci-results/
+            v2ray_agent/sub.txt
+            v2ray_agent/sub_personal.txt
           if-no-files-found: warn

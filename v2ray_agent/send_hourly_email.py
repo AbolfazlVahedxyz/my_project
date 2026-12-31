@@ -29,7 +29,7 @@ MARKER_PATH = ROOT.parent / "ci-results" / "last_sent_hour.txt"
 MIN_PUBLISH = int(os.environ.get("MIN_PUBLISH", "3"))
 DEFAULT_SUB_URL = (
     "https://raw.githubusercontent.com/AbolfazlVahedxyz/my_project/"
-    "arena/b9cc6881-my-project/v2ray_agent/sub.txt"
+    "main/v2ray_agent/sub.txt"
 )
 
 

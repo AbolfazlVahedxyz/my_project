@@ -1,0 +1,24 @@
+host: 
+== exit ip ==
+
+== generate_204 ==
+000
+== google ==
+0 B
+== tiktok ==
+0 B
+== instagram ==
+0 B
+[31mERROR[0m[0005] [[38;5;95m2014155343[0m 53ms] connection: connection upload handshake: write payload: tls: failed to verify certificate: x509: cannot validate certificate for 104.16.132.229 because it doesn't contain any IP SANs
+[31mERROR[0m[0005] [[38;5;95m2014155343[0m 53ms] connection: connection download closed: tls: failed to verify certificate: x509: cannot validate certificate for 104.16.132.229 because it doesn't contain any IP SANs
+[31mERROR[0m[0005] [[38;5;223m162785999[0m 56ms] connection: connection download closed: tls: failed to verify certificate: x509: cannot validate certificate for 104.16.132.229 because it doesn't contain any IP SANs
+[31mERROR[0m[0005] [[38;5;223m162785999[0m 56ms] connection: connection upload handshake: write payload: tls: failed to verify certificate: x509: cannot validate certificate for 104.16.132.229 because it doesn't contain any IP SANs
+[31mERROR[0m[0005] [[38;5;188m593893292[0m 65ms] connection: connection upload handshake: write payload: tls: failed to verify certificate: x509: cannot validate certificate for 104.16.132.229 because it doesn't contain any IP SANs
+[31mERROR[0m[0005] [[38;5;188m593893292[0m 65ms] connection: connection download closed: tls: failed to verify certificate: x509: cannot validate certificate for 104.16.132.229 because it doesn't contain any IP SANs
+[31mERROR[0m[0005] [[38;5;117m2570874725[0m 65ms] connection: connection upload handshake: write payload: tls: failed to verify certificate: x509: cannot validate certificate for 104.16.132.229 because it doesn't contain any IP SANs
+[31mERROR[0m[0005] [[38;5;117m2570874725[0m 65ms] connection: connection download closed: tls: failed to verify certificate: x509: cannot validate certificate for 104.16.132.229 because it doesn't contain any IP SANs
+[31mERROR[0m[0005] [[38;5;210m35637698[0m 64ms] connection: connection upload handshake: write payload: tls: failed to verify certificate: x509: cannot validate certificate for 104.16.132.229 because it doesn't contain any IP SANs
+[31mERROR[0m[0005] [[38;5;210m35637698[0m 64ms] connection: connection download closed: tls: failed to verify certificate: x509: cannot validate certificate for 104.16.132.229 because it doesn't contain any IP SANs
+
+نتیجه: ❌ از این مسیر وصل نشد
+  generate_204: 000 | گوگل: 0 | تیک‌تاک: 0 | اینستاگرام: 0

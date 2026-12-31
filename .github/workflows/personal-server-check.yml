@@ -1,0 +1,236 @@
+name: Personal server check
+
+# دو کار انجام می‌دهد:
+#  1) setup-selftest  — ثابت می‌کند personal_server/setup.sh واقعاً یک سرور سالم
+#     می‌سازد: با همان اسکریپت سرور را می‌سازد، بالا می‌آورد و از یک تونل واقعی
+#     محتوای گوگل/یوتیوب/تلگرام/جمینای/تیک‌تاک/اینستاگرام را می‌گیرد.
+#  2) verify-sub      — اگر لینک ساب سرور خودت را بدهی (Actions → Run workflow)،
+#     همان گیت سخت روی سرور تو و از بیرون ایران اجرا می‌شود.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sub:
+        description: "لینک ساب یا لینک کانفیگ سرور خودت (خالی = فقط تست خود اسکریپت)"
+        required: false
+        default: ""
+      min_mbps:
+        description: "حداقل سرعت واقعی (Mbps)"
+        required: false
+        default: "3"
+  push:
+    paths:
+      - "v2ray_agent/personal_server/**"
+      - "v2ray_agent/verify_mine.py"
+      - ".github/workflows/personal-server-check.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: personal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  setup-selftest:
+    name: setup.sh → working server
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: deps
+        run: pip install -q -r v2ray_agent/requirements.txt
+
+      - name: build a server with setup.sh (real xray, no systemd)
+        working-directory: v2ray_agent
+        env:
+          STATE_DIR: /tmp/st
+          SUB_DIR: /tmp/sb
+          SERVER_IP: 127.0.0.1
+          REALITY_PORT: "24443"
+          SS_PORT: "24444"
+          SUB_PORT: "28080"
+          DEST: auto
+          DRY_RUN: "1"
+        run: |
+          set -euo pipefail
+          bash personal_server/setup.sh
+          echo "----- generated config -----"
+          python3 -m json.tool /tmp/st/config.json | head -40
+          echo "----- generated subscription -----"
+          cat /tmp/sb/sub.txt
+          test -s /tmp/st/config.json
+          test "$(wc -l < /tmp/sb/sub.txt)" -ge 2
+
+      - name: inspect the REALITY keys
+        run: |
+          set -uo pipefail
+          exec > >(tee /tmp/keys.log) 2>&1
+          echo "----- xray x25519 (fresh pair) -----"
+          /tmp/st/xray x25519
+          echo "----- xray x25519 -i <stored private> -----"
+          . /tmp/st/credentials.env
+          /tmp/st/xray x25519 -i "$REALITY_PRIVATE"
+          echo "----- stored credentials -----"
+          cat /tmp/st/credentials.env
+          echo "----- what the client would send -----"
+          cd v2ray_agent
+          python3 - <<'PY'
+          import json, pathlib
+          from parser import parse_subscription
+          from tester import build_xray_config
+          cfg = parse_subscription(pathlib.Path('/tmp/st/../sb/sub.txt').read_text())[0] \
+                if pathlib.Path('/tmp/st/../sb/sub.txt').exists() else None
+          print(cfg and json.dumps(build_xray_config(cfg, 10801)["outbounds"][0], indent=2))
+          PY
+
+      - name: validate the client configs xray builds from the sub
+        working-directory: v2ray_agent
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, subprocess, tempfile, pathlib
+          from parser import parse_subscription
+          from tester import build_xray_config
+          cfgs = parse_subscription(pathlib.Path('/tmp/sb/sub.txt').read_text())
+          print(f"{len(cfgs)} config(s) parsed")
+          bad = 0
+          for cfg in cfgs:
+              conf = build_xray_config(cfg, 10801)
+              with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as fh:
+                  json.dump(conf, fh); path = fh.name
+              r = subprocess.run(['/tmp/st/xray', 'run', '-test', '-c', path],
+                                 capture_output=True, text=True)
+              print(f"  {cfg.protocol:<6} test rc={r.returncode} {(r.stderr or r.stdout).strip()[:200]}")
+              bad += r.returncode != 0
+          raise SystemExit(1 if bad else 0)
+          PY
+
+      - name: selftest.py — what a user runs on their own machine
+        working-directory: v2ray_agent
+        env:
+          XRAY_BIN: /tmp/st/xray
+        run: |
+          set +e
+          python3 personal_server/selftest.py 2>&1 | tee /tmp/selftest.log
+          echo "selftest exit=${PIPESTATUS[0]}"
+          exit 0
+
+      - name: verify_mine --wg (free WARP config through the hard gate)
+        working-directory: v2ray_agent
+        env:
+          XRAY_BIN: /tmp/st/xray
+          TIMEOUT: "12"
+        run: |
+          set +e
+          python3 verify_mine.py --wg free_server/warp.conf 2>&1 | tee /tmp/verify_wg.log
+          echo "verify-wg exit=${PIPESTATUS[0]}"
+          exit 0
+
+      - name: probe shadowsocks outbound shapes
+        working-directory: v2ray_agent
+        run: |
+          set -uo pipefail
+          python3 probe_ss_shapes.py --xray /tmp/st/xray 2>&1 | tee /tmp/ss_shapes.log || true
+          cat /tmp/ss_shapes.log
+
+      - name: probe REALITY variants (which combination carries traffic?)
+        working-directory: v2ray_agent
+        run: |
+          set -uo pipefail
+          python3 probe_reality.py --xray /tmp/st/xray 2>&1 | tee /tmp/reality_probe.log || true
+          cat /tmp/reality_probe.log
+
+      - name: start that server and tunnel through it
+        working-directory: v2ray_agent
+        env:
+          XRAY_BIN: /tmp/st/xray
+          MIN_MBPS: "2"
+          TIMEOUT: "12"
+          XRAY_DEBUG: "1"
+          XRAY_LOG: /tmp/xray-client.log
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path('/tmp/st/config.json')
+          cfg = json.loads(p.read_text())
+          cfg.setdefault('log', {})['loglevel'] = 'debug'
+          p.write_text(json.dumps(cfg, indent=2))
+          PY
+          /tmp/st/xray run -c /tmp/st/config.json > /tmp/st/server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          sleep 4
+          echo "----- server log -----"
+          tail -20 /tmp/st/server.log || true
+          echo "----- listeners -----"
+          (ss -ltnp || netstat -ltnp || true) | head -20
+          set +e
+          python3 verify_mine.py --sub-file /tmp/sb/sub.txt --json /tmp/mine.json 2>&1 | tee /tmp/verify.log
+          rc=${PIPESTATUS[0]}
+          echo "verify exit=$rc"
+          tail -400 /tmp/st/server.log > /tmp/server-tail.log || true
+          exit "$rc"
+
+      - name: publish diagnostics to the branch
+        if: always()
+        run: |
+          set +e
+          mkdir -p ci-results/personal_selftest
+          cp /tmp/verify.log ci-results/personal_selftest/verify.log 2>/dev/null
+          cp /tmp/server-tail.log ci-results/personal_selftest/server.log 2>/dev/null
+          cp /tmp/st/config.json ci-results/personal_selftest/config.json 2>/dev/null
+          cp /tmp/sb/sub.txt ci-results/personal_selftest/sub.txt 2>/dev/null
+          cp /tmp/mine.json ci-results/personal_selftest/mine.json 2>/dev/null
+          cp /tmp/xray-client.log ci-results/personal_selftest/client.log 2>/dev/null
+          cp /tmp/client-*.log ci-results/personal_selftest/ 2>/dev/null
+          cp /tmp/keys.log ci-results/personal_selftest/keys.log 2>/dev/null
+          cp /tmp/reality_probe.log ci-results/personal_selftest/reality_probe.log 2>/dev/null
+          cp /tmp/ss_shapes.log ci-results/personal_selftest/ss_shapes.log 2>/dev/null
+          cp /tmp/selftest.log /tmp/verify_wg.log ci-results/personal_selftest/ 2>/dev/null
+          git config user.email "agent@arena.local"
+          git config user.name "Arena Agent"
+          git add -f ci-results/personal_selftest/
+          git commit -q -m "ci: personal-server selftest diagnostics [skip ci]" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest
+          path: |
+            /tmp/mine.json
+            /tmp/st/server.log
+          if-no-files-found: ignore
+
+  verify-sub:
+    name: verify MY server from outside Iran
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.sub != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: deps
+        run: pip install -q -r v2ray_agent/requirements.txt
+      - name: verify
+        working-directory: v2ray_agent
+        env:
+          SUB: ${{ inputs.sub }}
+          MIN_MBPS: ${{ inputs.min_mbps }}
+          TIMEOUT: "12"
+        run: |
+          set -euo pipefail
+          python3 verify_mine.py --sub "$SUB" --json /tmp/mine.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: my-server-result
+          path: /tmp/mine.json
+          if-no-files-found: ignore

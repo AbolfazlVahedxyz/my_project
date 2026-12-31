@@ -8,6 +8,15 @@ best match for "works from Karaj".
 
 Add your own sources here (GitHub repositories, raw subscription links or any
 web page that publishes share links).
+
+⚠️ واقعیت اندازه‌گیری‌شده (۲۰۲۶-۱۲-۲۹، ``audit_sources.py``):
+   اکثر «منبع»های معروف یک استخر مشترک‌اند — هم‌پوشانی سرورها با
+   ``radikal-verified``: Eternity ۹۷٪، CAA ۶۶٪، V2ray-Collector ۳۱٪،
+   PenVPN ۰٪ (فقط ۱۹ سرور).  اگر لیست از یک استخر مشترک بیاید، همان سرورها
+   توسط میلیون‌ها نفر استفاده و سریع مسدود می‌شوند.  به همین دلیل منابع
+   کم‌هم‌پوشانی (ALIILAPRO، EternityAir، PenVPN) اضافه شده‌اند و صحت هر
+   کانفیگ باید با **تونل واقعی** (personal_agent.py / check_sites.py) تأیید
+   شود، نه با ادعای «تست‌شده از ایران» در README منبع.
 """
 from __future__ import annotations
 
@@ -89,7 +98,7 @@ SOURCES = [
         path="verified/configs.txt",
         branch="main",
         iran_verified=False,
-        priority=6,
+        priority=30,   # استخر مشترک و بزرگ: فقط به‌عنوان آخرین گزینه
     ),
     Source(
         id="penvpn-all",
@@ -100,6 +109,94 @@ SOURCES = [
         branch="main",
         iran_verified=False,
         priority=7,
+    ),
+    # ------------------------------------------------------------------ #
+    # 2b) منابع کم‌هم‌پوشانی (استخر متفاوت از Radikal)
+    #     اندازه‌گیری ۲۰۲۶-۱۲-۲۹: هم‌پوشانی سرور با radikal-verified ↓
+    # ------------------------------------------------------------------ #
+    Source(
+        id="mahdibland-eternityair",
+        label="V2RayAggregator — EternityAir (۶۰ سرور، هم‌پوشانی ~۰٪ با استخر رایج)",
+        kind="github_contents",
+        repo="mahdibland/V2RayAggregator",
+        path="EternityAir.txt",
+        branch="master",
+        iran_verified=False,
+        priority=5,
+    ),
+    Source(
+        id="aliilapro-sub",
+        label="ALIILAPRO — ساب base64 (۲۹۳ سرور، هم‌پوشانی ~۲۲٪)",
+        kind="github_contents",
+        repo="ALIILAPRO/v2rayNG-Config",
+        path="sub.txt",
+        branch="main",
+        iran_verified=False,
+        priority=6,
+    ),
+    Source(
+        id="mahdibland-eternity",
+        label="V2RayAggregator — Eternity (۲۰۰ سرور تست‌شده، هم‌پوشانی ۹۷٪)",
+        kind="github_contents",
+        repo="mahdibland/V2RayAggregator",
+        path="Eternity.txt",
+        branch="master",
+        iran_verified=False,
+        priority=7,
+    ),
+    # ------------------------------------------------------------------ #
+    # 2c) مخازن تازه‌ای که در جست‌وجوی ۲۰۲۶-۱۲-۲۹ پیدا شدند (هر کدام هزاران
+    #     کانفیگ تازه، منبع مستقل از استخر Radikal)
+    # ------------------------------------------------------------------ #
+    Source(
+        id="barryfar-all",
+        label="barry-far/V2ray-Config — All_Configs_Sub (۲۹۵۰ ستاره، روزانه)",
+        kind="github_contents",
+        repo="barry-far/V2ray-Config",
+        path="All_Configs_Sub.txt",
+        branch="main",
+        iran_verified=False,
+        priority=4,
+    ),
+    Source(
+        id="barryfar-16",
+        label="barry-far/V2ray-Config — Sub16 (زیرمجموعهٔ کوچک‌تر)",
+        kind="github_contents",
+        repo="barry-far/V2ray-Config",
+        path="Sub16.txt",
+        branch="main",
+        iran_verified=False,
+        priority=4,
+    ),
+    Source(
+        id="solispirit-all",
+        label="SoliSpirit/v2ray-configs — all_configs",
+        kind="github_contents",
+        repo="SoliSpirit/v2ray-configs",
+        path="all_configs.txt",
+        branch="main",
+        iran_verified=False,
+        priority=4,
+    ),
+    Source(
+        id="morpheus-rapo",
+        label="morpheusadam/v2ray-config — rapo.txt",
+        kind="github_contents",
+        repo="morpheusadam/v2ray-config",
+        path="rapo.txt",
+        branch="main",
+        iran_verified=False,
+        priority=4,
+    ),
+    Source(
+        id="namiranet",
+        label="NamiraNet/V2Configs — results.txt",
+        kind="github_contents",
+        repo="NamiraNet/V2Configs",
+        path="results.txt",
+        branch="main",
+        iran_verified=False,
+        priority=4,
     ),
     # ------------------------------------------------------------------ #
     # 3) Big public collectors (mixed sources, still useful as a fallback)
@@ -173,5 +270,65 @@ SOURCES = [
         max_repos=5,
         iran_verified=False,
         priority=21,
+    ),
+    Source(
+        id="search-vless",
+        label="GitHub search — vless configs (تازه)",
+        kind="github_search",
+        query="vless configs",
+        max_repos=8,
+        max_files_per_repo=4,
+        iran_verified=False,
+        priority=22,
+    ),
+    Source(
+        id="search-sub",
+        label="GitHub search — v2ray subscription (تازه)",
+        kind="github_search",
+        query="v2ray subscription",
+        max_repos=8,
+        max_files_per_repo=4,
+        iran_verified=False,
+        priority=22,
+    ),
+    Source(
+        id="search-free-vpn",
+        label="GitHub search — free vpn config (تازه)",
+        kind="github_search",
+        query="free vpn config",
+        max_repos=8,
+        max_files_per_repo=4,
+        iran_verified=False,
+        priority=22,
+    ),
+    Source(
+        id="search-tiktok",
+        label="GitHub search — tiktok vpn config",
+        kind="github_search",
+        query="tiktok vpn config",
+        max_repos=6,
+        max_files_per_repo=4,
+        iran_verified=False,
+        priority=23,
+    ),
+    Source(
+        id="search-instagram",
+        label="GitHub search — instagram vpn config",
+        kind="github_search",
+        query="instagram vpn config",
+        max_repos=6,
+        max_files_per_repo=4,
+        iran_verified=False,
+        priority=23,
+    ),
+    Source(
+        id="search-hysteria",
+        label="GitHub search — hysteria2 configs",
+        kind="github_search",
+        query="hysteria2 configs",
+        max_repos=6,
+        max_files_per_repo=4,
+        iran_verified=False,
+        priority=23,
     ),
 ]

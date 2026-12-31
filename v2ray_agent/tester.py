@@ -251,6 +251,58 @@ def _stream_settings(cfg: Config) -> dict:
     return stream
 
 
+_SS_SHAPE: str | None = None
+
+
+def ss_outbound_shape(bin_path: str = "") -> str:
+    """xray's shadowsocks outbound schema changed over versions:
+
+      <= 25.x : the flat form is rejected, ``settings.servers[]`` is required
+      >= 26.x : ``settings.servers`` was *removed*, the flat form is required
+
+    Guessing wrong makes every ss config fail to start, so ask the binary itself
+    once (``xray run -test``) and cache the answer.
+    """
+    global _SS_SHAPE
+    if _SS_SHAPE:
+        return _SS_SHAPE
+    env = os.environ.get("SS_SHAPE", "")
+    if env in ("flat", "servers"):
+        _SS_SHAPE = env
+        return _SS_SHAPE
+
+    binary = bin_path or find_xray(os.environ.get("XRAY_BIN", "")) or ""
+    if not binary:
+        _SS_SHAPE = "flat"
+        return _SS_SHAPE
+
+    base = {"address": "127.0.0.1", "port": 8388,
+            "method": "chacha20-ietf-poly1305", "password": "test-password"}
+    for shape in ("flat", "servers"):
+        settings = dict(base) if shape == "flat" else {"servers": [base]}
+        cfg = {
+            "log": {"loglevel": "warning"},
+            "inbounds": [{"listen": "127.0.0.1", "port": 10809,
+                          "protocol": "socks", "settings": {"auth": "noauth"}}],
+            "outbounds": [{"tag": "proxy", "protocol": "shadowsocks",
+                           "settings": settings},
+                          {"protocol": "freedom", "tag": "direct"}],
+        }
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+            json.dump(cfg, fh)
+            path = fh.name
+        try:
+            rc = subprocess.run([binary, "run", "-test", "-c", path],
+                                capture_output=True).returncode
+        finally:
+            Path(path).unlink(missing_ok=True)
+        if rc == 0:
+            _SS_SHAPE = shape
+            return _SS_SHAPE
+    _SS_SHAPE = "flat"
+    return _SS_SHAPE
+
+
 def _outbound(cfg: Config) -> dict:
     stream = _stream_settings(cfg)
     address, port = cfg.address, int(cfg.port)
@@ -282,9 +334,15 @@ def _outbound(cfg: Config) -> dict:
                 "streamSettings": stream}
 
     if cfg.protocol == "ss":
+        # probe_ss_shapes.py on xray 25.9.11: the inline form is rejected for
+        # every cipher ("failed to build outbound configuration"), the explicit
+        # servers[] list passes for all of them — so always use servers[].
+        server = {"address": address, "port": port,
+                  "method": cfg.method, "password": cfg.uuid}
+        # flat for xray >= 26, servers[] for <= 25 — detected once per run
+        settings = dict(server) if ss_outbound_shape() == "flat" else {"servers": [server]}
         return {"tag": "proxy", "protocol": "shadowsocks",
-                "settings": {"address": address, "port": port,
-                             "method": cfg.method, "password": cfg.uuid},
+                "settings": settings,
                 "streamSettings": stream}
 
     if cfg.protocol == "hysteria2":

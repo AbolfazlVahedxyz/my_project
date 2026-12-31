@@ -1,0 +1,127 @@
+name: WARP speed rank
+
+# Measures real download throughput through every WARP endpoint (not ping) and
+# publishes the fastest config. Speed on WARP is mostly a property of the
+# endpoint and the MTU, so this is the lever that actually moves the needle.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "v2ray_agent/warp_speed.py"
+      - "v2ray_agent/warp_conf_to_singbox.py"
+      - "v2ray_agent/build_warp_profile.py"
+      - "v2ray_agent/free_server/warp*.conf"
+      - ".github/workflows/warp-speed.yml"
+  schedule:
+    - cron: "23 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  speed:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get sing-box
+        run: |
+          mkdir -p /tmp/bin
+          for v in 1.12.9 1.11.15; do
+            if curl -fsSL -o /tmp/sb.tar.gz \
+              "https://github.com/SagerNet/sing-box/releases/download/v${v}/sing-box-${v}-linux-amd64.tar.gz"; then
+              tar xzf /tmp/sb.tar.gz -C /tmp/bin --strip-components=1 "sing-box-${v}-linux-amd64/sing-box" 2>/dev/null \
+                || tar xzf /tmp/sb.tar.gz -C /tmp/bin
+              break
+            fi
+          done
+          /tmp/bin/sing-box version | head -1
+
+      - name: Install wireguard-tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wireguard-tools iproute2
+          wg --version | head -1
+
+      - name: Rank the endpoints
+        run: |
+          mkdir -p ci-results/warp_speed
+          set +e
+          sudo -E python3 v2ray_agent/warp_speed.py \
+            --conf v2ray_agent/free_server/warp.conf \
+            --endpoints v2ray_agent/free_server/warp_endpoints.txt \
+            --limit 24 --bytes 8000000 \
+            --report ci-results/warp_speed/report.json \
+            --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tee ci-results/warp_speed/speed.log
+
+      - name: Prove the winner still loads real pages
+        run: |
+          set +e
+          sed -n '/\[Interface\]/,$p' v2ray_agent/free_server/warp_fast.conf > /tmp/fast.conf
+          sudo wg-quick up /tmp/fast.conf 2>&1 | tail -3
+          # inside the tunnel the host resolver is unreachable (only 1.1.1.1 is
+          # allowed through WARP), so point the system at Cloudflare's DNS
+          echo "nameserver 1.1.1.1" | sudo tee /etc/resolv.conf > /dev/null
+          sleep 2
+          curl -s -o /dev/null -w "dns ok, http %{http_code}\n" --max-time 20 https://example.com/ \
+            | tee -a ci-results/warp_speed/speed.log
+          # traffic already goes through the interface; no socks hop here
+          P="-sS --max-time 40"
+          {
+            echo "== exit ==";      curl $P https://api.country.is
+            echo "== tiktok ==";    curl $P -o /dev/null -w "%{size_download} B in %{time_total}s\n" https://www.tiktok.com/
+            echo "== instagram =="; curl $P -o /dev/null -w "%{size_download} B in %{time_total}s\n" https://www.instagram.com/
+            echo "== 10MB ==";      curl $P -o /dev/null -w "%{speed_download} B/s\n" "https://speed.cloudflare.com/__down?bytes=10000000"
+          } | tee -a ci-results/warp_speed/speed.log
+
+      - name: Build the sing-box profile and prove it carries traffic
+        run: |
+          set +e
+          FILES="v2ray_agent/free_server/warp_fast.conf"
+          for extra in warp_fast2.conf warp_fast3.conf; do
+            [ -f "v2ray_agent/free_server/$extra" ] && FILES="$FILES --more v2ray_agent/free_server/$extra"
+          done
+          python3 v2ray_agent/build_warp_profile.py $FILES \
+            --out v2ray_agent/free_server/warp_profile.json 2>&1 | tee -a ci-results/warp_speed/speed.log
+          /tmp/bin/sing-box check -c v2ray_agent/free_server/warp_profile.json \
+            && echo "sing-box: profile OK" | tee -a ci-results/warp_speed/speed.log
+
+          sudo wg-quick down /tmp/fast.conf 2>/dev/null || true
+          /tmp/bin/sing-box run -c v2ray_agent/free_server/warp_profile.json > /tmp/sb.log 2>&1 &
+          echo $! > /tmp/sb.pid
+          sleep 6
+          P="-sS --max-time 40 --socks5-hostname 127.0.0.1:10808"
+          {
+            echo "== через sing-box profile =="
+            echo "== exit ==";      curl $P https://api.country.is
+            echo "== tiktok ==";    curl $P -o /dev/null -w "%{size_download} B in %{time_total}s\n" https://www.tiktok.com/
+            echo "== instagram =="; curl $P -o /dev/null -w "%{size_download} B in %{time_total}s\n" https://www.instagram.com/
+            echo "== 10MB ==";      curl $P -o /dev/null -w "%{speed_download} B/s\n" "https://speed.cloudflare.com/__down?bytes=10000000"
+          } | tee -a ci-results/warp_speed/speed.log
+          tail -5 /tmp/sb.log | tee -a ci-results/warp_speed/speed.log
+
+      - name: Publish
+        if: always()
+        run: |
+          set +e
+          git config user.email "agent@arena.local"
+          git config user.name "speed bot"
+          git add -A ci-results/warp_speed
+          test -f v2ray_agent/free_server/warp_fast.conf && git add v2ray_agent/free_server/warp_fast.conf
+          test -f v2ray_agent/free_server/warp_profile.json && git add v2ray_agent/free_server/warp_profile.json
+          git commit -m "ci: WARP speed ranking [skip ci]"
+          # the branch may have moved while the job was measuring; rebase, retry
+          for attempt in 1 2 3; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break
+            sleep 5
+          done
+
+      - name: Stop
+        if: always()
+        run: |
+          kill "$(cat /tmp/sb.pid)" 2>/dev/null || true
+          sudo wg-quick down /tmp/fast.conf 2>/dev/null || true

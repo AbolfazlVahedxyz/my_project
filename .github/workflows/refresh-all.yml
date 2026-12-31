@@ -1,0 +1,206 @@
+name: Refresh every artifact
+
+# Keeps every published file in step with the freshest source:
+#   main/sub_personal.txt    → v2box_sub.txt + v2box_first_link.txt
+#   sub_stable.txt + sub.txt → resilient_singbox.json (+ resilient_xray.json)
+#   warp_fast*.conf          → warp_profile.json, endpoints re-measured first
+#
+# Two GitHub rules shape this file:
+#   * scheduled workflows only fire from the default branch, and this work lives
+#     on a feature branch;
+#   * a push made with the built-in token does not start another run, so a
+#     push-triggered chain stops after one hop.
+# So one run loops by itself, refreshing every ten minutes — four sequential
+# jobs of five and a half hours each, roughly a day per push. Each job's own
+# limit is six hours; the jobs hand over to each other with needs:.
+
+on:
+  # only fires on the default branch; harmless on a feature branch
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "v2ray_agent/refresh_all.py"
+      - ".github/workflows/refresh-all.yml"
+      - "v2ray_agent/.refresh-tick"
+
+concurrency:
+  # a new push should restart the window with the newest code instead of
+  # queueing behind a five-hour job
+  group: refresh-all
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  window1:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Loop
+        run: |
+          set +e
+          git config user.email "agent@arena.local"
+          git config user.name "refresh bot"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wireguard-tools iproute2
+
+          for pass in $(seq 1 33); do
+            echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
+
+            if [ $((pass % 3)) -eq 1 ]; then
+              sudo -E python3 v2ray_agent/warp_speed.py \
+                --conf v2ray_agent/free_server/warp.conf \
+                --endpoints v2ray_agent/free_server/warp_endpoints.txt \
+                --limit 6 --bytes 3000000 \
+                --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -6
+            fi
+
+            python3 v2ray_agent/refresh_all.py --xray 2>&1 | tail -6
+
+            git add -A v2ray_agent
+            if git diff --cached --quiet; then
+              echo "nothing changed this pass"
+            else
+              git commit -m "ci: refresh artifacts (pass $pass of this window)"
+              git fetch origin "$GITHUB_REF_NAME"
+              git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
+            fi
+
+            [ "$pass" -lt 33 ] && sleep 570
+          done
+          echo "window finished; push or dispatch to start another"
+
+  window2:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: window1
+    if: always()
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Loop
+        run: |
+          set +e
+          git config user.email "agent@arena.local"
+          git config user.name "refresh bot"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wireguard-tools iproute2
+
+          for pass in $(seq 1 33); do
+            echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
+
+            if [ $((pass % 3)) -eq 1 ]; then
+              sudo -E python3 v2ray_agent/warp_speed.py \
+                --conf v2ray_agent/free_server/warp.conf \
+                --endpoints v2ray_agent/free_server/warp_endpoints.txt \
+                --limit 6 --bytes 3000000 \
+                --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -6
+            fi
+
+            python3 v2ray_agent/refresh_all.py --xray 2>&1 | tail -6
+
+            git add -A v2ray_agent
+            if git diff --cached --quiet; then
+              echo "nothing changed this pass"
+            else
+              git commit -m "ci: refresh artifacts (pass $pass of this window)"
+              git fetch origin "$GITHUB_REF_NAME"
+              git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
+            fi
+
+            [ "$pass" -lt 33 ] && sleep 570
+          done
+          echo "window finished; push or dispatch to start another"
+
+  window3:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: window2
+    if: always()
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Loop
+        run: |
+          set +e
+          git config user.email "agent@arena.local"
+          git config user.name "refresh bot"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wireguard-tools iproute2
+
+          for pass in $(seq 1 33); do
+            echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
+
+            if [ $((pass % 3)) -eq 1 ]; then
+              sudo -E python3 v2ray_agent/warp_speed.py \
+                --conf v2ray_agent/free_server/warp.conf \
+                --endpoints v2ray_agent/free_server/warp_endpoints.txt \
+                --limit 6 --bytes 3000000 \
+                --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -6
+            fi
+
+            python3 v2ray_agent/refresh_all.py --xray 2>&1 | tail -6
+
+            git add -A v2ray_agent
+            if git diff --cached --quiet; then
+              echo "nothing changed this pass"
+            else
+              git commit -m "ci: refresh artifacts (pass $pass of this window)"
+              git fetch origin "$GITHUB_REF_NAME"
+              git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
+            fi
+
+            [ "$pass" -lt 33 ] && sleep 570
+          done
+          echo "window finished; push or dispatch to start another"
+
+  window4:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    needs: window3
+    if: always()
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Loop
+        run: |
+          set +e
+          git config user.email "agent@arena.local"
+          git config user.name "refresh bot"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wireguard-tools iproute2
+
+          for pass in $(seq 1 33); do
+            echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
+
+            if [ $((pass % 3)) -eq 1 ]; then
+              sudo -E python3 v2ray_agent/warp_speed.py \
+                --conf v2ray_agent/free_server/warp.conf \
+                --endpoints v2ray_agent/free_server/warp_endpoints.txt \
+                --limit 6 --bytes 3000000 \
+                --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -6
+            fi
+
+            python3 v2ray_agent/refresh_all.py --xray 2>&1 | tail -6
+
+            git add -A v2ray_agent
+            if git diff --cached --quiet; then
+              echo "nothing changed this pass"
+            else
+              git commit -m "ci: refresh artifacts (pass $pass of this window)"
+              git fetch origin "$GITHUB_REF_NAME"
+              git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
+            fi
+
+            [ "$pass" -lt 33 ] && sleep 570
+          done
+          echo "window finished; push or dispatch to start another"

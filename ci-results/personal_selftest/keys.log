@@ -1,0 +1,37 @@
+----- xray x25519 (fresh pair) -----
+PrivateKey: iBgWjO87TmAB3qcBlbRhenk2ku1wA0gU9LFjsRkB1Xk
+Password: Tau4Rm0UZ_CA9bTkDlwGBLoKJMzUTtjs2usDZeRIgBo
+Hash32: Bj8X_7BJZ7YwS6VP3gYl080otgj5V8f-1LpcBt0Jpic
+----- xray x25519 -i <stored private> -----
+PrivateKey: QFkm09df70e5jAxCVQshz2z8hmBqDWek9_7DyKJHTV0
+Password: mMbVxzDbdBHOKRfzl_ZMyVGz-MwOqG3xgH-0qIbuzSU
+Hash32: KQuXn1C6f0VpFArKadKBB7Jq5cNgU1-Ff-ysALuwNLw
+----- stored credentials -----
+UUID=d0fece0c-d009-41d9-8ae2-dd0e35b16af1
+REALITY_PRIVATE=QFkm09df70e5jAxCVQshz2z8hmBqDWek9_7DyKJHTV0
+REALITY_PUBLIC=mMbVxzDbdBHOKRfzl_ZMyVGz-MwOqG3xgH-0qIbuzSU
+SHORT_ID=77487295b93ecfd2
+SS_PASSWORD=87FFfpqWIp/RnTFGDJCiNT/GhxnB9dEbhEqlYDvs0I0=
+DEST=www.bing.com
+----- what the client would send -----
+{
+  "tag": "proxy",
+  "protocol": "vless",
+  "settings": {
+    "address": "127.0.0.1",
+    "port": 24443,
+    "id": "d0fece0c-d009-41d9-8ae2-dd0e35b16af1",
+    "encryption": "none",
+    "flow": "xtls-rprx-vision"
+  },
+  "streamSettings": {
+    "network": "tcp",
+    "security": "reality",
+    "realitySettings": {
+      "publicKey": "mMbVxzDbdBHOKRfzl_ZMyVGz-MwOqG3xgH-0qIbuzSU",
+      "fingerprint": "chrome",
+      "shortId": "77487295b93ecfd2",
+      "serverName": "www.bing.com"
+    }
+  }
+}

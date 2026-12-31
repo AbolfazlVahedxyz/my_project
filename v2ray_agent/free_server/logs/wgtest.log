@@ -1,0 +1,25 @@
+[#] ip -4 address add 172.16.0.2/32 dev wgtest
+[#] ip link set mtu 1280 up dev wgtest
+[#] resolvconf -a wgtest -m 0 -x
+--- trace through wgtest ---
+fl=1293f14
+h=www.cloudflare.com
+ip=104.28.228.77
+ts=1798719762.000
+visit_scheme=https
+uag=curl/8.18.0
+colo=IAD
+sliver=050-tier1
+--- 204 through wgtest ---
+204
+interface: wgtest
+  public key: ERsOeZJw+NW8hV3YG8XNpa52xlURA/1r1PWg0msSRD0=
+  private key: (hidden)
+  listening port: 55151
+
+peer: bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=
+  endpoint: 162.159.192.1:500
+  allowed ips: 0.0.0.0/0, ::/0
+  latest handshake: 4 seconds ago
+  transfer: 15.17 KiB received, 7.29 KiB sent
+  persistent keepalive: every 25 seconds

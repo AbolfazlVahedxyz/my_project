@@ -1,0 +1,150 @@
+name: Free server (Cloudflare WARP)
+
+# سرور رایگان بدون حساب: کلید WARP را از API عمومی Cloudflare می‌سازد،
+# endpoint‌های WARP را با دست‌دادن واقعی WireGuard اسکن می‌کند، از داخل تونل
+# محتوای واقعی تیک‌تاک/اینستاگرام را چک می‌کند و فایل آمادهٔ import می‌سازد.
+#
+# خروجی: v2ray_agent/free_server/warp.conf  (+ warp_best.json، warp_report.md)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    paths:
+      - "v2ray_agent/free_server/**"
+      - ".github/workflows/free-warp.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: free-warp
+  cancel-in-progress: false
+
+jobs:
+  warp:
+    name: WARP key → endpoint scan → content gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: deps
+        run: pip install -q -r v2ray_agent/requirements.txt
+
+      - name: xray
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/xbin
+          ok=0
+          for TAG in v26.12.22 v25.9.11 v25.3.6; do
+            if curl -fsSL --retry 2 --max-time 240 -o /tmp/xray.zip \
+                 "https://github.com/XTLS/Xray-core/releases/download/${TAG}/Xray-linux-64.zip"; then
+              unzip -o -j /tmp/xray.zip xray -d /tmp/xbin >/dev/null && chmod +x /tmp/xbin/xray && ok=1 && break
+            fi
+          done
+          if [ "$ok" != "1" ]; then echo "xray download failed" >&2; exit 1; fi
+          /tmp/xbin/xray version | head -1
+
+      - name: gen key (no account, no card)
+        working-directory: v2ray_agent/free_server
+        env:
+          XRAY_BIN: /tmp/xbin/xray
+        run: |
+          set +e
+          [ -f warp_key.json ] || python3 warp.py gen --force 2>&1 | tee /tmp/warp_gen.log
+          echo "gen exit=${PIPESTATUS[0]}"; exit 0
+
+      - name: scan endpoints
+        working-directory: v2ray_agent/free_server
+        env:
+          XRAY_BIN: /tmp/xbin/xray
+          SCAN_MAX: "120"
+          SCAN_WORKERS: "20"
+          TIMEOUT: "7"
+        run: |
+          set +e
+          python3 warp.py scan 2>&1 | tee /tmp/warp_scan.log
+          echo "scan exit=${PIPESTATUS[0]}"; exit 0
+
+      - name: why does xray fail where wireguard works?
+        working-directory: v2ray_agent/free_server
+        env:
+          XRAY_BIN: /tmp/xbin/xray
+        run: |
+          set +e
+          python3 probe_warp_xray.py --xray /tmp/xbin/xray 2>&1 | tee /tmp/warp_probe.log
+          exit 0
+
+      - name: content gate (real TikTok/Instagram, twice)
+        working-directory: v2ray_agent/free_server
+        env:
+          XRAY_BIN: /tmp/xbin/xray
+          TIMEOUT: "12"
+        run: |
+          set +e
+          python3 warp.py verify 2>&1 | tee /tmp/warp_verify.log
+          exit 0
+
+      - name: export importable config
+        working-directory: v2ray_agent/free_server
+        run: python3 warp.py export || true
+
+      - name: ground truth — does the SAME key work with real WireGuard?
+        working-directory: v2ray_agent/free_server
+        run: |
+          set +e
+          exec > >(tee /tmp/wgtest.log) 2>&1
+          sudo apt-get update -qq >/dev/null 2>&1
+          sudo apt-get install -y -qq wireguard-tools >/dev/null 2>&1
+          cp warp.conf /tmp/wgtest.conf
+          sed -i '/^MTU/a Table = off' /tmp/wgtest.conf
+          grep -q "^Endpoint" /tmp/wgtest.conf || printf "[Peer]\nPublicKey = %s\nAllowedIPs = 0.0.0.0/0\nEndpoint = engage.cloudflareclient.com:2408\n" "$(python3 -c 'import json;print(json.load(open("warp_key.json"))["peer_public_key"])')" >> /tmp/wgtest.conf
+          sudo cp /tmp/wgtest.conf /etc/wireguard/wgtest.conf
+          sudo wg-quick up wgtest 2>&1 | tail -3
+          sleep 4
+          echo "--- trace through wgtest ---"
+          curl -s --max-time 12 --interface wgtest https://www.cloudflare.com/cdn-cgi/trace | head -8
+          echo "--- 204 through wgtest ---"
+          curl -s -o /dev/null -w "%{http_code}\n" --max-time 12 --interface wgtest https://www.gstatic.com/generate_204
+          sudo wg show 2>&1 | head -12
+          sudo wg-quick down wgtest >/dev/null 2>&1
+          exit 0
+
+      - name: report + publish
+        working-directory: v2ray_agent
+        run: |
+          set +e
+          cd free_server
+          {
+            echo "# سرور رایگان WARP"
+            echo
+            echo "* ساخته‌شده: $(date -u +%Y-%m-%dT%H:%MZ)"
+            echo "* endpoint: $(python3 -c 'import json;print(json.load(open("warp_best.json"))["endpoint"])' 2>/dev/null)"
+            echo "* endpoint‌های سالم: $(python3 -c 'import json;print(json.load(open("warp_best.json"))["found"])' 2>/dev/null)"
+            echo
+            echo "فایل‌های importable: warp.conf (Hiddify/WireGuard)، warp_xray.json (xray)."
+            echo
+            echo "## لاگ‌ها"
+            echo '```'
+            cat /tmp/warp_gen.log 2>/dev/null | tail -12
+            echo '--- scan ---'
+            cat /tmp/warp_scan.log 2>/dev/null | tail -30
+            echo '--- verify ---'
+            cat /tmp/warp_verify.log 2>/dev/null | tail -20
+            echo '```'
+          } > warp_report.md
+          cd "$GITHUB_WORKSPACE"
+          git config user.email "agent@arena.local"
+          git config user.name "Arena Agent"
+          mkdir -p v2ray_agent/free_server/logs
+          cp /tmp/warp_gen.log /tmp/warp_scan.log /tmp/warp_verify.log /tmp/warp_client.log /tmp/wgtest.log /tmp/warp_probe.log \
+             v2ray_agent/free_server/logs/ 2>/dev/null
+          git add -f v2ray_agent/free_server/
+          git commit -q -m "ci: free WARP endpoint scan [skip ci]" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true

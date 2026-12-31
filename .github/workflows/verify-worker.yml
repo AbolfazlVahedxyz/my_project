@@ -1,0 +1,141 @@
+name: Verify a deployed worker
+
+# Runs against *your* worker, not a local copy: give it the worker host and the
+# UUID and it fetches real pages through the tunnel, then prints a verdict.
+#
+#   Actions → "Verify a deployed worker" → Run workflow
+#     host: myworker.myname.workers.dev
+#     uuid: (leave empty if you never set one — it is derived from the host)
+#
+# Everything happens on GitHub's runners; nothing is installed on your device.
+
+on:
+  # workflow_dispatch only appears once the file is on the default branch, and
+  # this lives on a feature branch — so the target is also read from a file.
+  # Editing v2ray_agent/.verify-target and pushing is enough to run a check.
+  push:
+    paths:
+      - "v2ray_agent/.verify-target"
+  workflow_dispatch:
+    inputs:
+      host:
+        description: "worker host, e.g. myworker.myname.workers.dev"
+        required: true
+      uuid:
+        description: "UUID set on the worker (empty = derived from host)"
+        required: false
+        default: ""
+      path:
+        description: "PATH variable on the worker"
+        required: false
+        default: "/"
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the UUID
+        id: ids
+        run: |
+          TARGET="v2ray_agent/.verify-target"
+          HOST="${{ inputs.host }}"
+          UUID="${{ inputs.uuid }}"
+          PATH_FROM_WORKER="${{ inputs.path }}"
+          if [ -f "$TARGET" ]; then
+            HOST=$(grep -E '^host' "$TARGET" | cut -d= -f2- | xargs)
+            UUID=$(grep -E '^uuid' "$TARGET" | cut -d= -f2- | xargs)
+            PATH_FROM_WORKER=$(grep -E '^path' "$TARGET" | cut -d= -f2- | xargs)
+            echo "target file: $HOST"
+          fi
+          [ -z "$PATH_FROM_WORKER" ] && PATH_FROM_WORKER="/"
+          HOST="${HOST#https://}"; HOST="${HOST#http://}"; HOST="${HOST%%/*}"
+          if [ -z "$UUID" ]; then
+            UUID=$(python3 v2ray_agent/cf_worker/derive_uuid.py "$HOST" "$PATH_FROM_WORKER")
+            echo "no uuid given, derived one from the host"
+          fi
+          echo "host=$HOST" >> "$GITHUB_OUTPUT"
+          echo "uuid=$UUID" >> "$GITHUB_OUTPUT"
+          echo "worker_path=$PATH_FROM_WORKER" >> "$GITHUB_OUTPUT"
+          if [ -z "$HOST" ]; then
+            echo "no target yet — fill host= in v2ray_agent/.verify-target"
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the profile for that worker
+        if: steps.ids.outputs.ok == '1'
+        run: |
+          python3 v2ray_agent/cf_worker/build_cf_profile.py \
+            --host "${{ steps.ids.outputs.host }}" \
+            --uuid "${{ steps.ids.outputs.uuid }}" \
+            --path "${{ steps.ids.outputs.worker_path }}" \
+            --out /tmp/profile.json
+
+      - name: Get xray and sing-box
+        if: steps.ids.outputs.ok == '1'
+        run: |
+          mkdir -p /tmp/bin && cd /tmp/bin
+          for v in v26.12.22 v25.9.11; do
+            if curl -fsSL -o x.zip \
+              "https://github.com/XTLS/Xray-core/releases/download/${v}/Xray-linux-64.zip"; then
+              unzip -o -q x.zip && chmod +x xray && break
+            fi
+          done
+          for v in 1.12.9 1.11.15; do
+            if curl -fsSL -o sb.tar.gz \
+              "https://github.com/SagerNet/sing-box/releases/download/v${v}/sing-box-${v}-linux-amd64.tar.gz"; then
+              tar xzf sb.tar.gz -C /tmp/bin --strip-components=1 "sing-box-${v}-linux-amd64/sing-box" 2>/dev/null \
+                || tar xzf sb.tar.gz -C /tmp/bin
+              break
+            fi
+          done
+          /tmp/bin/xray version | head -1
+          /tmp/bin/sing-box version | head -1 || true
+          /tmp/bin/sing-box check -c /tmp/profile.json && echo "profile: accepted"
+
+      - name: Real pages through your worker
+        if: steps.ids.outputs.ok == '1'
+        run: |
+          /tmp/bin/sing-box run -c /tmp/profile.json > /tmp/sb.log 2>&1 &
+          echo $! > /tmp/sb.pid
+          sleep 5
+          set +e
+          P="-sS --max-time 45 --socks5-hostname 127.0.0.1:10808"
+          {
+            echo "host: ${{ steps.ids.outputs.host }}"
+            echo "== exit ip =="      ; curl $P https://api.country.is ; echo
+            echo "== generate_204 ==" ; curl $P -o /dev/null -w "%{http_code}\n" https://www.gstatic.com/generate_204
+            echo "== google =="       ; curl $P -o /dev/null -w "%{size_download} B\n" https://www.google.com/
+            echo "== tiktok =="       ; curl $P -o /dev/null -w "%{size_download} B\n" https://www.tiktok.com/
+            echo "== instagram =="    ; curl $P -o /dev/null -w "%{size_download} B\n" https://www.instagram.com/
+          } | tee /tmp/report.log
+          tail -n 20 /tmp/sb.log >> /tmp/report.log
+
+      - name: Verdict
+        if: steps.ids.outputs.ok == '1'
+        run: |
+          set +e
+          python3 v2ray_agent/cf_worker/verdict.py /tmp/report.log | tee -a /tmp/report.log
+
+      - name: Keep the report
+        if: always()
+        run: |
+          mkdir -p ci-results/verify_worker
+          cp /tmp/report.log ci-results/verify_worker/"$(date -u +%Y%m%d-%H%M%S)".log 2>/dev/null || true
+          git config user.email "agent@arena.local"
+          git config user.name "verify bot"
+          git add ci-results/verify_worker
+          git commit -m "ci: verify ${{ steps.ids.outputs.host }}" || echo "nothing to commit"
+          git push || echo "push skipped"
+
+      - name: Stop
+        if: always()
+        run: kill "$(cat /tmp/sb.pid)" 2>/dev/null || true

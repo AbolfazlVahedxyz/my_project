@@ -1,0 +1,50 @@
+payload: speed.cloudflare.com (172.66.0.218), 8 MB per sample
+  162.159.192.1:500         199.52 Mbps
+  162.159.192.1:854         254.18 Mbps
+  162.159.192.1:859           0.00 Mbps
+  162.159.192.1:878           0.00 Mbps
+  162.159.192.1:880           0.00 Mbps
+  162.159.192.1:890         235.60 Mbps
+  162.159.192.1:891         263.02 Mbps
+  162.159.192.1:894         345.54 Mbps
+  162.159.192.1:903         390.10 Mbps
+  162.159.192.1:908         183.04 Mbps
+  162.159.192.1:928           0.00 Mbps
+  162.159.192.1:934         221.75 Mbps
+  162.159.192.1:939           0.80 Mbps
+  162.159.192.1:942         150.23 Mbps
+  162.159.192.1:943           0.00 Mbps
+  162.159.192.1:945          90.12 Mbps
+  162.159.192.1:946         285.60 Mbps
+  162.159.192.1:955         365.76 Mbps
+  162.159.192.1:968         228.34 Mbps
+  162.159.192.1:987           1.60 Mbps
+  162.159.192.1:988         120.80 Mbps
+  162.159.192.1:1002          2.80 Mbps
+  162.159.192.1:1010        367.62 Mbps
+  162.159.192.1:1014        301.61 Mbps
+
+بهترین endpoint: 162.159.192.1:903 — 390.1 Mbps
+  MTU 1280   365.84 Mbps
+  MTU 1360   359.70 Mbps
+  MTU 1420     0.00 Mbps
+کانفیگ ساخته شد: v2ray_agent/free_server/warp_fast.conf → 162.159.192.1:903، MTU 1280
+dns ok, http 200
+== exit ==
+{"ip":"134.138.59.194","country":"US"}== tiktok ==
+428579 B in 0.278822s
+== instagram ==
+401646 B in 0.310149s
+== 10MB ==
+73716956 B/s
+usage: build_warp_profile.py [-h] --conf CONF [--more [MORE ...]] [--out OUT]
+build_warp_profile.py: error: the following arguments are required: --conf
+sing-box: profile OK
+== через sing-box profile ==
+== exit ==
+{"ip":"104.28.241.117","country":"US"}== tiktok ==
+428552 B in 0.306222s
+== instagram ==
+401637 B in 0.267058s
+== 10MB ==
+51784761 B/s

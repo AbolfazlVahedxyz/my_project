@@ -1,0 +1,8 @@
+name = "cf-worker"
+main = "_worker.js"
+compatibility_date = "2025-01-01"
+
+# UUID را عوض کن (هر uuid v4). این مقدار کلید ورود توست.
+[vars]
+UUID = "11111111-2222-3333-4444-555555555555"
+PATH = "/"
