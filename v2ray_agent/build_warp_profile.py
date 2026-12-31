@@ -67,8 +67,12 @@ def build(paths: list[Path]) -> dict:
 
     profile = {
         "log": {"level": "warn"},
+        # DNS inside the tunnel: an Iranian resolver would answer with poisoned
+        # addresses, so resolution has to happen through WARP itself.
+        # The 1.12+ server format is used because the legacy one is deprecated
+        # and sing-box 1.14 removes it — Hiddify ships 1.12 or newer.
         "dns": {
-            "servers": [{"tag": "cf", "address": "https://1.1.1.1/dns-query",
+            "servers": [{"type": "https", "tag": "cf", "server": "1.1.1.1",
                          "detour": tags[0]}],
             "final": "cf",
         },
