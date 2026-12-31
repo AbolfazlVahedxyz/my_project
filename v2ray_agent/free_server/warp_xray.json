@@ -18,10 +18,9 @@
       "tag": "proxy",
       "protocol": "wireguard",
       "settings": {
-        "secretKey": "4PiXyB4f5KEh/uB0uoeTAtbYbZy0/OcZ9PAvoaeEyFE=",
+        "secretKey": "4EH0paAiSOJqvYbuaw2aM1rcb0S+Vehqs6bsMhCB8mo=",
         "address": [
-          "172.16.0.2/32",
-          "2606:4700:110:8886:fea1:4d7d:35a5:1269/128"
+          "172.16.0.2/32"
         ],
         "peers": [
           {

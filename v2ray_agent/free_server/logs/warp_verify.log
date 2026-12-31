@@ -1,12 +1,35 @@
 
 == 162.159.192.1:500 ==
-  ✔ google  72947B  
-  ✔ youtube  86112B  
-  ✔ telegram  6090B  
-  ✔ gemini  115921B  
-  ✔ tiktok  92972B  
-  ✔ tiktok (بار دوم)  93070B  
-  ✔ instagram  102692B  
-  ✔ instagram (بار دوم)  102634B  
+  ✘ google  0B  
+  ✘ youtube  0B  
+  ✘ telegram  0B  
+  ✘ gemini  0B  
+  ✘ tiktok  0B  
+  ✘ tiktok (بار دوم)  0B  
+  ✘ instagram  0B  
+  ✘ instagram (بار دوم)  0B  
+  8 تست رد شد برای 162.159.192.1:500 — endpoint بعدی …
 
-همهٔ سایت‌ها از داخل WARP باز شدند (162.159.192.1:500) — همان‌جا ذخیره شد.
+== 162.159.192.1:854 ==
+  ✔ google  72876B  
+  ✔ youtube  86234B  
+  ✔ telegram  6090B  
+  ✔ gemini  113405B  
+  ✔ tiktok  84296B  
+  ✔ tiktok (بار دوم)  84660B  
+  ✘ instagram  0B  
+  ✘ instagram (بار دوم)  0B  
+  2 تست رد شد برای 162.159.192.1:854 — endpoint بعدی …
+
+== 162.159.192.1:859 ==
+  ✔ google  72846B  
+  ✔ youtube  86001B  
+  ✔ telegram  6090B  
+  ✔ gemini  108458B  
+  ✔ tiktok  83805B  
+  ✔ tiktok (بار دوم)  84480B  
+  ✘ instagram  0B  
+  ✘ instagram (بار دوم)  0B  
+  2 تست رد شد برای 162.159.192.1:859 — endpoint بعدی …
+
+هیچ endpoint‌ای گیت محتوا را پاس نکرد.
