@@ -20,8 +20,7 @@
       "settings": {
         "secretKey": "4EH0paAiSOJqvYbuaw2aM1rcb0S+Vehqs6bsMhCB8mo=",
         "address": [
-          "172.16.0.2/32",
-          "2606:4700:110:8b56:dc9c:7b3a:e3be:4436/128"
+          "172.16.0.2/32"
         ],
         "peers": [
           {
