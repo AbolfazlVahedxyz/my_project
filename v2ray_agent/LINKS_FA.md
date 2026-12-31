@@ -25,6 +25,14 @@ python3 cf_worker/build_cf_profile.py --host <worker>.workers.dev --uuid <UUID> 
 
 ---
 
+## ۰.۵) بدون هیچ حساب: Tor با بریج
+
+بریج‌های **obfs4** همین الان در ایمیلت هستند (از `bridges@torproject.org`، فایل QR هم دارد).
+Orbot (اندروید) یا Tor Browser → Connection → بریج را بچسبان → Connect.
+کند است ولی حساب و کارت نمی‌خواهد: [`tor_bridge/README_FA.md`](tor_bridge/README_FA.md)
+
+---
+
 ## ۱) سرور رایگان — صفر تومان (بدون حساب، بدون کارت)
 
 آماده‌ترین گزینه. کلیدش بدون هیچ ثبت‌نامی ساخته شده و از داخل تونل، محتوای واقعی
