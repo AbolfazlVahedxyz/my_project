@@ -33,7 +33,7 @@ note() { echo "==> $*"; echo "==> $*" >> "$REPORT"; }
 raw() { echo "$@" >> "$REPORT"; }
 # run bounded, append to report, return exit code
 runb() { local secs="$1"; shift; note "run (<=${secs}s): $*"; "$T" "$secs" "$@" >> "$REPORT" 2>&1; return $?; }
-raw "DROIDLOOM_REDROID_TEST v3 host_date=$(date -u +%FT%TZ 2>/dev/null) runner_kernel=$(uname -r) arch=$(uname -m)"
+raw "DROIDLOOM_REDROID_TEST v4 host_date=$(date -u +%FT%TZ 2>/dev/null) runner_kernel=$(uname -r) arch=$(uname -m)"
 
 GAME_APKS=""
 collect_apks() {
@@ -106,6 +106,7 @@ filtered_apks() {
 }
 
 SERIAL=""
+FAST_ALIVE=0
 DROIDLOOM_RESULT="NOT_RUN"
 REDROID_RESULT="NOT_RUN"
 
@@ -241,132 +242,133 @@ launch_game() {
     runb 120 adb -s "$SERIAL" shell monkey -p "$GAME" -c android.intent.category.LAUNCHER 1 || true
   fi
   local i pid=""
+  FAST_ALIVE=0
   for i in 2 4 6 8 10; do
     sleep 2
     pid=$(adb -s "$SERIAL" shell pidof "$GAME" 2>/dev/null | tr -d '\r\n ' || true)
-    raw "fastpoll t=+$((i))s pid=${pid:-none}"
+    [ -n "$pid" ] && FAST_ALIVE=$((FAST_ALIVE+1))
+    raw "fastpoll t=+$((i))s pid=${pid:-none} fast_alive=$FAST_ALIVE"
   done
 }
 
-attempt_redroid() {
-  note "--- attempt 2: Redroid (Android in Docker) ---"
-  sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" >>"$REPORT" 2>&1 || true
-  sudo modprobe ashmem_linux >>"$REPORT" 2>&1 || true
-  command -v docker >/dev/null 2>&1 || { apt-get --version >/dev/null 2>&1; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io >>"$REPORT" 2>&1 || true; }
-  runb 900 docker pull redroid/redroid:12.0.0_64only-latest || return 1
+attempt_redroid_image() {
+  local IMG="$1" LBL="$2"
+  note "--- redroid attempt image=$IMG label=$LBL ---"
+  runb 900 docker pull "$IMG" || { echo "ENV_BLOCKED pull $IMG"; return 0; }
   docker rm -f redroid-bs >/dev/null 2>&1 || true
-  mkdir -p /tmp/redroid-data
+  mkdir -p "/tmp/redroid-data-$LBL"
   runb 120 docker run -d --privileged --name redroid-bs -p 5555:5555 \
-    -v /tmp/redroid-data:/data redroid/redroid:12.0.0_64only-latest \
+    -v "/tmp/redroid-data-$LBL:/data" "$IMG" \
     androidboot.use_memfd=true androidboot.redroid_width=1080 \
     androidboot.redroid_height=1920 androidboot.redroid_dpi=440 \
-    androidboot.redroid_fps=30 || return 1
+    androidboot.redroid_fps=30 || { echo "ENV_BLOCKED docker run $IMG"; return 0; }
   SERIAL="127.0.0.1:5555"
   local i booted=0
   for i in $(seq 1 24); do
     adb connect "$SERIAL" >>"$REPORT" 2>&1 || true
-    if [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then booted=1; break; fi
+    if [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '')" = "1" ]; then booted=1; break; fi
     sleep 25
   done
-  raw "redroid boot_completed=$booted after $((i*25))s"
-  [ "$booted" = 1 ] || { runb 60 docker ps -a || true; runb 60 docker inspect -f '{{.State.Status}} exit={{.State.ExitCode}} err={{.State.Error}}' redroid-bs || true; runb 120 docker logs --tail 100 redroid-bs || true; return 1; }
-  note "redroid props (detection evidence):"
-  for p in ro.kernel.qemu ro.boot.qemu ro.hardware ro.product.cpu.abilist ro.dalvik.vm.native.bridge ro.build.fingerprint ro.product.model; do
-    raw "prop $p=$(adb -s "$SERIAL" shell getprop "$p" 2>/dev/null | tr -d '\r')"
+  raw "redroid[$LBL] boot_completed=$booted after $((i*25))s"
+  if [ "$booted" != 1 ]; then
+    runb 60 docker ps -a || true
+    runb 120 docker logs --tail 100 redroid-bs || true
+    echo "ENV_BLOCKED boot $IMG"
+    return 0
+  fi
+  note "redroid[$LBL] props (detection evidence):"
+  for p in ro.kernel.qemu ro.boot.qemu ro.hardware ro.product.cpu.abilist ro.dalvik.vm.native.bridge ro.dalvik.vm.isa.arm64 ro.build.fingerprint ro.product.model; do
+    raw "prop $p=$(adb -s "$SERIAL" shell getprop "$p" 2>/dev/null | tr -d '')"
   done
-  raw "uname_m=$(adb -s "$SERIAL" shell uname -m 2>/dev/null | tr -d '\r')"
+  raw "uname_m=$(adb -s "$SERIAL" shell uname -m 2>/dev/null | tr -d '')"
+  runb 120 python3 -c "import zipfile,sys
+for a in sys.argv[1:]:
+    try:
+        hits=[n for n in zipfile.ZipFile(a).namelist() if n.endswith('libsupercell_brawlstars.so')]
+        print('libscan', a, hits)
+    except Exception as e:
+        print('libscan', a, 'ERR', e)" $GAME_APKS || true
   local inst_apks="" ok=0
-  inst_apks=$(filtered_apks)
-  raw "install filtered apks: $inst_apks"
+  inst_apks=$(echo "$GAME_APKS" | tr ' ' '
+' | grep -vE 'armeabi|x86' | tr '
+' ' ')
+  raw "install full-minus-abi apks: $inst_apks"
   if "$T" 600 adb -s "$SERIAL" install-multiple -r $inst_apks >>"$REPORT" 2>&1; then ok=1; fi
   if [ "$ok" != 1 ]; then
-    inst_apks=$(echo "$GAME_APKS" | tr ' ' '\n' | grep -vE 'armeabi|x86' | tr '\n' ' ')
-    raw "retry install (keep asset pack): $inst_apks"
+    inst_apks=$(filtered_apks)
+    raw "retry install filtered (no asset pack): $inst_apks"
     if "$T" 600 adb -s "$SERIAL" install-multiple -r $inst_apks >>"$REPORT" 2>&1; then ok=1; fi
   fi
-  if [ "$ok" != 1 ]; then
-    local base_apk=""
-    base_apk=$(echo "$GAME_APKS" | tr ' ' '\n' | grep -E 'com\.supercell\.brawlstars\.apk$' | head -1 || true)
-    raw "retry install (base only): $base_apk"
-    if [ -n "$base_apk" ] && "$T" 600 adb -s "$SERIAL" install -r "$base_apk" >>"$REPORT" 2>&1; then ok=1; fi
-  fi
-  raw "redroid install ok=$ok"
-  [ "$ok" = 1 ] || return 1
-  runb 120 adb -s "$SERIAL" shell dumpsys package "$GAME" || true
+  raw "redroid[$LBL] install ok=$ok"
+  if [ "$ok" != 1 ]; then echo "ENV_BLOCKED install $IMG"; return 0; fi
+  adb -s "$SERIAL" shell dumpsys package "$GAME" 2>/dev/null | grep -E 'primaryCpuAbi|codePath|legacyNative' >>"$REPORT" || true
+  adb -s "$SERIAL" shell pm path "$GAME" >>"$REPORT" 2>&1 || true
   adb -s "$SERIAL" logcat -c >/dev/null 2>&1 || true
-  note "launching game on redroid..."
+  note "launching game on redroid[$LBL]..."
   launch_game
   local alive has_qogo=0
   alive=$(game_alive_polls redroid 6)
-  adb -s "$SERIAL" logcat -d 2>/dev/null | grep -qiE 'qo\.G|FATAL EXCEPTION' && has_qogo=1 || true
-  adb -s "$SERIAL" logcat -d -b all > "$ART/redroid-logcat-r1.txt" 2>/dev/null || true
-  adb -s "$SERIAL" logcat -d -b all 2>/dev/null | grep -E 'Start proc|ActivityManager|AndroidRuntime|DEBUG|titan|supercell|libnb|FATAL|qo\.G|signal|WIN DEATH|has died' | head -250 >> "$REPORT" || true
-  adb -s "$SERIAL" exec-out screencap -p > "$ART/redroid-game.png" 2>/dev/null || true
-  [ -s "$ART/redroid-game.png" ] && raw "screenshot: $ART/redroid-game.png" || true
-  raw "redroid round1 alive=$alive qoG=$has_qogo"
+  adb -s "$SERIAL" logcat -d 2>/dev/null | grep -qiE 'qo\.G|FATAL EXCEPTION|UnsatisfiedLinkError' && has_qogo=1 || true
+  adb -s "$SERIAL" logcat -d -b all > "$ART/redroid-logcat-$LBL.txt" 2>/dev/null || true
+  adb -s "$SERIAL" logcat -d -b all 2>/dev/null | grep -E 'Start proc|ActivityManager|AndroidRuntime|DEBUG|titan|supercell|libnb|FATAL|qo\.G|UnsatisfiedLinkError|signal|WIN DEATH|has died' | head -250 >> "$REPORT" || true
+  adb -s "$SERIAL" exec-out screencap -p > "$ART/redroid-$LBL.png" 2>/dev/null || true
+  [ -s "$ART/redroid-$LBL.png" ] && raw "screenshot: $ART/redroid-$LBL.png" || true
+  raw "redroid[$LBL] alive=$alive qoG=$has_qogo fast_alive=$FAST_ALIVE"
   if [ "$alive" -ge 4 ] && [ "$has_qogo" != 1 ]; then
     echo "LAUNCH_STABLE"
-    return 0
+  else
+    echo "CRASHED_EARLY alive=$alive qoG=$has_qogo fast=$FAST_ALIVE img=$IMG"
   fi
-  # Round 2: product-identity spoof. On redroid the kernel tell that kills
-  # ranchu (ro.kernel.qemu) is already absent; test whether the remaining
-  # userspace tells (redroid fingerprint/model/hardware/libnb) are what the
-  # game's anti-tamper reacts to.
-  note "redroid round2: patch build.prop in-container (setprop ro.* is rejected), bind-mount, soft-reboot"
+}
+
+spoof_round() {
+  note "redroid spoof round: remount rw, edit build.props in place, docker restart container"
   runb 300 docker exec redroid-bs sh -c '
     id
-    mkdir -p /data/local/tmp/props
     for d in system vendor product system_ext odm; do
-      if [ -f /$d/build.prop ]; then cp /$d/build.prop /data/local/tmp/props/$d.build.prop; fi
+      [ -f /$d/build.prop ] || continue
+      mount -o remount,rw /$d 2>/dev/null || mount -o remount,rw / 2>/dev/null || true
+      sed -e "s/^ro.product.model=.*/ro.product.model=Pixel 6/" -e "s/^ro.product.device=.*/ro.product.device=oriole/" -e "s/^ro.product.name=.*/ro.product.name=oriole/" -e "s/^ro.product.brand=.*/ro.product.brand=google/" -e "s/^ro.product.manufacturer=.*/ro.product.manufacturer=Google/" -e "s/^ro.build.product=.*/ro.build.product=oriole/" -e "s|^ro.build.fingerprint=.*|ro.build.fingerprint=google/oriole/oriole:12/SP1A.210812.016.C2/9985184:user/release-keys|" -e "s/^ro.build.type=.*/ro.build.type=user/" -e "s/^ro.build.tags=.*/ro.build.tags=release-keys/" -e "s/^ro.hardware=.*/ro.hardware=qcom/" -e "s/^ro.dalvik.vm.native.bridge=.*/ro.dalvik.vm.native.bridge=/" /$d/build.prop > /tmp/x.prop && cat /tmp/x.prop > /$d/build.prop && echo "edited $d" || echo "edit-failed $d"
     done
-    ls -la /data/local/tmp/props
-    for f in /data/local/tmp/props/*.build.prop; do
-      sed -i "s/^ro.product.model=.*/ro.product.model=Pixel 6/" "$f"
-      sed -i "s/^ro.product.device=.*/ro.product.device=oriole/" "$f"
-      sed -i "s/^ro.product.name=.*/ro.product.name=oriole/" "$f"
-      sed -i "s/^ro.product.brand=.*/ro.product.brand=google/" "$f"
-      sed -i "s/^ro.product.manufacturer=.*/ro.product.manufacturer=Google/" "$f"
-      sed -i "s/^ro.build.product=.*/ro.build.product=oriole/" "$f"
-      sed -i "s|^ro.build.fingerprint=.*|ro.build.fingerprint=google/oriole/oriole:12/SP1A.210812.016.C2/9985184:user/release-keys|" "$f"
-      sed -i "s/^ro.build.type=.*/ro.build.type=user/" "$f"
-      sed -i "s/^ro.build.tags=.*/ro.build.tags=release-keys/" "$f"
-      sed -i "s/^ro.hardware=.*/ro.hardware=qcom/" "$f"
-      sed -i "s/^ro.dalvik.vm.native.bridge=.*/ro.dalvik.vm.native.bridge=/" "$f"
-    done
-    grep -E "ro.product.model|ro.build.fingerprint" /data/local/tmp/props/*.build.prop
-    for d in system vendor product system_ext odm; do
-      if [ -f /data/local/tmp/props/$d.build.prop ]; then mount --bind /data/local/tmp/props/$d.build.prop /$d/build.prop; fi
-    done
-    echo bind-mounted-ok
-    grep -E "ro.product.model" /system/build.prop /vendor/build.prop 2>/dev/null
+    grep -E "ro.product.model|ro.build.fingerprint" /system/build.prop
   ' || true
-  runb 120 adb -s "$SERIAL" shell reboot || true
-  local i2 booted2=0
-  for i2 in $(seq 1 24); do
+  runb 180 docker restart redroid-bs || true
+  local i booted=0
+  for i in $(seq 1 24); do
     adb connect "$SERIAL" >>"$REPORT" 2>&1 || true
-    if [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then booted2=1; break; fi
+    if [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '')" = "1" ]; then booted=1; break; fi
     sleep 10
   done
-  raw "redroid round2 soft-reboot boot_completed=$booted2 after $((i2*10))s"
-  adb connect "$SERIAL" >>"$REPORT" 2>&1 || true
-  for p in ro.product.model ro.product.device ro.build.fingerprint ro.hardware ro.dalvik.vm.native.bridge; do
-    raw "after-spoof prop $p=$(adb -s "$SERIAL" shell getprop "$p" 2>/dev/null | tr -d '\r')"
+  raw "spoof-round boot_completed=$booted after $((i*10))s"
+  for p in ro.product.model ro.build.fingerprint ro.hardware; do
+    raw "spoofed prop $p=$(adb -s "$SERIAL" shell getprop "$p" 2>/dev/null | tr -d '')"
   done
   adb -s "$SERIAL" shell am force-stop "$GAME" >/dev/null 2>&1 || true
   adb -s "$SERIAL" logcat -c >/dev/null 2>&1 || true
   launch_game
-  local alive2 has_qogo2=0
-  alive2=$(game_alive_polls redroid 6)
-  adb -s "$SERIAL" logcat -d 2>/dev/null | grep -qiE 'qo\.G|FATAL EXCEPTION' && has_qogo2=1 || true
-  adb -s "$SERIAL" logcat -d -b all > "$ART/redroid-logcat-r2.txt" 2>/dev/null || true
-  adb -s "$SERIAL" logcat -d -b all 2>/dev/null | grep -E 'Start proc|ActivityManager|AndroidRuntime|DEBUG|titan|supercell|libnb|FATAL|qo\.G|signal|WIN DEATH|has died' | head -250 >> "$REPORT" || true
-  adb -s "$SERIAL" exec-out screencap -p > "$ART/redroid-game-r2.png" 2>/dev/null || true
-  [ -s "$ART/redroid-game-r2.png" ] && raw "screenshot: $ART/redroid-game-r2.png" || true
-  raw "redroid round2 alive=$alive2 qoG=$has_qogo2"
-  if [ "$alive2" -ge 4 ] && [ "$has_qogo2" != 1 ]; then
-    echo "LAUNCH_STABLE_SPOOFED"
+  local alive has_qogo=0
+  alive=$(game_alive_polls redroid 6)
+  adb -s "$SERIAL" logcat -d 2>/dev/null | grep -qiE 'qo\.G|FATAL EXCEPTION|UnsatisfiedLinkError' && has_qogo=1 || true
+  adb -s "$SERIAL" logcat -d -b all > "$ART/redroid-logcat-spoof.txt" 2>/dev/null || true
+  adb -s "$SERIAL" logcat -d -b all 2>/dev/null | grep -E 'Start proc|AndroidRuntime|FATAL|qo\.G|UnsatisfiedLinkError|has died' | head -150 >> "$REPORT" || true
+  adb -s "$SERIAL" exec-out screencap -p > "$ART/redroid-spoof.png" 2>/dev/null || true
+  raw "spoof round alive=$alive qoG=$has_qogo fast=$FAST_ALIVE"
+  if [ "$alive" -ge 4 ] && [ "$has_qogo" != 1 ]; then echo "LAUNCH_STABLE_SPOOFED"; else echo "CRASHED_EARLY spoof alive=$alive qoG=$has_qogo fast=$FAST_ALIVE"; fi
+}
+
+run_redroid_attempts() {
+  local v12="" v13="" native_ok=0
+  v12=$(attempt_redroid_image redroid/redroid:12.0.0_64only-latest r12 | tail -1)
+  raw "redroid r12 verdict: $v12 fast_alive=$FAST_ALIVE"
+  case "$v12" in LAUNCH_STABLE*) echo "LAUNCH_STABLE"; return 0;; esac
+  [ "$FAST_ALIVE" -gt 0 ] && native_ok=1
+  v13=$(attempt_redroid_image redroid/redroid:13.0.0_64only-latest r13 | tail -1)
+  raw "redroid r13 verdict: $v13 fast_alive=$FAST_ALIVE"
+  case "$v13" in LAUNCH_STABLE*) echo "LAUNCH_STABLE"; return 0;; esac
+  if [ "$FAST_ALIVE" -gt 0 ] || [ "$native_ok" = 1 ]; then
+    spoof_round | tail -1
   else
-    echo "CRASHED_EARLY alive_polls=$alive2 qoG=$has_qogo2 (round1 alive=$alive qoG=$has_qogo)"
+    echo "CRASHED_EARLY native-load failed on r12+r13 (spoof round not applicable)"
   fi
 }
 
@@ -374,7 +376,7 @@ case "$DROIDLOOM_RESULT" in
   LAUNCH_STABLE*) REDROID_RESULT="SKIPPED (droidloom stable)" ;;
   *)
     note "starting attempt 2 (Redroid)..."
-    out=$(attempt_redroid 2>&1 | tail -1)
+    out=$(run_redroid_attempts 2>&1 | tail -1)
     case "$out" in
       LAUNCH_STABLE*) REDROID_RESULT="$out" ;;
       CRASHED_EARLY*) REDROID_RESULT="$out" ;;
