@@ -23,8 +23,10 @@ on:
       - "v2ray_agent/.refresh-tick"
 
 concurrency:
+  # a new push should restart the window with the newest code instead of
+  # queueing behind a five-hour job
   group: refresh-all
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: write
