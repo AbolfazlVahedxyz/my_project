@@ -1,39 +1,51 @@
 payload: speed.cloudflare.com (172.66.0.218), 8 MB per sample
-  162.159.192.1:500          49.86 Mbps
-  162.159.192.1:854          50.70 Mbps
-  162.159.192.1:859         220.46 Mbps
-  162.159.192.1:864          51.45 Mbps
-  162.159.192.1:878         325.10 Mbps
-  162.159.192.1:880          53.03 Mbps
-  162.159.192.1:890         230.71 Mbps
-  162.159.192.1:891         280.60 Mbps
-  162.159.192.1:903         270.69 Mbps
-  162.159.192.1:928           0.00 Mbps
-  162.159.192.1:934         323.85 Mbps
-  162.159.192.1:939         313.22 Mbps
-  162.159.192.1:942         339.56 Mbps
-  162.159.192.1:943         170.49 Mbps
-  162.159.192.1:945         208.29 Mbps
-  162.159.192.1:946         310.24 Mbps
-  162.159.192.1:955         336.25 Mbps
-  162.159.192.1:968         202.83 Mbps
-  162.159.192.1:987         358.72 Mbps
-  162.159.192.1:988         283.37 Mbps
-  162.159.192.1:1002        258.62 Mbps
-  162.159.192.1:1010        326.97 Mbps
-  162.159.192.1:1018          0.00 Mbps
-  162.159.192.1:1070         35.16 Mbps
+  162.159.192.1:500         393.13 Mbps
+  162.159.192.1:854           0.00 Mbps
+  162.159.192.1:859         231.89 Mbps
+  162.159.192.1:878         367.95 Mbps
+  162.159.192.1:880         174.31 Mbps
+  162.159.192.1:890         332.33 Mbps
+  162.159.192.1:891         380.40 Mbps
+  162.159.192.1:894         400.32 Mbps
+  162.159.192.1:903         383.15 Mbps
+  162.159.192.1:908         316.12 Mbps
+  162.159.192.1:928         332.65 Mbps
+  162.159.192.1:934         268.68 Mbps
+  162.159.192.1:939         330.76 Mbps
+  162.159.192.1:942         279.24 Mbps
+  162.159.192.1:943         375.72 Mbps
+  162.159.192.1:945         310.84 Mbps
+  162.159.192.1:946         390.19 Mbps
+  162.159.192.1:955         333.60 Mbps
+  162.159.192.1:968         265.36 Mbps
+  162.159.192.1:987           0.00 Mbps
+  162.159.192.1:988         374.29 Mbps
+  162.159.192.1:1002        370.62 Mbps
+  162.159.192.1:1010        248.35 Mbps
+  162.159.192.1:1014        383.72 Mbps
 
-بهترین endpoint: 162.159.192.1:987 — 358.72 Mbps
-  MTU 1280   339.67 Mbps
-  MTU 1360   343.45 Mbps
-  MTU 1420    90.38 Mbps
-کانفیگ ساخته شد: v2ray_agent/free_server/warp_fast.conf → 162.159.192.1:987، MTU 1360
+بهترین endpoint: 162.159.192.1:894 — 400.32 Mbps
+  MTU 1280   176.77 Mbps
+  MTU 1360   394.22 Mbps
+  MTU 1420     0.00 Mbps
+کانفیگ ساخته شد: v2ray_agent/free_server/warp_fast.conf → 162.159.192.1:894، MTU 1360
 dns ok, http 200
 == exit ==
-{"ip":"20.15.230.131","country":"US"}== tiktok ==
-450724 B in 0.442817s
+{"ip":"40.65.58.128","country":"US"}== tiktok ==
+426727 B in 0.351972s
 == instagram ==
-0 B in 0.155549s
+401807 B in 0.321163s
 == 10MB ==
-69509126 B/s
+77299465 B/s
+usage: build_warp_profile.py [-h] --conf CONF [--more [MORE ...]] [--out OUT]
+build_warp_profile.py: error: the following arguments are required: --conf
+sing-box: profile OK
+== через sing-box profile ==
+== exit ==
+{"ip":"104.28.201.73","country":"US"}== tiktok ==
+429427 B in 0.359341s
+== instagram ==
+402800 B in 0.386325s
+== 10MB ==
+46913116 B/s
+[33mWARN[0m[0000] legacy DNS servers is deprecated in sing-box 1.12.0 and will be removed in sing-box 1.14.0, checkout documentation for migration: https://sing-box.sagernet.org/migration/#migrate-to-new-dns-server-formats
