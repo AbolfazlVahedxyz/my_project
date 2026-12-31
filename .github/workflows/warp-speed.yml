@@ -83,10 +83,14 @@ jobs:
           # build_warp_profile.py takes --conf/--more flags; passing the path
           # positionally made argparse fail with "--conf is required" and left
           # warp_profile.json stale (it still carried a dead key).
+          # --more is nargs="*": repeat it and argparse keeps only the last
+          # value, so collect the paths into ONE --more.
           ARGS=(--conf v2ray_agent/free_server/warp_fast.conf)
+          MORE=()
           for extra in warp_fast2.conf warp_fast3.conf; do
-            [ -f "v2ray_agent/free_server/$extra" ] && ARGS+=(--more "v2ray_agent/free_server/$extra")
+            [ -f "v2ray_agent/free_server/$extra" ] && MORE+=("v2ray_agent/free_server/$extra")
           done
+          [ ${#MORE[@]} -gt 0 ] && ARGS+=(--more "${MORE[@]}")
           python3 v2ray_agent/build_warp_profile.py "${ARGS[@]}" \
             --out v2ray_agent/free_server/warp_profile.json 2>&1 | tee -a ci-results/warp_speed/speed.log
           /tmp/bin/sing-box check -c v2ray_agent/free_server/warp_profile.json \
