@@ -4932,3 +4932,1425 @@ REDROID_RESULT: CRASHED_EARLY native-load failed on all images (spoof round not 
 OVERALL: FAILED
 ==> done. DROIDLOOM=[ENV_BLOCKED (==> run (<=300s): sudo /usr/lib/droidloom/droidloom-package-helper setup --uid 1001 --data-home /home/runner/.local/share --state-home /home/runner/.local/state)] REDROID=[CRASHED_EARLY native-load failed on all images (spoof round not applicable)] OVERALL=FAILED
 
+---
+## Run 52942428940 — 2026-12-31T10:02:06Z — sha 081bf92
+DROIDLOOM_REDROID_TEST v6 host_date=2026-12-31T09:50:30Z runner_kernel=7.0.0-1020-azure arch=x86_64
+==> --- environment ---
+df: /dev/root       145G   42G  103G  29% /
+mem: Mem:            15Gi       863Mi        12Gi        45Mi       3.1Gi        14Gi
+dri: card1 
+binderfs_dir: ls: cannot access '/sys/fs/binderfs': No such file or directory 
+kernel_config_binder: CONFIG_ANDROID_BINDERFS=m 
+user_session: running runtime_dir=/run/user/1001
+game dir listing: game-apks-arm64/com.supercell.brawlstars@arm64-v8a.xapk 
+unpacked bundle game-apks-arm64/com.supercell.brawlstars@arm64-v8a.xapk -> game-apks-unpacked/config.ja.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/install_time_asset_pack.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.in.apk 
+game apks: game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk 
+==> run (<=600s): sudo apt-get update -y
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [962 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [1040 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1597 kB]
+Get:19 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [336 kB]
+Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1762 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [366 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2153 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [488 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.9 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [15.2 kB]
+Get:17 http://azure.archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [64.9 kB]
+Get:18 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [34.8 kB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1349 kB]
+Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [265 kB]
+Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1300 kB]
+Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [278 kB]
+Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [2043 kB]
+Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [467 kB]
+Get:26 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [46.0 kB]
+Get:27 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.3 kB]
+Fetched 15.0 MB in 2s (9194 kB/s)
+Reading package lists...
+==> run (<=300s): sudo DEBIAN_FRONTEND=noninteractive apt-get install -y adb
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  android-libbase android-libboringssl android-libcutils android-liblog
+  android-libziparchive android-sdk-platform-tools-common libprotobuf32t64
+The following NEW packages will be installed:
+  adb android-libbase android-libboringssl android-libcutils android-liblog
+  android-libziparchive android-sdk-platform-tools-common libprotobuf32t64
+0 upgraded, 8 newly installed, 0 to remove and 257 not upgraded.
+Need to get 2147 kB of archives.
+After this operation, 6731 kB of additional disk space will be used.
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Get:2 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 android-liblog amd64 1:34.0.4-1build3 [35.8 kB]
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 android-libbase amd64 1:34.0.4-1build3 [99.0 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 android-libboringssl amd64 14.0.0+r11-4build1 [729 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 android-libcutils amd64 1:34.0.4-1build3 [35.7 kB]
+Get:6 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 android-libziparchive amd64 1:34.0.4-1build3 [40.7 kB]
+Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libprotobuf32t64 amd64 3.21.12-8.2ubuntu0.4 [923 kB]
+Get:8 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 adb amd64 1:34.0.4-1build3 [278 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 android-sdk-platform-tools-common all 28.0.2+9 [6402 B]
+Fetched 2147 kB in 0s (17.6 MB/s)
+Selecting previously unselected package android-liblog:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217194 files and directories currently installed.)
+Preparing to unpack .../0-android-liblog_1%3a34.0.4-1build3_amd64.deb ...
+Unpacking android-liblog:amd64 (1:34.0.4-1build3) ...
+Selecting previously unselected package android-libbase:amd64.
+Preparing to unpack .../1-android-libbase_1%3a34.0.4-1build3_amd64.deb ...
+Unpacking android-libbase:amd64 (1:34.0.4-1build3) ...
+Selecting previously unselected package android-libboringssl:amd64.
+Preparing to unpack .../2-android-libboringssl_14.0.0+r11-4build1_amd64.deb ...
+Unpacking android-libboringssl:amd64 (14.0.0+r11-4build1) ...
+Selecting previously unselected package android-libcutils:amd64.
+Preparing to unpack .../3-android-libcutils_1%3a34.0.4-1build3_amd64.deb ...
+Unpacking android-libcutils:amd64 (1:34.0.4-1build3) ...
+Selecting previously unselected package android-libziparchive:amd64.
+Preparing to unpack .../4-android-libziparchive_1%3a34.0.4-1build3_amd64.deb ...
+Unpacking android-libziparchive:amd64 (1:34.0.4-1build3) ...
+Selecting previously unselected package libprotobuf32t64:amd64.
+Preparing to unpack .../5-libprotobuf32t64_3.21.12-8.2ubuntu0.4_amd64.deb ...
+Unpacking libprotobuf32t64:amd64 (3.21.12-8.2ubuntu0.4) ...
+Selecting previously unselected package adb.
+Preparing to unpack .../6-adb_1%3a34.0.4-1build3_amd64.deb ...
+Unpacking adb (1:34.0.4-1build3) ...
+Selecting previously unselected package android-sdk-platform-tools-common.
+Preparing to unpack .../7-android-sdk-platform-tools-common_28.0.2+9_all.deb ...
+Unpacking android-sdk-platform-tools-common (28.0.2+9) ...
+Setting up libprotobuf32t64:amd64 (3.21.12-8.2ubuntu0.4) ...
+Setting up android-sdk-platform-tools-common (28.0.2+9) ...
+Setting up android-liblog:amd64 (1:34.0.4-1build3) ...
+Setting up android-libboringssl:amd64 (14.0.0+r11-4build1) ...
+Setting up android-libbase:amd64 (1:34.0.4-1build3) ...
+Setting up android-libziparchive:amd64 (1:34.0.4-1build3) ...
+Setting up android-libcutils:amd64 (1:34.0.4-1build3) ...
+Setting up adb (1:34.0.4-1build3) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+adb: /usr/bin/adb Android Debug Bridge version 1.0.41
+mount: /dev/binderfs: unknown filesystem type 'binderfs'.
+       dmesg(1) may have more information after failed mount system call.
+binderfs after mount: ls: cannot access '/sys/fs/binderfs': No such file or directory  dev: 
+==> starting attempt 1 (Droidloom)...
+==> --- attempt 1: Droidloom ---
+modprobe: FATAL: Module ashmem_linux not found in directory /lib/modules/7.0.0-1020-azure
+after vkms modprobe dri: card0 card1 
+==> run (<=120s): curl -fsSL -o /tmp/denial-repo-key.asc https://denialwm.github.io/denial/denial-repo-key.asc
+==> run (<=60s): gpg --show-keys --with-fingerprint /tmp/denial-repo-key.asc
+gpg: directory '/home/runner/.gnupg' created
+gpg: keybox '/home/runner/.gnupg/pubring.kbx' created
+pub   ed25519 2026-07-25 [C] [expires: 2031-07-24]
+      AE41 08FA 5E91 E26B E0EE  331E 0F5B 3AD1 6E02 3091
+uid                      Doctor Logix (Denial Repository Signing) <doctor.logix@gmail.com>
+sub   ed25519 2026-07-25 [S] [expires: 2027-07-25]
+
+==> run (<=300s): sudo apt-get update -y
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+Hit:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease
+Hit:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease
+Hit:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease
+Hit:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease
+Get:7 https://github.com/denialwm/droidloom/releases/download/packages ./ InRelease [531 B]
+Get:8 https://github.com/denialwm/droidloom/releases/download/packages ./ Packages [2584 B]
+Fetched 3115 B in 1s (3936 B/s)
+Reading package lists...
+==> run (<=1200s): sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends droidloom-runtime droidloom-image droidloom-gapps sway grim adb
+Reading package lists...
+Building dependency tree...
+Reading state information...
+adb is already the newest version (1:34.0.4-1build3).
+The following additional packages will be installed:
+  droidloom-base glib-networking glib-networking-common
+  glib-networking-services gsettings-desktop-schemas libasyncns0
+  libdisplay-info1 libegl-mesa0 libegl1 libflac12t64 libgles2 libinput-bin
+  libinput10 libliftoff0 libmp3lame0 libmpg123-0t64 libmtdev1t64 libopus0
+  libpipewire-0.3-0t64 libpipewire-0.3-modules libproxy1v5 libpulse0 libroc0.3
+  libseat1 libsnapd-glib-2-1 libsndfile1 libsoup-3.0-0 libsoup-3.0-common
+  libspa-0.2-modules libspeexdsp1 libvorbisenc2 libwacom-common libwacom9
+  libwayland-server0 libwebrtc-audio-processing1 libwlroots12t64
+  libxcb-composite0 libxcb-ewmh2 libxcb-icccm4 libxcb-render-util0 libxcb-res0
+  libxcb-xinput0 pipewire pipewire-bin pkexec session-migration swaybg
+Suggested packages:
+  opus-tools pulseaudio libwacom-bin swayidle swaylock xdg-desktop-portal-wlr
+  xdg-desktop-portal-gtk
+Recommended packages:
+  wireplumber mesa-vulkan-drivers libpipewire-0.3-common rtkit wmenu
+  sway-backgrounds foot
+The following NEW packages will be installed:
+  droidloom-base droidloom-gapps droidloom-image droidloom-runtime
+  glib-networking glib-networking-common glib-networking-services grim
+  gsettings-desktop-schemas libasyncns0 libdisplay-info1 libegl-mesa0 libegl1
+  libflac12t64 libgles2 libinput-bin libinput10 libliftoff0 libmp3lame0
+  libmpg123-0t64 libmtdev1t64 libopus0 libpipewire-0.3-0t64
+  libpipewire-0.3-modules libproxy1v5 libpulse0 libroc0.3 libseat1
+  libsnapd-glib-2-1 libsndfile1 libsoup-3.0-0 libsoup-3.0-common
+  libspa-0.2-modules libspeexdsp1 libvorbisenc2 libwacom-common libwacom9
+  libwayland-server0 libwebrtc-audio-processing1 libwlroots12t64
+  libxcb-composite0 libxcb-ewmh2 libxcb-icccm4 libxcb-render-util0 libxcb-res0
+  libxcb-xinput0 pipewire pipewire-bin pkexec session-migration sway swaybg
+0 upgraded, 52 newly installed, 0 to remove and 257 not upgraded.
+Need to get 1284 MB of archives.
+After this operation, 1811 MB of additional disk space will be used.
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Get:2 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libwebrtc-audio-processing1 amd64 0.3.1-0ubuntu6 [290 kB]
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libspa-0.2-modules amd64 1.0.5-1ubuntu3.3 [628 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpipewire-0.3-0t64 amd64 1.0.5-1ubuntu3.3 [252 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libopus0 amd64 1.4-1build1 [208 kB]
+Get:6 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libasyncns0 amd64 0.8-6build4 [11.3 kB]
+Get:7 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libflac12t64 amd64 1.4.3+ds-2.1ubuntu2 [197 kB]
+Get:8 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libmp3lame0 amd64 3.100-6build1 [142 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libmpg123-0t64 amd64 1.32.5-1ubuntu1.1 [169 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libvorbisenc2 amd64 1.3.7-1build3 [80.8 kB]
+Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsndfile1 amd64 1.2.2-1ubuntu5.24.04.3 [210 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpulse0 amd64 1:16.1+dfsg1-2ubuntu10.1 [292 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libspeexdsp1 amd64 1.2.1-1ubuntu3 [43.1 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libroc0.3 amd64 0.3.0+dfsg-7ubuntu2 [247 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libproxy1v5 amd64 0.5.4-4build1 [26.5 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 glib-networking-common all 2.80.0-1build1 [6702 B]
+Get:17 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 glib-networking-services amd64 2.80.0-1build1 [12.8 kB]
+Get:18 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 session-migration amd64 0.3.9build1 [9034 B]
+Get:19 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 gsettings-desktop-schemas all 46.1-0ubuntu1 [35.6 kB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 glib-networking amd64 2.80.0-1build1 [64.1 kB]
+Get:21 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsoup-3.0-common all 3.4.4-5ubuntu0.11 [13.0 kB]
+Get:22 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsoup-3.0-0 amd64 3.4.4-5ubuntu0.11 [292 kB]
+Get:23 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libsnapd-glib-2-1 amd64 1.64-0ubuntu5 [107 kB]
+Get:24 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpipewire-0.3-modules amd64 1.0.5-1ubuntu3.3 [815 kB]
+Get:25 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 pipewire-bin amd64 1.0.5-1ubuntu3.3 [365 kB]
+Get:26 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 pipewire amd64 1.0.5-1ubuntu3.3 [90.1 kB]
+Get:27 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 pkexec amd64 124-2ubuntu1.24.04.4 [15.9 kB]
+Get:28 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 grim amd64 1.4.0+ds-2build2 [16.0 kB]
+Get:29 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libdisplay-info1 amd64 0.1.1-2build1 [77.3 kB]
+Get:30 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libegl-mesa0 amd64 25.2.8-0ubuntu0.24.04.5 [117 kB]
+Get:31 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libwacom-common all 2.10.0-2 [63.4 kB]
+Get:32 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libwacom9 amd64 2.10.0-2 [23.9 kB]
+Get:33 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libinput-bin amd64 1.25.0-1ubuntu3.7 [23.6 kB]
+Get:34 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libmtdev1t64 amd64 1.1.6-1.1build1 [14.4 kB]
+Get:35 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libinput10 amd64 1.25.0-1ubuntu3.7 [133 kB]
+Get:36 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libliftoff0 amd64 0.4.1-1 [14.8 kB]
+Get:37 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libseat1 amd64 0.8.0-1 [28.3 kB]
+Get:38 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libwayland-server0 amd64 1.22.0-2.1build1 [33.9 kB]
+Get:39 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libegl1 amd64 1.7.0-1build1 [28.7 kB]
+Get:40 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libgles2 amd64 1.7.0-1build1 [17.1 kB]
+Get:41 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-composite0 amd64 1.15-1ubuntu2 [5304 B]
+Get:42 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-ewmh2 amd64 0.4.1-1.1build3 [18.1 kB]
+Get:43 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-icccm4 amd64 0.4.1-1.1build3 [10.8 kB]
+Get:44 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-render-util0 amd64 0.3.9-1build4 [9608 B]
+Get:45 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-res0 amd64 1.15-1ubuntu2 [6682 B]
+Get:46 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-xinput0 amd64 1.15-1ubuntu2 [33.2 kB]
+Get:47 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libwlroots12t64 amd64 0.17.1-2.1build1 [392 kB]
+Get:48 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 swaybg amd64 1.2.0-2build2 [15.8 kB]
+Get:49 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 sway amd64 1.9-1build2 [352 kB]
+Get:50 https://github.com/denialwm/droidloom/releases/download/packages ./ droidloom-base 0.1.0-75 [1068 MB]
+Get:51 https://github.com/denialwm/droidloom/releases/download/packages ./ droidloom-image 0.1.0-75 [73.9 MB]
+Get:52 https://github.com/denialwm/droidloom/releases/download/packages ./ droidloom-runtime 0.1.0-75 [11.6 MB]
+Get:53 https://github.com/denialwm/droidloom/releases/download/packages ./ droidloom-gapps 4.9.20260513-75 [124 MB]
+Fetched 1284 MB in 16s (78.1 MB/s)
+Selecting previously unselected package droidloom-base.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217255 files and directories currently installed.)
+Preparing to unpack .../00-droidloom-base_0.1.0-75_amd64.deb ...
+Unpacking droidloom-base (0.1.0-75) ...
+Selecting previously unselected package droidloom-image.
+Preparing to unpack .../01-droidloom-image_0.1.0-75_amd64.deb ...
+Unpacking droidloom-image (0.1.0-75) ...
+Selecting previously unselected package libwebrtc-audio-processing1:amd64.
+Preparing to unpack .../02-libwebrtc-audio-processing1_0.3.1-0ubuntu6_amd64.deb ...
+Unpacking libwebrtc-audio-processing1:amd64 (0.3.1-0ubuntu6) ...
+Selecting previously unselected package libspa-0.2-modules:amd64.
+Preparing to unpack .../03-libspa-0.2-modules_1.0.5-1ubuntu3.3_amd64.deb ...
+Unpacking libspa-0.2-modules:amd64 (1.0.5-1ubuntu3.3) ...
+Selecting previously unselected package libpipewire-0.3-0t64:amd64.
+Preparing to unpack .../04-libpipewire-0.3-0t64_1.0.5-1ubuntu3.3_amd64.deb ...
+Unpacking libpipewire-0.3-0t64:amd64 (1.0.5-1ubuntu3.3) ...
+Selecting previously unselected package libopus0:amd64.
+Preparing to unpack .../05-libopus0_1.4-1build1_amd64.deb ...
+Unpacking libopus0:amd64 (1.4-1build1) ...
+Selecting previously unselected package libasyncns0:amd64.
+Preparing to unpack .../06-libasyncns0_0.8-6build4_amd64.deb ...
+Unpacking libasyncns0:amd64 (0.8-6build4) ...
+Selecting previously unselected package libflac12t64:amd64.
+Preparing to unpack .../07-libflac12t64_1.4.3+ds-2.1ubuntu2_amd64.deb ...
+Unpacking libflac12t64:amd64 (1.4.3+ds-2.1ubuntu2) ...
+Selecting previously unselected package libmp3lame0:amd64.
+Preparing to unpack .../08-libmp3lame0_3.100-6build1_amd64.deb ...
+Unpacking libmp3lame0:amd64 (3.100-6build1) ...
+Selecting previously unselected package libmpg123-0t64:amd64.
+Preparing to unpack .../09-libmpg123-0t64_1.32.5-1ubuntu1.1_amd64.deb ...
+Unpacking libmpg123-0t64:amd64 (1.32.5-1ubuntu1.1) ...
+Selecting previously unselected package libvorbisenc2:amd64.
+Preparing to unpack .../10-libvorbisenc2_1.3.7-1build3_amd64.deb ...
+Unpacking libvorbisenc2:amd64 (1.3.7-1build3) ...
+Selecting previously unselected package libsndfile1:amd64.
+Preparing to unpack .../11-libsndfile1_1.2.2-1ubuntu5.24.04.3_amd64.deb ...
+Unpacking libsndfile1:amd64 (1.2.2-1ubuntu5.24.04.3) ...
+Selecting previously unselected package libpulse0:amd64.
+Preparing to unpack .../12-libpulse0_1%3a16.1+dfsg1-2ubuntu10.1_amd64.deb ...
+Unpacking libpulse0:amd64 (1:16.1+dfsg1-2ubuntu10.1) ...
+Selecting previously unselected package libspeexdsp1:amd64.
+Preparing to unpack .../13-libspeexdsp1_1.2.1-1ubuntu3_amd64.deb ...
+Unpacking libspeexdsp1:amd64 (1.2.1-1ubuntu3) ...
+Selecting previously unselected package libroc0.3:amd64.
+Preparing to unpack .../14-libroc0.3_0.3.0+dfsg-7ubuntu2_amd64.deb ...
+Unpacking libroc0.3:amd64 (0.3.0+dfsg-7ubuntu2) ...
+Selecting previously unselected package libproxy1v5:amd64.
+Preparing to unpack .../15-libproxy1v5_0.5.4-4build1_amd64.deb ...
+Unpacking libproxy1v5:amd64 (0.5.4-4build1) ...
+Selecting previously unselected package glib-networking-common.
+Preparing to unpack .../16-glib-networking-common_2.80.0-1build1_all.deb ...
+Unpacking glib-networking-common (2.80.0-1build1) ...
+Selecting previously unselected package glib-networking-services.
+Preparing to unpack .../17-glib-networking-services_2.80.0-1build1_amd64.deb ...
+Unpacking glib-networking-services (2.80.0-1build1) ...
+Selecting previously unselected package session-migration.
+Preparing to unpack .../18-session-migration_0.3.9build1_amd64.deb ...
+Unpacking session-migration (0.3.9build1) ...
+Selecting previously unselected package gsettings-desktop-schemas.
+Preparing to unpack .../19-gsettings-desktop-schemas_46.1-0ubuntu1_all.deb ...
+Unpacking gsettings-desktop-schemas (46.1-0ubuntu1) ...
+Selecting previously unselected package glib-networking:amd64.
+Preparing to unpack .../20-glib-networking_2.80.0-1build1_amd64.deb ...
+Unpacking glib-networking:amd64 (2.80.0-1build1) ...
+Selecting previously unselected package libsoup-3.0-common.
+Preparing to unpack .../21-libsoup-3.0-common_3.4.4-5ubuntu0.11_all.deb ...
+Unpacking libsoup-3.0-common (3.4.4-5ubuntu0.11) ...
+Selecting previously unselected package libsoup-3.0-0:amd64.
+Preparing to unpack .../22-libsoup-3.0-0_3.4.4-5ubuntu0.11_amd64.deb ...
+Unpacking libsoup-3.0-0:amd64 (3.4.4-5ubuntu0.11) ...
+Selecting previously unselected package libsnapd-glib-2-1:amd64.
+Preparing to unpack .../23-libsnapd-glib-2-1_1.64-0ubuntu5_amd64.deb ...
+Unpacking libsnapd-glib-2-1:amd64 (1.64-0ubuntu5) ...
+Selecting previously unselected package libpipewire-0.3-modules:amd64.
+Preparing to unpack .../24-libpipewire-0.3-modules_1.0.5-1ubuntu3.3_amd64.deb ...
+Unpacking libpipewire-0.3-modules:amd64 (1.0.5-1ubuntu3.3) ...
+Selecting previously unselected package pipewire-bin.
+Preparing to unpack .../25-pipewire-bin_1.0.5-1ubuntu3.3_amd64.deb ...
+Unpacking pipewire-bin (1.0.5-1ubuntu3.3) ...
+Selecting previously unselected package pipewire:amd64.
+Preparing to unpack .../26-pipewire_1.0.5-1ubuntu3.3_amd64.deb ...
+Unpacking pipewire:amd64 (1.0.5-1ubuntu3.3) ...
+Selecting previously unselected package pkexec.
+Preparing to unpack .../27-pkexec_124-2ubuntu1.24.04.4_amd64.deb ...
+Unpacking pkexec (124-2ubuntu1.24.04.4) ...
+Selecting previously unselected package droidloom-runtime.
+Preparing to unpack .../28-droidloom-runtime_0.1.0-75_amd64.deb ...
+Unpacking droidloom-runtime (0.1.0-75) ...
+Selecting previously unselected package droidloom-gapps.
+Preparing to unpack .../29-droidloom-gapps_4.9.20260513-75_amd64.deb ...
+Unpacking droidloom-gapps (4.9.20260513-75) ...
+Selecting previously unselected package grim.
+Preparing to unpack .../30-grim_1.4.0+ds-2build2_amd64.deb ...
+Unpacking grim (1.4.0+ds-2build2) ...
+Selecting previously unselected package libdisplay-info1:amd64.
+Preparing to unpack .../31-libdisplay-info1_0.1.1-2build1_amd64.deb ...
+Unpacking libdisplay-info1:amd64 (0.1.1-2build1) ...
+Selecting previously unselected package libegl-mesa0:amd64.
+Preparing to unpack .../32-libegl-mesa0_25.2.8-0ubuntu0.24.04.5_amd64.deb ...
+Unpacking libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+Selecting previously unselected package libwacom-common.
+Preparing to unpack .../33-libwacom-common_2.10.0-2_all.deb ...
+Unpacking libwacom-common (2.10.0-2) ...
+Selecting previously unselected package libwacom9:amd64.
+Preparing to unpack .../34-libwacom9_2.10.0-2_amd64.deb ...
+Unpacking libwacom9:amd64 (2.10.0-2) ...
+Selecting previously unselected package libinput-bin.
+Preparing to unpack .../35-libinput-bin_1.25.0-1ubuntu3.7_amd64.deb ...
+Unpacking libinput-bin (1.25.0-1ubuntu3.7) ...
+Selecting previously unselected package libmtdev1t64:amd64.
+Preparing to unpack .../36-libmtdev1t64_1.1.6-1.1build1_amd64.deb ...
+Unpacking libmtdev1t64:amd64 (1.1.6-1.1build1) ...
+Selecting previously unselected package libinput10:amd64.
+Preparing to unpack .../37-libinput10_1.25.0-1ubuntu3.7_amd64.deb ...
+Unpacking libinput10:amd64 (1.25.0-1ubuntu3.7) ...
+Selecting previously unselected package libliftoff0:amd64.
+Preparing to unpack .../38-libliftoff0_0.4.1-1_amd64.deb ...
+Unpacking libliftoff0:amd64 (0.4.1-1) ...
+Selecting previously unselected package libseat1:amd64.
+Preparing to unpack .../39-libseat1_0.8.0-1_amd64.deb ...
+Unpacking libseat1:amd64 (0.8.0-1) ...
+Selecting previously unselected package libwayland-server0:amd64.
+Preparing to unpack .../40-libwayland-server0_1.22.0-2.1build1_amd64.deb ...
+Unpacking libwayland-server0:amd64 (1.22.0-2.1build1) ...
+Selecting previously unselected package libegl1:amd64.
+Preparing to unpack .../41-libegl1_1.7.0-1build1_amd64.deb ...
+Unpacking libegl1:amd64 (1.7.0-1build1) ...
+Selecting previously unselected package libgles2:amd64.
+Preparing to unpack .../42-libgles2_1.7.0-1build1_amd64.deb ...
+Unpacking libgles2:amd64 (1.7.0-1build1) ...
+Selecting previously unselected package libxcb-composite0:amd64.
+Preparing to unpack .../43-libxcb-composite0_1.15-1ubuntu2_amd64.deb ...
+Unpacking libxcb-composite0:amd64 (1.15-1ubuntu2) ...
+Selecting previously unselected package libxcb-ewmh2:amd64.
+Preparing to unpack .../44-libxcb-ewmh2_0.4.1-1.1build3_amd64.deb ...
+Unpacking libxcb-ewmh2:amd64 (0.4.1-1.1build3) ...
+Selecting previously unselected package libxcb-icccm4:amd64.
+Preparing to unpack .../45-libxcb-icccm4_0.4.1-1.1build3_amd64.deb ...
+Unpacking libxcb-icccm4:amd64 (0.4.1-1.1build3) ...
+Selecting previously unselected package libxcb-render-util0:amd64.
+Preparing to unpack .../46-libxcb-render-util0_0.3.9-1build4_amd64.deb ...
+Unpacking libxcb-render-util0:amd64 (0.3.9-1build4) ...
+Selecting previously unselected package libxcb-res0:amd64.
+Preparing to unpack .../47-libxcb-res0_1.15-1ubuntu2_amd64.deb ...
+Unpacking libxcb-res0:amd64 (1.15-1ubuntu2) ...
+Selecting previously unselected package libxcb-xinput0:amd64.
+Preparing to unpack .../48-libxcb-xinput0_1.15-1ubuntu2_amd64.deb ...
+Unpacking libxcb-xinput0:amd64 (1.15-1ubuntu2) ...
+Selecting previously unselected package libwlroots12t64:amd64.
+Preparing to unpack .../49-libwlroots12t64_0.17.1-2.1build1_amd64.deb ...
+Unpacking libwlroots12t64:amd64 (0.17.1-2.1build1) ...
+Selecting previously unselected package swaybg.
+Preparing to unpack .../50-swaybg_1.2.0-2build2_amd64.deb ...
+Unpacking swaybg (1.2.0-2build2) ...
+Selecting previously unselected package sway.
+Preparing to unpack .../51-sway_1.9-1build2_amd64.deb ...
+Unpacking sway (1.9-1build2) ...
+Setting up libliftoff0:amd64 (0.4.1-1) ...
+Setting up libwayland-server0:amd64 (1.22.0-2.1build1) ...
+Setting up libxcb-res0:amd64 (1.15-1ubuntu2) ...
+Setting up session-migration (0.3.9build1) ...
+Created symlink /etc/systemd/user/graphical-session-pre.target.wants/session-migration.service → /usr/lib/systemd/user/session-migration.service.
+Setting up libproxy1v5:amd64 (0.5.4-4build1) ...
+Setting up libdisplay-info1:amd64 (0.1.1-2build1) ...
+Setting up libxcb-xinput0:amd64 (1.15-1ubuntu2) ...
+Setting up libwebrtc-audio-processing1:amd64 (0.3.1-0ubuntu6) ...
+Setting up pkexec (124-2ubuntu1.24.04.4) ...
+Setting up libxcb-render-util0:amd64 (0.3.9-1build4) ...
+Setting up libxcb-icccm4:amd64 (0.4.1-1.1build3) ...
+Setting up libsoup-3.0-common (3.4.4-5ubuntu0.11) ...
+Setting up libmpg123-0t64:amd64 (1.32.5-1ubuntu1.1) ...
+Setting up libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+Setting up libgles2:amd64 (1.7.0-1build1) ...
+Setting up libspa-0.2-modules:amd64 (1.0.5-1ubuntu3.3) ...
+Setting up libopus0:amd64 (1.4-1build1) ...
+Setting up swaybg (1.2.0-2build2) ...
+Setting up droidloom-base (0.1.0-75) ...
+Setting up libxcb-composite0:amd64 (1.15-1ubuntu2) ...
+Setting up libmtdev1t64:amd64 (1.1.6-1.1build1) ...
+Setting up libasyncns0:amd64 (0.8-6build4) ...
+Setting up droidloom-image (0.1.0-75) ...
+Setting up libspeexdsp1:amd64 (1.2.1-1ubuntu3) ...
+Setting up libegl1:amd64 (1.7.0-1build1) ...
+Setting up grim (1.4.0+ds-2build2) ...
+Setting up libxcb-ewmh2:amd64 (0.4.1-1.1build3) ...
+Setting up libflac12t64:amd64 (1.4.3+ds-2.1ubuntu2) ...
+Setting up libseat1:amd64 (0.8.0-1) ...
+Setting up glib-networking-common (2.80.0-1build1) ...
+Setting up libpipewire-0.3-0t64:amd64 (1.0.5-1ubuntu3.3) ...
+Setting up libmp3lame0:amd64 (3.100-6build1) ...
+Setting up libvorbisenc2:amd64 (1.3.7-1build3) ...
+Setting up libwacom-common (2.10.0-2) ...
+Setting up gsettings-desktop-schemas (46.1-0ubuntu1) ...
+Setting up glib-networking-services (2.80.0-1build1) ...
+Setting up libwacom9:amd64 (2.10.0-2) ...
+Setting up libroc0.3:amd64 (0.3.0+dfsg-7ubuntu2) ...
+Setting up libinput-bin (1.25.0-1ubuntu3.7) ...
+Setting up libsndfile1:amd64 (1.2.2-1ubuntu5.24.04.3) ...
+Setting up libinput10:amd64 (1.25.0-1ubuntu3.7) ...
+Setting up libpulse0:amd64 (1:16.1+dfsg1-2ubuntu10.1) ...
+Setting up libwlroots12t64:amd64 (0.17.1-2.1build1) ...
+Setting up sway (1.9-1build2) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for libglib2.0-0t64:amd64 (2.80.0-6ubuntu3.10) ...
+Processing triggers for udev (255.4-1ubuntu8.19) ...
+Setting up glib-networking:amd64 (2.80.0-1build1) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+Setting up libsoup-3.0-0:amd64 (3.4.4-5ubuntu0.11) ...
+Setting up libsnapd-glib-2-1:amd64 (1.64-0ubuntu5) ...
+Setting up libpipewire-0.3-modules:amd64 (1.0.5-1ubuntu3.3) ...
+Setting up pipewire-bin (1.0.5-1ubuntu3.3) ...
+Setting up pipewire:amd64 (1.0.5-1ubuntu3.3) ...
+Created symlink /etc/systemd/user/default.target.wants/filter-chain.service → /usr/lib/systemd/user/filter-chain.service.
+Created symlink /etc/systemd/user/sockets.target.wants/pipewire.socket → /usr/lib/systemd/user/pipewire.socket.
+Created symlink /etc/systemd/user/default.target.wants/pipewire.service → /usr/lib/systemd/user/pipewire.service.
+Setting up droidloom-runtime (0.1.0-75) ...
+Droidloom is installed and stopped. Run droidloomctl start as your desktop user.
+First start may request administrator authentication to create /etc/droidloom configuration, the service authorization rule, and Android data files under /var/lib/droidloom. Builds and subsequent starts do not need sudo.
+Setting up droidloom-gapps (4.9.20260513-75) ...
+Droidloom is installed and stopped. Run droidloomctl start as your desktop user.
+First start may request administrator authentication to create /etc/droidloom configuration, the service authorization rule, and Android data files under /var/lib/droidloom. Builds and subsequent starts do not need sudo.
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+==> run (<=120s): droidloomctl --version
+droidloomctl 0.1.0
+==> run (<=60s): systemctl --user status --no-pager -n 5
+● runnervmdxvd2
+    State: running
+    Units: 177 loaded (incl. loaded aliases)
+     Jobs: 0 queued
+   Failed: 0 units
+    Since: Thu 2026-12-31 09:32:54 UTC; 18min ago
+  systemd: 255.4-1ubuntu8.19
+   CGroup: /user.slice/user-1001.slice/user@1001.service
+           ├─init.scope
+           │ ├─1020 /usr/lib/systemd/systemd --user
+           │ └─1026 "(sd-pam)"
+           └─session.slice
+             └─dbus.service
+               └─3957 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+sway socket: /run/user/1001/wayland-1
+==> run (<=60s): droidloomctl gpu
+GPU choice auto: Droidloom needs an AMD, Intel, NVIDIA, Qualcomm Adreno or Arm Mali GPU: no GPU matches auto; found: none. Configuration was not changed.
+Choose with: droidloomctl gpu auto|amd|intel|nvidia|qualcomm|mali|PCI-ADDRESS
+==> run (<=300s): sudo /usr/lib/droidloom/droidloom-package-helper setup --uid 1001 --data-home /home/runner/.local/share --state-home /home/runner/.local/state
+Droidloom package setup failed: Droidloom needs an AMD, Intel, NVIDIA, Qualcomm Adreno or Arm Mali GPU: no GPU matches auto; found: none. Configuration was not changed.
+DROIDLOOM_RESULT: ENV_BLOCKED (==> run (<=300s): sudo /usr/lib/droidloom/droidloom-package-helper setup --uid 1001 --data-home /home/runner/.local/share --state-home /home/runner/.local/state)
+==> run (<=120s): droidloomctl stop
+Waiting for Droidloom services to stop (up to 160 seconds)...
+Droidloom is stopped
+==> starting attempt 2 (Redroid)...
+==> --- redroid attempt image=redroid/redroid:12.0.0_64only-latest label=r12 ---
+==> run (<=900s): docker pull redroid/redroid:12.0.0_64only-latest
+12.0.0_64only-latest: Pulling from redroid/redroid
+5c0109100969: Pulling fs layer
+5c0109100969: Verifying Checksum
+5c0109100969: Download complete
+5c0109100969: Pull complete
+Digest: sha256:a6c464bbedcf1dcb67dbf91f329fbb19bee5b50631f0ca6bda6ed7c41b0e64e2
+Status: Downloaded newer image for redroid/redroid:12.0.0_64only-latest
+docker.io/redroid/redroid:12.0.0_64only-latest
+==> run (<=120s): docker run -d --privileged --name redroid-bs -p 5555:5555 -v /tmp/redroid-data-r12:/data redroid/redroid:12.0.0_64only-latest androidboot.use_memfd=true androidboot.redroid_width=1080 androidboot.redroid_height=1920 androidboot.redroid_dpi=440 androidboot.redroid_fps=30
+e45336ae57eab7df70cd8f2c07a7c67dab6051e14dd49fda5decea3cd37812db
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+connected to 127.0.0.1:5555
+already connected to 127.0.0.1:5555
+redroid[r12] boot_completed=1 after 50s
+==> redroid[r12] props (detection evidence):
+prop ro.kernel.qemu=
+prop ro.boot.qemu=
+prop ro.hardware=redroid
+prop ro.product.cpu.abilist=x86_64,arm64-v8a
+prop ro.dalvik.vm.native.bridge=libnb.so
+prop ro.dalvik.vm.isa.arm64=x86_64
+prop ro.build.fingerprint=redroid/redroid_x86_64_only/redroid_x86_64_only:12/SP1A.210812.016.C2/eng.frank.20240527.145941:userdebug/test-keys
+prop ro.product.model=redroid12_x86_64_only
+uname_m=x86_64
+==> run (<=120s): python3 -c import zipfile,sys
+for a in sys.argv[1:]:
+    try:
+        hits=[n for n in zipfile.ZipFile(a).namelist() if n.endswith('libsupercell_brawlstars.so')]
+        print('libscan', a, hits)
+    except Exception as e:
+        print('libscan', a, 'ERR', e) game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk
+libscan game-apks-unpacked/com.supercell.brawlstars.apk []
+libscan game-apks-unpacked/config.ar.apk []
+libscan game-apks-unpacked/config.armeabi_v7a.apk ['lib/armeabi-v7a/libsupercell_brawlstars.so']
+libscan game-apks-unpacked/config.de.apk []
+libscan game-apks-unpacked/config.en.apk []
+libscan game-apks-unpacked/config.es.apk []
+libscan game-apks-unpacked/config.fr.apk []
+libscan game-apks-unpacked/config.hi.apk []
+libscan game-apks-unpacked/config.in.apk []
+libscan game-apks-unpacked/config.it.apk []
+libscan game-apks-unpacked/config.ja.apk []
+libscan game-apks-unpacked/config.ko.apk []
+libscan game-apks-unpacked/config.my.apk []
+libscan game-apks-unpacked/config.pt.apk []
+libscan game-apks-unpacked/config.ru.apk []
+libscan game-apks-unpacked/config.th.apk []
+libscan game-apks-unpacked/config.tr.apk []
+libscan game-apks-unpacked/config.tvdpi.apk []
+libscan game-apks-unpacked/config.vi.apk []
+libscan game-apks-unpacked/config.zh.apk []
+libscan game-apks-unpacked/install_time_asset_pack.apk []
+install full-minus-abi apks: game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk  
+Success
+redroid[r12] install ok=1
+    codePath=/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==
+    legacyNativeLibraryDir=/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/lib
+    primaryCpuAbi=null
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/base.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.ar.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.de.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.en.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.es.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.fr.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.hi.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.in.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.it.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.ja.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.ko.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.my.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.pt.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.ru.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.th.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.tr.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.tvdpi.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.vi.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_config.zh.apk
+package:/data/app/~~9j4dBxC0li9Jyb2hEaJiPQ==/com.supercell.brawlstars-VVfi6J9AZxor3k3uvLX05A==/split_install_time_asset_pack.apk
+==> launching game on redroid[r12]...
+launcher component: com.supercell.brawlstars/.GameApp
+==> run (<=120s): adb -s 127.0.0.1:5555 shell am start -W -n com.supercell.brawlstars/.GameApp
+Starting: Intent { cmp=com.supercell.brawlstars/.GameApp }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.supercell.brawlstars/.GameApp
+WaitTime: 71
+Complete
+fastpoll t=+2s pid=none fast_alive=0
+fastpoll t=+4s pid=none fast_alive=0
+fastpoll t=+6s pid=none fast_alive=0
+fastpoll t=+8s pid=none fast_alive=0
+fastpoll t=+10s pid=none fast_alive=0
+observe[redroid] t=+10s pid=none alive_polls=0
+observe[redroid] t=+20s pid=none alive_polls=0
+observe[redroid] t=+30s pid=none alive_polls=0
+observe[redroid] t=+40s pid=none alive_polls=0
+observe[redroid] t=+50s pid=none alive_polls=0
+observe[redroid] t=+60s pid=none alive_polls=0
+12-31 09:51:45.217   386   417 I dvm_lock_sample: [system_server,1,ActivityManager:procStart,113,ProcessList.java,2154,void com.android.server.am.ProcessList.handleProcessStart(com.android.server.am.ProcessRecord, java.lang.String, int[], int, int, int, java.lang.String, java.lang.String, java.lang.String, long),ActivityManagerService.java,11992,int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int),22]
+12-31 09:51:45.220   386   415 I dvm_lock_sample: [system_server,0,android.bg,104,ActivityManagerService.java,11991,int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int),,0,null,20]
+12-31 09:52:13.269   386   386 I notification_cancel_all: [1000,386,com.supercell.brawlstars,0,0,0,5,NULL]
+12-31 09:52:13.389   386  1618 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-31 09:52:13.395   386  1618 I wm_create_activity: [0,242878325,11,com.supercell.brawlstars/.GameApp,NULL,NULL,NULL,268435456]
+12-31 09:52:13.398   546   616 D StartingSurfaceDrawer: addSplashScreen com.supercell.brawlstars theme=7f120256 task=11 suggestType=3
+12-31 09:52:13.404   386   417 I am_proc_start: [0,1894,10070,com.supercell.brawlstars,pre-top-activity,{com.supercell.brawlstars/com.supercell.brawlstars.GameApp}]
+12-31 09:52:13.404   386   417 I ActivityManager: Start proc 1894:com.supercell.brawlstars/u0a70 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-31 09:52:13.416   386   789 I am_proc_bound: [0,1894,com.supercell.brawlstars]
+12-31 09:52:13.417   386   789 I wm_restart_activity: [0,242878325,11,com.supercell.brawlstars/.GameApp]
+12-31 09:52:13.417   386   789 I wm_set_resumed_activity: [0,com.supercell.brawlstars/.GameApp,minimalResumeActivityLocked]
+12-31 09:52:13.456  1894  1894 D AndroidRuntime: Shutting down VM
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: FATAL EXCEPTION: main
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 1894
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: java.lang.UnsatisfiedLinkError: dlopen failed: library "libsupercell_brawlstars.so" not found
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1077)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:998)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at java.lang.System.loadLibrary(System.java:1656)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at tlb.A.a(Unknown Source:2)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at tlb.A.b(Unknown Source:3)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at tlb.A.a(Unknown Source:29)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at tlb.A.d(Unknown Source:10)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at tlb.A.<clinit>(Unknown Source:2)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at tlb.A.d(Unknown Source:0)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at androidx.core.app.CoreComponentFactory.<clinit>(Unknown Source:0)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at java.lang.Class.newInstance(Native Method)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at android.app.LoadedApk.createAppFactory(LoadedApk.java:262)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:975)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:1062)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at android.app.LoadedApk.getResources(LoadedApk.java:1310)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at android.app.ContextImpl.createAppContext(ContextImpl.java:3011)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at android.app.ContextImpl.createAppContext(ContextImpl.java:3003)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6626)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at android.app.ActivityThread.access$1500(ActivityThread.java:247)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2057)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:288)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7842)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-31 09:52:13.456  1894  1894 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1003)
+12-31 09:52:13.457   386   476 I am_crash: [1894,0,com.supercell.brawlstars,954842180,java.lang.UnsatisfiedLinkError,dlopen failed: library "libsupercell_brawlstars.so" not found,Runtime.java,1077]
+12-31 09:52:13.458   386   476 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-31 09:52:13.458   386   476 I wm_finish_activity: [0,242878325,11,com.supercell.brawlstars/.GameApp,force-crash]
+12-31 09:52:13.459   386   476 I wm_pause_activity: [0,242878325,com.supercell.brawlstars/.GameApp,userLeaving=false,finish]
+12-31 09:52:13.459  1894  1894 I Process : Sending signal. PID: 1894 SIG: 9
+12-31 09:52:13.459   386   410 I sysui_multi_action: [757,1144,758,7,806,com.supercell.brawlstars,871,com.supercell.brawlstars.GameApp]
+12-31 09:52:13.465   386  1618 I ActivityManager: Process com.supercell.brawlstars (pid 1894) has died: fg  TOP 
+12-31 09:52:13.465   386  1618 I am_proc_died: [0,1894,com.supercell.brawlstars,0,2]
+12-31 09:52:13.466   105   105 I Zygote  : Process 1894 exited due to signal 9 (Killed)
+12-31 09:52:13.735   386   411 W InputManager-JNI: Input channel object '258b02d Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-31 09:52:13.768   386   411 I wm_task_removed: [11,removeChild:removeChild last r=ActivityRecord{e7a0775 u0 com.supercell.brawlstars/.GameApp t-1 f}} in t=Task{f2042ba #11 type=standard A=10070:com.supercell.brawlstars U=0 visible=false mode=fullscreen translucent=true sz=0}]
+12-31 09:52:13.868    91    91 I sf_frame_dur: [Splash Screen com.supercell.brawlstars#0,4,2,0,0,0,0,0]
+12-31 09:52:13.959   386   410 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{e7a0775 u0 com.supercell.brawlstars/.GameApp t-1 f}}
+12-31 09:52:28.301   386   476 I ActivityManager: Killing 1536:com.android.dynsystem:dynsystem/1000 (adj 975): empty #17
+12-31 09:52:28.306   105   105 I Zygote  : Process 1536 exited due to signal 9 (Killed)
+screenshot: game-test-artifacts/redroid-r12.png
+redroid[r12] alive=0 qoG=1 fast_alive=0
+redroid r12 verdict: CRASHED_EARLY alive=0 qoG=1 fast=0 img=redroid/redroid:12.0.0_64only-latest fast_alive=0
+==> --- redroid attempt image=redroid/redroid:13.0.0_64only-latest label=r13 ---
+==> run (<=900s): docker pull redroid/redroid:13.0.0_64only-latest
+13.0.0_64only-latest: Pulling from redroid/redroid
+2824b019a4a8: Pulling fs layer
+2824b019a4a8: Download complete
+2824b019a4a8: Pull complete
+Digest: sha256:5a42a569ee1d7c71796c0385e906cbaa4c3e0a162a56d9f26b29bdb1befac13b
+Status: Downloaded newer image for redroid/redroid:13.0.0_64only-latest
+docker.io/redroid/redroid:13.0.0_64only-latest
+==> run (<=120s): docker run -d --privileged --name redroid-bs -p 5555:5555 -v /tmp/redroid-data-r13:/data redroid/redroid:13.0.0_64only-latest androidboot.use_memfd=true androidboot.redroid_width=1080 androidboot.redroid_height=1920 androidboot.redroid_dpi=440 androidboot.redroid_fps=30
+8246b8339e78905da4c8bb16040f24837d784bf492d2728ac75f501161087f12
+already connected to 127.0.0.1:5555
+already connected to 127.0.0.1:5555
+redroid[r13] boot_completed=1 after 50s
+==> redroid[r13] props (detection evidence):
+prop ro.kernel.qemu=
+prop ro.boot.qemu=
+prop ro.hardware=redroid
+prop ro.product.cpu.abilist=x86_64,arm64-v8a
+prop ro.dalvik.vm.native.bridge=libnb.so
+prop ro.dalvik.vm.isa.arm64=x86_64
+prop ro.build.fingerprint=redroid/redroid_x86_64_only/redroid_x86_64_only:13/TQ3A.230805.001.S1/eng.frank.20240527.135352:userdebug/test-keys
+prop ro.product.model=redroid13_x86_64_only
+uname_m=x86_64
+==> run (<=120s): python3 -c import zipfile,sys
+for a in sys.argv[1:]:
+    try:
+        hits=[n for n in zipfile.ZipFile(a).namelist() if n.endswith('libsupercell_brawlstars.so')]
+        print('libscan', a, hits)
+    except Exception as e:
+        print('libscan', a, 'ERR', e) game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk
+libscan game-apks-unpacked/com.supercell.brawlstars.apk []
+libscan game-apks-unpacked/config.ar.apk []
+libscan game-apks-unpacked/config.armeabi_v7a.apk ['lib/armeabi-v7a/libsupercell_brawlstars.so']
+libscan game-apks-unpacked/config.de.apk []
+libscan game-apks-unpacked/config.en.apk []
+libscan game-apks-unpacked/config.es.apk []
+libscan game-apks-unpacked/config.fr.apk []
+libscan game-apks-unpacked/config.hi.apk []
+libscan game-apks-unpacked/config.in.apk []
+libscan game-apks-unpacked/config.it.apk []
+libscan game-apks-unpacked/config.ja.apk []
+libscan game-apks-unpacked/config.ko.apk []
+libscan game-apks-unpacked/config.my.apk []
+libscan game-apks-unpacked/config.pt.apk []
+libscan game-apks-unpacked/config.ru.apk []
+libscan game-apks-unpacked/config.th.apk []
+libscan game-apks-unpacked/config.tr.apk []
+libscan game-apks-unpacked/config.tvdpi.apk []
+libscan game-apks-unpacked/config.vi.apk []
+libscan game-apks-unpacked/config.zh.apk []
+libscan game-apks-unpacked/install_time_asset_pack.apk []
+install full-minus-abi apks: game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk  
+adb: failed to finalize session
+Failure [INSTALL_FAILED_MISSING_SPLIT: Missing split for com.supercell.brawlstars]
+retry install filtered (no asset pack): game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk  
+adb: failed to finalize session
+Failure [INSTALL_FAILED_MISSING_SPLIT: Missing split for com.supercell.brawlstars]
+redroid[r13] install ok=0
+redroid r13 verdict: ENV_BLOCKED install redroid/redroid:13.0.0_64only-latest fast_alive=0
+==> --- redroid attempt image=redroid/redroid:13.0.0-latest label=r13std ---
+==> run (<=900s): docker pull redroid/redroid:13.0.0-latest
+13.0.0-latest: Pulling from redroid/redroid
+934d98bf3e54: Pulling fs layer
+934d98bf3e54: Verifying Checksum
+934d98bf3e54: Download complete
+934d98bf3e54: Pull complete
+Digest: sha256:41e5f0c1ff27a4a474c474e5595168cedf6c40fc5dd102c5617f48c80f511e9e
+Status: Downloaded newer image for redroid/redroid:13.0.0-latest
+docker.io/redroid/redroid:13.0.0-latest
+==> run (<=120s): docker run -d --privileged --name redroid-bs -p 5555:5555 -v /tmp/redroid-data-r13std:/data redroid/redroid:13.0.0-latest androidboot.use_memfd=true androidboot.redroid_width=1080 androidboot.redroid_height=1920 androidboot.redroid_dpi=440 androidboot.redroid_fps=30
+e2b1193ae55a5b5cc4d037f871649b99918d4114399d6ff89712a7f052cef9ed
+already connected to 127.0.0.1:5555
+already connected to 127.0.0.1:5555
+redroid[r13std] boot_completed=1 after 50s
+==> redroid[r13std] props (detection evidence):
+prop ro.kernel.qemu=
+prop ro.boot.qemu=
+prop ro.hardware=redroid
+prop ro.product.cpu.abilist=x86_64,arm64-v8a,x86,armeabi-v7a,armeabi
+prop ro.dalvik.vm.native.bridge=libnb.so
+prop ro.dalvik.vm.isa.arm64=x86_64
+prop ro.build.fingerprint=redroid/redroid_x86_64/redroid_x86_64:13/TQ3A.230805.001.S1/eng.frank.20240527.133549:userdebug/test-keys
+prop ro.product.model=redroid13_x86_64
+uname_m=x86_64
+==> run (<=120s): python3 -c import zipfile,sys
+for a in sys.argv[1:]:
+    try:
+        hits=[n for n in zipfile.ZipFile(a).namelist() if n.endswith('libsupercell_brawlstars.so')]
+        print('libscan', a, hits)
+    except Exception as e:
+        print('libscan', a, 'ERR', e) game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk
+libscan game-apks-unpacked/com.supercell.brawlstars.apk []
+libscan game-apks-unpacked/config.ar.apk []
+libscan game-apks-unpacked/config.armeabi_v7a.apk ['lib/armeabi-v7a/libsupercell_brawlstars.so']
+libscan game-apks-unpacked/config.de.apk []
+libscan game-apks-unpacked/config.en.apk []
+libscan game-apks-unpacked/config.es.apk []
+libscan game-apks-unpacked/config.fr.apk []
+libscan game-apks-unpacked/config.hi.apk []
+libscan game-apks-unpacked/config.in.apk []
+libscan game-apks-unpacked/config.it.apk []
+libscan game-apks-unpacked/config.ja.apk []
+libscan game-apks-unpacked/config.ko.apk []
+libscan game-apks-unpacked/config.my.apk []
+libscan game-apks-unpacked/config.pt.apk []
+libscan game-apks-unpacked/config.ru.apk []
+libscan game-apks-unpacked/config.th.apk []
+libscan game-apks-unpacked/config.tr.apk []
+libscan game-apks-unpacked/config.tvdpi.apk []
+libscan game-apks-unpacked/config.vi.apk []
+libscan game-apks-unpacked/config.zh.apk []
+libscan game-apks-unpacked/install_time_asset_pack.apk []
+install FULL apks (incl. armeabi-v7a split): game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk 
+Success
+redroid[r13std] install ok=1
+    codePath=/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==
+    legacyNativeLibraryDir=/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/lib
+    primaryCpuAbi=armeabi-v7a
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/base.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.ar.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.armeabi_v7a.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.de.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.en.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.es.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.fr.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.hi.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.in.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.it.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.ja.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.ko.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.my.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.pt.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.ru.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.th.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.tr.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.tvdpi.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.vi.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.zh.apk
+package:/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_install_time_asset_pack.apk
+==> launching game on redroid[r13std]...
+launcher component: com.supercell.brawlstars/.GameApp
+==> run (<=120s): adb -s 127.0.0.1:5555 shell am start -W -n com.supercell.brawlstars/.GameApp
+Starting: Intent { cmp=com.supercell.brawlstars/.GameApp }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.supercell.brawlstars/.GameApp
+WaitTime: 50
+Complete
+fastpoll t=+2s pid=none fast_alive=0
+fastpoll t=+4s pid=none fast_alive=0
+fastpoll t=+6s pid=none fast_alive=0
+fastpoll t=+8s pid=none fast_alive=0
+fastpoll t=+10s pid=none fast_alive=0
+observe[redroid] t=+10s pid=none alive_polls=0
+observe[redroid] t=+20s pid=none alive_polls=0
+observe[redroid] t=+30s pid=none alive_polls=0
+observe[redroid] t=+40s pid=none alive_polls=0
+observe[redroid] t=+50s pid=none alive_polls=0
+observe[redroid] t=+60s pid=none alive_polls=0
+12-31 09:54:30.189   234   261 I am_wtf  : [0,234,system_server,-1,ActivityManager,Sending non-protected broadcast com.android.systemui.STARTED from system 553:com.android.systemui/u0a61 pkg com.android.systemui]
+12-31 09:54:53.479   234   234 I notification_cancel_all: [1000,234,com.supercell.brawlstars,0,0,0,5,NULL]
+12-31 09:54:53.951   234  1269 W BackupTransportManager: Package com.supercell.brawlstars enabled setting: 0
+12-31 09:54:53.973   234   661 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-31 09:54:53.980   234   661 I wm_create_activity: [0,220923640,8,com.supercell.brawlstars/.GameApp,NULL,NULL,NULL,268435456]
+12-31 09:54:53.989   234   262 I am_proc_start: [0,2350,10077,com.supercell.brawlstars,next-top-activity,{com.supercell.brawlstars/com.supercell.brawlstars.GameApp}]
+12-31 09:54:53.989   234   262 I ActivityManager: Start proc 2350:com.supercell.brawlstars/u0a77 for next-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-31 09:54:53.990   234   249 D CoreBackPreview: Window{6229009 u0 Splash Screen com.supercell.brawlstars}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b6c444b, mPriority=0}
+12-31 09:54:54.001   234   249 I am_proc_bound: [0,2350,com.supercell.brawlstars]
+12-31 09:54:54.002   234   249 I wm_restart_activity: [0,220923640,8,com.supercell.brawlstars/.GameApp]
+12-31 09:54:54.002   234   249 I wm_set_resumed_activity: [0,com.supercell.brawlstars/.GameApp,minimalResumeActivityLocked - onActivityStateChanged]
+12-31 09:54:54.007  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.ar.dm': No such file or directory
+12-31 09:54:54.007  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.ar.dm': No such file or directory
+12-31 09:54:54.007  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.armeabi_v7a.dm': No such file or directory
+12-31 09:54:54.007  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.armeabi_v7a.dm': No such file or directory
+12-31 09:54:54.007  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.de.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.de.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.en.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.en.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.es.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.es.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.fr.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.fr.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.hi.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.hi.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.in.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.in.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.it.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.it.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.ja.dm': No such file or directory
+12-31 09:54:54.008  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.ja.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.ko.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.ko.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.my.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.my.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.pt.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.pt.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.ru.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.ru.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.th.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.th.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.tr.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.tr.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.tvdpi.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.tvdpi.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.vi.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.vi.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.zh.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_config.zh.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_install_time_asset_pack.dm': No such file or directory
+12-31 09:54:54.009  2350  2350 W ziparchive: Unable to open '/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/split_install_time_asset_pack.dm': No such file or directory
+12-31 09:54:54.016  2350  2350 D AndroidRuntime: Shutting down VM
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: FATAL EXCEPTION: main
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 2350
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: java.lang.UnsatisfiedLinkError: dlopen failed: "/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/lib/arm/libsupercell_brawlstars.so" is for EM_ARM (40) instead of EM_386 (3)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1077)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:998)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at java.lang.System.loadLibrary(System.java:1661)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at tlb.A.a(Unknown Source:2)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at tlb.A.b(Unknown Source:3)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at tlb.A.a(Unknown Source:29)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at tlb.A.d(Unknown Source:10)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at tlb.A.<clinit>(Unknown Source:2)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at tlb.A.d(Unknown Source:0)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at androidx.core.app.CoreComponentFactory.<clinit>(Unknown Source:0)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at java.lang.Class.newInstance(Native Method)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at android.app.LoadedApk.createAppFactory(LoadedApk.java:273)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:1039)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:1126)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at android.app.LoadedApk.getResources(LoadedApk.java:1374)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at android.app.ContextImpl.createAppContext(ContextImpl.java:3090)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at android.app.ContextImpl.createAppContext(ContextImpl.java:3082)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6696)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2132)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:288)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7918)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-31 09:54:54.017  2350  2350 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-31 09:54:54.017   234   248 I am_crash: [2350,0,com.supercell.brawlstars,954842180,java.lang.UnsatisfiedLinkError,dlopen failed: "/data/app/~~DtZ8LVrweQVjgJFYEPj-4A==/com.supercell.brawlstars-g2w_D5faKdKI2u2YKwOxEw==/lib/arm/libsupercell_brawlstars.so" is for EM_ARM (40) instead of EM_386 (3),Runtime.java,1077]
+12-31 09:54:54.021   234   248 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-31 09:54:54.021   234   248 I wm_finish_activity: [0,220923640,8,com.supercell.brawlstars/.GameApp,force-crash]
+12-31 09:54:54.021   234   248 I wm_pause_activity: [0,220923640,com.supercell.brawlstars/.GameApp,userLeaving=false,finish]
+12-31 09:54:54.022   234   255 I sysui_multi_action: [757,1144,758,7,806,com.supercell.brawlstars,871,com.supercell.brawlstars.GameApp]
+12-31 09:54:54.022  2350  2350 I Process : Sending signal. PID: 2350 SIG: 9
+12-31 09:54:54.031   234  2239 I ActivityManager: Process com.supercell.brawlstars (pid 2350) has died: fg  TOP 
+12-31 09:54:54.031   234  2239 I am_proc_died: [0,2350,com.supercell.brawlstars,0,2]
+12-31 09:54:54.032   157   157 I Zygote  : Process 2350 exited due to signal 9 (Killed)
+12-31 09:54:54.040   234   256 W InputManager-JNI: Input channel object '6229009 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-31 09:54:54.040   234   256 I wm_task_removed: [8,removeChild:removeChild last r=ActivityRecord{d2b06f8 u0 com.supercell.brawlstars/.GameApp} t-1 f}} in t=Task{158d96a #8 type=standard A=10077:com.supercell.brawlstars}]
+12-31 09:54:54.521   234   255 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{d2b06f8 u0 com.supercell.brawlstars/.GameApp} t-1 f}}
+12-31 09:55:00.060   234   296 I ActivityManager: PendingStartActivityUids startActivity to updateOomAdj delay:5539ms, uid:10062
+screenshot: game-test-artifacts/redroid-r13std.png
+redroid[r13std] alive=0 qoG=1 fast_alive=0
+redroid r13std verdict: CRASHED_EARLY alive=0 qoG=1 fast=0 img=redroid/redroid:13.0.0-latest fast_alive=0
+==> --- redroid attempt image=redroid/redroid:12.0.0-latest label=r12std ---
+==> run (<=900s): docker pull redroid/redroid:12.0.0-latest
+12.0.0-latest: Pulling from redroid/redroid
+0a61690c96e7: Pulling fs layer
+0a61690c96e7: Verifying Checksum
+0a61690c96e7: Download complete
+0a61690c96e7: Pull complete
+Digest: sha256:52332b2d74f337982d5ac281a8020ec297fb1ea05cbdcdaaa9c19a2065ae1adc
+Status: Downloaded newer image for redroid/redroid:12.0.0-latest
+docker.io/redroid/redroid:12.0.0-latest
+==> run (<=120s): docker run -d --privileged --name redroid-bs -p 5555:5555 -v /tmp/redroid-data-r12std:/data redroid/redroid:12.0.0-latest androidboot.use_memfd=true androidboot.redroid_width=1080 androidboot.redroid_height=1920 androidboot.redroid_dpi=440 androidboot.redroid_fps=30
+d0134c0a5ba215b964e1e9939e13f343c0227f50265ffcbadbd02d6ea8aa1da8
+already connected to 127.0.0.1:5555
+already connected to 127.0.0.1:5555
+redroid[r12std] boot_completed=1 after 50s
+==> redroid[r12std] props (detection evidence):
+prop ro.kernel.qemu=
+prop ro.boot.qemu=
+prop ro.hardware=redroid
+prop ro.product.cpu.abilist=x86_64,arm64-v8a,x86,armeabi-v7a,armeabi
+prop ro.dalvik.vm.native.bridge=libnb.so
+prop ro.dalvik.vm.isa.arm64=x86_64
+prop ro.build.fingerprint=redroid/redroid_x86_64/redroid_x86_64:12/SP1A.210812.016.C2/eng.frank.20240527.144937:userdebug/test-keys
+prop ro.product.model=redroid12_x86_64
+uname_m=x86_64
+==> run (<=120s): python3 -c import zipfile,sys
+for a in sys.argv[1:]:
+    try:
+        hits=[n for n in zipfile.ZipFile(a).namelist() if n.endswith('libsupercell_brawlstars.so')]
+        print('libscan', a, hits)
+    except Exception as e:
+        print('libscan', a, 'ERR', e) game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk
+libscan game-apks-unpacked/com.supercell.brawlstars.apk []
+libscan game-apks-unpacked/config.ar.apk []
+libscan game-apks-unpacked/config.armeabi_v7a.apk ['lib/armeabi-v7a/libsupercell_brawlstars.so']
+libscan game-apks-unpacked/config.de.apk []
+libscan game-apks-unpacked/config.en.apk []
+libscan game-apks-unpacked/config.es.apk []
+libscan game-apks-unpacked/config.fr.apk []
+libscan game-apks-unpacked/config.hi.apk []
+libscan game-apks-unpacked/config.in.apk []
+libscan game-apks-unpacked/config.it.apk []
+libscan game-apks-unpacked/config.ja.apk []
+libscan game-apks-unpacked/config.ko.apk []
+libscan game-apks-unpacked/config.my.apk []
+libscan game-apks-unpacked/config.pt.apk []
+libscan game-apks-unpacked/config.ru.apk []
+libscan game-apks-unpacked/config.th.apk []
+libscan game-apks-unpacked/config.tr.apk []
+libscan game-apks-unpacked/config.tvdpi.apk []
+libscan game-apks-unpacked/config.vi.apk []
+libscan game-apks-unpacked/config.zh.apk []
+libscan game-apks-unpacked/install_time_asset_pack.apk []
+install FULL apks (incl. armeabi-v7a split): game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk 
+Success
+redroid[r12std] install ok=1
+    codePath=/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==
+    legacyNativeLibraryDir=/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/lib
+    primaryCpuAbi=armeabi-v7a
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/base.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.ar.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.armeabi_v7a.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.de.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.en.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.es.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.fr.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.hi.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.in.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.it.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.ja.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.ko.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.my.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.pt.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.ru.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.th.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.tr.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.tvdpi.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.vi.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_config.zh.apk
+package:/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/split_install_time_asset_pack.apk
+==> launching game on redroid[r12std]...
+launcher component: com.supercell.brawlstars/.GameApp
+==> run (<=120s): adb -s 127.0.0.1:5555 shell am start -W -n com.supercell.brawlstars/.GameApp
+Starting: Intent { cmp=com.supercell.brawlstars/.GameApp }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.supercell.brawlstars/.GameApp
+WaitTime: 45
+Complete
+fastpoll t=+2s pid=none fast_alive=0
+fastpoll t=+4s pid=none fast_alive=0
+fastpoll t=+6s pid=none fast_alive=0
+fastpoll t=+8s pid=none fast_alive=0
+fastpoll t=+10s pid=none fast_alive=0
+observe[redroid] t=+10s pid=none alive_polls=0
+observe[redroid] t=+20s pid=none alive_polls=0
+observe[redroid] t=+30s pid=none alive_polls=0
+observe[redroid] t=+40s pid=none alive_polls=0
+observe[redroid] t=+50s pid=none alive_polls=0
+observe[redroid] t=+60s pid=none alive_polls=0
+12-31 09:56:24.433   404   542 I dvm_lock_sample: [system_server,0,NetworkStats,19,ActivityManagerService.java,13578,int com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(android.app.IApplicationThread, java.lang.String, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], java.lang.String[], int, android.os.Bundle, boolean, boolean, int),,0,null,3]
+12-31 09:56:25.044   404   444 I dvm_lock_sample: [system_server,1,android.display,145,ActivityManagerService.java,15895,void com.android.server.am.ActivityManagerService$LocalService.updateOomLevelsForDisplay(int),-,11992,int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int),29]
+12-31 09:56:25.050   404   404 I dvm_lock_sample: [system_server,0,main,145,ActivityManagerService.java,13578,int com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(android.app.IApplicationThread, java.lang.String, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], java.lang.String[], int, android.os.Bundle, boolean, boolean, int),,0,null,29]
+12-31 09:56:54.549   404   404 I notification_cancel_all: [1000,404,com.supercell.brawlstars,0,0,0,5,NULL]
+12-31 09:56:54.686   404  1047 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-31 09:56:54.694   404  1047 I wm_create_activity: [0,209658983,11,com.supercell.brawlstars/.GameApp,NULL,NULL,NULL,268435456]
+12-31 09:56:54.695   610   714 D StartingSurfaceDrawer: addSplashScreen com.supercell.brawlstars theme=7f120256 task=11 suggestType=3
+12-31 09:56:54.708   404   451 I am_proc_start: [0,2036,10070,com.supercell.brawlstars,pre-top-activity,{com.supercell.brawlstars/com.supercell.brawlstars.GameApp}]
+12-31 09:56:54.708   404   451 I ActivityManager: Start proc 2036:com.supercell.brawlstars/u0a70 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-31 09:56:54.717   404   810 I am_proc_bound: [0,2036,com.supercell.brawlstars]
+12-31 09:56:54.718   404   810 I wm_restart_activity: [0,209658983,11,com.supercell.brawlstars/.GameApp]
+12-31 09:56:54.718   404   810 I wm_set_resumed_activity: [0,com.supercell.brawlstars/.GameApp,minimalResumeActivityLocked]
+12-31 09:56:54.729  2036  2036 D AndroidRuntime: Shutting down VM
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: FATAL EXCEPTION: main
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 2036
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: java.lang.UnsatisfiedLinkError: dlopen failed: "/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/lib/arm/libsupercell_brawlstars.so" is for EM_ARM (40) instead of EM_386 (3)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1077)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:998)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at java.lang.System.loadLibrary(System.java:1656)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at tlb.A.a(Unknown Source:2)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at tlb.A.b(Unknown Source:3)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at tlb.A.a(Unknown Source:29)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at tlb.A.d(Unknown Source:10)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at tlb.A.<clinit>(Unknown Source:2)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at tlb.A.d(Unknown Source:0)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at androidx.core.app.CoreComponentFactory.<clinit>(Unknown Source:0)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at java.lang.Class.newInstance(Native Method)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at android.app.LoadedApk.createAppFactory(LoadedApk.java:262)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:975)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:1062)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at android.app.LoadedApk.getResources(LoadedApk.java:1310)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at android.app.ContextImpl.createAppContext(ContextImpl.java:3011)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at android.app.ContextImpl.createAppContext(ContextImpl.java:3003)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6626)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at android.app.ActivityThread.access$1500(ActivityThread.java:247)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2057)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:288)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7842)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-31 09:56:54.729  2036  2036 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1003)
+12-31 09:56:54.729   404   439 I am_crash: [2036,0,com.supercell.brawlstars,954842180,java.lang.UnsatisfiedLinkError,dlopen failed: "/data/app/~~NLCraSzsWGSYpqCHtdh0jA==/com.supercell.brawlstars-weyQZdJyHDRAi6EL7LWRNQ==/lib/arm/libsupercell_brawlstars.so" is for EM_ARM (40) instead of EM_386 (3),Runtime.java,1077]
+12-31 09:56:54.730   404   439 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-31 09:56:54.730   404   439 I wm_finish_activity: [0,209658983,11,com.supercell.brawlstars/.GameApp,force-crash]
+12-31 09:56:54.730   404   439 I wm_pause_activity: [0,209658983,com.supercell.brawlstars/.GameApp,userLeaving=false,finish]
+12-31 09:56:54.731  2036  2036 I Process : Sending signal. PID: 2036 SIG: 9
+12-31 09:56:54.731   404   444 I sysui_multi_action: [757,1144,758,7,806,com.supercell.brawlstars,871,com.supercell.brawlstars.GameApp]
+12-31 09:56:54.739   404  1047 I ActivityManager: Process com.supercell.brawlstars (pid 2036) has died: fg  TOP 
+12-31 09:56:54.739   404  1047 I am_proc_died: [0,2036,com.supercell.brawlstars,0,2]
+12-31 09:56:54.739   108   108 I Zygote  : Process 2036 exited due to signal 9 (Killed)
+12-31 09:56:54.765   404   445 W InputManager-JNI: Input channel object 'cac85b9 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-31 09:56:54.766   404   445 I wm_task_removed: [11,removeChild:removeChild last r=ActivityRecord{c7f2467 u0 com.supercell.brawlstars/.GameApp t-1 f}} in t=Task{79d4f29 #11 type=standard A=10070:com.supercell.brawlstars U=0 visible=false mode=fullscreen translucent=true sz=0}]
+12-31 09:56:55.231   404   444 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{c7f2467 u0 com.supercell.brawlstars/.GameApp t-1 f}}
+12-31 09:57:09.583   404   730 I ActivityManager: Killing 1673:com.android.dynsystem:dynsystem/1000 (adj 975): empty #17
+12-31 09:57:09.588   107   107 I Zygote  : Process 1673 exited due to signal 9 (Killed)
+screenshot: game-test-artifacts/redroid-r12std.png
+redroid[r12std] alive=0 qoG=1 fast_alive=0
+redroid r12std verdict: CRASHED_EARLY alive=0 qoG=1 fast=0 img=redroid/redroid:12.0.0-latest fast_alive=0
+==> --- redroid attempt image=redroid/redroid:11.0.0-latest label=r11std ---
+==> run (<=900s): docker pull redroid/redroid:11.0.0-latest
+11.0.0-latest: Pulling from redroid/redroid
+86659c33c84d: Pulling fs layer
+86659c33c84d: Download complete
+86659c33c84d: Pull complete
+Digest: sha256:60b0810684be4578733a847be3314c50b70f73bc92405b5a627ebe9b633ebb5e
+Status: Downloaded newer image for redroid/redroid:11.0.0-latest
+docker.io/redroid/redroid:11.0.0-latest
+==> run (<=120s): docker run -d --privileged --name redroid-bs -p 5555:5555 -v /tmp/redroid-data-r11std:/data redroid/redroid:11.0.0-latest androidboot.use_memfd=true androidboot.redroid_width=1080 androidboot.redroid_height=1920 androidboot.redroid_dpi=440 androidboot.redroid_fps=30
+42a827ff0c448346df7373425260f5bc491ba68b27a5e57b4a2e8f99d1e7a45d
+already connected to 127.0.0.1:5555
+already connected to 127.0.0.1:5555
+redroid[r11std] boot_completed=1 after 50s
+==> redroid[r11std] props (detection evidence):
+prop ro.kernel.qemu=1
+prop ro.boot.qemu=
+prop ro.hardware=redroid
+prop ro.product.cpu.abilist=x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+prop ro.dalvik.vm.native.bridge=libnb.so
+prop ro.dalvik.vm.isa.arm64=x86_64
+prop ro.build.fingerprint=redroid/redroid_x86_64/redroid_x86_64:11/RD2A.211001.002/eng.frank.20240527.144006:userdebug/test-keys
+prop ro.product.model=redroid11_x86_64
+uname_m=x86_64
+==> run (<=120s): python3 -c import zipfile,sys
+for a in sys.argv[1:]:
+    try:
+        hits=[n for n in zipfile.ZipFile(a).namelist() if n.endswith('libsupercell_brawlstars.so')]
+        print('libscan', a, hits)
+    except Exception as e:
+        print('libscan', a, 'ERR', e) game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk
+libscan game-apks-unpacked/com.supercell.brawlstars.apk []
+libscan game-apks-unpacked/config.ar.apk []
+libscan game-apks-unpacked/config.armeabi_v7a.apk ['lib/armeabi-v7a/libsupercell_brawlstars.so']
+libscan game-apks-unpacked/config.de.apk []
+libscan game-apks-unpacked/config.en.apk []
+libscan game-apks-unpacked/config.es.apk []
+libscan game-apks-unpacked/config.fr.apk []
+libscan game-apks-unpacked/config.hi.apk []
+libscan game-apks-unpacked/config.in.apk []
+libscan game-apks-unpacked/config.it.apk []
+libscan game-apks-unpacked/config.ja.apk []
+libscan game-apks-unpacked/config.ko.apk []
+libscan game-apks-unpacked/config.my.apk []
+libscan game-apks-unpacked/config.pt.apk []
+libscan game-apks-unpacked/config.ru.apk []
+libscan game-apks-unpacked/config.th.apk []
+libscan game-apks-unpacked/config.tr.apk []
+libscan game-apks-unpacked/config.tvdpi.apk []
+libscan game-apks-unpacked/config.vi.apk []
+libscan game-apks-unpacked/config.zh.apk []
+libscan game-apks-unpacked/install_time_asset_pack.apk []
+install FULL apks (incl. armeabi-v7a split): game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk 
+Success
+redroid[r11std] install ok=1
+    codePath=/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==
+    legacyNativeLibraryDir=/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/lib
+    primaryCpuAbi=armeabi-v7a
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/base.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.ar.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.armeabi_v7a.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.de.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.en.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.es.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.fr.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.hi.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.in.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.it.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.ja.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.ko.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.my.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.pt.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.ru.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.th.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.tr.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.tvdpi.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.vi.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_config.zh.apk
+package:/data/app/~~F0kzixW8hriMhZDLv9RLZg==/com.supercell.brawlstars-3yZTaYOIyhNJqYfTRmyppw==/split_install_time_asset_pack.apk
+==> launching game on redroid[r11std]...
+launcher component: com.supercell.brawlstars/.GameApp
+==> run (<=120s): adb -s 127.0.0.1:5555 shell am start -W -n com.supercell.brawlstars/.GameApp
+Starting: Intent { cmp=com.supercell.brawlstars/.GameApp }
+fastpoll t=+2s pid=none fast_alive=0
+fastpoll t=+4s pid=12135 fast_alive=1
+fastpoll t=+6s pid=12312 fast_alive=2
+fastpoll t=+8s pid=none fast_alive=2
+fastpoll t=+10s pid=12639 fast_alive=3
+observe[redroid] t=+10s pid=13464 alive_polls=1
+observe[redroid] t=+20s pid=14289 alive_polls=2
+observe[redroid] t=+30s pid=none alive_polls=2
+observe[redroid] t=+40s pid=15961 alive_polls=3
+observe[redroid] t=+50s pid=16782 alive_polls=4
+observe[redroid] t=+60s pid=17610 alive_polls=5
+12-31 09:58:30.562   270   311 I chatty  : uid=1000(system) ActivityManager expire 36 lines
+12-31 09:58:31.604   270   310 I dvm_lock_sample: [system_server,1,ActivityManager,142,ActivityTaskManagerService.java,6317,void com.android.server.wm.ActivityTaskManagerService$LocalService.setAllowAppSwitches(java.lang.String, int, int),-,972,android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int),28]
+12-31 09:58:31.605   270   311 I dvm_lock_sample: [system_server,1,ActivityManager:procStart,135,ActivityTaskManagerService.java,6508,void com.android.server.wm.ActivityTaskManagerService$LocalService.onProcessMapped(int, com.android.server.wm.WindowProcessController),,0,null,27]
+12-31 09:58:31.607   270   410 I dvm_lock_sample: [system_server,0,backup,137,ActivityManagerService.java,15530,android.content.Intent com.android.server.am.ActivityManagerService.registerReceiverWithFeature(android.app.IApplicationThread, java.lang.String, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int),ProcessList.java,2062,void com.android.server.am.ProcessList.handleProcessStart(com.android.server.am.ProcessRecord, java.lang.String, int[], int, int, int, java.lang.String, java.lang.String, java.lang.String, long),27]
+12-31 09:58:35.619   270   310 I am_wtf  : [0,270,system_server,-1,ActivityManager,Sending non-protected broadcast com.android.systemui.demo from system 464:com.android.systemui/u0a109 pkg com.android.systemui]
+12-31 09:58:35.620   270   310 I am_wtf  : [0,270,system_server,-1,ActivityManager,Sending non-protected broadcast com.android.systemui.demo from system 464:com.android.systemui/u0a109 pkg com.android.systemui]
+12-31 09:58:55.320   270   311 I chatty  : uid=1000(system) ActivityManager expire 33 lines
+12-31 09:58:55.378   270   270 I notification_cancel_all: [1000,270,com.supercell.brawlstars,0,0,0,5,NULL]
+12-31 09:58:55.503   270   613 I wm_create_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp,NULL,NULL,NULL,268435456]
+12-31 09:58:55.627   270   607 I am_proc_bound: [0,1939,com.supercell.brawlstars]
+12-31 09:58:55.952   270   612 I am_proc_bound: [0,1964,com.supercell.brawlstars]
+12-31 09:58:56.172   126   126 I Zygote  : Process 1078 exited due to signal 9 (Killed)
+12-31 09:58:56.283   270   612 I am_proc_bound: [0,1995,com.supercell.brawlstars]
+12-31 09:58:56.599   270   612 I am_proc_bound: [0,2020,com.supercell.brawlstars]
+12-31 09:58:56.900   270   612 I am_proc_bound: [0,2045,com.supercell.brawlstars]
+12-31 09:58:57.203   270   299 I am_proc_bound: [0,2070,com.supercell.brawlstars]
+12-31 09:58:57.508   270   612 I am_proc_bound: [0,2095,com.supercell.brawlstars]
+12-31 09:58:57.819   270   299 I am_proc_bound: [0,2120,com.supercell.brawlstars]
+12-31 09:58:58.128   270   299 I am_proc_bound: [0,2145,com.supercell.brawlstars]
+12-31 09:58:58.438   270   612 I am_proc_bound: [0,2170,com.supercell.brawlstars]
+12-31 09:58:58.755   270   612 I am_proc_bound: [0,2195,com.supercell.brawlstars]
+12-31 09:58:59.069   270   299 I am_proc_bound: [0,2219,com.supercell.brawlstars]
+12-31 09:58:59.437   270  1664 I am_proc_bound: [0,2243,com.supercell.brawlstars]
+12-31 09:58:59.746   270   299 I am_proc_bound: [0,2268,com.supercell.brawlstars]
+12-31 09:59:00.052   270  1664 I am_proc_bound: [0,2293,com.supercell.brawlstars]
+12-31 09:59:00.358   270   299 I am_proc_bound: [0,2318,com.supercell.brawlstars]
+12-31 09:59:00.663   270  1664 I am_proc_bound: [0,2343,com.supercell.brawlstars]
+12-31 09:59:00.966   270   299 I am_proc_bound: [0,2369,com.supercell.brawlstars]
+12-31 09:59:01.272   270  1664 I am_proc_bound: [0,2394,com.supercell.brawlstars]
+12-31 09:59:01.575   270   299 I am_proc_bound: [0,2420,com.supercell.brawlstars]
+12-31 09:59:01.887   270   299 I am_proc_bound: [0,2445,com.supercell.brawlstars]
+12-31 09:59:02.196   270  1664 I am_proc_bound: [0,2471,com.supercell.brawlstars]
+12-31 09:59:02.499   270   299 I am_proc_bound: [0,2496,com.supercell.brawlstars]
+12-31 09:59:02.804   270   299 I am_proc_bound: [0,2521,com.supercell.brawlstars]
+12-31 09:59:03.150   270  1806 I am_proc_bound: [0,2546,com.supercell.brawlstars]
+12-31 09:59:03.343   270   614 I am_proc_died: [0,2546,com.supercell.brawlstars,0,2]
+12-31 09:59:03.459   270   614 I am_proc_bound: [0,2571,com.supercell.brawlstars]
+12-31 09:59:03.650   270  1806 I am_proc_died: [0,2571,com.supercell.brawlstars,0,2]
+12-31 09:59:03.768   270  1806 I am_proc_bound: [0,2596,com.supercell.brawlstars]
+12-31 09:59:03.957   270   614 I am_proc_died: [0,2596,com.supercell.brawlstars,0,2]
+12-31 09:59:04.073   270   614 I am_proc_bound: [0,2621,com.supercell.brawlstars]
+12-31 09:59:04.259   270  1664 I am_proc_died: [0,2621,com.supercell.brawlstars,0,2]
+12-31 09:59:04.375   270  1664 I am_proc_bound: [0,2646,com.supercell.brawlstars]
+12-31 09:59:04.564   270  1664 I am_proc_died: [0,2646,com.supercell.brawlstars,0,2]
+12-31 09:59:04.682   270  1664 I am_proc_bound: [0,2671,com.supercell.brawlstars]
+12-31 09:59:04.877   270  1664 I am_proc_died: [0,2671,com.supercell.brawlstars,0,2]
+12-31 09:59:04.992   270  1664 I am_proc_bound: [0,2696,com.supercell.brawlstars]
+12-31 09:59:05.183   270  1806 I am_proc_died: [0,2696,com.supercell.brawlstars,0,2]
+12-31 09:59:05.298   270  1806 I am_proc_bound: [0,2721,com.supercell.brawlstars]
+12-31 09:59:05.490   270  1664 I am_proc_died: [0,2721,com.supercell.brawlstars,0,2]
+12-31 09:59:05.495   270   311 I chatty  : uid=1000(system) ActivityManager expire 33 lines
+12-31 09:59:05.606   270  1664 I am_proc_bound: [0,2746,com.supercell.brawlstars]
+12-31 09:59:05.795   270   614 I am_proc_died: [0,2746,com.supercell.brawlstars,0,2]
+12-31 09:59:05.909   270   614 I am_proc_bound: [0,2770,com.supercell.brawlstars]
+12-31 09:59:06.102   270  1806 I am_proc_died: [0,2770,com.supercell.brawlstars,0,2]
+12-31 09:59:06.217   270  1806 I am_proc_bound: [0,2795,com.supercell.brawlstars]
+12-31 09:59:06.456   270  1806 I am_proc_died: [0,2795,com.supercell.brawlstars,0,2]
+12-31 09:59:06.569   270  1806 I am_proc_bound: [0,2820,com.supercell.brawlstars]
+12-31 09:59:06.759   270  1806 I am_proc_died: [0,2820,com.supercell.brawlstars,0,2]
+12-31 09:59:06.876   270  1806 I am_proc_bound: [0,2845,com.supercell.brawlstars]
+12-31 09:59:07.064   270  1806 I am_proc_died: [0,2845,com.supercell.brawlstars,0,2]
+12-31 09:59:07.179   270  1806 I am_proc_bound: [0,2870,com.supercell.brawlstars]
+12-31 09:59:07.366   270   614 I am_proc_died: [0,2870,com.supercell.brawlstars,0,2]
+12-31 09:59:07.481   270   614 I am_proc_bound: [0,2895,com.supercell.brawlstars]
+12-31 09:59:07.674   270  1806 I am_proc_died: [0,2895,com.supercell.brawlstars,0,2]
+12-31 09:59:07.789   270  1806 I am_proc_bound: [0,2920,com.supercell.brawlstars]
+12-31 09:59:07.981   270   299 I am_proc_died: [0,2920,com.supercell.brawlstars,0,2]
+12-31 09:59:08.097   270   299 I am_proc_bound: [0,2945,com.supercell.brawlstars]
+12-31 09:59:08.283   270   614 I am_proc_died: [0,2945,com.supercell.brawlstars,0,2]
+12-31 09:59:08.396   270   614 I am_proc_bound: [0,2970,com.supercell.brawlstars]
+12-31 09:59:08.586   270  1806 I am_proc_died: [0,2970,com.supercell.brawlstars,0,2]
+12-31 09:59:08.702   270  1806 I am_proc_bound: [0,2995,com.supercell.brawlstars]
+12-31 09:59:08.900   270  1806 I am_proc_died: [0,2995,com.supercell.brawlstars,0,2]
+12-31 09:59:09.017   270  1806 I am_proc_bound: [0,3020,com.supercell.brawlstars]
+12-31 09:59:09.207   270   299 I am_proc_died: [0,3020,com.supercell.brawlstars,0,2]
+12-31 09:59:09.322   270   299 I am_proc_bound: [0,3044,com.supercell.brawlstars]
+12-31 09:59:09.510   270  1806 I am_proc_died: [0,3044,com.supercell.brawlstars,0,2]
+12-31 09:59:09.624   270  1806 I am_proc_bound: [0,3069,com.supercell.brawlstars]
+12-31 09:59:09.811   270   614 I am_proc_died: [0,3069,com.supercell.brawlstars,0,2]
+12-31 09:59:09.927   270   614 I am_proc_bound: [0,3094,com.supercell.brawlstars]
+12-31 09:59:10.119   270   299 I am_proc_died: [0,3094,com.supercell.brawlstars,0,2]
+12-31 09:59:10.236   270   299 I am_proc_bound: [0,3119,com.supercell.brawlstars]
+12-31 09:59:10.338   126   126 I Zygote  : Process 1195 exited due to signal 9 (Killed)
+12-31 09:59:10.429   270  1806 I am_proc_died: [0,3119,com.supercell.brawlstars,0,2]
+12-31 09:59:10.544   270  1806 I am_proc_bound: [0,3144,com.supercell.brawlstars]
+12-31 09:59:10.735   270   614 I am_proc_died: [0,3144,com.supercell.brawlstars,0,2]
+12-31 09:59:10.850   270   614 I am_proc_bound: [0,3169,com.supercell.brawlstars]
+12-31 09:59:11.039   270  1806 I am_proc_died: [0,3169,com.supercell.brawlstars,0,2]
+12-31 09:59:11.155   270  1806 I am_proc_bound: [0,3194,com.supercell.brawlstars]
+12-31 09:59:11.346   270  1806 I am_proc_died: [0,3194,com.supercell.brawlstars,0,2]
+12-31 09:59:11.463   270  1806 I am_proc_bound: [0,3219,com.supercell.brawlstars]
+12-31 09:59:11.657   270   614 I am_proc_died: [0,3219,com.supercell.brawlstars,0,2]
+12-31 09:59:11.772   270   614 I am_proc_bound: [0,3244,com.supercell.brawlstars]
+12-31 09:59:11.962   270   614 I am_proc_died: [0,3244,com.supercell.brawlstars,0,2]
+12-31 09:59:12.076   270   614 I am_proc_bound: [0,3269,com.supercell.brawlstars]
+12-31 09:59:12.272   270  1806 I am_proc_died: [0,3269,com.supercell.brawlstars,0,2]
+12-31 09:59:12.390   270  1806 I am_proc_bound: [0,3294,com.supercell.brawlstars]
+12-31 09:59:12.579   270   614 I am_proc_died: [0,3294,com.supercell.brawlstars,0,2]
+12-31 09:59:12.696   270   614 I am_proc_bound: [0,3319,com.supercell.brawlstars]
+12-31 09:59:12.888   270  1806 I am_proc_died: [0,3319,com.supercell.brawlstars,0,2]
+12-31 09:59:13.008   270  1806 I am_proc_bound: [0,3344,com.supercell.brawlstars]
+12-31 09:59:13.196   270   614 I am_proc_died: [0,3344,com.supercell.brawlstars,0,2]
+12-31 09:59:13.311   270   614 I am_proc_bound: [0,3369,com.supercell.brawlstars]
+12-31 09:59:13.499   270  1806 I am_proc_died: [0,3369,com.supercell.brawlstars,0,2]
+12-31 09:59:13.616   270  1806 I am_proc_bound: [0,3394,com.supercell.brawlstars]
+12-31 09:59:13.804   270   614 I am_proc_died: [0,3394,com.supercell.brawlstars,0,2]
+12-31 09:59:13.916   270   614 I am_proc_bound: [0,3419,com.supercell.brawlstars]
+12-31 09:59:14.100   270   614 I am_proc_died: [0,3419,com.supercell.brawlstars,0,2]
+12-31 09:59:14.213   270   614 I am_proc_bound: [0,3444,com.supercell.brawlstars]
+12-31 09:59:14.397   270   298 I am_proc_died: [0,3444,com.supercell.brawlstars,0,2]
+12-31 09:59:14.510   270   298 I am_proc_bound: [0,3469,com.supercell.brawlstars]
+12-31 09:59:14.703   270   614 I am_proc_died: [0,3469,com.supercell.brawlstars,0,2]
+12-31 09:59:14.820   270   614 I am_proc_bound: [0,3494,com.supercell.brawlstars]
+12-31 09:59:14.821   270   614 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:15.008   270   298 I am_proc_died: [0,3494,com.supercell.brawlstars,0,2]
+12-31 09:59:15.124   270   298 I am_proc_bound: [0,3519,com.supercell.brawlstars]
+12-31 09:59:15.125   270   298 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:15.312   270   607 I am_proc_died: [0,3519,com.supercell.brawlstars,0,2]
+12-31 09:59:15.425   270   299 I am_proc_bound: [0,3544,com.supercell.brawlstars]
+12-31 09:59:15.425   270   299 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:15.610   270   607 I am_proc_died: [0,3544,com.supercell.brawlstars,0,2]
+12-31 09:59:15.615   270   311 I chatty  : uid=1000(system) ActivityManager expire 33 lines
+12-31 09:59:15.725   270   607 I am_proc_bound: [0,3569,com.supercell.brawlstars]
+12-31 09:59:15.726   270   607 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:15.913   270   607 I am_proc_died: [0,3569,com.supercell.brawlstars,0,2]
+12-31 09:59:16.027   270   607 I am_proc_bound: [0,3594,com.supercell.brawlstars]
+12-31 09:59:16.028   270   607 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:16.217   270   299 I am_proc_died: [0,3594,com.supercell.brawlstars,0,2]
+12-31 09:59:16.332   270   299 I am_proc_bound: [0,3618,com.supercell.brawlstars]
+12-31 09:59:16.333   270   299 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:16.522   270   607 I am_proc_died: [0,3618,com.supercell.brawlstars,0,2]
+12-31 09:59:16.635   270   607 I am_proc_bound: [0,3644,com.supercell.brawlstars]
+12-31 09:59:16.636   270   607 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:16.822   270   299 I am_proc_died: [0,3644,com.supercell.brawlstars,0,2]
+12-31 09:59:16.936   270   299 I am_proc_bound: [0,3669,com.supercell.brawlstars]
+12-31 09:59:16.937   270   299 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:17.125   270   299 I am_proc_died: [0,3669,com.supercell.brawlstars,0,2]
+12-31 09:59:17.239   270   299 I am_proc_bound: [0,3693,com.supercell.brawlstars]
+12-31 09:59:17.240   270   299 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:17.425   270   607 I am_proc_died: [0,3693,com.supercell.brawlstars,0,2]
+12-31 09:59:17.543   270   607 I am_proc_bound: [0,3718,com.supercell.brawlstars]
+12-31 09:59:17.544   270   607 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:17.731   270   299 I am_proc_died: [0,3718,com.supercell.brawlstars,0,2]
+12-31 09:59:17.847   270   509 I am_proc_bound: [0,3743,com.supercell.brawlstars]
+12-31 09:59:17.848   270   509 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:18.037   270   299 I am_proc_died: [0,3743,com.supercell.brawlstars,0,2]
+12-31 09:59:18.152   270   299 I am_proc_bound: [0,3768,com.supercell.brawlstars]
+12-31 09:59:18.153   270   299 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:18.340   270   509 I am_proc_died: [0,3768,com.supercell.brawlstars,0,2]
+12-31 09:59:18.455   270   509 I am_proc_bound: [0,3793,com.supercell.brawlstars]
+12-31 09:59:18.456   270   509 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:18.642   270   607 I am_proc_died: [0,3793,com.supercell.brawlstars,0,2]
+12-31 09:59:18.758   270   607 I am_proc_bound: [0,3818,com.supercell.brawlstars]
+12-31 09:59:18.758   270   607 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:18.948   270   607 I am_proc_died: [0,3818,com.supercell.brawlstars,0,2]
+12-31 09:59:19.064   270   607 I am_proc_bound: [0,3843,com.supercell.brawlstars]
+12-31 09:59:19.065   270   607 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:19.255   270   509 I am_proc_died: [0,3843,com.supercell.brawlstars,0,2]
+12-31 09:59:19.369   270   509 I am_proc_bound: [0,3868,com.supercell.brawlstars]
+12-31 09:59:19.370   270   509 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:19.552   270   607 I am_proc_died: [0,3868,com.supercell.brawlstars,0,2]
+12-31 09:59:19.666   270   607 I am_proc_bound: [0,3893,com.supercell.brawlstars]
+12-31 09:59:19.667   270   607 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:19.854   270   509 I am_proc_died: [0,3893,com.supercell.brawlstars,0,2]
+12-31 09:59:19.969   270   509 I am_proc_bound: [0,3918,com.supercell.brawlstars]
+12-31 09:59:19.970   270   509 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:20.155   270   607 I am_proc_died: [0,3918,com.supercell.brawlstars,0,2]
+12-31 09:59:20.271   270   607 I am_proc_bound: [0,3943,com.supercell.brawlstars]
+12-31 09:59:20.272   270   607 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:20.459   270   509 I am_proc_died: [0,3943,com.supercell.brawlstars,0,2]
+12-31 09:59:20.576   270   509 I am_proc_bound: [0,3968,com.supercell.brawlstars]
+12-31 09:59:20.577   270   509 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:20.763   270   509 I am_proc_died: [0,3968,com.supercell.brawlstars,0,2]
+12-31 09:59:20.877   270   509 I am_proc_bound: [0,3993,com.supercell.brawlstars]
+12-31 09:59:20.878   270   509 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:21.062   270   607 I am_proc_died: [0,3993,com.supercell.brawlstars,0,2]
+12-31 09:59:21.177   270   607 I am_proc_bound: [0,4018,com.supercell.brawlstars]
+12-31 09:59:21.178   270   607 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:21.369   270   299 I am_proc_died: [0,4018,com.supercell.brawlstars,0,2]
+12-31 09:59:21.484   270   299 I am_proc_bound: [0,4043,com.supercell.brawlstars]
+12-31 09:59:21.485   270   299 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:21.672   270   607 I am_proc_died: [0,4043,com.supercell.brawlstars,0,2]
+12-31 09:59:21.787   270   607 I am_proc_bound: [0,4068,com.supercell.brawlstars]
+12-31 09:59:21.787   270   607 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:21.976   270   299 I am_proc_died: [0,4068,com.supercell.brawlstars,0,2]
+12-31 09:59:22.094   270   299 I am_proc_bound: [0,4093,com.supercell.brawlstars]
+12-31 09:59:22.094   270   299 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:22.281   270   299 I am_proc_died: [0,4093,com.supercell.brawlstars,0,2]
+12-31 09:59:22.395   270   299 I am_proc_bound: [0,4118,com.supercell.brawlstars]
+12-31 09:59:22.396   270   299 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:22.585   270   299 I am_proc_died: [0,4118,com.supercell.brawlstars,0,2]
+12-31 09:59:22.701   270   299 I am_proc_bound: [0,4143,com.supercell.brawlstars]
+12-31 09:59:22.701   270   299 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:22.888   270   299 I am_proc_died: [0,4143,com.supercell.brawlstars,0,2]
+12-31 09:59:23.001   270   299 I am_proc_bound: [0,4168,com.supercell.brawlstars]
+12-31 09:59:23.002   270   299 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:23.190   270   509 I am_proc_died: [0,4168,com.supercell.brawlstars,0,2]
+12-31 09:59:23.305   270   509 I am_proc_bound: [0,4193,com.supercell.brawlstars]
+12-31 09:59:23.306   270   509 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:23.496   270   509 I am_proc_died: [0,4193,com.supercell.brawlstars,0,2]
+12-31 09:59:23.612   270   509 I am_proc_bound: [0,4218,com.supercell.brawlstars]
+12-31 09:59:23.613   270   509 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:23.804   270   509 I am_proc_died: [0,4218,com.supercell.brawlstars,0,2]
+12-31 09:59:23.920   270   509 I am_proc_bound: [0,4243,com.supercell.brawlstars]
+12-31 09:59:23.921   270   509 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:24.109   270   509 I am_proc_died: [0,4243,com.supercell.brawlstars,0,2]
+12-31 09:59:24.225   270   509 I am_proc_bound: [0,4268,com.supercell.brawlstars]
+12-31 09:59:24.225   270   509 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:24.412   270   509 I am_proc_died: [0,4268,com.supercell.brawlstars,0,2]
+12-31 09:59:24.526   270   509 I am_proc_bound: [0,4293,com.supercell.brawlstars]
+12-31 09:59:24.527   270   509 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:24.712   270   299 I am_proc_died: [0,4293,com.supercell.brawlstars,0,2]
+12-31 09:59:24.828   270   299 I am_proc_bound: [0,4318,com.supercell.brawlstars]
+12-31 09:59:24.829   270   299 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:25.015   270  1806 I am_proc_died: [0,4318,com.supercell.brawlstars,0,2]
+12-31 09:59:25.129   270  1806 I am_proc_bound: [0,4343,com.supercell.brawlstars]
+12-31 09:59:25.130   270  1806 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:25.317   270   614 I am_proc_died: [0,4343,com.supercell.brawlstars,0,2]
+12-31 09:59:25.434   270   614 I am_proc_bound: [0,4368,com.supercell.brawlstars]
+12-31 09:59:25.435   270   614 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:25.623   270   607 I am_proc_died: [0,4368,com.supercell.brawlstars,0,2]
+12-31 09:59:25.629   270   311 I chatty  : uid=1000(system) ActivityManager expire 33 lines
+12-31 09:59:25.745   270   607 I am_proc_bound: [0,4394,com.supercell.brawlstars]
+12-31 09:59:25.746   270   607 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:25.936   270   614 I ActivityManager: Process com.supercell.brawlstars (pid 4394) has died: fg  TOP 
+12-31 09:59:25.936   270   614 I am_proc_died: [0,4394,com.supercell.brawlstars,0,2]
+12-31 09:59:25.942   270   311 I ActivityManager: Start proc 4419:com.supercell.brawlstars/u0a116 for top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-31 09:59:26.052   270   614 I am_proc_bound: [0,4419,com.supercell.brawlstars]
+12-31 09:59:26.053   270   614 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:26.242   270   614 I ActivityManager: Process com.supercell.brawlstars (pid 4419) has died: fg  TOP 
+12-31 09:59:26.243   270   614 I am_proc_died: [0,4419,com.supercell.brawlstars,0,2]
+12-31 09:59:26.248   270   311 I ActivityManager: Start proc 4444:com.supercell.brawlstars/u0a116 for top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-31 09:59:26.358   270   614 I am_proc_bound: [0,4444,com.supercell.brawlstars]
+12-31 09:59:26.359   270   614 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:26.550   270   607 I ActivityManager: Process com.supercell.brawlstars (pid 4444) has died: fg  TOP 
+12-31 09:59:26.550   270   607 I am_proc_died: [0,4444,com.supercell.brawlstars,0,2]
+12-31 09:59:26.556   270   311 I ActivityManager: Start proc 4469:com.supercell.brawlstars/u0a116 for top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-31 09:59:26.664   270   607 I am_proc_bound: [0,4469,com.supercell.brawlstars]
+12-31 09:59:26.665   270   607 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:26.850   270   614 I ActivityManager: Process com.supercell.brawlstars (pid 4469) has died: fg  TOP 
+12-31 09:59:26.850   270   614 I am_proc_died: [0,4469,com.supercell.brawlstars,0,2]
+12-31 09:59:26.855   270   311 I ActivityManager: Start proc 4494:com.supercell.brawlstars/u0a116 for top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-31 09:59:26.964   270   614 I am_proc_bound: [0,4494,com.supercell.brawlstars]
+12-31 09:59:26.965   270   614 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:27.155   270  1806 I ActivityManager: Process com.supercell.brawlstars (pid 4494) has died: fg  TOP 
+12-31 09:59:27.155   270  1806 I am_proc_died: [0,4494,com.supercell.brawlstars,0,2]
+12-31 09:59:27.160   270   311 I ActivityManager: Start proc 4519:com.supercell.brawlstars/u0a116 for top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-31 09:59:27.271   270  1806 I am_proc_bound: [0,4519,com.supercell.brawlstars]
+12-31 09:59:27.272   270  1806 I wm_restart_activity: [0,129097986,8,com.supercell.brawlstars/.GameApp]
+12-31 09:59:27.458   270   614 I ActivityManager: Process com.supercell.brawlstars (pid 4519) has died: fg  TOP 
+screenshot: game-test-artifacts/redroid-r11std.png
+redroid[r11std] alive=5 qoG=0 fast_alive=3
+redroid r11std verdict: LAUNCH_STABLE fast_alive=0
+REDROID_RESULT: LAUNCH_STABLE
+OVERALL: LAUNCH_STABLE
+==> done. DROIDLOOM=[ENV_BLOCKED (==> run (<=300s): sudo /usr/lib/droidloom/droidloom-package-helper setup --uid 1001 --data-home /home/runner/.local/share --state-home /home/runner/.local/state)] REDROID=[LAUNCH_STABLE] OVERALL=LAUNCH_STABLE
+
