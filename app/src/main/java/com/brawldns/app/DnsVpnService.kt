@@ -404,7 +404,7 @@ class DnsVpnService : VpnService() {
                 running = true
                 VpnState.onWarpSession(cfg.label, true, cfg.boostGameId, endpointLabel)
                 LagSession.start(this, cfg.label, cfg.boostGameId)
-                LagSession.recordWarp("up_endpoint=$endpointLabel_probe=ok")
+                LagSession.recordWarp("up_endpoint=${endpointLabel}_probe=ok")
                 Log.i(TAG, "WarpTunnel UP endpoint=$endpointLabel handshake=ok")
                 startWarpStatsLoop(cfg, gen, backend, tunnel, endpointLabel, resolved.config.peerPublicKey)
                 startEgressFetch(gen)
