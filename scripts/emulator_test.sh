@@ -62,6 +62,18 @@ tap_by() { # $1 = mode (rid|text|text_contains)  $2 = value  $3 = dump tag
 # Try tapping; if not found, swipe up and retry (a few rounds cover the
 # full scroll height). Final attempt goes through tap_by so its failure
 # diagnostics (focused window + dump ids) land in the error annotation.
+# Mirror image for elements at the TOP of a long ScrollView (MainActivity's
+# buttonToggle): when scrolled down it is absent from dumps, so swipe back
+# to the top between tap attempts.
+tap_at_top() { # $1 = rid value, $2 = dump tag
+  for _s in 1 2 3; do
+    if (tap_by rid "$1" "$2") 2>/dev/null; then return 0; fi
+    adb shell input swipe 540 500 540 1500 300
+    sleep 1
+  done
+  (tap_by rid "$1" "$2") || true
+}
+
 tap_after_scroll() { # $1 = rid value, $2 = dump tag
   for _s in 1 2 3; do
     if (tap_by rid "$1" "$2") 2>/dev/null; then return 0; fi
@@ -109,7 +121,7 @@ screenshot "02b_cloudflare_selected.png"
 # Scroll back to the top so the toggle button is on screen again.
 adb shell input swipe 540 500 540 1500 300
 sleep 1
-tap_by rid "buttonToggle" toggle
+tap_at_top "buttonToggle" toggle
 sleep 3
 screenshot "03_after_toggle.png"
 
