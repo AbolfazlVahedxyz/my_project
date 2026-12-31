@@ -1,0 +1,13 @@
+# بلوپرینت استقرار ویجتول روی Render در ۵ دقیقه 🌐
+services:
+  - type: web
+    name: widgetool
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

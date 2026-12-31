@@ -1,5 +1,5 @@
 /* ویجتول — Service Worker */
-const CACHE = "widgetool-v3";
+const CACHE = "widgetool-v4";
 const SHELL = ["/", "/index.html", "/style.css", "/app.js", "/api-config.js", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/assets/poop.svg", "/assets/fart.svg", "/assets/water.svg", "/assets/pet.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

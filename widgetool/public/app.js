@@ -78,7 +78,53 @@ function faHours(minutes) {
 
 let toastTimer;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 2800); }
+/* ---------- صف آفلاین (Outbox) 📬 ثبت‌ها وقتی اینترنت نیست صف می‌شن و بعداً خودکار سینک می‌شن ---------- */
+const LS_OUTBOX = "widgetool-outbox-v1";
+function loadOutbox() { try { return JSON.parse(localStorage.getItem(LS_OUTBOX) || "[]"); } catch { return []; } }
+function enqueueLog(body) {
+  try {
+    const q = loadOutbox(); q.push({ path: "/api/log", body, ts: Date.now() });
+    localStorage.setItem(LS_OUTBOX, JSON.stringify(q.slice(-200))); updateOutboxUI();
+  } catch {}
+}
+function updateOutboxUI() {
+  const bar = $("#outboxBar"), txt = $("#outboxText"); if (!bar || !txt) return;
+  const n = loadOutbox().length;
+  bar.classList.toggle("hidden", !n);
+  if (n) txt.textContent = `${faNum(n)} ثبت منتظر سینکه`;
+}
+let flushingOutbox = false;
+async function flushOutbox() {
+  if (flushingOutbox || !identity || !identity.room || identity.room === "OFFLINE") return;
+  let q = loadOutbox(); if (!q.length) return;
+  flushingOutbox = true;
+  try {
+    let sent = 0;
+    while (q.length) {
+      try { await api(q[0].path, { method: "POST", body: JSON.stringify(q[0].body) }); q.shift(); sent++; }
+      catch (e) { if (e instanceof TypeError) break; q.shift(); }
+    }
+    try { localStorage.setItem(LS_OUTBOX, JSON.stringify(q)); } catch {}
+    updateOutboxUI();
+    if (sent) {
+      try {
+        const j = await api(`/api/state?room=${encodeURIComponent(identity.room)}&member=${encodeURIComponent(identity.memberId)}`);
+        state = { ...emptyState(state?.code), ...j.state }; online = true;
+      } catch {}
+      renderAll(); toast(`📬 ${faNum(sent)} ثبت آفلاین سینک شد!`);
+    }
+  } finally { flushingOutbox = false; }
+}
+window.addEventListener("online", () => flushOutbox());
+document.addEventListener("click", (e) => { if (e.target.closest("#syncOutboxBtn")) { flushOutbox(); } });
+
+/* ویبره‌ی گوگولی: نیتیو در اندروید (پلاگین Haptics)، وگرنه ویبره‌ی مرورگر */
+async function buzz() {
+  try { const P = window.Capacitor?.Plugins?.Haptics; if (P) { await P.impact({ style: "LIGHT" }); return; } } catch {}
+  try { navigator.vibrate && navigator.vibrate(12); } catch {}
+}
 function burst(x, y, emoji) {
+  buzz();
   // انفجار گوگولی: ایموجی اصلی + قلب و ستاره و برق ✨
   const parts = [emoji, "✨", "💖", "⭐", emoji, "💫", "🎀", "✨"];
   parts.forEach((p, i) => {
@@ -286,7 +332,7 @@ function renderAll() {
 
   renderGroupStatus(); renderPetMini(); renderPlantMini();
   renderPets(); renderPlant(); renderSleepSummary(); renderMoodJar();
-  renderWeek(); renderTimeline(); renderMembers(); renderPins(); renderFeed();
+  renderWeek(); renderHeatmap(); renderTimeline(); renderMembers(); renderPins(); renderFeed(); updateOutboxUI();
   const rc = $("#roomCodeText"); if (rc) rc.textContent = state.code || "------";
   if (state.themeId && state.themeId !== selectedTheme) applyTheme(state.themeId);
 }
@@ -394,6 +440,28 @@ function renderWeek() {
     col.innerHTML = `<b>${faNum(total)}</b><div class="week-bar" style="height:${Math.max(4, total * 9)}px"></div><small>${faDayLabel(key)}</small>`;
     box.appendChild(col);
   }
+}
+function renderHeatmap() {
+  const box = $("#heatmap"); if (!box) return;
+  const byDay = {};
+  for (const l of (state.logs || [])) {
+    if (l.memberId !== identity.memberId) continue;
+    const d = (byDay[l.day] ||= { poop: 0, fart: 0, water: 0, missyou: 0 });
+    if (l.type === "water") d.water += (l.amount || 1); else if (d[l.type] !== undefined) d[l.type]++;
+  }
+  const lvlOf = (d) => { const s = d.poop + d.fart + d.missyou + d.water / 6; return s <= 0 ? 0 : s < 2 ? 1 : s < 4 ? 2 : s < 7 ? 3 : 4; };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const start = new Date(today.getTime() - 181 * 864e5);
+  const pad = (start.getDay() + 1) % 7; // شنبه = اول ستون
+  let html = "";
+  for (let i = 0; i < pad; i++) html += `<i class="hm-empty"></i>`;
+  for (let i = 0; i <= 181; i++) {
+    const key = tehranDayKey(new Date(start.getTime() + i * 864e5));
+    const d = byDay[key] || { poop: 0, fart: 0, water: 0, missyou: 0 };
+    const tip = `${faDayLabel(key)} — 💩 ${faNum(d.poop)} 💨 ${faNum(d.fart)} 💧 ${faNum(Math.round(d.water / 6))} لیوان 💌 ${faNum(d.missyou)}`;
+    html += `<i class="hm${lvlOf(d)}${i === 181 ? " today" : ""}" title="${tip}"></i>`;
+  }
+  box.innerHTML = html;
 }
 function logLabel(l) {
   if (l.type === "water") return (l.amount || 1) >= 6 ? "🥛 ۱ لیوان آب" : "💧 ۱ جرعه آب";
@@ -503,17 +571,28 @@ async function doLog(type, amount, ev) {
   if (!identity) return;
   const meta = TYPES[type];
   if (ev) burst(ev.clientX || innerWidth / 2, (ev.clientY || 120) - 10, type === "missyou" ? "❤️" : meta.emoji);
+  const canQueue = identity.room && identity.room !== "OFFLINE";
   if (!online) {
     const l = { id: "loc-" + Date.now(), memberId: identity.memberId, type, amount, ts: Date.now(), day: todayKey() };
     state.logs.push(l); saveLocalLogs(state.logs); renderAll();
-    toast(`${meta.emoji} +۱ ثبت شد — ${meta.verb} 📱 (آفلاین)`);
+    if (canQueue) enqueueLog({ room: identity.room, memberId: identity.memberId, type, amount, day: todayKey() });
+    toast(`${meta.emoji} +۱ ثبت شد — ${meta.verb} 📱 (آفلاین؛ موقع وصل‌شدن سینک می‌شه)`);
     return;
   }
   try {
     const j = await api("/api/log", { method: "POST", body: JSON.stringify({ room: identity.room, memberId: identity.memberId, type, amount, day: todayKey() }) });
     state = j.state; renderAll(); toast(`${meta.emoji} +۱ ثبت شد — ${meta.verb}!`);
-  } catch (e) { toast("خطا در ثبت: " + e.message); }
+  } catch (e) {
+    if (canQueue) {
+      const l = { id: "loc-" + Date.now(), memberId: identity.memberId, type, amount, ts: Date.now(), day: todayKey() };
+      state.logs.push(l); saveLocalLogs(state.logs); renderAll();
+      enqueueLog({ room: identity.room, memberId: identity.memberId, type, amount, day: todayKey() });
+      toast(`${meta.emoji} +۱ ثبت شد 📬 وقتی اینترنت برگرده خودکار سینک می‌شه`);
+    } else toast("خطا در ثبت: " + e.message);
+  }
 }
+
+
 
 /* ---------- سینک ---------- */
 function startPolling() {
@@ -525,6 +604,7 @@ function startPolling() {
       const j = await api(`/api/state?room=${encodeURIComponent(identity.room)}&member=${encodeURIComponent(identity.memberId)}`);
       state = { ...emptyState(state?.code), ...j.state };
       online = true;
+      if (loadOutbox().length) flushOutbox();
       const cur = JSON.stringify(state);
       if (cur !== lastJson) { lastJson = cur; renderAll(); }
     } catch { if (online) { online = false; renderAll(); } }
@@ -651,15 +731,25 @@ $("#setStatusBtn")?.addEventListener("click", async () => {
   const note = ($("#statusNote").value || "").trim();
   await postAction("/api/status", { key: selectedStatus.key, emoji: selectedStatus.emoji, label: selectedStatus.label, note }, `وضعیتت شد: ${selectedStatus.emoji} ${selectedStatus.label}`);
 });
+async function getMyPosition() {
+  try {
+    const G = window.Capacitor?.Plugins?.Geolocation;
+    if (G) { const p = await G.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 }); return { lat: p.coords.latitude, lng: p.coords.longitude }; }
+  } catch {}
+  if (!navigator.geolocation) throw new Error("unsupported");
+  const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 10000 }));
+  return { lat: pos.coords.latitude, lng: pos.coords.longitude };
+}
 $("#shareLocationBtn")?.addEventListener("click", async () => {
-  if (!navigator.geolocation) { toast("مرورگرت موقعیت رو پشتیبانی نمی‌کنه 📍"); return; }
   toast("دارم موقعیتت رو می‌گیرم… 📍");
-  navigator.geolocation.getCurrentPosition(
-    async (pos) => { await postAction("/api/location", { lat: pos.coords.latitude, lng: pos.coords.longitude }, "موقعیتت فرستاده شد 📍 رفیقت فاصله رو می‌بینه"); },
-    () => toast("اجازه‌ی موقعیت رو ندادی 📍 از تنظیمات مرورگر فعالش کن"),
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
+  try {
+    const { lat, lng } = await getMyPosition();
+    await postAction("/api/location", { lat, lng }, "موقعیتت فرستاده شد 📍 رفیقت فاصله رو می‌بینه");
+  } catch (e) {
+    toast(e.message === "unsupported" ? "مرورگرت موقعیت رو پشتیبانی نمی‌کنه 📍" : "اجازه‌ی موقعیت رو ندادی 📍 از تنظیمات مرورگر فعالش کن");
+  }
 });
+
 $("#clearLocationBtn")?.addEventListener("click", async () => { await postAction("/api/location", { lat: 0, lng: 0, clear: true }, "موقعیتت پاک شد 🔒"); });
 
 /* ----- نقاشی پین ----- */

@@ -1,6 +1,6 @@
 {
   "name": "widgetool",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "ویجتول — نسخه‌ی ایرانی Widgetable: ثبت ریدن، گوزیدن و آب خوردن با رفیقت آنلاین",
   "private": true,
   "type": "commonjs",
@@ -12,11 +12,16 @@
     "cap:ios": "npx cap add ios && npx cap sync ios"
   },
   "dependencies": {
-    "@capacitor/core": "^7.0.0"
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/geolocation": "^7.1.8",
+    "@capacitor/haptics": "^7.0.5"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0",
     "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
     "@capacitor/ios": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

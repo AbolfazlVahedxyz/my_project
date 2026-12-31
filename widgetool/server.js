@@ -17,7 +17,7 @@ try {
   if (!db.rooms) db = { rooms: {} };
 } catch (e) { console.error("load data failed", e); }
 
-function save() { try { fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2)); } catch (e) { console.error(e); } }
+function save() { try { const tmp = DATA_FILE + ".tmp"; fs.writeFileSync(tmp, JSON.stringify(db, null, 2)); fs.renameSync(tmp, DATA_FILE); } catch (e) { console.error(e); } }
 
 function tehranDay(d = new Date()) {
   try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit" }).format(d); }
@@ -110,7 +110,7 @@ const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://localhost");
   if (req.method === "OPTIONS") { sendJson(res, 204, {}); return; }
 
-  if (u.pathname === "/api/health") return sendJson(res, 200, { ok: true, app: "widgetool", version: 2, time: Date.now() });
+  if (u.pathname === "/api/health") return sendJson(res, 200, { ok: true, app: "widgetool", version: 3, time: Date.now() });
 
   // عضویت / ساخت اتاق / ورود
   if (req.method === "POST" && u.pathname === "/api/join") {
@@ -320,4 +320,4 @@ const server = http.createServer(async (req, res) => {
   fs.createReadStream(filePath).pipe(res);
 });
 
-server.listen(PORT, HOST, () => console.log(`Widgetool (ویجتول) v2 on http://${HOST}:${PORT}`));
+server.listen(PORT, HOST, () => console.log(`Widgetool (ویجتول) v1.1 on http://${HOST}:${PORT}`));

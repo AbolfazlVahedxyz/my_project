@@ -17,6 +17,7 @@
 <div class="phone-bg" id="phoneBg" aria-hidden="true"><span>💩</span><span>💨</span><span>💧</span><span>💩</span><span>💨</span></div>
 
 <div class="app">
+    <div id="outboxBar" class="outbox-bar hidden" role="status">📬 <span id="outboxText">در صف…</span><button id="syncOutboxBtn" class="btn small primary" type="button">سینک الان 🔄</button></div>
   <header class="topbar">
     <div class="brand">
       <div class="logo"><img class="logo-img" src="/assets/poop.svg" alt="ویجتول"></div>
@@ -160,6 +161,9 @@
       <div class="card">
         <h3>📅 هفته‌ی تو</h3>
         <div id="weekChart" class="week-chart"></div>
+        <h3 class="heat-title">🗓️ نقشه‌ی ۶ ماه اخیر تو</h3>
+        <div class="heatmap-wrap"><div id="heatmap" class="heatmap"></div></div>
+        <div class="heatmap-legend"><span>کم</span><i class="hm0"></i><i class="hm1"></i><i class="hm2"></i><i class="hm3"></i><i class="hm4"></i><span>زیاد</span></div>
         <p class="muted small">هر ستون = مجموع ثبت‌های اون روز (💩+💨+💧+💌)</p>
       </div>
       <div class="card">
