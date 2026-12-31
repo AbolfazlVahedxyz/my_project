@@ -239,7 +239,6 @@ class MainWindow(QMainWindow):
 
         self.lesson_panel.saveWord.connect(self._save_current_vocab)
         self.lesson_panel.speakText.connect(self._speak)
-        self.lesson_panel.highlightRequested.connect(self._highlight_current)
         self.lesson_panel.lookupWord.connect(self._lookup_word)
 
         self.tutor_panel.sendMessage.connect(self._ask_tutor)

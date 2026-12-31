@@ -107,7 +107,6 @@ def rich_lines_html(text: str) -> str:
 class LessonPanel(QWidget):
     saveWord = Signal(str)          # status: learning | known
     speakText = Signal(str)
-    highlightRequested = Signal()
     lookupWord = Signal(str)
 
     def __init__(self, parent=None):
@@ -123,20 +122,19 @@ class LessonPanel(QWidget):
         layout.addWidget(self.meta)
 
         row = QHBoxLayout()
+        # Only the three actions that earn their space: save to SRS,
+        # mark known, listen.  (Copy-lesson duplicated selecting the
+        # text; highlight still lives on the Ctrl+H menu action.)
         self._save_btn = _btn("ذخیره در واژگان")
         self._known_btn = _btn("می‌دانم ✓", "secondary")
         self._speak_btn = _btn("گفتن", "secondary")
-        self._hl_btn = _btn("هایلایت", "secondary")
-        self._copy_btn = _btn("کپی درس", "secondary")
-        for b in (self._save_btn, self._known_btn, self._speak_btn, self._hl_btn, self._copy_btn):
+        for b in (self._save_btn, self._known_btn, self._speak_btn):
             b.setEnabled(False)
             row.addWidget(b)
         layout.addLayout(row)
         self._save_btn.clicked.connect(lambda: self.saveWord.emit("learning"))
         self._known_btn.clicked.connect(lambda: self.saveWord.emit("known"))
-        self._hl_btn.clicked.connect(self.highlightRequested.emit)
         self._speak_btn.clicked.connect(self._speak)
-        self._copy_btn.clicked.connect(self._copy)
 
         self.tabs = QTabWidget()
         self.body = QTextBrowser()
@@ -156,7 +154,7 @@ class LessonPanel(QWidget):
         self._set_enabled(False)
 
     def _set_enabled(self, enabled: bool) -> None:
-        for b in (self._save_btn, self._known_btn, self._speak_btn, self._hl_btn, self._copy_btn):
+        for b in (self._save_btn, self._known_btn, self._speak_btn):
             b.setEnabled(enabled)
 
     def _speak(self) -> None:
@@ -169,12 +167,6 @@ class LessonPanel(QWidget):
             text = self.lesson.sentence
         if text:
             self.speakText.emit(text)
-
-    def _copy(self) -> None:
-        if self.lesson is not None:
-            from PySide6.QtWidgets import QApplication
-
-            QApplication.clipboard().setText(self.lesson.to_text())
 
     def _gloss_activated(self, index) -> None:
         if self.lesson is None:
@@ -228,26 +220,16 @@ class LessonPanel(QWidget):
 class TutorPanel(QWidget):
     sendMessage = Signal(str)
 
-    QUICK = [
-        ("ترجمه کن", "ترجمه‌ی جمله / کلمه‌ی انتخاب‌شده را بگو"),
-        ("معنی کلمه", "معنی مهم‌ترین کلمه‌ی جمله‌ی انتخابی را بگو"),
-        ("گرامر جمله", "گرامر جمله‌ی انتخاب‌شده را توضیح بده"),
-        ("مثال بزن", "برای کلمه‌ی انتخاب‌شده مثال بزن"),
-        ("آزمون بگیر", "از من آزمون بگیر"),
-    ]
-
     def __init__(self, parent=None):
         super().__init__(parent)
         layout = QVBoxLayout(self)
         self.chat = QTextBrowser()
         self.chat.setMinimumHeight(200)
         layout.addWidget(self.chat, 1)
-        quick_row = QHBoxLayout()
-        for label, prompt in self.QUICK:
-            b = _btn(label)
-            b.clicked.connect(lambda _=False, p=prompt: self._quick(p))
-            quick_row.addWidget(b)
-        layout.addLayout(quick_row)
+        # No quick-action button row (removed at the user's request:
+        # five canned buttons crowded the panel and duplicated the
+        # lesson/translator tabs).  Type the question, or click a word
+        # in the book — the tutor answers from that context.
         row = QHBoxLayout()
         self.input = QLineEdit()
         self.input.setPlaceholderText("سؤال بپرسید؛ مثلاً: معنی achieve چیست؟ یا جمله‌ای انگلیسی بنویسید تا تصحیح کنم…")
@@ -257,10 +239,6 @@ class TutorPanel(QWidget):
         row.addWidget(self.input, 1)
         row.addWidget(send)
         layout.addLayout(row)
-
-    def _quick(self, prompt: str) -> None:
-        self.input.setText(prompt)
-        self._send()
 
     def _send(self) -> None:
         text = self.input.text().strip()
