@@ -28,7 +28,7 @@ on:
 concurrency:
   # a new push should restart the window with the newest code instead of
   # queueing behind a five-hour job
-  group: refresh-all
+  group: refresh-all-${{ github.ref_name }}
   cancel-in-progress: true
 
 permissions:
@@ -37,7 +37,12 @@ permissions:
 jobs:
   window1:
     runs-on: ubuntu-22.04
-    timeout-minutes: 350
+    # On the default branch the cron trigger repeats on its own, so one run does
+    # a single pass and stops. Off the default branch (where cron never fires)
+    # the same job turns into a long window that keeps the artifacts fresh.
+    timeout-minutes: ${{ github.event_name == 'schedule' && 20 || 350 }}
+    env:
+      PASSES: ${{ github.event_name == 'schedule' && '1' || '33' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +55,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq wireguard-tools iproute2
 
-          for pass in $(seq 1 33); do
+          for pass in $(seq 1 "$PASSES"); do
             echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
 
             if [ $((pass % 3)) -eq 1 ]; then
@@ -72,15 +77,15 @@ jobs:
               git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
             fi
 
-            [ "$pass" -lt 33 ] && sleep 570
+            [ "$pass" -lt "$PASSES" ] && sleep 570
           done
-          echo "window finished; push or dispatch to start another"
+          echo "window finished (PASSES=$PASSES)"
 
   window2:
     runs-on: ubuntu-22.04
     timeout-minutes: 350
     needs: window1
-    if: always()
+    if: always() && github.event_name != 'schedule'
 
     steps:
       - uses: actions/checkout@v4
@@ -93,7 +98,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq wireguard-tools iproute2
 
-          for pass in $(seq 1 33); do
+          for pass in $(seq 1 "$PASSES"); do
             echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
 
             if [ $((pass % 3)) -eq 1 ]; then
@@ -115,15 +120,15 @@ jobs:
               git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
             fi
 
-            [ "$pass" -lt 33 ] && sleep 570
+            [ "$pass" -lt "$PASSES" ] && sleep 570
           done
-          echo "window finished; push or dispatch to start another"
+          echo "window finished (PASSES=$PASSES)"
 
   window3:
     runs-on: ubuntu-22.04
     timeout-minutes: 350
     needs: window2
-    if: always()
+    if: always() && github.event_name != 'schedule'
 
     steps:
       - uses: actions/checkout@v4
@@ -136,7 +141,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq wireguard-tools iproute2
 
-          for pass in $(seq 1 33); do
+          for pass in $(seq 1 "$PASSES"); do
             echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
 
             if [ $((pass % 3)) -eq 1 ]; then
@@ -158,15 +163,15 @@ jobs:
               git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
             fi
 
-            [ "$pass" -lt 33 ] && sleep 570
+            [ "$pass" -lt "$PASSES" ] && sleep 570
           done
-          echo "window finished; push or dispatch to start another"
+          echo "window finished (PASSES=$PASSES)"
 
   window4:
     runs-on: ubuntu-22.04
     timeout-minutes: 350
     needs: window3
-    if: always()
+    if: always() && github.event_name != 'schedule'
 
     steps:
       - uses: actions/checkout@v4
@@ -179,7 +184,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq wireguard-tools iproute2
 
-          for pass in $(seq 1 33); do
+          for pass in $(seq 1 "$PASSES"); do
             echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
 
             if [ $((pass % 3)) -eq 1 ]; then
@@ -201,6 +206,6 @@ jobs:
               git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
             fi
 
-            [ "$pass" -lt 33 ] && sleep 570
+            [ "$pass" -lt "$PASSES" ] && sleep 570
           done
-          echo "window finished; push or dispatch to start another"
+          echo "window finished (PASSES=$PASSES)"

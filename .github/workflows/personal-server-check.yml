@@ -89,9 +89,13 @@ jobs:
 
       - name: validate the client configs xray builds from the sub
         working-directory: v2ray_agent
+        # A failure here should not hide the rest of the run, and the reason has
+        # to survive in the repo: the raw step log is not readable from a
+        # sandbox, but /tmp/xray_test.log is committed by the publish step.
+        continue-on-error: true
         run: |
-          set -euo pipefail
-          python3 - <<'PY'
+          set -uo pipefail
+          python3 - <<'PY' 2>&1 | tee /tmp/xray_test.log
           import json, subprocess, tempfile, pathlib
           from parser import parse_subscription
           from tester import build_xray_config
@@ -104,7 +108,10 @@ jobs:
                   json.dump(conf, fh); path = fh.name
               r = subprocess.run(['/tmp/st/xray', 'run', '-test', '-c', path],
                                  capture_output=True, text=True)
-              print(f"  {cfg.protocol:<6} test rc={r.returncode} {(r.stderr or r.stdout).strip()[:200]}")
+              print(f"  {cfg.protocol:<6} test rc={r.returncode} {(r.stderr or r.stdout).strip()[:400]}")
+              if r.returncode != 0:
+                  print("  ---- config that failed ----")
+                  print(pathlib.Path(path).read_text())
               bad += r.returncode != 0
           raise SystemExit(1 if bad else 0)
           PY
@@ -192,6 +199,7 @@ jobs:
           cp /tmp/reality_probe.log ci-results/personal_selftest/reality_probe.log 2>/dev/null
           cp /tmp/ss_shapes.log ci-results/personal_selftest/ss_shapes.log 2>/dev/null
           cp /tmp/selftest.log /tmp/verify_wg.log ci-results/personal_selftest/ 2>/dev/null
+          cp /tmp/xray_test.log ci-results/personal_selftest/xray_test.log 2>/dev/null
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
           git add -f ci-results/personal_selftest/
