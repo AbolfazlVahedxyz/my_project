@@ -10,3 +10,7 @@ dist/
 *.db-wal
 *.db-shm
 *.log
+
+# Downloaded Piper voice models (see voices/README.txt)
+voices/*.onnx
+voices/*.onnx.json

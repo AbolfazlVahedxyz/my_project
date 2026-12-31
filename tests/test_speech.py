@@ -62,6 +62,15 @@ def test_decide_backend_matrix():
     assert _decide_backend("", robotic, -10, False) == "sapi"
     assert _decide_backend("", None, -10**9, True) == "qt"      # auto never falls back to online
     assert _decide_backend("", None, -10**9, False) == "qt"
+    # Piper (downloaded local natural voice) beats SAPI in auto…
+    assert _decide_backend("", robotic, -10, True, piper_ok=True) == "piper"
+    assert _decide_backend("", None, -10**9, False, piper_ok=True) == "piper"
+    assert _decide_backend("piper", natural, 140, True, piper_ok=True) == "piper"
+    # …but an explicit SAPI/Edge choice still wins over Piper.
+    assert _decide_backend("Microsoft Jenny Voice", robotic, -10, True, piper_ok=True) == "sapi"
+    assert _decide_backend("edge:en-US-AriaNeural", natural, 140, True, piper_ok=True) == "edge"
+    # Explicit piper without a downloaded model falls back to SAPI.
+    assert _decide_backend("piper", natural, 140, True, piper_ok=False) == "sapi"
 
 
 def test_speak_empty_text_returns_false():
@@ -207,3 +216,84 @@ def test_default_rate_is_slower_and_edge_rate_string():
     assert svc._edge_rate_str() == "+0%"
     svc.set_rate(5.0)  # clamped
     assert svc._edge_rate_str() == "+100%"
+
+
+def test_piper_voice_path_search(tmp_path, monkeypatch):
+    """The downloaded Piper model is found in the voices folder,
+    preferred (female, higher quality) models first."""
+    import linguamaster.core.speech as speech_mod
+
+    monkeypatch.setattr(speech_mod, "_piper_voice_dirs", lambda: [tmp_path])
+    assert speech_mod._piper_voice_path() is None
+
+    def _drop(name):
+        (tmp_path / name).write_bytes(b"fake")
+        (tmp_path / (name + ".json")).write_bytes(b"{}")
+
+    _drop("en_US-amy-low.onnx")
+    assert speech_mod._piper_voice_path().endswith("en_US-amy-low.onnx")
+    _drop("en_US-amy-medium.onnx")  # preferred over low
+    assert speech_mod._piper_voice_path().endswith("en_US-amy-medium.onnx")
+    _drop("someone-else.onnx")      # still prefers the known list
+    assert speech_mod._piper_voice_path().endswith("en_US-amy-medium.onnx")
+
+
+def test_speak_piper_uses_downloaded_natural_voice(tmp_path, monkeypatch):
+    """User: not native at all — use a small local natural model.
+    With a Piper voice downloaded, _speak_piper synthesizes the
+    COMPLETE text with it (slow rate mapped to length_scale) and
+    plays the wav — fully offline."""
+    import sys
+    import types
+
+    import linguamaster.core.speech as speech_mod
+    from linguamaster.core.speech import SpeechService
+
+    calls = {}
+
+    class FakePiperVoice:
+        @classmethod
+        def load(cls, model_path, config_path=None, **kwargs):
+            calls["load"] = (str(model_path), str(config_path))
+            return cls()
+
+        def synthesize_wav(self, text, wav_file, syn_config=None):
+            calls["text"] = text
+            calls["length_scale"] = getattr(syn_config, "length_scale", None)
+            wav_file.setnchannels(1)
+            wav_file.setsampwidth(2)
+            wav_file.setframerate(22050)
+            wav_file.writeframes(b"\x00\x00" * 4096)
+
+    fake_pkg = types.ModuleType("piper")
+    fake_pkg.__path__ = []
+    fake_voice_mod = types.ModuleType("piper.voice")
+    fake_voice_mod.PiperVoice = FakePiperVoice
+    monkeypatch.setitem(sys.modules, "piper", fake_pkg)
+    monkeypatch.setitem(sys.modules, "piper.voice", fake_voice_mod)
+
+    model = tmp_path / "en_US-amy-medium.onnx"
+    model.write_bytes(b"fake-model")
+    monkeypatch.setattr(speech_mod, "_piper_voice_path", lambda: str(model))
+    monkeypatch.setattr(speech_mod, "_piper_importable", lambda: True)
+
+    played = {}
+
+    class FakePlayer:
+        def setSource(self, url):
+            played["path"] = url.toLocalFile()
+
+        def play(self):
+            played["played"] = True
+
+    svc = SpeechService()  # default rate -0.4 (slow)
+    monkeypatch.setattr(svc, "_edge_player", lambda: FakePlayer())
+
+    text = " ".join(f"Sentence {i} about reading books every day." for i in range(30))
+    assert svc._speak_piper(text) is True
+    assert calls["text"] == text                       # complete text
+    assert calls["load"][0] == str(model)
+    if calls["length_scale"] is not None:
+        assert abs(calls["length_scale"] - 1.4) < 1e-6  # slow rate applied
+    assert played.get("played") is True
+    assert played["path"].endswith(".wav")

@@ -19,3 +19,8 @@ rapidocr-onnxruntime>=1.2.3
 # used when no natural Windows voice is installed. >=7.3.1 required
 # (Microsoft changed its token check; older versions fail with 403).
 edge-tts>=7.3.1
+# Tiny LOCAL natural speech (Piper neural TTS, fully offline).
+# The runtime is small; the voice model itself (one female voice,
+# ~20-65 MB) is downloaded once into the voices/ folder — see
+# voices/README.txt.  When present it is the default voice.
+piper-tts>=1.2.0

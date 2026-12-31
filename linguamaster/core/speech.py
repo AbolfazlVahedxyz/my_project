@@ -8,7 +8,10 @@ Stock Windows voices (David/Zira/Mark) sound robotic — the user's
   Sonia, ...; English cultures next; the old robotic defaults last),
 * auto-picks the best one, or uses the voice the user chose in
   Settings, via SAPI ``SelectVoice``,
-* falls back to gender/culture hints, then to QtTextToSpeech.
+* falls back to gender/culture hints, then to QtTextToSpeech,
+* and — when a tiny downloaded Piper neural voice model is present
+  in the voices folder — reads with that genuinely natural local
+  voice first (fully offline, no internet needed).
 
 On Windows SAPI runs FIRST (it is where voice choice lives); Qt is the
 fallback.  Off Windows only Qt is attempted.  No downloads anywhere.
@@ -17,9 +20,11 @@ the PowerShell command line.  Nothing here ever raises.
 """
 from __future__ import annotations
 
+import importlib.util
 import os
 import re
 import subprocess
+from pathlib import Path
 from dataclasses import dataclass
 
 
@@ -95,18 +100,91 @@ def _edge_importable() -> bool:
 
 
 def _decide_backend(preferred_voice: str, sapi_best: VoiceInfo | None,
-                    sapi_best_score: int, edge_ok: bool) -> str:
-    """Pick the speech backend: 'edge' | 'sapi' | 'qt'.
+                    sapi_best_score: int, edge_ok: bool,
+                    piper_ok: bool = False) -> str:
+    """Pick the speech backend: 'piper' | 'edge' | 'sapi' | 'qt'.
 
-    Auto is LOCAL-only (user request — weak internet must not block
-    speaking): the best installed SAPI voice, else Qt.  Explicit
-    user choice wins: an 'edge:…' voice selects Edge neural speech,
-    any other explicit voice selects SAPI."""
+    Explicit user choice wins ('edge:…' selects Edge neural voices,
+    'piper' selects the local Piper voice, any other explicit voice
+    selects SAPI).  Auto is LOCAL-only (user request — weak
+    internet must not block speaking): a downloaded Piper natural
+    voice first, then the best installed SAPI voice (female-first),
+    else Qt."""
+    if preferred_voice == "piper":
+        return "piper" if piper_ok else "sapi"
     if preferred_voice.startswith("edge:"):
         return "edge" if edge_ok else "sapi"
     if preferred_voice:
         return "sapi"
+    if piper_ok:
+        return "piper"
     return "sapi" if sapi_best is not None else "qt"
+
+# ---------------------------------------------------------------------------
+# Piper (tiny local neural TTS — genuinely natural, fully offline)
+# ---------------------------------------------------------------------------
+# The user downloads ONE small voice model pair (``.onnx`` +
+# ``.onnx.json``, ~20-65 MB) into a ``voices`` folder; nothing else
+# is needed at runtime.  Search order: $LINGUAMASTER_VOICE_DIR,
+# ./voices (next to run.bat), the app-data dir, then next to the
+# source tree.  Preferred voices are English females, best first.
+_PIPER_PREFERRED = (
+    "en_US-amy-medium.onnx",
+    "en_US-hfc_female-medium.onnx",
+    "en_US-amy-low.onnx",
+    "en_US-kathleen-low.onnx",
+    "en_GB-jenny_dioco-medium.onnx",
+)
+_PIPER_OK: bool | None = None
+
+
+def _piper_voice_dirs() -> list[Path]:
+    dirs: list[Path] = []
+    env = os.environ.get("LINGUAMASTER_VOICE_DIR")
+    if env:
+        dirs.append(Path(env))
+    dirs.append(Path.cwd() / "voices")
+    try:
+        from . import paths as _paths
+
+        dirs.append(_paths.app_data_dir() / "voices")
+    except Exception:
+        pass
+    dirs.append(Path(__file__).resolve().parent.parent.parent / "voices")
+    return dirs
+
+
+def _piper_voice_path() -> str | None:
+    """Path of a downloaded Piper voice model (+ its .onnx.json
+    config), or None when no model has been downloaded yet."""
+    for directory in _piper_voice_dirs():
+        try:
+            if not directory.is_dir():
+                continue
+        except Exception:
+            continue
+        for name in _PIPER_PREFERRED:
+            model = directory / name
+            if model.exists() and Path(str(model) + ".json").exists():
+                return str(model)
+        try:
+            for model in sorted(directory.glob("*.onnx")):
+                if Path(str(model) + ".json").exists():
+                    return str(model)
+        except Exception:
+            continue
+    return None
+
+
+def _piper_importable() -> bool:
+    global _PIPER_OK
+    if _PIPER_OK is None:
+        try:
+            _PIPER_OK = (importlib.util.find_spec("piper") is not None
+                         or importlib.util.find_spec("piper_tts") is not None)
+        except Exception:
+            _PIPER_OK = False
+    return _PIPER_OK
 
 
 def _chunk_text(text: str, limit: int = 900) -> list[str]:
@@ -201,6 +279,8 @@ class SpeechService:
         self._audio_out = None
         self._player_failed = False
         self._edge_file = ""
+        self._piper_voice = None
+        self._piper_file = ""
         try:
             from PySide6.QtTextToSpeech import QTextToSpeech
 
@@ -286,6 +366,89 @@ class SpeechService:
         if self._voice.startswith("edge:"):
             return self._voice[5:] or EDGE_VOICE_ITEMS[0][0]
         return EDGE_VOICE_ITEMS[0][0]
+
+    # -- Piper (local neural, natural) ------------------------------------
+    def _piper_synthesize_to_wav(self, voice, text: str, path: str) -> None:
+        """Synthesize the COMPLETE text to a wav file (the library
+        splits sentences internally; our slow rate maps to
+        length_scale > 1).  Supports the current piper-tts API
+        (synthesize_wav / streaming chunks) and the old one."""
+        import wave
+
+        syn_config = None
+        try:
+            from piper_tts.config import SynthesisConfig
+
+            syn_config = SynthesisConfig(
+                length_scale=max(0.5, 1.0 - self._rate_f))
+        except Exception:
+            syn_config = None
+        with wave.open(path, "wb") as wav_file:
+            synthesize_wav = getattr(voice, "synthesize_wav", None)
+            if callable(synthesize_wav):
+                try:
+                    synthesize_wav(text, wav_file, syn_config=syn_config)
+                except TypeError:
+                    synthesize_wav(text, wav_file)
+                return
+            try:
+                chunks = (voice.synthesize(text, syn_config)
+                          if syn_config is not None else voice.synthesize(text))
+            except TypeError:
+                voice.synthesize(text, wav_file)  # very old API
+                return
+            for chunk in chunks or []:
+                arr = getattr(chunk, "audio_float_array", None)
+                if arr is None:
+                    continue
+                if wav_file.getnframes() == 0:
+                    wav_file.setnchannels(1)
+                    wav_file.setsampwidth(2)
+                    wav_file.setframerate(
+                        int(getattr(chunk, "sample_rate", 22050) or 22050))
+                import numpy as np
+
+                pcm = (np.clip(np.asarray(arr, dtype=np.float32), -1.0, 1.0)
+                       * 32767).astype("<i2")
+                wav_file.writeframes(pcm.tobytes())
+
+    def _speak_piper(self, text: str) -> bool:
+        try:
+            model = _piper_voice_path()
+            if not model or not _piper_importable():
+                return False
+            player = self._edge_player()
+            if player is None:
+                return False
+            if self._piper_voice is None:
+                try:
+                    from piper.voice import PiperVoice
+                except Exception:
+                    from piper_tts.voice import PiperVoice
+
+                self._piper_voice = PiperVoice.load(
+                    model, config_path=model + ".json")
+            import tempfile
+
+            fd, path = tempfile.mkstemp(
+                prefix="linguamaster_piper_", suffix=".wav")
+            os.close(fd)
+            self._piper_synthesize_to_wav(self._piper_voice, text, path)
+            if not (os.path.exists(path) and os.path.getsize(path) > 1024):
+                return False
+            old, self._piper_file = self._piper_file, path
+            if old and old != path:
+                try:
+                    os.remove(old)
+                except Exception:
+                    pass
+            from PySide6.QtCore import QUrl
+
+            player.setSource(QUrl.fromLocalFile(path))
+            player.play()
+            return True
+        except Exception:
+            return False
 
     def _speak_edge(self, text: str) -> bool:
         player = self._edge_player()
@@ -402,22 +565,36 @@ class SpeechService:
     def speak(self, text: str, language: str = "en-US") -> bool:
         if not text or not text.strip():
             return False
-        # Windows: pick the best-sounding backend — an installed
-        # natural SAPI voice if there is one, else Edge neural voices
-        # (edge-tts) when available, else any SAPI voice.  Qt (also
-        # SAPI-backed there, but voice-blind) is the last resort.
+        # Local-first (user request): a downloaded Piper natural
+        # voice, else the best installed SAPI voice (female-first),
+        # else Qt.  The online Edge service is used only when the
+        # user explicitly picked an Edge voice in Settings.
+        piper_ok = _piper_importable() and _piper_voice_path() is not None
         if os.name == "nt":
             ranked = rank_voices(available_voices())
             best = ranked[0] if ranked else None
             score = _voice_score(best) if best is not None else -10**9
-            backend = _decide_backend(self._voice, best, score, _edge_importable())
-            # Local backends never fall through to the online one;
-            # only an explicit Edge choice talks to the network.
-            order = ("edge", "sapi") if backend == "edge" else ("sapi",)
+            backend = _decide_backend(
+                self._voice, best, score, _edge_importable(),
+                piper_ok=piper_ok)
+            if backend == "edge":
+                order = ("edge", "sapi")
+            elif backend == "piper":
+                order = ("piper", "sapi")
+            else:
+                order = ("sapi",)
             for name in order:
-                ok = self._speak_edge(text) if name == "edge" else self._speak_sapi(text)
+                if name == "edge":
+                    ok = self._speak_edge(text)
+                elif name == "piper":
+                    ok = self._speak_piper(text)
+                else:
+                    ok = self._speak_sapi(text)
                 if ok:
                     return True
+        elif piper_ok:
+            if self._speak_piper(text):
+                return True
         if self._tts is not None:
             try:
                 from PySide6.QtCore import QLocale
