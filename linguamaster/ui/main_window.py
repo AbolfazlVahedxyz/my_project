@@ -143,10 +143,16 @@ class MainWindow(QMainWindow):
         if self.db.get_setting("ui_v2", "") != "1":
             self.db.set_setting("theme", "dark")
             self.db.set_setting("ui_v2", "1")
+        # One-time speech migration (user request: read slower):
+        # default rate becomes -0.4 once; afterwards the slider in
+        # تنظیمات fully controls it and is never overwritten.
+        if self.db.get_setting("tts_slow_v1", "") != "1":
+            self.db.set_setting("tts_rate", "-0.4")
+            self.db.set_setting("tts_slow_v1", "1")
         self.settings = {
             "online": self.db.get_setting("online", "0") == "1",
             "tts": self.db.get_setting("tts", "1") == "1",
-            "tts_rate": self._float_setting("tts_rate", 0.0),
+            "tts_rate": self._float_setting("tts_rate", -0.4),
             "tts_voice": self.db.get_setting("tts_voice", "") or "",
             "daily_goal": int(self._float_setting("daily_goal", 20)),
             "theme": self.db.get_setting("theme", "dark") or "dark",
@@ -219,7 +225,7 @@ class MainWindow(QMainWindow):
     def speech(self) -> SpeechService:
         if self._speech is None:
             self._speech = SpeechService(
-                rate=self.settings.get("tts_rate", 0.0),
+                rate=self.settings.get("tts_rate", -0.4),
                 voice=self.settings.get("tts_voice", ""))
         return self._speech
 

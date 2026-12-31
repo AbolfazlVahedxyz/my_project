@@ -122,8 +122,9 @@ def test_speak_edge_synthesizes_every_chunk(monkeypatch):
     calls = []
 
     class FakeCommunicate:
-        def __init__(self, text, voice):
+        def __init__(self, text, voice, **kwargs):
             calls.append(text)
+            assert "rate" in kwargs  # slower edge rate is passed through
 
         async def save(self, path):
             with open(path, "wb") as fh:
@@ -160,3 +161,49 @@ def test_speak_edge_synthesizes_every_chunk(monkeypatch):
         blob = fh.read()
     positions = [blob.index(c[:12].encode()) for c in expected]
     assert positions == sorted(positions)  # chunks in reading order
+
+
+def test_auto_voice_prefers_female_english(monkeypatch):
+    """User: female voice, good/native sounding, local.  Auto mode
+    picks the best-ranked installed English FEMALE SAPI voice —
+    even over a higher-ranked male natural voice."""
+    import linguamaster.core.speech as speech_mod
+    from linguamaster.core.speech import SpeechService, VoiceInfo
+
+    guy = VoiceInfo("Microsoft Guy Online - English (United States)", "en-US", "Male")
+    zira = VoiceInfo("Microsoft Zira Desktop - English (United States)", "en-US", "Female")
+    jenny = VoiceInfo("Microsoft Jenny Online - English (United States)", "en-US", "Female")
+    sonia = VoiceInfo("Microsoft Sonia Online - English (United Kingdom)", "en-GB", "Female")
+    katja = VoiceInfo("Microsoft Katja - German (Germany)", "de-DE", "Female")
+    david = VoiceInfo("Microsoft David Desktop - English (United States)", "en-US", "Male")
+
+    monkeypatch.setattr(speech_mod, "available_voices",
+                        lambda: [guy, zira, jenny, sonia, katja, david])
+    assert SpeechService()._best_sapi_name() == jenny.name
+
+    # No natural female installed: the robotic English female still
+    # beats the male natural voice (female is the user's priority).
+    monkeypatch.setattr(speech_mod, "available_voices", lambda: [guy, zira, david])
+    assert SpeechService()._best_sapi_name() == zira.name
+
+    # A non-English female does not beat an English male.
+    monkeypatch.setattr(speech_mod, "available_voices", lambda: [guy, katja])
+    assert SpeechService()._best_sapi_name() == guy.name
+
+    # No female at all: overall best.
+    monkeypatch.setattr(speech_mod, "available_voices", lambda: [david, guy])
+    assert SpeechService()._best_sapi_name() == guy.name
+    monkeypatch.setattr(speech_mod, "available_voices", lambda: [])
+    assert SpeechService()._best_sapi_name() == ""
+
+
+def test_default_rate_is_slower_and_edge_rate_string():
+    """User: read slower.  The service default rate is negative
+    (slow) and the Edge rate string follows it."""
+    svc = SpeechService()
+    assert svc._rate_f == -0.4
+    assert svc._edge_rate_str() == "-40%"
+    svc.set_rate(0.0)
+    assert svc._edge_rate_str() == "+0%"
+    svc.set_rate(5.0)  # clamped
+    assert svc._edge_rate_str() == "+100%"

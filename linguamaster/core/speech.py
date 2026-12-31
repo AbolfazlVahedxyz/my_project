@@ -188,7 +188,7 @@ def available_voices() -> list[VoiceInfo]:
 
 
 class SpeechService:
-    def __init__(self, engine: str = "", rate: float = 0.0, pitch: float = 0.0,
+    def __init__(self, engine: str = "", rate: float = -0.4, pitch: float = 0.0,
                  voice: str = ""):
         self._tts = None
         self._sapi_proc = None
@@ -236,7 +236,22 @@ class SpeechService:
     def _best_sapi_name(self) -> str:
         if self._auto_voice is None:
             ranked = rank_voices(available_voices())
-            self._auto_voice = ranked[0].name if ranked else ""
+            # User request: a FEMALE voice that still sounds good
+            # and native, and local — the best-ranked installed
+            # English female voice wins; any female next; only then
+            # the overall best (e.g. no female voice installed).
+            def _female(v: VoiceInfo) -> bool:
+                return (v.gender or "").lower().startswith("f")
+
+            # English female voices first; otherwise the overall
+            # best-ranked voice (a non-English female must not beat
+            # an English male natural voice for English text).
+            pick = (
+                [v for v in ranked
+                 if _female(v) and (v.culture or "").lower().startswith("en")]
+                or ranked
+            )
+            self._auto_voice = pick[0].name if pick else ""
         return self._auto_voice
 
     def _resolve_voice(self) -> str:
@@ -262,6 +277,10 @@ class SpeechService:
                 self._player_failed = True
                 return None
         return self._player
+
+    def _edge_rate_str(self) -> str:
+        pct = int(round(max(-1.0, min(1.0, self._rate_f)) * 100))
+        return f"{pct:+d}%"
 
     def _edge_voice_name(self) -> str:
         if self._voice.startswith("edge:"):
@@ -297,7 +316,9 @@ class SpeechService:
                         os.close(pfd)
                         try:
                             await asyncio.wait_for(
-                                edge_tts.Communicate(chunk, voice_name).save(part),
+                                edge_tts.Communicate(
+                                    chunk, voice_name,
+                                    rate=self._edge_rate_str()).save(part),
                                 timeout=timeout_each)
                             with open(part, "rb") as fh:
                                 out.write(fh.read())

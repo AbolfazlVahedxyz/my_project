@@ -141,6 +141,24 @@ def test_reading_panels_have_no_extra_buttons(qapp, tmp_path):
         window.close()
 
 
+def test_tts_rate_defaults_slow_once(qapp, tmp_path):
+    """User: read slower.  First launch migrates tts_rate to -0.4
+    exactly once; a later user-chosen rate is never overwritten."""
+    db_path = str(tmp_path / "slow.db")
+    w1 = MainWindow(db_path=db_path)
+    try:
+        assert w1.settings["tts_rate"] == -0.4
+        assert w1.db.get_setting("tts_slow_v1", "") == "1"
+        w1.db.set_setting("tts_rate", "0.5")
+    finally:
+        w1.close()
+    w2 = MainWindow(db_path=db_path)
+    try:
+        assert w2.settings["tts_rate"] == 0.5
+    finally:
+        w2.close()
+
+
 def test_header_toolbar_has_open_and_library_buttons(qapp, tmp_path):
     """Header = open-PDF + library (user request: open-PDF restored,
     everything else stays out).  The other commands keep working
