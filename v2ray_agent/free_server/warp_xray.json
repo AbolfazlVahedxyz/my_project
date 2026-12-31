@@ -18,15 +18,15 @@
       "tag": "proxy",
       "protocol": "wireguard",
       "settings": {
-        "secretKey": "qNmLYT7kXv64YVQi5/CsQJmWGzyKuj+UGp3iMdQVIWM=",
+        "secretKey": "4EH0paAiSOJqvYbuaw2aM1rcb0S+Vehqs6bsMhCB8mo=",
         "address": [
           "172.16.0.2/32",
-          "2606:4700:110:830b:a6a6:fe86:9bf:5837/128"
+          "2606:4700:110:8b56:dc9c:7b3a:e3be:4436/128"
         ],
         "peers": [
           {
             "publicKey": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-            "endpoint": "162.159.192.1:878",
+            "endpoint": "162.159.192.1:500",
             "allowedIPs": [
               "0.0.0.0/0",
               "::/0"
