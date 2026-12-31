@@ -5,6 +5,11 @@ name: Refresh every artifact
 #   sub_stable.txt + sub.txt → resilient_singbox.json (+ resilient_xray.json)
 #   warp_fast*.conf          → warp_profile.json, endpoints re-measured first
 #
+# The GitHub cron in this repository is unreliable: a */5 workflow has fired
+# every five or six HOURS, not every five minutes. So this file does not depend
+# on it — every run hands the baton to a successor with workflow_dispatch, and
+# the cron is only a safety net for the day the chain breaks.
+#
 # Two GitHub rules shape this file:
 #   * scheduled workflows only fire from the default branch, and this work lives
 #     on a feature branch;
@@ -26,13 +31,14 @@ on:
       - "v2ray_agent/.refresh-tick"
 
 concurrency:
-  # a new push should restart the window with the newest code instead of
+  # queue, never cancel: a cancelled run has already done half the work with the newest code instead of
   # queueing behind a five-hour job
   group: refresh-all-${{ github.ref_name }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
+  actions: write          # dispatch the next run
 
 jobs:
   window1:
@@ -42,6 +48,7 @@ jobs:
     # never fires, the same job becomes a long window that keeps things fresh.
     timeout-minutes: ${{ github.ref == 'refs/heads/main' && 25 || 350 }}
     env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PASSES: ${{ github.ref == 'refs/heads/main' && '1' || '33' }}
 
     steps:
@@ -80,6 +87,26 @@ jobs:
             [ "$pass" -lt "$PASSES" ] && sleep 570
           done
           echo "window finished (PASSES=$PASSES)"
+
+      - name: hand the baton to the next run
+        if: always()
+        run: |
+          set +e
+          REPO="${{ github.repository }}"
+          WF="refresh-all.yml"
+          # If another run of this workflow is already waiting, do not add a
+          # second one: two chains would double the cadence forever.
+          others=$(gh api "repos/$REPO/actions/workflows/$WF/runs?per_page=30" \
+            --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and (.status == \"queued\" or .status == \"in_progress\" or .status == \"pending\" or .status == \"waiting\"))] | length" 2>/dev/null)
+          others=${others:-0}
+          echo "runs already waiting: $others"
+          if [ "$others" -gt 0 ]; then
+            echo "a successor is already scheduled — not dispatching"
+            exit 0
+          fi
+          gh api -X POST "repos/$REPO/actions/workflows/$WF/dispatches" \
+            -f ref="${{ github.ref_name }}" \
+            && echo "dispatched the next run" || echo "::warning::could not dispatch the next run"
 
   window2:
     runs-on: ubuntu-22.04

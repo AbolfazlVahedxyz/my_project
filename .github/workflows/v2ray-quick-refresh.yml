@@ -88,6 +88,29 @@ jobs:
           git rebase FETCH_HEAD || true
           git push origin "HEAD:main" || true
 
+      - name: keep the chain alive without waiting for cron
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          REPO="${{ github.repository }}"
+          WF="v2ray-quick-refresh.yml"
+          # This repository's cron fires every five or six HOURS, so the list is
+          # kept current by handing the baton to the next run instead. The guard
+          # below stops a stray cron run from starting a second chain.
+          others=$(gh api "repos/$REPO/actions/workflows/$WF/runs?per_page=30" \
+            --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and (.status == \"queued\" or .status == \"in_progress\" or .status == \"pending\" or .status == \"waiting\"))] | length" 2>/dev/null)
+          others=${others:-0}
+          echo "runs already waiting: $others"
+          if [ "$others" -gt 0 ]; then
+            echo "a successor is already scheduled — not dispatching"
+            exit 0
+          fi
+          gh api -X POST "repos/$REPO/actions/workflows/$WF/dispatches" \
+            -f ref="${{ github.ref_name }}" \
+            && echo "dispatched the next refresh" || echo "::warning::could not dispatch the next refresh"
+
       - name: upload results
         if: always()
         uses: actions/upload-artifact@v4
