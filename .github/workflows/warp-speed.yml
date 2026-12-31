@@ -105,14 +105,18 @@ jobs:
         if: always()
         run: |
           set +e
-          ls -la ci-results/warp_speed
           git config user.email "agent@arena.local"
           git config user.name "speed bot"
           git add -A ci-results/warp_speed
           test -f v2ray_agent/free_server/warp_fast.conf && git add v2ray_agent/free_server/warp_fast.conf
           test -f v2ray_agent/free_server/warp_profile.json && git add v2ray_agent/free_server/warp_profile.json
           git commit -m "ci: WARP speed ranking [skip ci]"
-          git push
+          # the branch may have moved while the job was measuring; rebase, retry
+          for attempt in 1 2 3; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break
+            sleep 5
+          done
 
       - name: Stop
         if: always()
