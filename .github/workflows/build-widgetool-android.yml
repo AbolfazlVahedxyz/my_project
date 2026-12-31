@@ -11,7 +11,7 @@ on:
       - ".github/workflows/build-widgetool-android.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -70,3 +70,15 @@ jobs:
           path: widgetool/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish APK as rolling release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: widgetool-latest
+          name: "ویجتول اندروید — آخرین نسخه 💩"
+          prerelease: true
+          body: |
+            آخرین بیلد اندروید ویجتول (نسخه ایرانی Widgetable).
+            دانلود کن، روی گوشی نصب کن، ثبت‌ها روی گوشی ذخیره می‌شن؛
+            برای سینک آنلاین با رفیق، آدرس سرور ویجتول را در تنظیمات اپ وارد کن.
+          files: widgetool/android/app/build/outputs/apk/debug/app-debug.apk
