@@ -119,6 +119,8 @@ QFrame.barCard { background: %(panel)s; border: 1px solid %(border)s; border-rad
 QFrame.barCard QPushButton { padding: 7px 12px; }
 QFrame.barCard QLineEdit, QFrame.barCard QSpinBox { padding: 6px 10px; }
 QFrame.quizCard { background: %(inset)s; border: 1px solid %(border)s; border-left: 5px solid %(accent)s; border-radius: 12px; }
+QFrame.infoBar { background: %(panel)s; border: 1px solid %(border)s; border-left: 5px solid %(accent)s; border-radius: 14px; }
+QFrame.infoBar QPushButton { padding: 4px 11px; }
 QProgressBar { background: %(inset)s; border: 1px solid %(border)s; border-radius: 10px; height: 18px; text-align: center; font-weight: bold; }
 QProgressBar::chunk { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 %(grad1)s, stop:1 %(grad2)s); border-radius: 9px; }
 QSlider::groove:horizontal { height: 7px; background: %(tab)s; border-radius: 3px; border: 1px solid %(border)s; }

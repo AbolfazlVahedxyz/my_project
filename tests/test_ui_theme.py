@@ -80,6 +80,61 @@ def test_fresh_install_defaults_to_dark_and_migration_runs_once(qapp, tmp_path):
         w2.close()
 
 
+def test_activity84_and_new_stats_widgets_paint(qapp, tmp_path):
+    """Anki Review-Heatmap + Fluent ProgressRing patterns: stats()
+    must carry ~13 weeks of daily activity (zero-filled), and both
+    new painters must render + accept data via StatsPanel.refresh."""
+    from linguamaster.core.database import Database
+    from linguamaster.core.dictionary import Dictionary
+    from linguamaster.ui.panels import _GoalRing, _Heatmap
+
+    db = Database(str(tmp_path / "act.db"))
+    entry = Dictionary().lookup("achieve")
+    db.save_vocab(entry, status="learning")
+    row = db.get_vocab("achieve")
+    db.record_review(row["id"], 4, mode="flashcard")
+    db.log_seconds(1800)
+    stats = db.stats()
+    act = stats["activity84"]
+    assert len(act) == 91
+    assert act[-1]["reviews"] >= 1 and act[-1]["seconds"] >= 1800
+    assert act[0]["reviews"] == 0  # zero-filled old days, no crash
+
+    heat = _Heatmap()
+    heat.set_data(act)
+    assert not heat.grab().isNull()
+    ring = _GoalRing()
+    ring.set_data(15, 20)
+    assert not ring.grab().isNull()
+    ring.set_data(0, 20)
+    assert not ring.grab().isNull()
+
+
+def test_infobar_toast_and_rich_hover_preview(qapp, tmp_path):
+    """Fluent InfoBar pattern: _toast shows the floating bar with the
+    message; GoldenDict Scan-Popup pattern: the hover preview is a
+    rich-text article (bold headword + pronunciation)."""
+    from linguamaster.app import _make_sample_pdf
+    from linguamaster.ui.main_window import MainWindow
+
+    sample = _make_sample_pdf(tmp_path / "toast.pdf")
+    w = MainWindow(db_path=str(tmp_path / "toast.db"), open_path=str(sample))
+    try:
+        w.show()
+        qapp.processEvents()
+        w._toast("ذخیره شد", "success")
+        qapp.processEvents()
+        assert w._info_bar.isVisible()
+        assert "ذخیره شد" in w._info_bar._text.text()
+        w._info_bar.hide()
+
+        hover = w._hover_text_for("achieve")
+        assert "<b>achieve</b>" in hover
+        assert "/" in hover  # pronunciation present
+    finally:
+        w.close()
+
+
 def test_stats_panel_scrolls_and_reader_header_is_two_row_card(qapp, tmp_path):
     """Layout guards from the visual QA round: the stats content is
     taller than a minimum-size window, so it must live in a scroll

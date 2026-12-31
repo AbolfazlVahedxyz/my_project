@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import html
 import re
+from datetime import date, timedelta
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
@@ -28,6 +29,7 @@ from PySide6.QtWidgets import (
     QTableWidget,
     QTableWidgetItem,
     QTextBrowser,
+    QToolTip,
     QVBoxLayout,
     QWidget,
 )
@@ -850,6 +852,181 @@ class _LineChart(QWidget):
         painter.end()
 
 
+class _GoalRing(QWidget):
+    """Daily-goal progress ring.
+
+    Pattern borrowed from PyQt-Fluent-Widgets' ProgressRing and
+    Anki's deck-overview progress: one round-capped brand-gradient
+    arc with the completion percentage in the centre — readable at
+    a glance, paints in microseconds, no animation loop.
+    """
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._done = 0
+        self._goal = 20
+        self.setMinimumSize(118, 118)
+        self.setMaximumSize(134, 134)
+
+    def set_data(self, done, goal) -> None:
+        self._done = max(0, int(done or 0))
+        self._goal = max(1, int(goal or 20))
+        self.update()
+
+    def paintEvent(self, event):  # noqa: N802
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = self.rect().adjusted(9, 9, -9, -9)
+        frac = min(1.0, self._done / self._goal)
+        pen = QPen(QColor(127, 140, 160, 55), 11)
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        painter.setPen(pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawArc(rect, 0, 360 * 16)
+        if frac > 0:
+            grad = QLinearGradient(rect.left(), rect.top(), rect.right(), rect.bottom())
+            grad.setColorAt(0.0, QColor("#14b8a6"))
+            grad.setColorAt(1.0, QColor("#6366f1"))
+            pen = QPen(grad, 11)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            painter.setPen(pen)
+            painter.drawArc(rect, 90 * 16, -int(frac * 360 * 16))
+        font = QFont("Segoe UI", 16)
+        font.setBold(True)
+        painter.setFont(font)
+        painter.setPen(QColor("#0d9488"))
+        painter.drawText(self.rect().adjusted(0, -12, 0, 0),
+                         Qt.AlignmentFlag.AlignCenter, f"{round(frac * 100)}٪")
+        painter.setFont(QFont("Segoe UI", 9))
+        painter.setPen(QColor("#7c8a99"))
+        painter.drawText(self.rect().adjusted(0, 24, 0, 0),
+                         Qt.AlignmentFlag.AlignCenter,
+                         f"{self._done} از {self._goal}")
+        painter.end()
+
+
+class _Heatmap(QWidget):
+    """Contribution calendar of the last ~13 weeks (one cell per day).
+
+    Pattern borrowed from the Anki *Review Heatmap* add-on (itself
+    modelled on GitHub's contribution graph): colour intensity is
+    scaled relative to the user's *own* average active day, so the
+    calendar stays meaningful for both light and heavy learners.
+    Hovering a cell shows that day's exact numbers.  Pure QPainter —
+    no JavaScript/webview like the original add-on needs.
+    """
+
+    _ALPHAS = (0, 70, 115, 165, 210, 255)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._days: dict[str, dict] = {}
+        self._cells: dict[tuple, str] = {}
+        self.setMinimumHeight(204)
+        self.setMouseTracking(True)
+
+    def set_data(self, rows) -> None:
+        self._days = {r.get("day", ""): r for r in (rows or []) if r.get("day")}
+        self.update()
+
+    @classmethod
+    def _level(cls, reviews: int, seconds: int, avg: float) -> int:
+        if reviews <= 0:
+            return 1 if seconds > 0 else 0
+        if avg <= 0:
+            return 5
+        ratio = reviews / avg
+        if ratio <= 0.375:
+            return 1
+        if ratio <= 0.625:
+            return 2
+        if ratio <= 1.0:
+            return 3
+        if ratio <= 1.75:
+            return 4
+        return 5
+
+    def paintEvent(self, event):  # noqa: N802
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        today = date.today()
+        start = today - timedelta(days=83)
+        start -= timedelta(days=(start.weekday() + 1) % 7)  # back to Sunday
+        cols = (today - start).days // 7 + 1
+        active = [int(r.get("reviews", 0)) for r in self._days.values()
+                  if int(r.get("reviews", 0)) > 0]
+        avg = (sum(active) / len(active)) if active else 0.0
+        top, gap = 20, 3.0
+        cell_w = (w - 16) / max(1, cols) - gap
+        cell_h = (h - top - 24) / 7 - gap
+        cell = max(8.0, min(30.0, cell_w, cell_h))
+        grid_w = cols * (cell + gap) - gap
+        x0 = (w - grid_w) / 2
+        painter.setFont(QFont("Segoe UI", 8))
+        self._cells = {}
+        prev_month = None
+        for col in range(cols):
+            col_start = start + timedelta(days=col * 7)
+            if col_start.month != prev_month:
+                prev_month = col_start.month
+                painter.setPen(QColor("#7c8a99"))
+                painter.drawText(int(x0 + col * (cell + gap)), 2, 40, 14,
+                                 Qt.AlignmentFlag.AlignLeft, f"{col_start.month:02d}")
+            for row in range(7):
+                day = col_start + timedelta(days=row)
+                x = x0 + col * (cell + gap)
+                y = top + row * (cell + gap)
+                if day > today:
+                    painter.setBrush(QColor(127, 140, 160, 20))
+                else:
+                    rec = self._days.get(day.isoformat(), {})
+                    lvl = self._level(int(rec.get("reviews", 0) or 0),
+                                      int(rec.get("seconds", 0) or 0), avg)
+                    if lvl == 0:
+                        painter.setBrush(QColor(127, 140, 160, 42))
+                    else:
+                        painter.setBrush(QColor(20, 184, 166, self._ALPHAS[lvl]))
+                painter.setPen(Qt.PenStyle.NoPen)
+                radius = max(2.0, cell * 0.28)
+                painter.drawRoundedRect(x, y, cell, cell, radius, radius)
+                self._cells[(x, y, cell, cell)] = day.isoformat()
+        # legend: empty -> full, bottom-left
+        painter.setFont(QFont("Segoe UI", 9))
+        painter.setPen(QColor("#7c8a99"))
+        lx = int(x0)
+        ly = h - 18
+        painter.drawText(lx, ly - 2, 44, 16, Qt.AlignmentFlag.AlignLeft, "کمتر")
+        lx += 48
+        for lvl in range(6):
+            if lvl == 0:
+                painter.setBrush(QColor(127, 140, 160, 42))
+            else:
+                painter.setBrush(QColor(20, 184, 166, self._ALPHAS[lvl]))
+            painter.drawRoundedRect(lx, ly, 12, 12, 3, 3)
+            lx += 16
+        painter.drawText(lx + 2, ly - 2, 44, 16, Qt.AlignmentFlag.AlignLeft, "بیشتر")
+        painter.end()
+
+    def mouseMoveEvent(self, event):  # noqa: N802
+        pos = event.pos()
+        hit = ""
+        for (x, y, cw, ch), day in self._cells.items():
+            if x <= pos.x() <= x + cw and y <= pos.y() <= y + ch:
+                hit = day
+                break
+        if hit:
+            rec = self._days.get(hit, {})
+            text = (f"{hit}\n{int(rec.get('reviews', 0) or 0)} مرور"
+                    f" • {int(rec.get('seconds', 0) or 0) // 60} دقیقه خواندن")
+            if int(rec.get("new_words", 0) or 0):
+                text += f" • {int(rec.get('new_words', 0))} کلمه جدید"
+            QToolTip.showText(self.mapToGlobal(pos), text, self)
+        else:
+            QToolTip.hideText()
+        super().mouseMoveEvent(event)
+
+
 def _chart_card(title: str, chart: QWidget) -> QFrame:
     """One chart on its own card with a section heading."""
     frame = QFrame()
@@ -890,14 +1067,34 @@ class StatsPanel(QWidget):
             grid.addWidget(wrap, 1)
             self.cards[key] = val
         layout.addLayout(grid)
+        # Daily-goal card: ProgressRing (Fluent pattern) + today's numbers.
         self.goal_label = _styled_label("هدف روزانه: —", "infoPill")
-        layout.addWidget(self.goal_label)
+        self.goal_ring = _GoalRing()
+        _goal_box = QVBoxLayout()
+        _goal_box.setSpacing(8)
+        _goal_box.addWidget(self.goal_label)
+        _goal_box.addWidget(_styled_label(
+            "حلقه، پیشرفت امروز نسبت به هدف روزانه‌ی مرور را نشان می‌دهد.",
+            "hintMuted"))
+        _goal_row = QHBoxLayout()
+        _goal_row.setSpacing(18)
+        _goal_row.addWidget(self.goal_ring)
+        _goal_row.addLayout(_goal_box, 1)
+        _goal_card = QFrame()
+        _goal_card.setProperty("class", "card")
+        _goal_card.setObjectName("card")
+        _goal_card.setLayout(_goal_row)
+        _goal_row.setContentsMargins(18, 12, 18, 12)
+        layout.addWidget(_goal_card)
         self.chart = _BarChart(key="reviews")
         layout.addWidget(_chart_card("مرورهای ۷ روز گذشته", self.chart))
         self.read_chart = _BarChart(key="minutes")
         layout.addWidget(_chart_card("دقایق خواندن در ۷ روز گذشته", self.read_chart))
         self.score_chart = _LineChart()
         layout.addWidget(_chart_card("نمره‌ی آزمون‌های اخیر (٪)", self.score_chart))
+        self.heatmap = _Heatmap()
+        layout.addWidget(_chart_card(
+            "نقشه فعالیت ۱۳ هفته اخیر — هر خانه یک روز (روی خانه نگه دارید)", self.heatmap))
         self.history = QListWidget()
         layout.addWidget(self.history, 1)
         layout.addStretch(1)
@@ -921,6 +1118,8 @@ class StatsPanel(QWidget):
         today = stats.get("last7", [{}])[-1] if stats.get("last7") else {}
         self.goal_label.setText(
             f"هدف امروز: {today.get('reviews',0)} از {daily_goal} مرور  •  کلمات جدید امروز: {today.get('new_words',0)}  •  جمله‌های ذخیره‌شده: {stats.get('phrases',0)}")
+        self.goal_ring.set_data(stats.get("reviews_today", today.get("reviews", 0)), daily_goal)
+        self.heatmap.set_data(stats.get("activity84", []))
         self.chart.set_data(stats.get("last7", []))
         self.read_chart.set_data([
             {"day": d.get("day", ""), "minutes": int(d.get("seconds", 0)) // 60}

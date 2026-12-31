@@ -11,6 +11,8 @@ from PySide6.QtWidgets import (
     QApplication,
     QDialog,
     QFileDialog,
+    QFrame,
+    QHBoxLayout,
     QLabel,
     QListWidget,
     QListWidgetItem,
@@ -46,6 +48,68 @@ from .panels import (
 )
 from .reader import ReaderWidget, pdf_paths_from_mime
 from .styles import make_app_icon, reader_background, stylesheet
+
+
+class _InfoBar(QFrame):
+    """Floating notification bar (the Fluent *InfoBar* pattern, as in
+    PyQt-Fluent-Widgets / WinUI): a card that slides in at the top of
+    the window with a coloured severity dot, message and close
+    button, auto-dismissing after a few seconds.  Replaces relying
+    on the status bar alone — users kept missing save/OCR messages
+    that only appeared in the thin bottom strip.
+    """
+
+    _COLORS = {"success": "#14b8a6", "info": "#818cf8",
+               "warn": "#f59e0b", "error": "#f43f5e"}
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setProperty("class", "infoBar")
+        self.setObjectName("infoBar")
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(14, 9, 10, 9)
+        layout.setSpacing(10)
+        self._dot = QLabel("●")
+        self._dot.setStyleSheet("font-size: 11pt;")
+        self._text = QLabel("")
+        self._text.setWordWrap(True)
+        close_btn = QPushButton("✕")
+        close_btn.setProperty("class", "secondary")
+        close_btn.setObjectName("secondary")
+        close_btn.clicked.connect(self.hide)
+        layout.addWidget(self._dot)
+        layout.addWidget(self._text, 1)
+        layout.addWidget(close_btn)
+        self._timer = QTimer(self)
+        self._timer.setSingleShot(True)
+        self._timer.setInterval(4200)
+        self._timer.timeout.connect(self.hide)
+        self.hide()
+
+    def show_message(self, text: str, kind: str = "info") -> None:
+        if not text:
+            return
+        self._dot.setStyleSheet(
+            f"font-size: 11pt; color: {self._COLORS.get(kind, self._COLORS['info'])};")
+        self._text.setText(str(text))
+        self._reposition()
+        # A parentless-layout overlay doesn't auto-size from its
+        # layout: without adjustSize the wrapped text gets clipped
+        # to the initial ~22px height (seen in screenshot QA).
+        self.setMinimumHeight(46)
+        self.adjustSize()
+        self.show()
+        self.raise_()
+        self._timer.start()
+
+    def _reposition(self) -> None:
+        parent = self.parentWidget()
+        if parent is None:
+            return
+        w = min(580, max(320, parent.width() - 48))
+        self.setFixedWidth(w)
+        # Below toolbar + tab strip, floating over the page content.
+        self.move((parent.width() - w) // 2, 108)
 
 
 class MainWindow(QMainWindow):
@@ -103,6 +167,7 @@ class MainWindow(QMainWindow):
         self.focus_page = 0
 
         self._build_ui()
+        self._info_bar = _InfoBar(self)
         self._connect()
         self._apply_theme(self.settings["theme"])
         self.reading_timer = QTimer(self)
@@ -495,22 +560,49 @@ class MainWindow(QMainWindow):
         self._show_sentence(sentence, page)
 
     def _hover_text_for(self, word: str) -> str:
-        """One-line hover preview (meaning + pronunciation) for a word."""
+        """Hover definition preview for a word — the GoldenDict
+        *Scan Popup* pattern: point at any word and its article
+        (headword, pronunciation, part of speech, Persian meaning)
+        appears right there, before any click.  Rich text, since
+        QToolTip renders HTML; falls back to plain when unknown."""
         try:
             gloss = self.translator.gloss_word(word)
         except Exception:
             return ""
-        bits = [word]
+        from html import escape
+
+        head = f"<b>{escape(word)}</b>"
         if gloss.ipa:
-            bits.append(f"/{gloss.ipa}/")
+            head += f" &nbsp;<span style='color:#7dd3fc'>/{escape(gloss.ipa)}/</span>"
+        lines = [head]
+        meta = " • ".join(b for b in (gloss.pos or "", gloss.cefr or "") if b)
+        if meta:
+            lines.append(f"<span style='color:#8ea2bc'>{escape(meta)}</span>")
         if gloss.fa:
-            bits.append(gloss.fa)
+            lines.append(escape(gloss.fa))
         elif gloss.suggestion:
-            bits.append(f"≈ {gloss.suggestion}")
-        return "  ".join(bits) if len(bits) > 1 else ""
+            lines.append(f"≈ {escape(gloss.suggestion)}")
+        elif not gloss.ipa:
+            return ""  # nothing known — no empty tooltip flicker
+        return "<br>".join(lines)
+
+    def _toast(self, text: str, kind: str = "info") -> None:
+        """InfoBar-pattern notification (additive: the status bar
+        keeps its message too, so nothing that relied on it breaks)."""
+        try:
+            self._info_bar.show_message(text, kind)
+        except Exception:
+            pass
+
+    def resizeEvent(self, event):  # noqa: N802
+        super().resizeEvent(event)
+        bar = getattr(self, "_info_bar", None)
+        if bar is not None and bar.isVisible():
+            bar._reposition()
 
     def _show_notice(self, msg: str) -> None:
         self.statusBar().showMessage(msg, 8000)
+        self._toast(msg, "warn" if "OCR" in msg or "نشد" in msg else "info")
         # The status bar is easy to miss (and may be off-screen); when OCR
         # is simply not installed, say so in a dialog exactly once.
         if "rapidocr-onnxruntime" in msg and not getattr(self, "_ocr_hint_shown", False):
@@ -603,6 +695,7 @@ class MainWindow(QMainWindow):
             status=status,
         )
         self.statusBar().showMessage(f"«{entry.word}» در واژگان ذخیره شد ({status}).", 4000)
+        self._toast(f"«{entry.word}» در واژگان ذخیره شد", "success")
         self.refresh_panels()
 
     def _highlight_current(self) -> None:
@@ -702,6 +795,7 @@ class MainWindow(QMainWindow):
             self.reader.set_zoom(float(values["zoom"]))
         self.refresh_panels()
         self.statusBar().showMessage("تنظیمات اعمال شد.", 3000)
+        self._toast("تنظیمات اعمال شد", "success")
 
     # -- panels / status --------------------------------------------------------------------------------
     def refresh_panels(self) -> None:

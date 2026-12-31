@@ -539,10 +539,23 @@ class Database:
                 "COALESCE(SUM(seconds),0) FROM activity WHERE day=?", (d,)).fetchone()
             last7.append({"day": d, "reviews": int(row[0]), "new_words": int(row[1]),
                           "xp": int(row[2]), "seconds": int(row[3])})
+        # 13 weeks of daily activity for the contribution heatmap
+        # (Anki Review-Heatmap pattern): one range query + zero-fill.
+        start84 = (date.today() - timedelta(days=90)).isoformat()
+        by_day = {}
+        for r in self.conn.execute(
+                "SELECT day,reviews,seconds,new_words FROM activity WHERE day>=?", (start84,)):
+            by_day[r[0]] = {"day": r[0], "reviews": int(r[1] or 0),
+                            "seconds": int(r[2] or 0), "new_words": int(r[3] or 0)}
+        activity84 = []
+        for offset in range(90, -1, -1):
+            d = (date.today() - timedelta(days=offset)).isoformat()
+            activity84.append(by_day.get(d, {"day": d, "reviews": 0, "seconds": 0, "new_words": 0}))
         return {
             "total_words": int(total), "known": int(known), "learning": int(learning),
             "new": int(new_count), "due": int(due), "books": int(books), "phrases": int(phrases),
             "reviews_today": int(reviews_today), "xp": int(xp_total), "level": level,
             "streak": streak, "last7": last7,
             "test_scores": self.recent_test_attempts(30),
+            "activity84": activity84,
         }
