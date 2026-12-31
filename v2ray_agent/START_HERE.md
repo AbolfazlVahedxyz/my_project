@@ -14,10 +14,12 @@ https://raw.githubusercontent.com/AbolfazlVahedxyz/my_project/arena/7b375255-my-
 
 → Connect.
 
-**اگر کند بود، این را بگیر** (همان کانفیگ، ولی با endpoint اندازه‌گیری‌شده و `MTU = 1360`):
+**اگر ایمپورت خالی آمد یا کند بود، این را بگیر** (همان کانفیگ، ولی با endpoint اندازه‌گیری‌شده و `MTU = 1360`):
 ```
-https://raw.githubusercontent.com/AbolfazlVahedxyz/my_project/arena/7b375255-my-project/v2ray_agent/free_server/warp_fast.conf
+https://raw.githubusercontent.com/AbolfazlVahedxyz/my_project/arena/7b375255-my-project/v2ray_agent/free_server/warp_profile.json
 ```
+⬅️ این یکی را **Import from file** کن (نه from link): فایل `.conf` را Hiddify به‌عنوان
+subscription می‌خواند و خالی می‌ماند. پروفایل JSON با «Import from file» درست می‌آید.
 اندازه‌گیری: ۱۰ مگابایت با ۶۹٫۵ مگابایت بر ثانیه، تیک‌تاک ۴۵۰KB در ۰٫۴۴ ثانیه.
 اگر باز هم کند بود، `warp_fast2.conf` و `warp_fast3.conf` هم هستند
 ([`free_server/SPEED_FA.md`](free_server/SPEED_FA.md)).
