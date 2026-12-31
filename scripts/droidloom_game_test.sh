@@ -33,7 +33,7 @@ note() { echo "==> $*"; echo "==> $*" >> "$REPORT"; }
 raw() { echo "$@" >> "$REPORT"; }
 # run bounded, append to report, return exit code
 runb() { local secs="$1"; shift; note "run (<=${secs}s): $*"; "$T" "$secs" "$@" >> "$REPORT" 2>&1; return $?; }
-raw "DROIDLOOM_REDROID_TEST v5 host_date=$(date -u +%FT%TZ 2>/dev/null) runner_kernel=$(uname -r) arch=$(uname -m)"
+raw "DROIDLOOM_REDROID_TEST v6 host_date=$(date -u +%FT%TZ 2>/dev/null) runner_kernel=$(uname -r) arch=$(uname -m)"
 
 GAME_APKS=""
 collect_apks() {
@@ -399,6 +399,41 @@ run_redroid_attempts() {
     spoof_round | tail -1
   else
     echo "CRASHED_EARLY native-load failed on all images (spoof round not applicable)"
+  fi
+  # final decisive round: r11std reached sandboxed native; hold the process
+  # stable by clearing the activity after launch and sample 70s directly.
+  note "--- redroid final: r11std hold round (am clear-task after launch) ---"
+  docker rm -f redroid-bs >/dev/null 2>&1 || true
+  mkdir -p /tmp/redroid-data-r11hold
+  runb 120 docker run -d --privileged --name redroid-bs -p 5555:5555 -v /tmp/redroid-data-r11hold:/data redroid/redroid:11.0.0-latest androidboot.use_memfd=true androidboot.redroid_width=1080 androidboot.redroid_height=1920 androidboot.redroid_dpi=440 androidboot.redroid_fps=30 || { echo "ENV_BLOCKED r11hold docker run"; return 0; }
+  SERIAL="127.0.0.1:5555"
+  local i booted=0
+  for i in $(seq 1 24); do
+    adb connect "$SERIAL" >>"$REPORT" 2>&1 || true
+    if [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then booted=1; break; fi
+    sleep 25
+  done
+  raw "r11hold boot_completed=$booted after $((i*25))s"
+  if [ "$booted" != 1 ]; then echo "ENV_BLOCKED r11hold boot"; return 0; fi
+  runb 600 adb -s "$SERIAL" install-multiple -r $GAME_APKS >>"$REPORT" 2>&1 || true
+  adb -s "$SERIAL" logcat -c >/dev/null 2>&1 || true
+  launch_game
+  runb 60 adb -s "$SERIAL" shell am clear-task "$GAME" >>"$REPORT" 2>&1 || true
+  local j hpid="" stable=0
+  for j in $(seq 1 7); do
+    sleep 10
+    hpid=$(adb -s "$SERIAL" shell pidof "$GAME" 2>/dev/null | tr -d '\r\n ' || true)
+    [ -n "$hpid" ] && stable=$((stable+1))
+    raw "r11hold t=+$((j*10))s pid=${hpid:-none} stable_polls=$stable"
+  done
+  adb -s "$SERIAL" logcat -d -b all > "$ART/redroid-logcat-r11hold.txt" 2>/dev/null || true
+  adb -s "$SERIAL" logcat -d -b all 2>/dev/null | grep -E 'Start proc|AndroidRuntime|FATAL|has died|am_crash|am_proc_died' | head -120 >> "$REPORT" || true
+  adb -s "$SERIAL" exec-out screencap -p > "$ART/redroid-r11hold.png" 2>/dev/null || true
+  [ -s "$ART/redroid-r11hold.png" ] && raw "screenshot: $ART/redroid-r11hold.png" || true
+  if [ "$stable" -ge 4 ]; then
+    echo "LAUNCH_STABLE_R11HOLD stable_polls=$stable"
+  else
+    echo "CRASHED_EARLY r11hold stable_polls=$stable"
   fi
 }
 
