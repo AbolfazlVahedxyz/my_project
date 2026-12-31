@@ -1,11 +1,11 @@
-endpoint: 162.159.192.1:500
+endpoint: 162.159.192.1:864
 keys: priv=4EH0paAiSO… peer=bmXOC+F1Fx…
 FAIL  1-std-v4v6-v4allowed     xray_start
 PASS  2-std-v4only             http=204
 FAIL  3-std-both-allowed       xray_start
 PASS  4-std-urlkeys            http=204
-FAIL  5-std-mtu1420            http=000
+PASS  5-std-mtu1420            http=204
 PASS  6-std-reserved           http=204
-PASS  7-std-v4only-keepalive   http=204
+FAIL  7-std-v4only-keepalive   http=000
 
-4 قالب کار می‌کند: 2-std-v4only, 4-std-urlkeys, 6-std-reserved, 7-std-v4only-keepalive
+4 قالب کار می‌کند: 2-std-v4only, 4-std-urlkeys, 5-std-mtu1420, 6-std-reserved
