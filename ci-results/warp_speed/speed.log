@@ -1,50 +1,46 @@
 payload: speed.cloudflare.com (162.159.140.220), 8 MB per sample
-  162.159.192.1:500         126.71 Mbps
+  162.159.192.1:500           0.00 Mbps
   162.159.192.1:859           0.00 Mbps
   162.159.192.1:878           0.00 Mbps
-  162.159.192.1:880         238.35 Mbps
-  162.159.192.1:890         176.06 Mbps
+  162.159.192.1:880           0.00 Mbps
+  162.159.192.1:890           0.00 Mbps
   162.159.192.1:891           0.00 Mbps
   162.159.192.1:894           0.00 Mbps
-  162.159.192.1:903         155.13 Mbps
+  162.159.192.1:903           0.00 Mbps
   162.159.192.1:908           0.00 Mbps
   162.159.192.1:928           0.00 Mbps
   162.159.192.1:934           0.00 Mbps
   162.159.192.1:939           0.00 Mbps
-  162.159.192.1:942         213.11 Mbps
+  162.159.192.1:942           0.00 Mbps
   162.159.192.1:943           0.00 Mbps
-  162.159.192.1:945         251.66 Mbps
-  162.159.192.1:955         161.40 Mbps
-  162.159.192.1:987         279.90 Mbps
+  162.159.192.1:945           0.00 Mbps
+  162.159.192.1:955           0.00 Mbps
+  162.159.192.1:987           0.00 Mbps
   162.159.192.1:988           0.00 Mbps
-  162.159.192.1:1002        269.77 Mbps
+  162.159.192.1:1002          0.00 Mbps
   162.159.192.1:1014          0.00 Mbps
-  162.159.192.1:1018        205.57 Mbps
-  162.159.192.1:1074        238.88 Mbps
+  162.159.192.1:1018          0.00 Mbps
+  162.159.192.1:1074          0.00 Mbps
   162.159.192.1:1180          0.00 Mbps
   162.159.192.1:1387          0.00 Mbps
-
-بهترین endpoint: 162.159.192.1:987 — 279.9 Mbps
-  MTU 1280     0.00 Mbps
-  MTU 1360     0.00 Mbps
-  MTU 1420   198.36 Mbps
-کانفیگ ساخته شد: v2ray_agent/free_server/warp_fast.conf → 162.159.192.1:987، MTU 1420
+هیچ endpoint ای از این ماشین جواب نداد
 dns ok, http 200
 == exit ==
-{"ip":"4.242.195.148","country":"US"}== tiktok ==
-420307 B in 0.863976s
+{"ip":"48.216.220.175","country":"US"}== tiktok ==
+421911 B in 1.610304s
 == instagram ==
-402156 B in 0.367602s
+402151 B in 0.348703s
 == 10MB ==
-57283939 B/s
-usage: build_warp_profile.py [-h] --conf CONF [--more [MORE ...]] [--out OUT]
-build_warp_profile.py: error: the following arguments are required: --conf
+91884739 B/s
+2 سرور → v2ray_agent/free_server/warp_profile.json
+  warp-1: 162.159.192.1:987 MTU 1420
+  warp-2: 162.159.192.1:955 MTU 1360
+sing-box: profile OK
 == через sing-box profile ==
 == exit ==
-== tiktok ==
-0 B in 0.000084s
+{"ip":"104.28.196.77","country":"US"}== tiktok ==
+420237 B in 0.772263s
 == instagram ==
-0 B in 0.000085s
+0 B in 0.108100s
 == 10MB ==
-0 B/s
-[31mFATAL[0m[0000] create service: initialize endpoint[0]: decode private key: illegal base64 data at input byte 8
+99263 B/s
