@@ -33,7 +33,7 @@ note() { echo "==> $*"; echo "==> $*" >> "$REPORT"; }
 raw() { echo "$@" >> "$REPORT"; }
 # run bounded, append to report, return exit code
 runb() { local secs="$1"; shift; note "run (<=${secs}s): $*"; "$T" "$secs" "$@" >> "$REPORT" 2>&1; return $?; }
-raw "DROIDLOOM_REDROID_TEST v4 host_date=$(date -u +%FT%TZ 2>/dev/null) runner_kernel=$(uname -r) arch=$(uname -m)"
+raw "DROIDLOOM_REDROID_TEST v5 host_date=$(date -u +%FT%TZ 2>/dev/null) runner_kernel=$(uname -r) arch=$(uname -m)"
 
 GAME_APKS=""
 collect_apks() {
@@ -266,7 +266,8 @@ attempt_redroid_image() {
   local i booted=0
   for i in $(seq 1 24); do
     adb connect "$SERIAL" >>"$REPORT" 2>&1 || true
-    if [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '')" = "1" ]; then booted=1; break; fi
+    if [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '
+')" = "1" ]; then booted=1; break; fi
     sleep 25
   done
   raw "redroid[$LBL] boot_completed=$booted after $((i*25))s"
@@ -278,9 +279,11 @@ attempt_redroid_image() {
   fi
   note "redroid[$LBL] props (detection evidence):"
   for p in ro.kernel.qemu ro.boot.qemu ro.hardware ro.product.cpu.abilist ro.dalvik.vm.native.bridge ro.dalvik.vm.isa.arm64 ro.build.fingerprint ro.product.model; do
-    raw "prop $p=$(adb -s "$SERIAL" shell getprop "$p" 2>/dev/null | tr -d '')"
+    raw "prop $p=$(adb -s "$SERIAL" shell getprop "$p" 2>/dev/null | tr -d '
+')"
   done
-  raw "uname_m=$(adb -s "$SERIAL" shell uname -m 2>/dev/null | tr -d '')"
+  raw "uname_m=$(adb -s "$SERIAL" shell uname -m 2>/dev/null | tr -d '
+')"
   runb 120 python3 -c "import zipfile,sys
 for a in sys.argv[1:]:
     try:
@@ -292,12 +295,23 @@ for a in sys.argv[1:]:
   inst_apks=$(echo "$GAME_APKS" | tr ' ' '
 ' | grep -vE 'armeabi|x86' | tr '
 ' ' ')
+  if [ "${3:-filtered}" = "full" ]; then
+    inst_apks="$GAME_APKS"
+    raw "install FULL apks (incl. armeabi-v7a split): $inst_apks"
+    if "$T" 600 adb -s "$SERIAL" install-multiple -r $inst_apks >>"$REPORT" 2>&1; then ok=1; fi
+    if [ "$ok" != 1 ]; then
+      inst_apks=$(filtered_apks)
+      raw "retry install filtered: $inst_apks"
+      if "$T" 600 adb -s "$SERIAL" install-multiple -r $inst_apks >>"$REPORT" 2>&1; then ok=1; fi
+    fi
+  else
   raw "install full-minus-abi apks: $inst_apks"
   if "$T" 600 adb -s "$SERIAL" install-multiple -r $inst_apks >>"$REPORT" 2>&1; then ok=1; fi
   if [ "$ok" != 1 ]; then
     inst_apks=$(filtered_apks)
     raw "retry install filtered (no asset pack): $inst_apks"
     if "$T" 600 adb -s "$SERIAL" install-multiple -r $inst_apks >>"$REPORT" 2>&1; then ok=1; fi
+  fi
   fi
   raw "redroid[$LBL] install ok=$ok"
   if [ "$ok" != 1 ]; then echo "ENV_BLOCKED install $IMG"; return 0; fi
@@ -336,12 +350,14 @@ spoof_round() {
   local i booted=0
   for i in $(seq 1 24); do
     adb connect "$SERIAL" >>"$REPORT" 2>&1 || true
-    if [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '')" = "1" ]; then booted=1; break; fi
+    if [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '
+')" = "1" ]; then booted=1; break; fi
     sleep 10
   done
   raw "spoof-round boot_completed=$booted after $((i*10))s"
   for p in ro.product.model ro.build.fingerprint ro.hardware; do
-    raw "spoofed prop $p=$(adb -s "$SERIAL" shell getprop "$p" 2>/dev/null | tr -d '')"
+    raw "spoofed prop $p=$(adb -s "$SERIAL" shell getprop "$p" 2>/dev/null | tr -d '
+')"
   done
   adb -s "$SERIAL" shell am force-stop "$GAME" >/dev/null 2>&1 || true
   adb -s "$SERIAL" logcat -c >/dev/null 2>&1 || true
@@ -365,10 +381,24 @@ run_redroid_attempts() {
   v13=$(attempt_redroid_image redroid/redroid:13.0.0_64only-latest r13 | tail -1)
   raw "redroid r13 verdict: $v13 fast_alive=$FAST_ALIVE"
   case "$v13" in LAUNCH_STABLE*) echo "LAUNCH_STABLE"; return 0;; esac
+  local v13f="" v12s="" v11s=""
+  [ "$FAST_ALIVE" -gt 0 ] && native_ok=1
+  v13f=$(attempt_redroid_image redroid/redroid:13.0.0-latest r13std full | tail -1)
+  raw "redroid r13std verdict: $v13f fast_alive=$FAST_ALIVE"
+  case "$v13f" in LAUNCH_STABLE*) echo "LAUNCH_STABLE"; return 0;; esac
+  [ "$FAST_ALIVE" -gt 0 ] && native_ok=1
+  v12s=$(attempt_redroid_image redroid/redroid:12.0.0-latest r12std full | tail -1)
+  raw "redroid r12std verdict: $v12s fast_alive=$FAST_ALIVE"
+  case "$v12s" in LAUNCH_STABLE*) echo "LAUNCH_STABLE"; return 0;; esac
+  [ "$FAST_ALIVE" -gt 0 ] && native_ok=1
+  v11s=$(attempt_redroid_image redroid/redroid:11.0.0-latest r11std full | tail -1)
+  raw "redroid r11std verdict: $v11s fast_alive=$FAST_ALIVE"
+  case "$v11s" in LAUNCH_STABLE*) echo "LAUNCH_STABLE"; return 0;; esac
+  [ "$FAST_ALIVE" -gt 0 ] && native_ok=1
   if [ "$FAST_ALIVE" -gt 0 ] || [ "$native_ok" = 1 ]; then
     spoof_round | tail -1
   else
-    echo "CRASHED_EARLY native-load failed on r12+r13 (spoof round not applicable)"
+    echo "CRASHED_EARLY native-load failed on all images (spoof round not applicable)"
   fi
 }
 
