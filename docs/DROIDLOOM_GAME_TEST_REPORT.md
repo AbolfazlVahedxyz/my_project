@@ -2796,3 +2796,718 @@ REDROID_RESULT: CRASHED_EARLY alive_polls=0 qoG=1 (round1 alive=0 qoG=1)
 OVERALL: FAILED
 ==> done. DROIDLOOM=[ENV_BLOCKED (==> run (<=300s): sudo /usr/lib/droidloom/droidloom-package-helper setup --uid 1001 --data-home /home/runner/.local/share --state-home /home/runner/.local/state)] REDROID=[CRASHED_EARLY alive_polls=0 qoG=1 (round1 alive=0 qoG=1)] OVERALL=FAILED
 
+---
+## Run 52939188495 — 2026-12-31T09:30:35Z — sha c218d13
+DROIDLOOM_REDROID_TEST v4 host_date=2026-12-31T09:26:38Z runner_kernel=7.0.0-1018-aws arch=x86_64
+==> --- environment ---
+df: /dev/mapper/cow-root  145G   39G  107G  27% /
+mem: Mem:            15Gi       895Mi        11Gi        46Mi       3.1Gi        14Gi
+dri: by-path card0 
+binderfs_dir: ls: cannot access '/sys/fs/binderfs': No such file or directory 
+kernel_config_binder: CONFIG_ANDROID_BINDERFS=m 
+user_session: running runtime_dir=/run/user/1001
+game dir listing: game-apks-arm64/com.supercell.brawlstars@arm64-v8a.xapk 
+unpacked bundle game-apks-arm64/com.supercell.brawlstars@arm64-v8a.xapk -> game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.my.apk game-apks-unpacked/install_time_asset_pack.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.vi.apk 
+game apks: game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk 
+==> run (<=600s): sudo apt-get update -y
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+Hit:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble InRelease
+Get:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Get:4 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+Get:5 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+Get:7 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1597 kB]
+Get:8 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [336 kB]
+Get:25 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+Get:26 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [1040 kB]
+Get:27 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [962 kB]
+Get:9 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1762 kB]
+Get:10 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [366 kB]
+Get:11 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2153 kB]
+Get:12 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [488 kB]
+Get:13 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.9 kB]
+Get:14 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [15.2 kB]
+Get:15 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [64.9 kB]
+Get:16 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [34.8 kB]
+Get:17 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1349 kB]
+Get:18 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/main Translation-en [265 kB]
+Get:19 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1300 kB]
+Get:20 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [278 kB]
+Get:21 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [2043 kB]
+Get:22 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [467 kB]
+Get:23 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [46.0 kB]
+Get:24 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.3 kB]
+Fetched 15.0 MB in 1s (10.8 MB/s)
+Reading package lists...
+==> run (<=300s): sudo DEBIAN_FRONTEND=noninteractive apt-get install -y adb
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  android-libbase android-libboringssl android-libcutils android-liblog
+  android-libziparchive android-sdk-platform-tools-common libprotobuf32t64
+The following NEW packages will be installed:
+  adb android-libbase android-libboringssl android-libcutils android-liblog
+  android-libziparchive android-sdk-platform-tools-common libprotobuf32t64
+0 upgraded, 8 newly installed, 0 to remove and 254 not upgraded.
+Need to get 2147 kB of archives.
+After this operation, 6731 kB of additional disk space will be used.
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+Get:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 android-liblog amd64 1:34.0.4-1build3 [35.8 kB]
+Get:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 android-libbase amd64 1:34.0.4-1build3 [99.0 kB]
+Get:4 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 android-libboringssl amd64 14.0.0+r11-4build1 [729 kB]
+Get:5 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 android-libcutils amd64 1:34.0.4-1build3 [35.7 kB]
+Get:6 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 android-libziparchive amd64 1:34.0.4-1build3 [40.7 kB]
+Get:7 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libprotobuf32t64 amd64 3.21.12-8.2ubuntu0.4 [923 kB]
+Get:8 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 adb amd64 1:34.0.4-1build3 [278 kB]
+Get:9 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 android-sdk-platform-tools-common all 28.0.2+9 [6402 B]
+Fetched 2147 kB in 0s (17.4 MB/s)
+Selecting previously unselected package android-liblog:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 216822 files and directories currently installed.)
+Preparing to unpack .../0-android-liblog_1%3a34.0.4-1build3_amd64.deb ...
+Unpacking android-liblog:amd64 (1:34.0.4-1build3) ...
+Selecting previously unselected package android-libbase:amd64.
+Preparing to unpack .../1-android-libbase_1%3a34.0.4-1build3_amd64.deb ...
+Unpacking android-libbase:amd64 (1:34.0.4-1build3) ...
+Selecting previously unselected package android-libboringssl:amd64.
+Preparing to unpack .../2-android-libboringssl_14.0.0+r11-4build1_amd64.deb ...
+Unpacking android-libboringssl:amd64 (14.0.0+r11-4build1) ...
+Selecting previously unselected package android-libcutils:amd64.
+Preparing to unpack .../3-android-libcutils_1%3a34.0.4-1build3_amd64.deb ...
+Unpacking android-libcutils:amd64 (1:34.0.4-1build3) ...
+Selecting previously unselected package android-libziparchive:amd64.
+Preparing to unpack .../4-android-libziparchive_1%3a34.0.4-1build3_amd64.deb ...
+Unpacking android-libziparchive:amd64 (1:34.0.4-1build3) ...
+Selecting previously unselected package libprotobuf32t64:amd64.
+Preparing to unpack .../5-libprotobuf32t64_3.21.12-8.2ubuntu0.4_amd64.deb ...
+Unpacking libprotobuf32t64:amd64 (3.21.12-8.2ubuntu0.4) ...
+Selecting previously unselected package adb.
+Preparing to unpack .../6-adb_1%3a34.0.4-1build3_amd64.deb ...
+Unpacking adb (1:34.0.4-1build3) ...
+Selecting previously unselected package android-sdk-platform-tools-common.
+Preparing to unpack .../7-android-sdk-platform-tools-common_28.0.2+9_all.deb ...
+Unpacking android-sdk-platform-tools-common (28.0.2+9) ...
+Setting up libprotobuf32t64:amd64 (3.21.12-8.2ubuntu0.4) ...
+Setting up android-sdk-platform-tools-common (28.0.2+9) ...
+Setting up android-liblog:amd64 (1:34.0.4-1build3) ...
+Setting up android-libboringssl:amd64 (14.0.0+r11-4build1) ...
+Setting up android-libbase:amd64 (1:34.0.4-1build3) ...
+Setting up android-libziparchive:amd64 (1:34.0.4-1build3) ...
+Setting up android-libcutils:amd64 (1:34.0.4-1build3) ...
+Setting up adb (1:34.0.4-1build3) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+adb: /usr/bin/adb Android Debug Bridge version 1.0.41
+mount: /dev/binderfs: unknown filesystem type 'binderfs'.
+       dmesg(1) may have more information after failed mount system call.
+binderfs after mount: ls: cannot access '/sys/fs/binderfs': No such file or directory  dev: 
+==> starting attempt 1 (Droidloom)...
+==> --- attempt 1: Droidloom ---
+modprobe: FATAL: Module ashmem_linux not found in directory /lib/modules/7.0.0-1018-aws
+after vkms modprobe dri: by-path card0 card1 
+==> run (<=120s): curl -fsSL -o /tmp/denial-repo-key.asc https://denialwm.github.io/denial/denial-repo-key.asc
+==> run (<=60s): gpg --show-keys --with-fingerprint /tmp/denial-repo-key.asc
+gpg: directory '/home/runner/.gnupg' created
+gpg: keybox '/home/runner/.gnupg/pubring.kbx' created
+pub   ed25519 2026-07-25 [C] [expires: 2031-07-24]
+      AE41 08FA 5E91 E26B E0EE  331E 0F5B 3AD1 6E02 3091
+uid                      Doctor Logix (Denial Repository Signing) <doctor.logix@gmail.com>
+sub   ed25519 2026-07-25 [S] [expires: 2027-07-25]
+
+==> run (<=300s): sudo apt-get update -y
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+Hit:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble InRelease
+Hit:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates InRelease
+Hit:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease
+Hit:4 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-backports InRelease
+Hit:5 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security InRelease
+Get:7 https://github.com/denialwm/droidloom/releases/download/packages ./ InRelease [531 B]
+Get:8 https://github.com/denialwm/droidloom/releases/download/packages ./ Packages [2584 B]
+Fetched 3115 B in 0s (8665 B/s)
+Reading package lists...
+==> run (<=1200s): sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends droidloom-runtime droidloom-image droidloom-gapps sway grim adb
+Reading package lists...
+Building dependency tree...
+Reading state information...
+adb is already the newest version (1:34.0.4-1build3).
+The following additional packages will be installed:
+  droidloom-base glib-networking glib-networking-common
+  glib-networking-services gsettings-desktop-schemas libasyncns0
+  libdisplay-info1 libegl-mesa0 libegl1 libflac12t64 libgles2 libinput-bin
+  libinput10 libliftoff0 libmp3lame0 libmpg123-0t64 libmtdev1t64 libopus0
+  libpipewire-0.3-0t64 libpipewire-0.3-modules libproxy1v5 libpulse0 libroc0.3
+  libseat1 libsnapd-glib-2-1 libsndfile1 libsoup-3.0-0 libsoup-3.0-common
+  libspa-0.2-modules libspeexdsp1 libvorbisenc2 libwacom-common libwacom9
+  libwayland-server0 libwebrtc-audio-processing1 libwlroots12t64
+  libxcb-composite0 libxcb-ewmh2 libxcb-icccm4 libxcb-render-util0 libxcb-res0
+  libxcb-xinput0 pipewire pipewire-bin pkexec session-migration swaybg
+Suggested packages:
+  opus-tools pulseaudio libwacom-bin swayidle swaylock xdg-desktop-portal-wlr
+  xdg-desktop-portal-gtk
+Recommended packages:
+  wireplumber mesa-vulkan-drivers libpipewire-0.3-common rtkit wmenu
+  sway-backgrounds foot
+The following NEW packages will be installed:
+  droidloom-base droidloom-gapps droidloom-image droidloom-runtime
+  glib-networking glib-networking-common glib-networking-services grim
+  gsettings-desktop-schemas libasyncns0 libdisplay-info1 libegl-mesa0 libegl1
+  libflac12t64 libgles2 libinput-bin libinput10 libliftoff0 libmp3lame0
+  libmpg123-0t64 libmtdev1t64 libopus0 libpipewire-0.3-0t64
+  libpipewire-0.3-modules libproxy1v5 libpulse0 libroc0.3 libseat1
+  libsnapd-glib-2-1 libsndfile1 libsoup-3.0-0 libsoup-3.0-common
+  libspa-0.2-modules libspeexdsp1 libvorbisenc2 libwacom-common libwacom9
+  libwayland-server0 libwebrtc-audio-processing1 libwlroots12t64
+  libxcb-composite0 libxcb-ewmh2 libxcb-icccm4 libxcb-render-util0 libxcb-res0
+  libxcb-xinput0 pipewire pipewire-bin pkexec session-migration sway swaybg
+0 upgraded, 52 newly installed, 0 to remove and 254 not upgraded.
+Need to get 1284 MB of archives.
+After this operation, 1811 MB of additional disk space will be used.
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+Get:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libwebrtc-audio-processing1 amd64 0.3.1-0ubuntu6 [290 kB]
+Get:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libspa-0.2-modules amd64 1.0.5-1ubuntu3.3 [628 kB]
+Get:4 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpipewire-0.3-0t64 amd64 1.0.5-1ubuntu3.3 [252 kB]
+Get:5 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libopus0 amd64 1.4-1build1 [208 kB]
+Get:6 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libasyncns0 amd64 0.8-6build4 [11.3 kB]
+Get:7 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libflac12t64 amd64 1.4.3+ds-2.1ubuntu2 [197 kB]
+Get:8 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libmp3lame0 amd64 3.100-6build1 [142 kB]
+Get:9 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libmpg123-0t64 amd64 1.32.5-1ubuntu1.1 [169 kB]
+Get:10 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libvorbisenc2 amd64 1.3.7-1build3 [80.8 kB]
+Get:11 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsndfile1 amd64 1.2.2-1ubuntu5.24.04.3 [210 kB]
+Get:12 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpulse0 amd64 1:16.1+dfsg1-2ubuntu10.1 [292 kB]
+Get:13 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libspeexdsp1 amd64 1.2.1-1ubuntu3 [43.1 kB]
+Get:14 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libroc0.3 amd64 0.3.0+dfsg-7ubuntu2 [247 kB]
+Get:15 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libproxy1v5 amd64 0.5.4-4build1 [26.5 kB]
+Get:16 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 glib-networking-common all 2.80.0-1build1 [6702 B]
+Get:17 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 glib-networking-services amd64 2.80.0-1build1 [12.8 kB]
+Get:18 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 session-migration amd64 0.3.9build1 [9034 B]
+Get:19 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 gsettings-desktop-schemas all 46.1-0ubuntu1 [35.6 kB]
+Get:20 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 glib-networking amd64 2.80.0-1build1 [64.1 kB]
+Get:21 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsoup-3.0-common all 3.4.4-5ubuntu0.11 [13.0 kB]
+Get:22 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsoup-3.0-0 amd64 3.4.4-5ubuntu0.11 [292 kB]
+Get:23 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libsnapd-glib-2-1 amd64 1.64-0ubuntu5 [107 kB]
+Get:24 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpipewire-0.3-modules amd64 1.0.5-1ubuntu3.3 [815 kB]
+Get:25 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 pipewire-bin amd64 1.0.5-1ubuntu3.3 [365 kB]
+Get:26 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 pipewire amd64 1.0.5-1ubuntu3.3 [90.1 kB]
+Get:27 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 pkexec amd64 124-2ubuntu1.24.04.4 [15.9 kB]
+Get:28 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 grim amd64 1.4.0+ds-2build2 [16.0 kB]
+Get:29 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libdisplay-info1 amd64 0.1.1-2build1 [77.3 kB]
+Get:30 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libegl-mesa0 amd64 25.2.8-0ubuntu0.24.04.5 [117 kB]
+Get:31 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libwacom-common all 2.10.0-2 [63.4 kB]
+Get:32 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libwacom9 amd64 2.10.0-2 [23.9 kB]
+Get:33 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libinput-bin amd64 1.25.0-1ubuntu3.7 [23.6 kB]
+Get:34 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libmtdev1t64 amd64 1.1.6-1.1build1 [14.4 kB]
+Get:35 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libinput10 amd64 1.25.0-1ubuntu3.7 [133 kB]
+Get:36 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libliftoff0 amd64 0.4.1-1 [14.8 kB]
+Get:37 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libseat1 amd64 0.8.0-1 [28.3 kB]
+Get:38 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libwayland-server0 amd64 1.22.0-2.1build1 [33.9 kB]
+Get:39 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libegl1 amd64 1.7.0-1build1 [28.7 kB]
+Get:40 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libgles2 amd64 1.7.0-1build1 [17.1 kB]
+Get:41 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-composite0 amd64 1.15-1ubuntu2 [5304 B]
+Get:50 https://github.com/denialwm/droidloom/releases/download/packages ./ droidloom-base 0.1.0-75 [1068 MB]
+Get:42 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-ewmh2 amd64 0.4.1-1.1build3 [18.1 kB]
+Get:43 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-icccm4 amd64 0.4.1-1.1build3 [10.8 kB]
+Get:44 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-render-util0 amd64 0.3.9-1build4 [9608 B]
+Get:45 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-res0 amd64 1.15-1ubuntu2 [6682 B]
+Get:46 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-xinput0 amd64 1.15-1ubuntu2 [33.2 kB]
+Get:47 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 libwlroots12t64 amd64 0.17.1-2.1build1 [392 kB]
+Get:48 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 swaybg amd64 1.2.0-2build2 [15.8 kB]
+Get:49 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 sway amd64 1.9-1build2 [352 kB]
+Get:51 https://github.com/denialwm/droidloom/releases/download/packages ./ droidloom-image 0.1.0-75 [73.9 MB]
+Get:52 https://github.com/denialwm/droidloom/releases/download/packages ./ droidloom-runtime 0.1.0-75 [11.6 MB]
+Get:53 https://github.com/denialwm/droidloom/releases/download/packages ./ droidloom-gapps 4.9.20260513-75 [124 MB]
+Fetched 1284 MB in 10s (128 MB/s)
+Selecting previously unselected package droidloom-base.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 216883 files and directories currently installed.)
+Preparing to unpack .../00-droidloom-base_0.1.0-75_amd64.deb ...
+Unpacking droidloom-base (0.1.0-75) ...
+Selecting previously unselected package droidloom-image.
+Preparing to unpack .../01-droidloom-image_0.1.0-75_amd64.deb ...
+Unpacking droidloom-image (0.1.0-75) ...
+Selecting previously unselected package libwebrtc-audio-processing1:amd64.
+Preparing to unpack .../02-libwebrtc-audio-processing1_0.3.1-0ubuntu6_amd64.deb ...
+Unpacking libwebrtc-audio-processing1:amd64 (0.3.1-0ubuntu6) ...
+Selecting previously unselected package libspa-0.2-modules:amd64.
+Preparing to unpack .../03-libspa-0.2-modules_1.0.5-1ubuntu3.3_amd64.deb ...
+Unpacking libspa-0.2-modules:amd64 (1.0.5-1ubuntu3.3) ...
+Selecting previously unselected package libpipewire-0.3-0t64:amd64.
+Preparing to unpack .../04-libpipewire-0.3-0t64_1.0.5-1ubuntu3.3_amd64.deb ...
+Unpacking libpipewire-0.3-0t64:amd64 (1.0.5-1ubuntu3.3) ...
+Selecting previously unselected package libopus0:amd64.
+Preparing to unpack .../05-libopus0_1.4-1build1_amd64.deb ...
+Unpacking libopus0:amd64 (1.4-1build1) ...
+Selecting previously unselected package libasyncns0:amd64.
+Preparing to unpack .../06-libasyncns0_0.8-6build4_amd64.deb ...
+Unpacking libasyncns0:amd64 (0.8-6build4) ...
+Selecting previously unselected package libflac12t64:amd64.
+Preparing to unpack .../07-libflac12t64_1.4.3+ds-2.1ubuntu2_amd64.deb ...
+Unpacking libflac12t64:amd64 (1.4.3+ds-2.1ubuntu2) ...
+Selecting previously unselected package libmp3lame0:amd64.
+Preparing to unpack .../08-libmp3lame0_3.100-6build1_amd64.deb ...
+Unpacking libmp3lame0:amd64 (3.100-6build1) ...
+Selecting previously unselected package libmpg123-0t64:amd64.
+Preparing to unpack .../09-libmpg123-0t64_1.32.5-1ubuntu1.1_amd64.deb ...
+Unpacking libmpg123-0t64:amd64 (1.32.5-1ubuntu1.1) ...
+Selecting previously unselected package libvorbisenc2:amd64.
+Preparing to unpack .../10-libvorbisenc2_1.3.7-1build3_amd64.deb ...
+Unpacking libvorbisenc2:amd64 (1.3.7-1build3) ...
+Selecting previously unselected package libsndfile1:amd64.
+Preparing to unpack .../11-libsndfile1_1.2.2-1ubuntu5.24.04.3_amd64.deb ...
+Unpacking libsndfile1:amd64 (1.2.2-1ubuntu5.24.04.3) ...
+Selecting previously unselected package libpulse0:amd64.
+Preparing to unpack .../12-libpulse0_1%3a16.1+dfsg1-2ubuntu10.1_amd64.deb ...
+Unpacking libpulse0:amd64 (1:16.1+dfsg1-2ubuntu10.1) ...
+Selecting previously unselected package libspeexdsp1:amd64.
+Preparing to unpack .../13-libspeexdsp1_1.2.1-1ubuntu3_amd64.deb ...
+Unpacking libspeexdsp1:amd64 (1.2.1-1ubuntu3) ...
+Selecting previously unselected package libroc0.3:amd64.
+Preparing to unpack .../14-libroc0.3_0.3.0+dfsg-7ubuntu2_amd64.deb ...
+Unpacking libroc0.3:amd64 (0.3.0+dfsg-7ubuntu2) ...
+Selecting previously unselected package libproxy1v5:amd64.
+Preparing to unpack .../15-libproxy1v5_0.5.4-4build1_amd64.deb ...
+Unpacking libproxy1v5:amd64 (0.5.4-4build1) ...
+Selecting previously unselected package glib-networking-common.
+Preparing to unpack .../16-glib-networking-common_2.80.0-1build1_all.deb ...
+Unpacking glib-networking-common (2.80.0-1build1) ...
+Selecting previously unselected package glib-networking-services.
+Preparing to unpack .../17-glib-networking-services_2.80.0-1build1_amd64.deb ...
+Unpacking glib-networking-services (2.80.0-1build1) ...
+Selecting previously unselected package session-migration.
+Preparing to unpack .../18-session-migration_0.3.9build1_amd64.deb ...
+Unpacking session-migration (0.3.9build1) ...
+Selecting previously unselected package gsettings-desktop-schemas.
+Preparing to unpack .../19-gsettings-desktop-schemas_46.1-0ubuntu1_all.deb ...
+Unpacking gsettings-desktop-schemas (46.1-0ubuntu1) ...
+Selecting previously unselected package glib-networking:amd64.
+Preparing to unpack .../20-glib-networking_2.80.0-1build1_amd64.deb ...
+Unpacking glib-networking:amd64 (2.80.0-1build1) ...
+Selecting previously unselected package libsoup-3.0-common.
+Preparing to unpack .../21-libsoup-3.0-common_3.4.4-5ubuntu0.11_all.deb ...
+Unpacking libsoup-3.0-common (3.4.4-5ubuntu0.11) ...
+Selecting previously unselected package libsoup-3.0-0:amd64.
+Preparing to unpack .../22-libsoup-3.0-0_3.4.4-5ubuntu0.11_amd64.deb ...
+Unpacking libsoup-3.0-0:amd64 (3.4.4-5ubuntu0.11) ...
+Selecting previously unselected package libsnapd-glib-2-1:amd64.
+Preparing to unpack .../23-libsnapd-glib-2-1_1.64-0ubuntu5_amd64.deb ...
+Unpacking libsnapd-glib-2-1:amd64 (1.64-0ubuntu5) ...
+Selecting previously unselected package libpipewire-0.3-modules:amd64.
+Preparing to unpack .../24-libpipewire-0.3-modules_1.0.5-1ubuntu3.3_amd64.deb ...
+Unpacking libpipewire-0.3-modules:amd64 (1.0.5-1ubuntu3.3) ...
+Selecting previously unselected package pipewire-bin.
+Preparing to unpack .../25-pipewire-bin_1.0.5-1ubuntu3.3_amd64.deb ...
+Unpacking pipewire-bin (1.0.5-1ubuntu3.3) ...
+Selecting previously unselected package pipewire:amd64.
+Preparing to unpack .../26-pipewire_1.0.5-1ubuntu3.3_amd64.deb ...
+Unpacking pipewire:amd64 (1.0.5-1ubuntu3.3) ...
+Selecting previously unselected package pkexec.
+Preparing to unpack .../27-pkexec_124-2ubuntu1.24.04.4_amd64.deb ...
+Unpacking pkexec (124-2ubuntu1.24.04.4) ...
+Selecting previously unselected package droidloom-runtime.
+Preparing to unpack .../28-droidloom-runtime_0.1.0-75_amd64.deb ...
+Unpacking droidloom-runtime (0.1.0-75) ...
+Selecting previously unselected package droidloom-gapps.
+Preparing to unpack .../29-droidloom-gapps_4.9.20260513-75_amd64.deb ...
+Unpacking droidloom-gapps (4.9.20260513-75) ...
+Selecting previously unselected package grim.
+Preparing to unpack .../30-grim_1.4.0+ds-2build2_amd64.deb ...
+Unpacking grim (1.4.0+ds-2build2) ...
+Selecting previously unselected package libdisplay-info1:amd64.
+Preparing to unpack .../31-libdisplay-info1_0.1.1-2build1_amd64.deb ...
+Unpacking libdisplay-info1:amd64 (0.1.1-2build1) ...
+Selecting previously unselected package libegl-mesa0:amd64.
+Preparing to unpack .../32-libegl-mesa0_25.2.8-0ubuntu0.24.04.5_amd64.deb ...
+Unpacking libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+Selecting previously unselected package libwacom-common.
+Preparing to unpack .../33-libwacom-common_2.10.0-2_all.deb ...
+Unpacking libwacom-common (2.10.0-2) ...
+Selecting previously unselected package libwacom9:amd64.
+Preparing to unpack .../34-libwacom9_2.10.0-2_amd64.deb ...
+Unpacking libwacom9:amd64 (2.10.0-2) ...
+Selecting previously unselected package libinput-bin.
+Preparing to unpack .../35-libinput-bin_1.25.0-1ubuntu3.7_amd64.deb ...
+Unpacking libinput-bin (1.25.0-1ubuntu3.7) ...
+Selecting previously unselected package libmtdev1t64:amd64.
+Preparing to unpack .../36-libmtdev1t64_1.1.6-1.1build1_amd64.deb ...
+Unpacking libmtdev1t64:amd64 (1.1.6-1.1build1) ...
+Selecting previously unselected package libinput10:amd64.
+Preparing to unpack .../37-libinput10_1.25.0-1ubuntu3.7_amd64.deb ...
+Unpacking libinput10:amd64 (1.25.0-1ubuntu3.7) ...
+Selecting previously unselected package libliftoff0:amd64.
+Preparing to unpack .../38-libliftoff0_0.4.1-1_amd64.deb ...
+Unpacking libliftoff0:amd64 (0.4.1-1) ...
+Selecting previously unselected package libseat1:amd64.
+Preparing to unpack .../39-libseat1_0.8.0-1_amd64.deb ...
+Unpacking libseat1:amd64 (0.8.0-1) ...
+Selecting previously unselected package libwayland-server0:amd64.
+Preparing to unpack .../40-libwayland-server0_1.22.0-2.1build1_amd64.deb ...
+Unpacking libwayland-server0:amd64 (1.22.0-2.1build1) ...
+Selecting previously unselected package libegl1:amd64.
+Preparing to unpack .../41-libegl1_1.7.0-1build1_amd64.deb ...
+Unpacking libegl1:amd64 (1.7.0-1build1) ...
+Selecting previously unselected package libgles2:amd64.
+Preparing to unpack .../42-libgles2_1.7.0-1build1_amd64.deb ...
+Unpacking libgles2:amd64 (1.7.0-1build1) ...
+Selecting previously unselected package libxcb-composite0:amd64.
+Preparing to unpack .../43-libxcb-composite0_1.15-1ubuntu2_amd64.deb ...
+Unpacking libxcb-composite0:amd64 (1.15-1ubuntu2) ...
+Selecting previously unselected package libxcb-ewmh2:amd64.
+Preparing to unpack .../44-libxcb-ewmh2_0.4.1-1.1build3_amd64.deb ...
+Unpacking libxcb-ewmh2:amd64 (0.4.1-1.1build3) ...
+Selecting previously unselected package libxcb-icccm4:amd64.
+Preparing to unpack .../45-libxcb-icccm4_0.4.1-1.1build3_amd64.deb ...
+Unpacking libxcb-icccm4:amd64 (0.4.1-1.1build3) ...
+Selecting previously unselected package libxcb-render-util0:amd64.
+Preparing to unpack .../46-libxcb-render-util0_0.3.9-1build4_amd64.deb ...
+Unpacking libxcb-render-util0:amd64 (0.3.9-1build4) ...
+Selecting previously unselected package libxcb-res0:amd64.
+Preparing to unpack .../47-libxcb-res0_1.15-1ubuntu2_amd64.deb ...
+Unpacking libxcb-res0:amd64 (1.15-1ubuntu2) ...
+Selecting previously unselected package libxcb-xinput0:amd64.
+Preparing to unpack .../48-libxcb-xinput0_1.15-1ubuntu2_amd64.deb ...
+Unpacking libxcb-xinput0:amd64 (1.15-1ubuntu2) ...
+Selecting previously unselected package libwlroots12t64:amd64.
+Preparing to unpack .../49-libwlroots12t64_0.17.1-2.1build1_amd64.deb ...
+Unpacking libwlroots12t64:amd64 (0.17.1-2.1build1) ...
+Selecting previously unselected package swaybg.
+Preparing to unpack .../50-swaybg_1.2.0-2build2_amd64.deb ...
+Unpacking swaybg (1.2.0-2build2) ...
+Selecting previously unselected package sway.
+Preparing to unpack .../51-sway_1.9-1build2_amd64.deb ...
+Unpacking sway (1.9-1build2) ...
+Setting up libliftoff0:amd64 (0.4.1-1) ...
+Setting up libwayland-server0:amd64 (1.22.0-2.1build1) ...
+Setting up libxcb-res0:amd64 (1.15-1ubuntu2) ...
+Setting up session-migration (0.3.9build1) ...
+Created symlink /etc/systemd/user/graphical-session-pre.target.wants/session-migration.service → /usr/lib/systemd/user/session-migration.service.
+Setting up libproxy1v5:amd64 (0.5.4-4build1) ...
+Setting up libdisplay-info1:amd64 (0.1.1-2build1) ...
+Setting up libxcb-xinput0:amd64 (1.15-1ubuntu2) ...
+Setting up libwebrtc-audio-processing1:amd64 (0.3.1-0ubuntu6) ...
+Setting up pkexec (124-2ubuntu1.24.04.4) ...
+Setting up libxcb-render-util0:amd64 (0.3.9-1build4) ...
+Setting up libxcb-icccm4:amd64 (0.4.1-1.1build3) ...
+Setting up libsoup-3.0-common (3.4.4-5ubuntu0.11) ...
+Setting up libmpg123-0t64:amd64 (1.32.5-1ubuntu1.1) ...
+Setting up libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+Setting up libgles2:amd64 (1.7.0-1build1) ...
+Setting up libspa-0.2-modules:amd64 (1.0.5-1ubuntu3.3) ...
+Setting up libopus0:amd64 (1.4-1build1) ...
+Setting up swaybg (1.2.0-2build2) ...
+Setting up droidloom-base (0.1.0-75) ...
+Setting up libxcb-composite0:amd64 (1.15-1ubuntu2) ...
+Setting up libmtdev1t64:amd64 (1.1.6-1.1build1) ...
+Setting up libasyncns0:amd64 (0.8-6build4) ...
+Setting up droidloom-image (0.1.0-75) ...
+Setting up libspeexdsp1:amd64 (1.2.1-1ubuntu3) ...
+Setting up libegl1:amd64 (1.7.0-1build1) ...
+Setting up grim (1.4.0+ds-2build2) ...
+Setting up libxcb-ewmh2:amd64 (0.4.1-1.1build3) ...
+Setting up libflac12t64:amd64 (1.4.3+ds-2.1ubuntu2) ...
+Setting up libseat1:amd64 (0.8.0-1) ...
+Setting up glib-networking-common (2.80.0-1build1) ...
+Setting up libpipewire-0.3-0t64:amd64 (1.0.5-1ubuntu3.3) ...
+Setting up libmp3lame0:amd64 (3.100-6build1) ...
+Setting up libvorbisenc2:amd64 (1.3.7-1build3) ...
+Setting up libwacom-common (2.10.0-2) ...
+Setting up gsettings-desktop-schemas (46.1-0ubuntu1) ...
+Setting up glib-networking-services (2.80.0-1build1) ...
+Setting up libwacom9:amd64 (2.10.0-2) ...
+Setting up libroc0.3:amd64 (0.3.0+dfsg-7ubuntu2) ...
+Setting up libinput-bin (1.25.0-1ubuntu3.7) ...
+Setting up libsndfile1:amd64 (1.2.2-1ubuntu5.24.04.3) ...
+Setting up libinput10:amd64 (1.25.0-1ubuntu3.7) ...
+Setting up libpulse0:amd64 (1:16.1+dfsg1-2ubuntu10.1) ...
+Setting up libwlroots12t64:amd64 (0.17.1-2.1build1) ...
+Setting up sway (1.9-1build2) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for libglib2.0-0t64:amd64 (2.80.0-6ubuntu3.10) ...
+Processing triggers for udev (255.4-1ubuntu8.19) ...
+Setting up glib-networking:amd64 (2.80.0-1build1) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+Setting up libsoup-3.0-0:amd64 (3.4.4-5ubuntu0.11) ...
+Setting up libsnapd-glib-2-1:amd64 (1.64-0ubuntu5) ...
+Setting up libpipewire-0.3-modules:amd64 (1.0.5-1ubuntu3.3) ...
+Setting up pipewire-bin (1.0.5-1ubuntu3.3) ...
+Setting up pipewire:amd64 (1.0.5-1ubuntu3.3) ...
+Created symlink /etc/systemd/user/default.target.wants/filter-chain.service → /usr/lib/systemd/user/filter-chain.service.
+Created symlink /etc/systemd/user/sockets.target.wants/pipewire.socket → /usr/lib/systemd/user/pipewire.socket.
+Created symlink /etc/systemd/user/default.target.wants/pipewire.service → /usr/lib/systemd/user/pipewire.service.
+Setting up droidloom-runtime (0.1.0-75) ...
+Droidloom is installed and stopped. Run droidloomctl start as your desktop user.
+First start may request administrator authentication to create /etc/droidloom configuration, the service authorization rule, and Android data files under /var/lib/droidloom. Builds and subsequent starts do not need sudo.
+Setting up droidloom-gapps (4.9.20260513-75) ...
+Droidloom is installed and stopped. Run droidloomctl start as your desktop user.
+First start may request administrator authentication to create /etc/droidloom configuration, the service authorization rule, and Android data files under /var/lib/droidloom. Builds and subsequent starts do not need sudo.
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+==> run (<=120s): droidloomctl --version
+droidloomctl 0.1.0
+==> run (<=60s): systemctl --user status --no-pager -n 5
+● ip-10-0-133-152
+    State: running
+    Units: 136 loaded (incl. loaded aliases)
+     Jobs: 0 queued
+   Failed: 0 units
+    Since: Thu 2026-12-31 09:23:54 UTC; 3min 50s ago
+  systemd: 255.4-1ubuntu8.19
+   CGroup: /user.slice/user-1001.slice/user@1001.service
+           ├─init.scope
+           │ ├─1126 /usr/lib/systemd/systemd --user
+           │ └─1153 "(sd-pam)"
+           └─session.slice
+             └─dbus.service
+               └─3839 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+sway socket: /run/user/1001/wayland-1
+==> run (<=60s): droidloomctl gpu
+GPU choice auto: Droidloom needs an AMD, Intel, NVIDIA, Qualcomm Adreno or Arm Mali GPU: no GPU matches auto; found: none. Configuration was not changed.
+Choose with: droidloomctl gpu auto|amd|intel|nvidia|qualcomm|mali|PCI-ADDRESS
+==> run (<=300s): sudo /usr/lib/droidloom/droidloom-package-helper setup --uid 1001 --data-home /home/runner/.local/share --state-home /home/runner/.local/state
+Droidloom package setup failed: Droidloom needs an AMD, Intel, NVIDIA, Qualcomm Adreno or Arm Mali GPU: no GPU matches auto; found: none. Configuration was not changed.
+DROIDLOOM_RESULT: ENV_BLOCKED (==> run (<=300s): sudo /usr/lib/droidloom/droidloom-package-helper setup --uid 1001 --data-home /home/runner/.local/share --state-home /home/runner/.local/state)
+==> run (<=120s): droidloomctl stop
+Waiting for Droidloom services to stop (up to 160 seconds)...
+Droidloom is stopped
+==> starting attempt 2 (Redroid)...
+==> --- redroid attempt image=redroid/redroid:12.0.0_64only-latest label=r12 ---
+==> run (<=900s): docker pull redroid/redroid:12.0.0_64only-latest
+12.0.0_64only-latest: Pulling from redroid/redroid
+5c0109100969: Pulling fs layer
+5c0109100969: Verifying Checksum
+5c0109100969: Download complete
+5c0109100969: Pull complete
+Digest: sha256:a6c464bbedcf1dcb67dbf91f329fbb19bee5b50631f0ca6bda6ed7c41b0e64e2
+Status: Downloaded newer image for redroid/redroid:12.0.0_64only-latest
+docker.io/redroid/redroid:12.0.0_64only-latest
+==> run (<=120s): docker run -d --privileged --name redroid-bs -p 5555:5555 -v /tmp/redroid-data-r12:/data redroid/redroid:12.0.0_64only-latest androidboot.use_memfd=true androidboot.redroid_width=1080 androidboot.redroid_height=1920 androidboot.redroid_dpi=440 androidboot.redroid_fps=30
+a3480a931631c6abe5b17d7aaf8bfbcd61da356e50f219edbc90157fe1854124
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+connected to 127.0.0.1:5555
+already connected to 127.0.0.1:5555
+redroid[r12] boot_completed=1 after 50s
+==> redroid[r12] props (detection evidence):
+prop ro.kernel.qemu=
+prop ro.boot.qemu=
+prop ro.hardware=redroid
+prop ro.product.cpu.abilist=x86_64,arm64-v8a
+prop ro.dalvik.vm.native.bridge=libnb.so
+prop ro.dalvik.vm.isa.arm64=x86_64
+prop ro.build.fingerprint=redroid/redroid_x86_64_only/redroid_x86_64_only:12/SP1A.210812.016.C2/eng.frank.20240527.145941:userdebug/test-keys
+prop ro.product.model=redroid12_x86_64_only
+uname_m=x86_64
+==> run (<=120s): python3 -c import zipfile,sys
+for a in sys.argv[1:]:
+    try:
+        hits=[n for n in zipfile.ZipFile(a).namelist() if n.endswith('libsupercell_brawlstars.so')]
+        print('libscan', a, hits)
+    except Exception as e:
+        print('libscan', a, 'ERR', e) game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk
+libscan game-apks-unpacked/com.supercell.brawlstars.apk []
+libscan game-apks-unpacked/config.ar.apk []
+libscan game-apks-unpacked/config.armeabi_v7a.apk ['lib/armeabi-v7a/libsupercell_brawlstars.so']
+libscan game-apks-unpacked/config.de.apk []
+libscan game-apks-unpacked/config.en.apk []
+libscan game-apks-unpacked/config.es.apk []
+libscan game-apks-unpacked/config.fr.apk []
+libscan game-apks-unpacked/config.hi.apk []
+libscan game-apks-unpacked/config.in.apk []
+libscan game-apks-unpacked/config.it.apk []
+libscan game-apks-unpacked/config.ja.apk []
+libscan game-apks-unpacked/config.ko.apk []
+libscan game-apks-unpacked/config.my.apk []
+libscan game-apks-unpacked/config.pt.apk []
+libscan game-apks-unpacked/config.ru.apk []
+libscan game-apks-unpacked/config.th.apk []
+libscan game-apks-unpacked/config.tr.apk []
+libscan game-apks-unpacked/config.tvdpi.apk []
+libscan game-apks-unpacked/config.vi.apk []
+libscan game-apks-unpacked/config.zh.apk []
+libscan game-apks-unpacked/install_time_asset_pack.apk []
+install full-minus-abi apks: game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk  
+Success
+redroid[r12] install ok=1
+    codePath=/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==
+    legacyNativeLibraryDir=/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/lib
+    primaryCpuAbi=null
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/base.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.ar.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.de.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.en.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.es.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.fr.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.hi.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.in.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.it.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.ja.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.ko.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.my.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.pt.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.ru.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.th.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.tr.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.tvdpi.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.vi.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_config.zh.apk
+package:/data/app/~~gJ5q2wjVS9YAppSEWdMG-w==/com.supercell.brawlstars-zp-XD0M6JIKMUJHmLd1RQg==/split_install_time_asset_pack.apk
+==> launching game on redroid[r12]...
+launcher component: com.supercell.brawlstars/.GameApp
+==> run (<=120s): adb -s 127.0.0.1:5555 shell am start -W -n com.supercell.brawlstars/.GameApp
+Starting: Intent { cmp=com.supercell.brawlstars/.GameApp }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.supercell.brawlstars/.GameApp
+WaitTime: 68
+Complete
+fastpoll t=+2s pid=none fast_alive=0
+fastpoll t=+4s pid=none fast_alive=0
+fastpoll t=+6s pid=none fast_alive=0
+fastpoll t=+8s pid=none fast_alive=0
+fastpoll t=+10s pid=none fast_alive=0
+observe[redroid] t=+10s pid=none alive_polls=0
+observe[redroid] t=+20s pid=none alive_polls=0
+observe[redroid] t=+30s pid=none alive_polls=0
+observe[redroid] t=+40s pid=none alive_polls=0
+observe[redroid] t=+50s pid=none alive_polls=0
+observe[redroid] t=+60s pid=none alive_polls=0
+12-31 09:28:38.484   390   390 I notification_cancel_all: [1000,390,com.supercell.brawlstars,0,0,0,5,NULL]
+12-31 09:28:38.586   390  1774 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.supercell.brawlstars/.GameApp} from uid 2000
+12-31 09:28:38.592   390  1774 I wm_create_activity: [0,114236117,11,com.supercell.brawlstars/.GameApp,NULL,NULL,NULL,268435456]
+12-31 09:28:38.593   548   662 D StartingSurfaceDrawer: addSplashScreen com.supercell.brawlstars theme=7f120256 task=11 suggestType=3
+12-31 09:28:38.603   390   422 I am_proc_start: [0,1896,10070,com.supercell.brawlstars,pre-top-activity,{com.supercell.brawlstars/com.supercell.brawlstars.GameApp}]
+12-31 09:28:38.603   390   422 I ActivityManager: Start proc 1896:com.supercell.brawlstars/u0a70 for pre-top-activity {com.supercell.brawlstars/com.supercell.brawlstars.GameApp}
+12-31 09:28:38.609   390  1236 I am_proc_bound: [0,1896,com.supercell.brawlstars]
+12-31 09:28:38.609   390  1236 I wm_restart_activity: [0,114236117,11,com.supercell.brawlstars/.GameApp]
+12-31 09:28:38.610   390  1236 I wm_set_resumed_activity: [0,com.supercell.brawlstars/.GameApp,minimalResumeActivityLocked]
+12-31 09:28:38.649  1896  1896 D AndroidRuntime: Shutting down VM
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: FATAL EXCEPTION: main
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: Process: com.supercell.brawlstars, PID: 1896
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: java.lang.UnsatisfiedLinkError: dlopen failed: library "libsupercell_brawlstars.so" not found
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1077)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:998)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at java.lang.System.loadLibrary(System.java:1656)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at tlb.A.a(Unknown Source:2)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at tlb.A.b(Unknown Source:3)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at tlb.A.a(Unknown Source:29)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at tlb.A.d(Unknown Source:10)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at tlb.A.<clinit>(Unknown Source:2)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at tlb.A.d(Unknown Source:0)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at androidx.core.app.CoreComponentFactory.<clinit>(Unknown Source:0)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at java.lang.Class.newInstance(Native Method)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at android.app.LoadedApk.createAppFactory(LoadedApk.java:262)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at android.app.LoadedApk.createOrUpdateClassLoaderLocked(LoadedApk.java:975)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at android.app.LoadedApk.getClassLoader(LoadedApk.java:1062)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at android.app.LoadedApk.getResources(LoadedApk.java:1310)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at android.app.ContextImpl.createAppContext(ContextImpl.java:3011)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at android.app.ContextImpl.createAppContext(ContextImpl.java:3003)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6626)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at android.app.ActivityThread.access$1500(ActivityThread.java:247)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2057)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:288)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7842)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-31 09:28:38.649  1896  1896 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1003)
+12-31 09:28:38.649   390  1236 I am_crash: [1896,0,com.supercell.brawlstars,954842180,java.lang.UnsatisfiedLinkError,dlopen failed: library "libsupercell_brawlstars.so" not found,Runtime.java,1077]
+12-31 09:28:38.650   390  1236 W ActivityTaskManager:   Force finishing activity com.supercell.brawlstars/.GameApp
+12-31 09:28:38.650   390  1236 I wm_finish_activity: [0,114236117,11,com.supercell.brawlstars/.GameApp,force-crash]
+12-31 09:28:38.651   390  1236 I wm_pause_activity: [0,114236117,com.supercell.brawlstars/.GameApp,userLeaving=false,finish]
+12-31 09:28:38.652  1896  1896 I Process : Sending signal. PID: 1896 SIG: 9
+12-31 09:28:38.652   390   415 I sysui_multi_action: [757,1144,758,7,806,com.supercell.brawlstars,871,com.supercell.brawlstars.GameApp]
+12-31 09:28:38.656   390  1774 I ActivityManager: Process com.supercell.brawlstars (pid 1896) has died: fg  TOP 
+12-31 09:28:38.656   390  1774 I am_proc_died: [0,1896,com.supercell.brawlstars,0,2]
+12-31 09:28:38.657   116   116 I Zygote  : Process 1896 exited due to signal 9 (Killed)
+12-31 09:28:38.662   390   416 W InputManager-JNI: Input channel object 'b84f824 Splash Screen com.supercell.brawlstars (client)' was disposed without first being removed with the input manager!
+12-31 09:28:38.663   390   416 I wm_task_removed: [11,removeChild:removeChild last r=ActivityRecord{6cf1ad5 u0 com.supercell.brawlstars/.GameApp t-1 f}} in t=Task{2ed1da7 #11 type=standard A=10070:com.supercell.brawlstars U=0 visible=false mode=fullscreen translucent=true sz=0}]
+12-31 09:28:39.151   390   415 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{6cf1ad5 u0 com.supercell.brawlstars/.GameApp t-1 f}}
+12-31 09:28:53.506   390  1236 I ActivityManager: Killing 1527:com.android.dynsystem:dynsystem/1000 (adj 975): empty #17
+12-31 09:28:53.509   116   116 I Zygote  : Process 1527 exited due to signal 9 (Killed)
+screenshot: game-test-artifacts/redroid-r12.png
+redroid[r12] alive=0 qoG=1 fast_alive=0
+redroid r12 verdict: CRASHED_EARLY alive=0 qoG=1 fast=0 img=redroid/redroid:12.0.0_64only-latest fast_alive=0
+==> --- redroid attempt image=redroid/redroid:13.0.0_64only-latest label=r13 ---
+==> run (<=900s): docker pull redroid/redroid:13.0.0_64only-latest
+13.0.0_64only-latest: Pulling from redroid/redroid
+2824b019a4a8: Pulling fs layer
+2824b019a4a8: Verifying Checksum
+2824b019a4a8: Download complete
+2824b019a4a8: Pull complete
+Digest: sha256:5a42a569ee1d7c71796c0385e906cbaa4c3e0a162a56d9f26b29bdb1befac13b
+Status: Downloaded newer image for redroid/redroid:13.0.0_64only-latest
+docker.io/redroid/redroid:13.0.0_64only-latest
+==> run (<=120s): docker run -d --privileged --name redroid-bs -p 5555:5555 -v /tmp/redroid-data-r13:/data redroid/redroid:13.0.0_64only-latest androidboot.use_memfd=true androidboot.redroid_width=1080 androidboot.redroid_height=1920 androidboot.redroid_dpi=440 androidboot.redroid_fps=30
+93455517284d9aadedf22bbff186750b9b1bf86d20b4277f0ebc03fcbc9bc6df
+already connected to 127.0.0.1:5555
+already connected to 127.0.0.1:5555
+redroid[r13] boot_completed=1 after 50s
+==> redroid[r13] props (detection evidence):
+prop ro.kernel.qemu=
+prop ro.boot.qemu=
+prop ro.hardware=redroid
+prop ro.product.cpu.abilist=x86_64,arm64-v8a
+prop ro.dalvik.vm.native.bridge=libnb.so
+prop ro.dalvik.vm.isa.arm64=x86_64
+prop ro.build.fingerprint=redroid/redroid_x86_64_only/redroid_x86_64_only:13/TQ3A.230805.001.S1/eng.frank.20240527.135352:userdebug/test-keys
+prop ro.product.model=redroid13_x86_64_only
+uname_m=x86_64
+==> run (<=120s): python3 -c import zipfile,sys
+for a in sys.argv[1:]:
+    try:
+        hits=[n for n in zipfile.ZipFile(a).namelist() if n.endswith('libsupercell_brawlstars.so')]
+        print('libscan', a, hits)
+    except Exception as e:
+        print('libscan', a, 'ERR', e) game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.armeabi_v7a.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk
+libscan game-apks-unpacked/com.supercell.brawlstars.apk []
+libscan game-apks-unpacked/config.ar.apk []
+libscan game-apks-unpacked/config.armeabi_v7a.apk ['lib/armeabi-v7a/libsupercell_brawlstars.so']
+libscan game-apks-unpacked/config.de.apk []
+libscan game-apks-unpacked/config.en.apk []
+libscan game-apks-unpacked/config.es.apk []
+libscan game-apks-unpacked/config.fr.apk []
+libscan game-apks-unpacked/config.hi.apk []
+libscan game-apks-unpacked/config.in.apk []
+libscan game-apks-unpacked/config.it.apk []
+libscan game-apks-unpacked/config.ja.apk []
+libscan game-apks-unpacked/config.ko.apk []
+libscan game-apks-unpacked/config.my.apk []
+libscan game-apks-unpacked/config.pt.apk []
+libscan game-apks-unpacked/config.ru.apk []
+libscan game-apks-unpacked/config.th.apk []
+libscan game-apks-unpacked/config.tr.apk []
+libscan game-apks-unpacked/config.tvdpi.apk []
+libscan game-apks-unpacked/config.vi.apk []
+libscan game-apks-unpacked/config.zh.apk []
+libscan game-apks-unpacked/install_time_asset_pack.apk []
+install full-minus-abi apks: game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk game-apks-unpacked/install_time_asset_pack.apk  
+adb: failed to finalize session
+Failure [INSTALL_FAILED_MISSING_SPLIT: Missing split for com.supercell.brawlstars]
+retry install filtered (no asset pack): game-apks-unpacked/com.supercell.brawlstars.apk game-apks-unpacked/config.ar.apk game-apks-unpacked/config.de.apk game-apks-unpacked/config.en.apk game-apks-unpacked/config.es.apk game-apks-unpacked/config.fr.apk game-apks-unpacked/config.hi.apk game-apks-unpacked/config.in.apk game-apks-unpacked/config.it.apk game-apks-unpacked/config.ja.apk game-apks-unpacked/config.ko.apk game-apks-unpacked/config.my.apk game-apks-unpacked/config.pt.apk game-apks-unpacked/config.ru.apk game-apks-unpacked/config.th.apk game-apks-unpacked/config.tr.apk game-apks-unpacked/config.tvdpi.apk game-apks-unpacked/config.vi.apk game-apks-unpacked/config.zh.apk  
+adb: failed to finalize session
+Failure [INSTALL_FAILED_MISSING_SPLIT: Missing split for com.supercell.brawlstars]
+redroid[r13] install ok=0
+redroid r13 verdict: ENV_BLOCKED install redroid/redroid:13.0.0_64only-latest fast_alive=0
+REDROID_RESULT: CRASHED_EARLY native-load failed on r12+r13 (spoof round not applicable)
+OVERALL: FAILED
+==> done. DROIDLOOM=[ENV_BLOCKED (==> run (<=300s): sudo /usr/lib/droidloom/droidloom-package-helper setup --uid 1001 --data-home /home/runner/.local/share --state-home /home/runner/.local/state)] REDROID=[CRASHED_EARLY native-load failed on r12+r13 (spoof round not applicable)] OVERALL=FAILED
+
