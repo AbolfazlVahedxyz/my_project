@@ -33,7 +33,7 @@ note() { echo "==> $*"; echo "==> $*" >> "$REPORT"; }
 raw() { echo "$@" >> "$REPORT"; }
 # run bounded, append to report, return exit code
 runb() { local secs="$1"; shift; note "run (<=${secs}s): $*"; "$T" "$secs" "$@" >> "$REPORT" 2>&1; return $?; }
-raw "DROIDLOOM_REDROID_TEST v1 host_date=$(date -u +%FT%TZ 2>/dev/null) runner_kernel=$(uname -r) arch=$(uname -m)"
+raw "DROIDLOOM_REDROID_TEST v2 host_date=$(date -u +%FT%TZ 2>/dev/null) runner_kernel=$(uname -r) arch=$(uname -m)"
 
 GAME_APKS=""
 collect_apks() {
@@ -101,6 +101,10 @@ if [ ! -d /sys/fs/binderfs ]; then
 fi
 raw "binderfs after mount: $(ls /sys/fs/binderfs 2>&1 | tr '\n' ' ') dev: $(ls /dev/binderfs 2>&1 | tr '\n' ' ')"
 
+filtered_apks() {
+  echo "$GAME_APKS" | tr ' ' '\n' | grep -vE 'armeabi|x86|asset_pack' | tr '\n' ' '
+}
+
 SERIAL=""
 DROIDLOOM_RESULT="NOT_RUN"
 REDROID_RESULT="NOT_RUN"
@@ -154,6 +158,7 @@ EOF
   export XDG_SESSION_TYPE=wayland
 
   # first-time privileged setup without polkit prompt (docs/INSTALL.md section 3)
+  runb 60 droidloomctl gpu || true
   runb 300 sudo /usr/lib/droidloom/droidloom-package-helper setup --uid "$(id -u)" \
     --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" \
     --state-home "${XDG_STATE_HOME:-$HOME/.local/state}" || return 1
@@ -176,7 +181,7 @@ EOF
   local installed=0
   if [ -n "$SERIAL" ]; then
     note "installing game via adb install-multiple ($GAME_APKS)"
-    if "$T" 900 adb -s "$SERIAL" install-multiple -r $GAME_APKS >>"$REPORT" 2>&1; then installed=1; fi
+    if "$T" 900 adb -s "$SERIAL" install-multiple -r $(filtered_apks) >>"$REPORT" 2>&1; then installed=1; fi
   fi
   if [ "$installed" != 1 ]; then
     local single
@@ -253,21 +258,74 @@ attempt_redroid() {
     raw "prop $p=$(adb -s "$SERIAL" shell getprop "$p" 2>/dev/null | tr -d '\r')"
   done
   raw "uname_m=$(adb -s "$SERIAL" shell uname -m 2>/dev/null | tr -d '\r')"
-  runb 600 adb -s "$SERIAL" install-multiple -r $GAME_APKS || return 1
+  local inst_apks="" ok=0
+  inst_apks=$(filtered_apks)
+  raw "install filtered apks: $inst_apks"
+  if "$T" 600 adb -s "$SERIAL" install-multiple -r $inst_apks >>"$REPORT" 2>&1; then ok=1; fi
+  if [ "$ok" != 1 ]; then
+    inst_apks=$(echo "$GAME_APKS" | tr ' ' '\n' | grep -vE 'armeabi|x86' | tr '\n' ' ')
+    raw "retry install (keep asset pack): $inst_apks"
+    if "$T" 600 adb -s "$SERIAL" install-multiple -r $inst_apks >>"$REPORT" 2>&1; then ok=1; fi
+  fi
+  if [ "$ok" != 1 ]; then
+    local base_apk=""
+    base_apk=$(echo "$GAME_APKS" | tr ' ' '\n' | grep -E 'com\.supercell\.brawlstars\.apk$' | head -1 || true)
+    raw "retry install (base only): $base_apk"
+    if [ -n "$base_apk" ] && "$T" 600 adb -s "$SERIAL" install -r "$base_apk" >>"$REPORT" 2>&1; then ok=1; fi
+  fi
+  raw "redroid install ok=$ok"
+  [ "$ok" = 1 ] || return 1
+  runb 120 adb -s "$SERIAL" shell dumpsys package "$GAME" || true
   adb -s "$SERIAL" logcat -c >/dev/null 2>&1 || true
   note "launching game on redroid..."
   runb 120 adb -s "$SERIAL" shell monkey -p "$GAME" -c android.intent.category.LAUNCHER 1 || true
-  local alive
+  local alive has_qogo=0
   alive=$(game_alive_polls redroid 6)
+  adb -s "$SERIAL" logcat -d 2>/dev/null | grep -qiE 'qo\.G|FATAL EXCEPTION' && has_qogo=1 || true
   runb 120 adb -s "$SERIAL" logcat -d || true
   adb -s "$SERIAL" exec-out screencap -p > "$ART/redroid-game.png" 2>/dev/null || true
   [ -s "$ART/redroid-game.png" ] && raw "screenshot: $ART/redroid-game.png" || true
-  local has_qogo=0
-  adb -s "$SERIAL" logcat -d 2>/dev/null | grep -qiE 'qo\.G|FATAL EXCEPTION' && has_qogo=1 || true
+  raw "redroid round1 alive=$alive qoG=$has_qogo"
   if [ "$alive" -ge 4 ] && [ "$has_qogo" != 1 ]; then
     echo "LAUNCH_STABLE"
+    return 0
+  fi
+  # Round 2: product-identity spoof. On redroid the kernel tell that kills
+  # ranchu (ro.kernel.qemu) is already absent; test whether the remaining
+  # userspace tells (redroid fingerprint/model/hardware/libnb) are what the
+  # game's anti-tamper reacts to.
+  note "redroid round2: spoof product identity props and relaunch"
+  runb 120 adb -s "$SERIAL" root || true
+  sleep 3
+  adb connect "$SERIAL" >>"$REPORT" 2>&1 || true
+  adb -s "$SERIAL" shell setprop ro.product.model 'Pixel 6' >>"$REPORT" 2>&1 || true
+  adb -s "$SERIAL" shell setprop ro.product.device oriole >>"$REPORT" 2>&1 || true
+  adb -s "$SERIAL" shell setprop ro.product.name oriole >>"$REPORT" 2>&1 || true
+  adb -s "$SERIAL" shell setprop ro.product.brand google >>"$REPORT" 2>&1 || true
+  adb -s "$SERIAL" shell setprop ro.product.manufacturer Google >>"$REPORT" 2>&1 || true
+  adb -s "$SERIAL" shell setprop ro.build.product oriole >>"$REPORT" 2>&1 || true
+  adb -s "$SERIAL" shell setprop ro.build.fingerprint 'google/oriole/oriole:12/SP1A.210812.016.C2/9985184:user/release-keys' >>"$REPORT" 2>&1 || true
+  adb -s "$SERIAL" shell setprop ro.build.type user >>"$REPORT" 2>&1 || true
+  adb -s "$SERIAL" shell setprop ro.build.tags release-keys >>"$REPORT" 2>&1 || true
+  adb -s "$SERIAL" shell setprop ro.hardware qcom >>"$REPORT" 2>&1 || true
+  adb -s "$SERIAL" shell setprop ro.dalvik.vm.native.bridge '' >>"$REPORT" 2>&1 || true
+  for p in ro.product.model ro.product.device ro.build.fingerprint ro.hardware ro.dalvik.vm.native.bridge; do
+    raw "after-spoof prop $p=$(adb -s "$SERIAL" shell getprop "$p" 2>/dev/null | tr -d '\r')"
+  done
+  adb -s "$SERIAL" shell am force-stop "$GAME" >/dev/null 2>&1 || true
+  adb -s "$SERIAL" logcat -c >/dev/null 2>&1 || true
+  runb 120 adb -s "$SERIAL" shell monkey -p "$GAME" -c android.intent.category.LAUNCHER 1 || true
+  local alive2 has_qogo2=0
+  alive2=$(game_alive_polls redroid 6)
+  adb -s "$SERIAL" logcat -d 2>/dev/null | grep -qiE 'qo\.G|FATAL EXCEPTION' && has_qogo2=1 || true
+  runb 120 adb -s "$SERIAL" logcat -d || true
+  adb -s "$SERIAL" exec-out screencap -p > "$ART/redroid-game-r2.png" 2>/dev/null || true
+  [ -s "$ART/redroid-game-r2.png" ] && raw "screenshot: $ART/redroid-game-r2.png" || true
+  raw "redroid round2 alive=$alive2 qoG=$has_qogo2"
+  if [ "$alive2" -ge 4 ] && [ "$has_qogo2" != 1 ]; then
+    echo "LAUNCH_STABLE_SPOOFED"
   else
-    echo "CRASHED_EARLY alive_polls=$alive qoG=$has_qogo"
+    echo "CRASHED_EARLY alive_polls=$alive2 qoG=$has_qogo2 (round1 alive=$alive qoG=$has_qogo)"
   fi
 }
 
