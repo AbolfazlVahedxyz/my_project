@@ -65,13 +65,26 @@ jobs:
           for pass in $(seq 1 "$PASSES"); do
             echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
 
-            if [ $((pass % 3)) -eq 1 ]; then
+            # Measure the WARP endpoints at most every 45 minutes: it needs
+            # root and wireguard-tools, and a fresh number every three minutes
+            # is noise, not information.
+            stamp_done=0
+            if [ -f v2ray_agent/.warp-stamp ]; then
+              last=$(date -d "$(cat v2ray_agent/.warp-stamp)" +%s 2>/dev/null || echo 0)
+              age=$(( $(date +%s) - last ))
+            else
+              age=999999
+            fi
+            if [ "$age" -gt 2700 ]; then
               sudo -E python3 v2ray_agent/warp_speed.py \
                 --conf v2ray_agent/free_server/warp.conf \
                 --endpoints v2ray_agent/free_server/warp_endpoints.txt \
                 --limit 6 --bytes 3000000 \
                 --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -6
+              date -u +%FT%TZ > v2ray_agent/.warp-stamp
+              stamp_done=1
             fi
+            echo "warp measured: $stamp_done (last was ${age}s ago)"
 
             python3 v2ray_agent/refresh_all.py --xray 2>&1 | tail -6
 
@@ -108,6 +121,17 @@ jobs:
           case "$queued" in
             ''|*[!0-9]*) echo "run list unreadable, dispatching anyway"; queued=0 ;;
           esac
+          # Keep the cadence at ~15 minutes instead of hammering every three.
+          if [ "$REF" = "main" ]; then
+            started=$(date -d "${{ github.run_started_at }}" +%s 2>/dev/null || echo 0)
+            if [ "$started" -gt 0 ]; then
+              slack=$(( 900 - ( $(date +%s) - started ) ))
+              if [ "$slack" -gt 0 ]; then
+                echo "sleeping ${slack}s so the next pass starts in about 15 minutes"
+                sleep "$slack"
+              fi
+            fi
+          fi
           echo "waiting runs: $queued"
           if [ "$queued" -gt 0 ]; then
             echo "a successor is already waiting — not dispatching"
@@ -147,13 +171,26 @@ jobs:
           for pass in $(seq 1 "$PASSES"); do
             echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
 
-            if [ $((pass % 3)) -eq 1 ]; then
+            # Measure the WARP endpoints at most every 45 minutes: it needs
+            # root and wireguard-tools, and a fresh number every three minutes
+            # is noise, not information.
+            stamp_done=0
+            if [ -f v2ray_agent/.warp-stamp ]; then
+              last=$(date -d "$(cat v2ray_agent/.warp-stamp)" +%s 2>/dev/null || echo 0)
+              age=$(( $(date +%s) - last ))
+            else
+              age=999999
+            fi
+            if [ "$age" -gt 2700 ]; then
               sudo -E python3 v2ray_agent/warp_speed.py \
                 --conf v2ray_agent/free_server/warp.conf \
                 --endpoints v2ray_agent/free_server/warp_endpoints.txt \
                 --limit 6 --bytes 3000000 \
                 --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -6
+              date -u +%FT%TZ > v2ray_agent/.warp-stamp
+              stamp_done=1
             fi
+            echo "warp measured: $stamp_done (last was ${age}s ago)"
 
             python3 v2ray_agent/refresh_all.py --xray 2>&1 | tail -6
 
@@ -190,13 +227,26 @@ jobs:
           for pass in $(seq 1 "$PASSES"); do
             echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
 
-            if [ $((pass % 3)) -eq 1 ]; then
+            # Measure the WARP endpoints at most every 45 minutes: it needs
+            # root and wireguard-tools, and a fresh number every three minutes
+            # is noise, not information.
+            stamp_done=0
+            if [ -f v2ray_agent/.warp-stamp ]; then
+              last=$(date -d "$(cat v2ray_agent/.warp-stamp)" +%s 2>/dev/null || echo 0)
+              age=$(( $(date +%s) - last ))
+            else
+              age=999999
+            fi
+            if [ "$age" -gt 2700 ]; then
               sudo -E python3 v2ray_agent/warp_speed.py \
                 --conf v2ray_agent/free_server/warp.conf \
                 --endpoints v2ray_agent/free_server/warp_endpoints.txt \
                 --limit 6 --bytes 3000000 \
                 --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -6
+              date -u +%FT%TZ > v2ray_agent/.warp-stamp
+              stamp_done=1
             fi
+            echo "warp measured: $stamp_done (last was ${age}s ago)"
 
             python3 v2ray_agent/refresh_all.py --xray 2>&1 | tail -6
 
@@ -233,13 +283,26 @@ jobs:
           for pass in $(seq 1 "$PASSES"); do
             echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
 
-            if [ $((pass % 3)) -eq 1 ]; then
+            # Measure the WARP endpoints at most every 45 minutes: it needs
+            # root and wireguard-tools, and a fresh number every three minutes
+            # is noise, not information.
+            stamp_done=0
+            if [ -f v2ray_agent/.warp-stamp ]; then
+              last=$(date -d "$(cat v2ray_agent/.warp-stamp)" +%s 2>/dev/null || echo 0)
+              age=$(( $(date +%s) - last ))
+            else
+              age=999999
+            fi
+            if [ "$age" -gt 2700 ]; then
               sudo -E python3 v2ray_agent/warp_speed.py \
                 --conf v2ray_agent/free_server/warp.conf \
                 --endpoints v2ray_agent/free_server/warp_endpoints.txt \
                 --limit 6 --bytes 3000000 \
                 --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -6
+              date -u +%FT%TZ > v2ray_agent/.warp-stamp
+              stamp_done=1
             fi
+            echo "warp measured: $stamp_done (last was ${age}s ago)"
 
             python3 v2ray_agent/refresh_all.py --xray 2>&1 | tail -6
 
