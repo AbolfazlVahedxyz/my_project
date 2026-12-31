@@ -37,7 +37,19 @@ raw "DROIDLOOM_REDROID_TEST v1 host_date=$(date -u +%FT%TZ 2>/dev/null) runner_k
 
 GAME_APKS=""
 collect_apks() {
-  GAME_APKS=$(find "$GAME_DIR_ARM64" -maxdepth 1 -name '*.apk' 2>/dev/null | sort | tr '\n' ' ')
+  raw "game dir listing: $(find "$GAME_DIR_ARM64" -type f 2>/dev/null | head -20 | tr '\n' ' ')"
+  local d="$GAME_DIR_ARM64"
+  if ! find "$d" -maxdepth 3 -name '*.apk' 2>/dev/null | grep -q .; then
+    local bundle
+    bundle=$(find "$d" -maxdepth 3 \( -name '*.apks' -o -name '*.xapk' -o -name '*.zip' \) 2>/dev/null | head -1 || true)
+    if [ -n "$bundle" ]; then
+      mkdir -p game-apks-unpacked
+      unzip -oq "$(pwd)/$bundle" -d game-apks-unpacked >>"$REPORT" 2>&1 || true
+      d="game-apks-unpacked"
+      raw "unpacked bundle $bundle -> $(find $d -name '*.apk' 2>/dev/null | tr '\n' ' ')"
+    fi
+  fi
+  GAME_APKS=$(find "$d" -maxdepth 2 -name '*.apk' 2>/dev/null | sort | tr '\n' ' ')
   raw "game apks: $GAME_APKS"
   [ -n "$(echo "$GAME_APKS" | tr -d ' ')" ]
 }
@@ -68,6 +80,26 @@ raw "binderfs_dir: $(ls /sys/fs/binderfs 2>&1 | tr '\n' ' ')"
 raw "kernel_config_binder: $(grep -E 'CONFIG_ANDROID_BINDER(IPC|FS)?=' /boot/config-$(uname -r) 2>/dev/null | tr '\n' ' ')"
 raw "user_session: $(systemctl --user is-system-running 2>&1 | head -1) runtime_dir=${XDG_RUNTIME_DIR:-unset}"
 collect_apks || raw "FATAL: no game APKs in $GAME_DIR_ARM64"
+# adb is required by both attempts (the free-disk step removes the SDK copy);
+# install the distro package, falling back to Google's platform-tools zip.
+if ! command -v adb >/dev/null 2>&1; then
+  runb 600 sudo apt-get update -y || true
+  runb 300 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y adb || true
+fi
+if ! command -v adb >/dev/null 2>&1; then
+  runb 300 curl -fsSL -o /tmp/platform-tools.zip https://dl.google.com/android/repository/platform-tools-latest-linux.zip || true
+  runb 120 unzip -oq /tmp/platform-tools.zip -d /tmp || true
+  export PATH="/tmp/platform-tools:$PATH"
+fi
+raw "adb: $(command -v adb || echo MISSING) $(adb --version 2>/dev/null | head -1)"
+# binderfs: module load + mount (Droidloom mounts its own private instance,
+# Redroid's entrypoint expects the host devices to exist).
+sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" >>"$REPORT" 2>&1 || true
+if [ ! -d /sys/fs/binderfs ]; then
+  sudo mkdir -p /dev/binderfs >>"$REPORT" 2>&1 || true
+  sudo mount -t binderfs binderfs /dev/binderfs >>"$REPORT" 2>&1 || true
+fi
+raw "binderfs after mount: $(ls /sys/fs/binderfs 2>&1 | tr '\n' ' ') dev: $(ls /dev/binderfs 2>&1 | tr '\n' ' ')"
 
 SERIAL=""
 DROIDLOOM_RESULT="NOT_RUN"
@@ -87,8 +119,7 @@ attempt_droidloom() {
   # signed apt repo, by hand (docs/INSTALL.md "Ubuntu and Debian" path)
   runb 120 curl -fsSL -o /tmp/denial-repo-key.asc https://denialwm.github.io/denial/denial-repo-key.asc || return 1
   runb 60 gpg --show-keys --with-fingerprint /tmp/denial-repo-key.asc || true
-  if ! grep -qa "AE4108FA5E91E26BE0EE331E0F5B3AD16E023091" /tmp/denial-repo-key.asc && \
-     ! gpg --show-keys --with-fingerprint /tmp/denial-repo-key.asc 2>/dev/null | grep -q "AE41 08FA 5E91 E26B E0EE 331E 0F5B 3AD1 6E02 3091"; then
+  if ! gpg --show-keys --with-fingerprint /tmp/denial-repo-key.asc 2>/dev/null | tr -d ' \n\r' | grep -q "AE4108FA5E91E26BE0EE331E0F5B3AD16E023091"; then
     raw "repo key fingerprint mismatch - aborting droidloom install"
     return 1
   fi
@@ -216,7 +247,7 @@ attempt_redroid() {
     sleep 25
   done
   raw "redroid boot_completed=$booted after $((i*25))s"
-  [ "$booted" = 1 ] || { runb 120 docker logs --tail 100 redroid-bs || true; return 1; }
+  [ "$booted" = 1 ] || { runb 60 docker ps -a || true; runb 60 docker inspect -f '{{.State.Status}} exit={{.State.ExitCode}} err={{.State.Error}}' redroid-bs || true; runb 120 docker logs --tail 100 redroid-bs || true; return 1; }
   note "redroid props (detection evidence):"
   for p in ro.kernel.qemu ro.boot.qemu ro.hardware ro.product.cpu.abilist ro.dalvik.vm.native.bridge ro.build.fingerprint ro.product.model; do
     raw "prop $p=$(adb -s "$SERIAL" shell getprop "$p" 2>/dev/null | tr -d '\r')"
