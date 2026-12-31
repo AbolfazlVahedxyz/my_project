@@ -54,9 +54,12 @@
             android:label="@string/help_title"
             android:screenOrientation="portrait" />
 
+        <!-- exported=true (no intent-filter, so no launcher icon): lets the
+             emulator UI test launch Boost directly via am start with extras
+             (relay/warp test deep links). Same-app launches work either way. -->
         <activity
             android:name=".BoostActivity"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/boost_title"
             android:screenOrientation="portrait" />
 

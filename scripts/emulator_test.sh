@@ -46,11 +46,11 @@ tap_by() { # $1 = mode (rid|text|text_contains)  $2 = value  $3 = dump tag
     sleep 2
   done
   if [ -z "$coords" ]; then
-    local focus
-    focus=$(adb shell dumpsys window windows 2>/dev/null | grep -m1 "mCurrentFocus" | tr -d '\r' | cut -c1-120 || true)
-    local dumpsize
+    local focus ids dumpsize
+    focus=$(adb shell dumpsys window windows 2>/dev/null | grep -m1 "mCurrentFocus" | tr -d '\r' | cut -c1-100 || true)
     dumpsize=$(wc -c < "$dumpf" 2>/dev/null || echo "?")
-    fail "UI element not found (mode=$1 value=$2) focus=[$focus] dumpsize=$dumpsize"
+    ids=$(grep -o 'resource-id="[^"]*"' "$dumpf" 2>/dev/null | sed 's/resource-id="com\.brawldns\.app\:id\///;s/resource-id="//;s/"$//' | sort -u | head -c 280 | tr '\n' ',' || true)
+    fail "UI element not found (mode=$1 value=$2) focus=[$focus] dumpsize=$dumpsize ids=[$ids]"
   fi
   note "tapping [$1=$2] at $coords"
   adb shell input tap $coords
@@ -186,7 +186,8 @@ echo "DNS_RESOLUTION_VIA_VPN_OK"
 python3 relay/brawldns_relay.py --host 0.0.0.0 --port 5353 --token citoken > "$ART/relay.log" 2>&1 &
 RELAY_PID=$!
 sleep 1
-adb shell am start -W -n "$PKG/.BoostActivity" --es relay_host 10.0.2.2 --es relay_port 5353 --es relay_token citoken --ez relay_on true >/dev/null 2>&1 || true
+AM_OUT=$(adb shell am start -W -n "$PKG/.BoostActivity" --es relay_host 10.0.2.2 --es relay_port 5353 --es relay_token citoken --ez relay_on true 2>&1 | tail -3 | tr '\n' ' ' | cut -c1-180 || true)
+note "boost relay am start: $AM_OUT"
 sleep 2
 (tap_by rid "buttonBoost" boost_on) || true
 sleep 2
@@ -213,7 +214,8 @@ kill ${RELAY_PID:-} 2>/dev/null || true
 adb logcat -c >/dev/null 2>&1 || true
 adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
 sleep 1
-adb shell am start -W -n "$PKG/.BoostActivity" --ez warp_on true >/dev/null 2>&1 || true
+AM_OUT=$(adb shell am start -W -n "$PKG/.BoostActivity" --ez warp_on true 2>&1 | tail -3 | tr '\n' ' ' | cut -c1-180 || true)
+note "boost warp am start: $AM_OUT"
 sleep 2
 (tap_by rid "buttonBoost" warp_on) || true
 sleep 40
@@ -227,7 +229,8 @@ CRASH3_COUNT=$(adb logcat -d 2>/dev/null | grep -c "FATAL EXCEPTION" || true)
 echo "FATAL EXCEPTION count after warp boost: $CRASH3_COUNT"
 [ "$CRASH3_COUNT" = "0" ] || fail "FATAL EXCEPTION after warp boost"
 if [ "$WARP_UP" = "0" ] && [ "$WARP_FALLBACK" = "0" ]; then
-  fail "no WarpTunnel evidence (neither UP nor FALLBACK) in logcat"
+  TOPACT=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 "topResumedActivity" | tr -d '\r' | cut -c1-140 || true)
+  fail "no WarpTunnel evidence (neither UP nor FALLBACK) amstart=[$AM_OUT] top=[$TOPACT]"
 fi
 echo "WARP_TUNNEL_EVIDENCE_OK"
 
