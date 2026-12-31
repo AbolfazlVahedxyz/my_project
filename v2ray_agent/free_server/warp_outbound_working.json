@@ -2,7 +2,7 @@
   "tag": "proxy",
   "protocol": "wireguard",
   "settings": {
-    "secretKey": "4PiXyB4f5KEh/uB0uoeTAtbYbZy0/OcZ9PAvoaeEyFE=",
+    "secretKey": "REDACTED-ROTATE-KEY",
     "address": [
       "172.16.0.2/32"
     ],

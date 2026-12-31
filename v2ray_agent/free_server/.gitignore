@@ -1,0 +1,4 @@
+# warp_key.json is a live Cloudflare WARP credential (private key + license).
+# It is never committed: CI generates a fresh one on every run that needs it
+# (see .github/workflows/free-warp.yml, step "gen key"). Keep it local.
+warp_key.json

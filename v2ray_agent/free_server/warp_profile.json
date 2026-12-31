@@ -30,7 +30,7 @@
       "address": [
         "172.16.0.2/32"
       ],
-      "private_key": "4PiXyB4f5KEh/uB0uoeTAtbYbZy0/OcZ9PAvoaeEyFE=",
+      "private_key": "REDACTED-ROTATE-KEY",
       "peers": [
         {
           "address": "162.159.192.1",
@@ -57,7 +57,7 @@
       "address": [
         "172.16.0.2/32"
       ],
-      "private_key": "4PiXyB4f5KEh/uB0uoeTAtbYbZy0/OcZ9PAvoaeEyFE=",
+      "private_key": "REDACTED-ROTATE-KEY",
       "peers": [
         {
           "address": "162.159.192.1",
@@ -84,7 +84,7 @@
       "address": [
         "172.16.0.2/32"
       ],
-      "private_key": "4PiXyB4f5KEh/uB0uoeTAtbYbZy0/OcZ9PAvoaeEyFE=",
+      "private_key": "REDACTED-ROTATE-KEY",
       "peers": [
         {
           "address": "162.159.192.1",

@@ -145,6 +145,8 @@ jobs:
           mkdir -p v2ray_agent/free_server/logs
           cp /tmp/warp_gen.log /tmp/warp_scan.log /tmp/warp_verify.log /tmp/warp_client.log /tmp/wgtest.log /tmp/warp_probe.log \
              v2ray_agent/free_server/logs/ 2>/dev/null
-          git add -f v2ray_agent/free_server/
+          # No -f: v2ray_agent/free_server/.gitignore excludes warp_key.json
+          # (a live WARP credential). Forcing the add would commit it again.
+          git add v2ray_agent/free_server/
           git commit -q -m "ci: free WARP endpoint scan [skip ci]" || true
           git push origin "HEAD:${GITHUB_REF_NAME}" || true
