@@ -4,6 +4,25 @@
 
 ---
 
+## ۰) سرور شخصی خودت، مجانی، بدون کارت — روی Cloudflare
+
+نه VPS، نه دامنه، نه پول. یک Worker روی حساب رایگان Cloudflare که فقط مال خودت است.
+
+۱. <https://dash.cloudflare.com/sign-up> ثبت‌نام کن (کارت نمی‌خواهد)
+۲. Workers & Pages → Create → Worker → Deploy
+۳. Edit code → کل [`cf_worker/_worker.js`](cf_worker/_worker.js) را جای کد بچسبان → Deploy
+۴. Settings → Variables: `UUID` = یک uuid v4 تازه، `PATH` = `/`  → Deploy
+۵. آدرس worker را باز کن؛ همان‌جا لینک کانفیگت هست
+۶. پروفایل چندآدرسی با failover:
+
+```bash
+python3 cf_worker/build_cf_profile.py --host <worker>.workers.dev --uuid <UUID> --out cf_profile.json
+```
+
+راهنمای کامل + عیب‌یابی همراه اول/ایرانسل: [`cf_worker/README_FA.md`](cf_worker/README_FA.md)
+
+---
+
 ## ۱) سرور رایگان — صفر تومان (بدون حساب، بدون کارت)
 
 آماده‌ترین گزینه. کلیدش بدون هیچ ثبت‌نامی ساخته شده و از داخل تونل، محتوای واقعی
