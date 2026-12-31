@@ -51,6 +51,37 @@ class BoostActivity : AppCompatActivity() {
         binding.buttonBoost.setOnClickListener { toggleBoost() }
         binding.buttonLaunchGame.setOnClickListener { launchSelectedGame() }
         binding.buttonShareLag.setOnClickListener { shareLagReport() }
+        initRelayFromPrefs()
+        binding.switchRelay.setOnCheckedChangeListener { _, on -> onRelayToggled(on) }
+    }
+
+    /** v17 relay config: fields + switch from Prefs (intent extras win, for deep links/tests). */
+    private fun initRelayFromPrefs() {
+        val i = intent
+        if (i != null && i.hasExtra("relay_host")) {
+            if (i.getBooleanExtra("relay_on", false)) Prefs.setRelayEnabled(this, true)
+            i.getStringExtra("relay_host")?.let { Prefs.setRelayHost(this, it) }
+            i.getIntExtra("relay_port", 0).takeIf { it > 0 }?.let { Prefs.setRelayPort(this, it) }
+            i.getStringExtra("relay_token")?.let { Prefs.setRelayToken(this, it) }
+        }
+        binding.editRelayHost.setText(Prefs.getRelayHost(this))
+        binding.editRelayPort.setText(Prefs.getRelayPort(this).toString())
+        binding.editRelayToken.setText(Prefs.getRelayToken(this))
+        binding.switchRelay.isChecked = Prefs.isRelayEnabled(this)
+    }
+
+    private fun saveRelayFields(on: Boolean) {
+        Prefs.setRelayEnabled(this, on)
+        Prefs.setRelayHost(this, binding.editRelayHost.text?.toString() ?: "")
+        binding.editRelayPort.text?.toString()?.toIntOrNull()?.let { Prefs.setRelayPort(this, it) }
+        Prefs.setRelayToken(this, binding.editRelayToken.text?.toString() ?: "")
+    }
+
+    private fun onRelayToggled(on: Boolean) {
+        saveRelayFields(on)
+        // Relay routes are baked at TUN establish: restart to apply.
+        if (VpnState.isRunning) launchBoostVpn()
+        refreshAll()
     }
 
     override fun onResume() {
@@ -61,6 +92,7 @@ class BoostActivity : AppCompatActivity() {
 
     override fun onPause() {
         handler.removeCallbacks(ticker)
+        saveRelayFields(binding.switchRelay.isChecked)
         super.onPause()
     }
 
@@ -202,6 +234,7 @@ class BoostActivity : AppCompatActivity() {
             getString(R.string.boost_status_off)
         }
         refreshRouteOptimizer()
+        refreshRelayStatus()
         refreshLagSummary()
     }
 
@@ -216,6 +249,38 @@ class BoostActivity : AppCompatActivity() {
             )
             else -> getString(R.string.route_opt_status_nobase, ip, ms, VpnState.optCandidates)
         }
+    }
+
+    /** v17: relay path proof line (relay RTT + relay->game vs best direct). */
+    private fun refreshRelayStatus() {
+        val enabled = Prefs.isRelayEnabled(this)
+        binding.textRelayStatus.text = when {
+            !enabled -> getString(R.string.relay_status_off)
+            VpnState.relayHealthy && VpnState.relayPathMs >= 0 ->
+                if (VpnState.optBestMs >= 0) {
+                    getString(
+                        R.string.relay_status_on,
+                        VpnState.relayPathMs, VpnState.relayPingMs, VpnState.optBestMs
+                    )
+                } else {
+                    getString(
+                        R.string.relay_status_on_nodirect,
+                        VpnState.relayPathMs, VpnState.relayPingMs
+                    )
+                }
+            VpnState.relayPingMs == -2L -> getString(R.string.relay_status_down)
+            else -> getString(R.string.relay_status_measuring)
+        }
+        binding.textRelayStatus.setTextColor(
+            ContextCompat.getColor(
+                this,
+                when {
+                    enabled && VpnState.relayHealthy -> R.color.bd_green
+                    enabled && VpnState.relayPingMs == -2L -> R.color.bd_red
+                    else -> R.color.bd_text_on_dark
+                }
+            )
+        )
     }
 
     private fun refreshLagSummary() {

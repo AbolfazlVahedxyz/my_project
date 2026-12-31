@@ -62,6 +62,81 @@
             android:layout_marginTop="8dp"
             android:orientation="vertical" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="@string/relay_title"
+            android:textColor="@color/bd_text_on_dark"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/relay_hint"
+            android:textColor="@color/bd_subtext_on_dark"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/editRelayHost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="@string/relay_host_hint"
+            android:inputType="text"
+            android:singleLine="true"
+            android:textColor="@color/bd_text_on_dark"
+            android:textColorHint="@color/bd_subtext_on_dark" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/editRelayPort"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="@string/relay_port_hint"
+                android:inputType="number"
+                android:singleLine="true"
+                android:textColor="@color/bd_text_on_dark"
+                android:textColorHint="@color/bd_subtext_on_dark" />
+
+            <EditText
+                android:id="@+id/editRelayToken"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="2"
+                android:hint="@string/relay_token_hint"
+                android:inputType="text"
+                android:singleLine="true"
+                android:textColor="@color/bd_text_on_dark"
+                android:textColorHint="@color/bd_subtext_on_dark" />
+        </LinearLayout>
+
+        <Switch
+            android:id="@+id/switchRelay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/relay_switch"
+            android:textColor="@color/bd_text_on_dark" />
+
+        <TextView
+            android:id="@+id/textRelayStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/relay_status_off"
+            android:textColor="@color/bd_text_on_dark"
+            android:textSize="14sp" />
+
         <Button
             android:id="@+id/buttonBoost"
             android:layout_width="match_parent"

@@ -110,7 +110,11 @@ class DnsVpnService : VpnService() {
         val prefetchEnabled: Boolean = true,
         val failoverEnabled: Boolean = true,
         val boostEnabled: Boolean = false,
-        val boostGameId: String = ""
+        val boostGameId: String = "",
+        val relayEnabled: Boolean = false,
+        val relayHost: String = "",
+        val relayPort: Int = 5353,
+        val relayToken: String = ""
     )
 
     @Volatile
@@ -121,6 +125,13 @@ class DnsVpnService : VpnService() {
     private var pool: ExecutorService? = null
     private val cache = DnsCache(maxEntries = 512)
     private val routeOptimizer = RouteOptimizer()
+
+    /** v17: endpoint IPs routed into the TUN for relaying (set at establish). */
+    @Volatile
+    private var relayRouteIps: Set<String> = emptySet()
+
+    @Volatile
+    private var relayForwarder: RelayForwarder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent != null && ACTION_STOP == intent.action) {
@@ -153,7 +164,11 @@ class DnsVpnService : VpnService() {
             prefetchEnabled = Prefs.isPrefetchEnabled(this),
             failoverEnabled = Prefs.isFailoverEnabled(this),
             boostEnabled = boostEnabled,
-            boostGameId = boostGameId
+            boostGameId = boostGameId,
+            relayEnabled = Prefs.isRelayEnabled(this),
+            relayHost = Prefs.getRelayHost(this),
+            relayPort = Prefs.getRelayPort(this),
+            relayToken = Prefs.getRelayToken(this)
         )
 
         if (running) stopVpn()
@@ -177,7 +192,23 @@ class DnsVpnService : VpnService() {
             } catch (_: Exception) {
             }
         }
+        // v17: with a relay configured, harvest endpoint IPs BEFORE establish
+        // so their /32 routes are baked into this TUN (single start, no
+        // restart flapping). A generation CAS aborts cleanly when a
+        // stop/restart lands while harvesting.
+        if (cfg.relayEnabled && cfg.boostEnabled) {
+            val claimGen = generation.incrementAndGet()
+            Thread {
+                val routeIps = runCatching { harvestRouteIps(cfg) }.getOrDefault(emptyList())
+                if (!generation.compareAndSet(claimGen, claimGen + 1)) return@Thread
+                establishAndRun(cfg, routeIps, claimGen + 1)
+            }.also { it.isDaemon = true; it.start() }
+        } else {
+            establishAndRun(cfg, emptyList(), generation.incrementAndGet())
+        }
+    }
 
+    private fun establishAndRun(cfg: Cfg, routeIps: List<String>, gen: Int) {
         val builder = Builder()
             .setSession("BrawlDNS")
             .addAddress(TUN_ADDR, 32)
@@ -188,6 +219,16 @@ class DnsVpnService : VpnService() {
             .addRoute(DNS6_ADDR, 128)
             .addDnsServer(DNS6_ADDR)
             .setMtu(MTU)
+        // v17 relay capture: session endpoint IPs enter the TUN as /32s.
+        if (cfg.relayEnabled) {
+            for (ip in routeIps) {
+                try {
+                    builder.addRoute(ip, 32)
+                } catch (e: Exception) {
+                    Log.w(TAG, "relay route $ip failed: ${e.message}")
+                }
+            }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             try {
                 builder.setBlocking(true)
@@ -223,18 +264,24 @@ class DnsVpnService : VpnService() {
             return
         }
         running = true
-        val gen = generation.incrementAndGet()
+        relayRouteIps = routeIps.toSet()
         VpnState.onStarted(cfg.label, cfg.boostEnabled, cfg.boostGameId)
         LagSession.start(this, cfg.label, cfg.boostGameId)
         routeOptimizer.clear()
         pool = Executors.newFixedThreadPool(16)
-        Log.i(TAG, "VPN up dns=${cfg.dns} mode=${cfg.mode} filter=${cfg.filterEnabled} gen=$gen")
-        worker = Thread(VpnWorker(vpnInterface!!.fileDescriptor, cfg)).also { it.start() }
+        Log.i(TAG, "VPN up dns=${cfg.dns} mode=${cfg.mode} filter=${cfg.filterEnabled} gen=$gen routes=${routeIps.size}")
+        val tunOut = FileOutputStream(vpnInterface!!.fileDescriptor)
+        worker = Thread(VpnWorker(vpnInterface!!.fileDescriptor, cfg, tunOut)).also { it.start() }
         if (cfg.prefetchEnabled) startPrefetch(cfg, gen)
         if (cfg.boostEnabled) startRouteOptimizer(cfg, gen)
         if (cfg.failoverEnabled) startWatchdog(cfg, gen)
         startLagSampler(cfg, gen)
         startEgressFetch(gen)
+        if (cfg.relayEnabled && cfg.boostEnabled && routeIps.isNotEmpty()) {
+            val fwd = RelayForwarder(cfg, tunOut, gen)
+            relayForwarder = fwd
+            fwd.start()
+        }
     }
 
     /** v15: once per session, learn where traffic exits (for the lag doctor). */
@@ -248,7 +295,253 @@ class DnsVpnService : VpnService() {
         }.also { it.isDaemon = true; it.start() }
     }
 
+    // ------------------------------------------------------------ v17 UDP relay
+
+    /**
+     * Endpoint IPs to capture into the TUN for relaying: harvested from the
+     * game's session hosts only (login hosts like id.supercell.com are NEVER
+     * routed, so HTTPS account traffic keeps flowing direct).
+     */
+    private fun harvestRouteIps(cfg: Cfg): List<String> {
+        val game = GameCatalog.byId(cfg.boostGameId) ?: return emptyList()
+        val hosts = game.warmHosts.filter { !it.startsWith("id.") }.ifEmpty { game.warmHosts }
+        val all = ArrayList<List<String>>()
+        for (host in hosts) {
+            all.add(harvestCandidates(cfg, host).first)
+        }
+        return RouteOptimizer.unionCandidates(all, 16)
+    }
+
+    /**
+     * Consume TUN packets bound for relay-routed endpoints.
+     * UDP -> relay/direct forwarder; TCP -> RST (fail fast); rest dropped.
+     * Returns false when the packet is not ours (normal DNS path).
+     */
+    private fun handleRelayPacket(packet: ByteArray, output: FileOutputStream): Boolean {
+        if (packet.size < 20 || (packet[0].toInt() ushr 4) != 4) return false
+        if (ipToString(packet.copyOfRange(16, 20)) !in relayRouteIps) return false
+        return when (packet[9].toInt() and 0xff) {
+            17 -> {
+                val d = RelayCodec.parseUdpDatagram(packet)
+                val fwd = relayForwarder
+                if (d != null && fwd != null) fwd.submit(d)
+                true
+            }
+            6 -> {
+                val rst = RelayCodec.buildTcpRst(packet)
+                if (rst != null) writeToTun(output, rst)
+                true
+            }
+            else -> true
+        }
+    }
+
+    private fun writeToTun(output: FileOutputStream, packet: ByteArray) {
+        synchronized(output) {
+            try {
+                output.write(packet)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    /**
+     * v17 UDP relay forwarder: game UDP arriving on the TUN (dst = routed
+     * endpoint) is encapsulated to the user's relay server. A ping loop
+     * measures app->relay RTT plus the relay's own connect time to the
+     * game endpoint; when the relay stops answering, traffic falls back
+     * to direct protected sockets so the game never hard-breaks.
+     */
+    private inner class RelayForwarder(
+        private val cfg: Cfg,
+        private val output: FileOutputStream,
+        private val gen: Int
+    ) {
+        private val token = RelayCodec.tokenBytes(cfg.relayToken.ifBlank { "brawldns" })
+        private val relaySock = DatagramSocket()
+        private val directFlows = ConcurrentHashMap<String, DatagramSocket>()
+        private val flowClients = ConcurrentHashMap<String, ByteArray>()
+        private val pendingPings = ConcurrentHashMap<Int, java.util.concurrent.CountDownLatch>()
+        private val pingResults = ConcurrentHashMap<Int, Int>()
+        private val seqGen = AtomicInteger(0)
+
+        @Volatile
+        var healthy: Boolean = false
+            private set
+
+        private fun alive() = running && generation.get() == gen
+
+        private fun flowKey(srcPort: Int, dstIp: ByteArray, dstPort: Int): String =
+            "$srcPort|${ipToString(dstIp)}|$dstPort"
+
+        fun start() {
+            try {
+                protect(relaySock)
+            } catch (_: Exception) {
+            }
+            Thread { readerLoop() }.apply { isDaemon = true }.start()
+            Thread { pingLoop() }.apply { isDaemon = true }.start()
+            Log.i(TAG, "RelayTunnel started relay=${cfg.relayHost}:${cfg.relayPort} routes=${relayRouteIps.size}")
+        }
+
+        fun close() {
+            try {
+                relaySock.close()
+            } catch (_: Exception) {
+            }
+            directFlows.values.forEach { try { it.close() } catch (_: Exception) {} }
+            directFlows.clear()
+        }
+
+        fun submit(d: RelayCodec.UdpDatagram) {
+            flowClients[flowKey(d.srcPort, d.dstIp, d.dstPort)] = d.srcIp
+            if (healthy) {
+                val req = RelayCodec.buildDataRequest(token, d.srcPort, d.dstIp, d.dstPort, d.payload)
+                try {
+                    val target = InetSocketAddress(InetAddress.getByName(cfg.relayHost), cfg.relayPort)
+                    relaySock.send(DatagramPacket(req, req.size, target))
+                    return
+                } catch (_: Exception) {
+                    // fall through to direct
+                }
+            }
+            directSend(d)
+        }
+
+        private fun directSend(d: RelayCodec.UdpDatagram) {
+            val key = flowKey(d.srcPort, d.dstIp, d.dstPort)
+            val sock = directFlows.getOrPut(key) {
+                DatagramSocket().also { s ->
+                    try {
+                        protect(s)
+                    } catch (_: Exception) {
+                    }
+                    try {
+                        s.connect(InetAddress.getByAddress(d.dstIp), d.dstPort)
+                    } catch (_: Exception) {
+                    }
+                    Thread { directReader(key, d, s) }.apply { isDaemon = true }.start()
+                }
+            }
+            try {
+                sock.send(DatagramPacket(d.payload, d.payload.size))
+            } catch (_: Exception) {
+                directFlows.remove(key)
+            }
+        }
+
+        private fun directReader(key: String, orig: RelayCodec.UdpDatagram, sock: DatagramSocket) {
+            val buf = ByteArray(2048)
+            try {
+                sock.soTimeout = 30_000
+            } catch (_: Exception) {
+            }
+            while (alive()) {
+                val pkt = DatagramPacket(buf, buf.size)
+                try {
+                    sock.receive(pkt)
+                } catch (_: Exception) {
+                    break
+                }
+                val payload = buf.copyOf(pkt.length)
+                val outPkt = DnsPacket.buildUdpPacket(orig.dstIp, orig.srcIp, orig.dstPort, orig.srcPort, payload)
+                writeToTun(output, outPkt)
+            }
+            directFlows.remove(key)
+            try {
+                sock.close()
+            } catch (_: Exception) {
+            }
+        }
+
+        private fun readerLoop() {
+            val buf = ByteArray(2048)
+            while (alive()) {
+                val pkt = DatagramPacket(buf, buf.size)
+                try {
+                    relaySock.receive(pkt)
+                } catch (_: Exception) {
+                    break
+                }
+                val len = pkt.length
+                when (RelayCodec.peekType(buf, len, token)) {
+                    RelayCodec.TYPE_DATA -> {
+                        val rep = RelayCodec.parseDataReply(buf, len, token) ?: continue
+                        val clientIp = flowClients["${rep.flowPort}|${ipToString(rep.srcIp)}|${rep.srcPort}"]
+                            ?: continue
+                        val outPkt = DnsPacket.buildUdpPacket(
+                            rep.srcIp, clientIp, rep.srcPort, rep.flowPort, rep.payload
+                        )
+                        writeToTun(output, outPkt)
+                    }
+                    RelayCodec.TYPE_PING -> {
+                        val rep = RelayCodec.parsePingReply(buf, len, token) ?: continue
+                        pingResults[rep.seq] = rep.connectMs
+                        pendingPings[rep.seq]?.countDown()
+                    }
+                }
+            }
+        }
+
+        private fun pingLoop() {
+            while (alive()) {
+                try {
+                    pingOnce()
+                    Thread.sleep(5000)
+                } catch (_: InterruptedException) {
+                    break
+                } catch (_: Exception) {
+                    try {
+                        Thread.sleep(5000)
+                    } catch (_: InterruptedException) {
+                        break
+                    }
+                }
+            }
+        }
+
+        private fun pingOnce() {
+            val targetIpStr = VpnState.boostEndpointIp.ifEmpty { relayRouteIps.firstOrNull() ?: "" }
+            val targetBytes = runCatching { InetAddress.getByName(targetIpStr).address }.getOrNull()
+                ?: return
+            if (cfg.relayHost.isBlank()) return
+            val seq = seqGen.incrementAndGet() and 0xffff
+            val latch = java.util.concurrent.CountDownLatch(1)
+            pendingPings[seq] = latch
+            val req = RelayCodec.buildPingRequest(token, seq, targetBytes, 443)
+            val label = "${cfg.relayHost}:${cfg.relayPort}"
+            var ok = false
+            var connectMs = RelayCodec.CONNECT_FAILED
+            val t0 = System.nanoTime()
+            try {
+                val target = InetSocketAddress(InetAddress.getByName(cfg.relayHost), cfg.relayPort)
+                relaySock.send(DatagramPacket(req, req.size, target))
+                if (latch.await(2, java.util.concurrent.TimeUnit.SECONDS)) {
+                    ok = true
+                    connectMs = pingResults.remove(seq) ?: RelayCodec.CONNECT_FAILED
+                }
+            } catch (_: Exception) {
+            }
+            pendingPings.remove(seq)
+            val rtt = (System.nanoTime() - t0) / 1_000_000
+            if (ok) {
+                healthy = true
+                val path = if (connectMs == RelayCodec.CONNECT_FAILED) -1L else rtt + connectMs
+                VpnState.recordRelay(true, rtt, path, label)
+                LagSession.recordRelay("${label}_ping=${rtt}_path=${path}")
+                Log.i(TAG, "RelayTunnel ping ok rtt=${rtt}ms relayConnect=${connectMs}ms path=${path}ms")
+            } else {
+                healthy = false
+                VpnState.recordRelay(false, -2L, -1L, label)
+                Log.w(TAG, "RelayTunnel ping failed, direct fallback active")
+            }
+        }
+    }
+
     private fun stopVpn() {
+        relayForwarder?.close()
+        relayForwarder = null
+        relayRouteIps = emptySet()
         LagSession.stop()
         running = false
         generation.incrementAndGet()
@@ -639,11 +932,11 @@ class DnsVpnService : VpnService() {
     // ----- Worker: tun packets (IPv4 + IPv6) -> filter/cache/upstream -> tun -----
     private inner class VpnWorker(
         private val fd: java.io.FileDescriptor,
-        private val cfg: Cfg
+        private val cfg: Cfg,
+        private val output: FileOutputStream
     ) : Runnable {
         override fun run() {
             val input = FileInputStream(fd)
-            val output = FileOutputStream(fd)
             val buffer = ByteArray(MTU)
             while (running) {
                 val len = try {
@@ -655,6 +948,11 @@ class DnsVpnService : VpnService() {
                     if (running) continue else break
                 }
                 val packet = buffer.copyOf(len)
+                if (cfg.relayEnabled && relayRouteIps.isNotEmpty() &&
+                    handleRelayPacket(packet, output)
+                ) {
+                    continue
+                }
                 if (DnsPacket.isDnsUdpQuery(packet) || DnsPacket.isDnsUdp6Query(packet)) {
                     Log.d(TAG, "DNS query in tun ($len bytes), forwarding to ${cfg.dns}")
                 }

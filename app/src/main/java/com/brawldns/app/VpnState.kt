@@ -107,6 +107,31 @@ object VpnState {
         optUpdatedAtMs = System.currentTimeMillis()
     }
 
+    /** v17 relay status for the Boost screen: pingMs=-1 unknown, -2 unreachable. */
+    @Volatile
+    var relayHealthy: Boolean = false
+        private set
+
+    @Volatile
+    var relayPingMs: Long = -1L
+        private set
+
+    /** app->relay RTT + relay->game connect ms; -1 = unknown. */
+    @Volatile
+    var relayPathMs: Long = -1L
+        private set
+
+    @Volatile
+    var relayLabel: String = ""
+        private set
+
+    fun recordRelay(healthy: Boolean, pingMs: Long, pathMs: Long, label: String) {
+        relayHealthy = healthy
+        relayPingMs = pingMs
+        relayPathMs = pathMs
+        relayLabel = label
+    }
+
     fun recordBoostEndpoint(host: String, ip: String, connectMs: Long) {
         boostEndpointIp = ip
         boostEndpointMs = connectMs
@@ -143,6 +168,10 @@ object VpnState {
         optBaselineMs = -1L
         optCandidates = 0
         optUpdatedAtMs = 0L
+        relayHealthy = false
+        relayPingMs = -1L
+        relayPathMs = -1L
+        relayLabel = ""
     }
 
     fun onStopped() {

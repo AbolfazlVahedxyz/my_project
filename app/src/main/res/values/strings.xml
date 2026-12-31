@@ -71,6 +71,17 @@
     <string name="lag_dx_route_far">علت لگ: اینترنت شما از مسیر دوری عبور می‌کند (خروجی %1$s در %2$s)؛ DNS این را عوض نمی‌کند. یک VPN با سرور نزدیک (اروپا/خاورمیانه) امتحان کن یا با داده موبایل تست بگیر.</string>
     <string name="lag_dx_unstable">علت لگ: اتصال شما نوسان دارد (جیتر %1$dms، گم‌شده %2$d از %3$d) — معمولاً وای‌فای/سیگنال موبایل. به وای‌فای ۵ گیگاهرتز نزدیک روتر وصل شو و دانلود پس‌زمینه را ببند.</string>
     <string name="lag_dx_congested">علت لگ: مسیر اپراتور تا سرور بازی کند و شلوغ است (RTT میانگین %1$dms)؛ این مشکل DNS نیست. در ساعات خلوت بازی کن یا VPN با مسیر بهتر امتحان کن؛ گزارش را با دکمه اشتراک برای اپراتور بفرست.</string>
+    <string name="relay_title">مسیر اختصاصی (رله) — دور زدن مسیر بد اپراتور</string>
+    <string name="relay_hint">اگر اپراتور شما مسیر بدی به سرور بازی دارد، ترافیک بازی را از سرور خودت (VPS نزدیک، مثلاً ترکیه/اروپا) رد کن. روی سرور باید اسکریپت relay اجرا شود. اگر رله قطع شود، خودکار مستقیم برمی‌گردد.</string>
+    <string name="relay_host_hint">IP یا دامنه سرور رله</string>
+    <string name="relay_port_hint">پورت (5353)</string>
+    <string name="relay_token_hint">توکن رمز (مثل سرور)</string>
+    <string name="relay_switch">فعال‌کردن مسیر اختصاصی</string>
+    <string name="relay_status_off">مسیر اختصاصی خاموش است.</string>
+    <string name="relay_status_measuring">مسیر اختصاصی: در حال تست اتصال به رله…</string>
+    <string name="relay_status_on">مسیر اختصاصی: %1$dms تا سرور بازی (رله %2$dms) • مستقیمِ بهینه: %3$dms</string>
+    <string name="relay_status_on_nodirect">مسیر اختصاصی: %1$dms تا سرور بازی (رله %2$dms)</string>
+    <string name="relay_status_down">رله در دسترس نیست؛ بازی مستقیم وصل است (fallback).</string>
     <string name="route_opt_measuring">بهینه‌ساز مسیر بازی: در حال اندازه‌گیری بهترین سرور… چند ثانیه صبر کن.</string>
     <string name="route_opt_status">مسیر بهینه بازی: %1$s (%2$dms) • پاسخ پیش‌فرض DNS: %3$dms • کاندید بررسی‌شده: %4$d</string>
     <string name="route_opt_status_nobase">مسیر بهینه بازی: %1$s (%2$dms) • کاندید بررسی‌شده: %3$d</string>

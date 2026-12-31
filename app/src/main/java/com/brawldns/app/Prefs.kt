@@ -17,6 +17,10 @@ object Prefs {
     private const val KEY_EXCLUDED = "excluded_packages"
     private const val KEY_BOOST = "boost_enabled"
     private const val KEY_BOOST_GAME = "boost_game_id"
+    private const val KEY_RELAY_ENABLED = "relay_enabled"
+    private const val KEY_RELAY_HOST = "relay_host"
+    private const val KEY_RELAY_PORT = "relay_port"
+    private const val KEY_RELAY_TOKEN = "relay_token"
 
     private fun prefs(ctx: Context) =
         ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -90,6 +94,27 @@ object Prefs {
 
     fun setBoostGameId(ctx: Context, id: String) {
         prefs(ctx).edit().putString(KEY_BOOST_GAME, id).apply()
+    }
+
+    /** v17: user's own UDP relay server (BYO VPS) for game traffic. */
+    fun isRelayEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_RELAY_ENABLED, false)
+    fun setRelayEnabled(ctx: Context, v: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_RELAY_ENABLED, v).apply()
+    }
+
+    fun getRelayHost(ctx: Context): String = prefs(ctx).getString(KEY_RELAY_HOST, "") ?: ""
+    fun setRelayHost(ctx: Context, v: String) {
+        prefs(ctx).edit().putString(KEY_RELAY_HOST, v.trim()).apply()
+    }
+
+    fun getRelayPort(ctx: Context): Int = prefs(ctx).getInt(KEY_RELAY_PORT, 5353)
+    fun setRelayPort(ctx: Context, v: Int) {
+        prefs(ctx).edit().putInt(KEY_RELAY_PORT, v).apply()
+    }
+
+    fun getRelayToken(ctx: Context): String = prefs(ctx).getString(KEY_RELAY_TOKEN, "") ?: ""
+    fun setRelayToken(ctx: Context, v: String) {
+        prefs(ctx).edit().putString(KEY_RELAY_TOKEN, v.trim()).apply()
     }
 
     /** Effective upstream for the service: custom IP wins over the preset. */

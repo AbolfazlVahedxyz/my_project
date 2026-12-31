@@ -168,8 +168,11 @@ if [ "$RESOLVED" != "1" ] || [ "$FLOW_OK" != "1" ]; then
 fi
 echo "DNS_RESOLUTION_VIA_VPN_OK"
 
-# ---- v16 RouteOptimizer evidence (soft: depends on reaching game endpoints) ----
-adb shell am start -W -n "$PKG/.BoostActivity" >/dev/null 2>&1 || true
+# ---- v16 RouteOptimizer + v17 Relay evidence (soft: network-dependent) ----
+python3 relay/brawldns_relay.py --host 0.0.0.0 --port 5353 --token citoken > "$ART/relay.log" 2>&1 &
+RELAY_PID=$!
+sleep 1
+adb shell am start -W -n "$PKG/.BoostActivity" --es relay_host 10.0.2.2 --es relay_port 5353 --es relay_token citoken --ez relay_on true >/dev/null 2>&1 || true
 sleep 2
 (tap_by rid "buttonBoost" boost_on) || true
 sleep 2
@@ -179,6 +182,14 @@ OPT_LINES=$(adb logcat -d 2>/dev/null | grep -c "RouteOptimizer" || true)
 echo "route-optimizer log lines: $OPT_LINES"
 adb logcat -d 2>/dev/null | grep "RouteOptimizer" | head -3 || true
 screenshot "06_boost_optimizer.png" || true
+RELAY_LINES=$(adb logcat -d 2>/dev/null | grep -c "RelayTunnel" || true)
+echo "relay-tunnel log lines: $RELAY_LINES"
+adb logcat -d 2>/dev/null | grep "RelayTunnel" | head -3 || true
+head -3 "$ART/relay.log" || true
+CRASH2_COUNT=$(adb logcat -d 2>/dev/null | grep -c "FATAL EXCEPTION" || true)
+echo "FATAL EXCEPTION count after boost: $CRASH2_COUNT"
+[ "$CRASH2_COUNT" = "0" ] || fail "FATAL EXCEPTION after boost/relay start"
+kill ${RELAY_PID:-} 2>/dev/null || true
 
 screenshot "05_final.png"
 dump_ui "$ART/dump_final.xml" || true

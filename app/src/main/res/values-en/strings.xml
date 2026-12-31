@@ -74,4 +74,15 @@
     <string name="route_opt_measuring">Game route optimizer: measuring the best server… give it a few seconds.</string>
     <string name="route_opt_status">Optimized game route: %1$s (%2$dms) • default DNS answer: %3$dms • candidates probed: %4$d</string>
     <string name="route_opt_status_nobase">Optimized game route: %1$s (%2$dms) • candidates probed: %3$d</string>
+    <string name="relay_title">Dedicated route (relay) — bypass a bad ISP path</string>
+    <string name="relay_hint">If your ISP routes badly to the game server, send game traffic through your own server (a nearby VPS, e.g. Turkey/EU). The relay/brawldns_relay.py script must run on it. If the relay drops, traffic falls back to direct automatically.</string>
+    <string name="relay_host_hint">Relay server IP or hostname</string>
+    <string name="relay_port_hint">Port (5353)</string>
+    <string name="relay_token_hint">Secret token (same as server)</string>
+    <string name="relay_switch">Enable dedicated route</string>
+    <string name="relay_status_off">Dedicated route is off.</string>
+    <string name="relay_status_measuring">Dedicated route: testing relay connection…</string>
+    <string name="relay_status_on">Dedicated route: %1$dms to game server (relay %2$dms) • best direct: %3$dms</string>
+    <string name="relay_status_on_nodirect">Dedicated route: %1$dms to game server (relay %2$dms)</string>
+    <string name="relay_status_down">Relay unreachable; game traffic is direct (fallback active).</string>
 </resources>

@@ -71,8 +71,8 @@ for needle, label in [
     ("compileSdk 34", "compileSdk 34"),
     ("targetSdk 34", "targetSdk 34 (Android 14)"),
     ("minSdk 21", "minSdk 21 (wide Xiaomi compatibility)"),
-    ("versionCode 16", "versionCode 16"),
-    ('versionName "16.0"', 'versionName "16.0"'),
+    ("versionCode 17", "versionCode 17"),
+    ('versionName "17.0"', 'versionName "17.0"'),
     ("signingConfigs", "signing config present (A2)"),
     ("KEYSTORE_FILE", "release signing from CI secrets/env (A2)"),
     ("minifyEnabled true", "release minification on"),
@@ -256,6 +256,16 @@ check("C4 RouteOpt v16", "optimizer live steering without query-path probes", ha
     "app/src/main/res/layout/activity_boost.xml", "textRouteOptimizer"))
 check("C4 RouteOpt v16", "v16 unit tests present", has(
     "app/src/test/java/com/brawldns/app/V16FeaturesTest.kt", "pickBest_hysteresis"))
+check("C4 Relay v17", "udp relay codec + tunnel present", has(
+    "app/src/main/java/com/brawldns/app/RelayCodec.kt", "buildTcpRst") and has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "RelayTunnel started") and has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "harvestRouteIps"))
+check("C4 Relay v17", "relay server script + prefs + ui", has(
+    "relay/brawldns_relay.py", "create_datagram_endpoint") and has(
+    "app/src/main/java/com/brawldns/app/Prefs.kt", "relay_enabled") and has(
+    "app/src/main/res/layout/activity_boost.xml", "switchRelay"))
+check("C4 Relay v17", "v17 unit tests present", has(
+    "app/src/test/java/com/brawldns/app/V17FeaturesTest.kt", "buildTcpRst_fieldsAndChecksums"))
 check("C4 Runtime v15", "droidloom/redroid game-test workflow present", has(
     ".github/workflows/droidloom-game-test.yml", "droidloom_game_test.sh") and has(
     "scripts/droidloom_game_test.sh", "DROIDLOOM_RESULT"))

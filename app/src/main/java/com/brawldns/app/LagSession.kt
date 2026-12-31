@@ -69,6 +69,11 @@ object LagSession {
     var egressColo: String = ""
         private set
 
+    /** v17 relay snapshot line ("host:port_ping=.._path=.."), "" = unused. */
+    @Volatile
+    var relayDesc: String = ""
+        private set
+
     private val lock = Object()
     private val probes = ArrayList<Long>()
 
@@ -91,6 +96,7 @@ object LagSession {
             boostEndpointMs = -1L
             egressDesc = ""
             egressColo = ""
+            relayDesc = ""
             queryCount.set(0)
             queryFailCount.set(0)
             queryLatencyTotalMs.set(0)
@@ -150,6 +156,17 @@ object LagSession {
             egressColo = colo
             logFile?.let { f ->
                 runCatching { f.appendText("E ${System.currentTimeMillis()} $ip $loc $colo\n") }
+            }
+        }
+    }
+
+    /** v17: latest relay health line (space-free, file-friendly). */
+    fun recordRelay(desc: String) {
+        if (!active) return
+        synchronized(lock) {
+            relayDesc = desc
+            logFile?.let { f ->
+                runCatching { f.appendText("R ${System.currentTimeMillis()} $desc\n") }
             }
         }
     }
@@ -223,7 +240,8 @@ object LagSession {
                 boostEndpointIp = parsed.boostEndpointIp,
                 boostEndpointMs = parsed.boostEndpointMs,
                 egress = parsed.egress,
-                egressColo = parsed.egressColo
+                egressColo = parsed.egressColo,
+                relay = parsed.relay
             )
         }
         return renderReport(
@@ -240,7 +258,8 @@ object LagSession {
             boostEndpointIp = boostEndpointIp,
             boostEndpointMs = boostEndpointMs,
             egress = synchronized(lock) { egressDesc },
-            egressColo = synchronized(lock) { egressColo }
+            egressColo = synchronized(lock) { egressColo },
+            relay = synchronized(lock) { relayDesc }
         )
     }
 
@@ -254,7 +273,8 @@ object LagSession {
         val samples: List<Long>,
         val stats: ProbeStats,
         val egress: String = "",
-        val egressColo: String = ""
+        val egressColo: String = "",
+        val relay: String = ""
     )
 
     private fun parseFile(ctx: Context): FileReport {
@@ -266,6 +286,7 @@ object LagSession {
         var boostEndpointMs = -1L
         var egress = ""
         var egressColo = ""
+        var relay = ""
         val samples = ArrayList<Long>()
         runCatching {
             val f = File(ctx.applicationContext.filesDir, FILE_NAME)
@@ -294,6 +315,8 @@ object LagSession {
                             egress = listOf(ip, loc, colo).filter { it.isNotEmpty() }.joinToString(" ")
                             egressColo = colo
                         }
+                        line.startsWith("R ") ->
+                            relay = line.substringAfter(" ", "").substringAfter(" ").trim()
                         line.startsWith("P ") ->
                             line.split(" ").getOrNull(2)?.toLongOrNull()?.let { samples.add(it) }
                     }
@@ -302,7 +325,7 @@ object LagSession {
         }
         return FileReport(
             start, end, server, boost, boostEndpointIp, boostEndpointMs,
-            samples, summarize(samples), egress, egressColo
+            samples, summarize(samples), egress, egressColo, relay
         )
     }
 
@@ -320,7 +343,8 @@ object LagSession {
         boostEndpointIp: String = "",
         boostEndpointMs: Long = -1L,
         egress: String = "",
-        egressColo: String = ""
+        egressColo: String = "",
+        relay: String = ""
     ): String {
         val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
         val sb = StringBuilder()
@@ -359,6 +383,9 @@ object LagSession {
         }
         if (egress.isNotEmpty()) {
             sb.append("egress (public exit): ").append(egress).append("\n")
+        }
+        if (relay.isNotEmpty()) {
+            sb.append("relay: ").append(relay).append("\n")
         }
         // v15 lag doctor verdict, computed from the same numbers above.
         val dx = LagDiagnosis.diagnose(
