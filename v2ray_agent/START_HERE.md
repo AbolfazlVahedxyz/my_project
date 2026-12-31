@@ -14,7 +14,14 @@ https://raw.githubusercontent.com/AbolfazlVahedxyz/my_project/arena/7b375255-my-
 
 → Connect.
 
-من از بیرون ایران تستش کردم و محتوا آمد: تیک‌تاک ۸۸KB، اینستاگرام ۱۰۲KB، خروجی US.
+**اگر کند بود، این را بگیر** (همان کانفیگ، ولی با endpoint اندازه‌گیری‌شده و `MTU = 1360`):
+```
+https://raw.githubusercontent.com/AbolfazlVahedxyz/my_project/arena/7b375255-my-project/v2ray_agent/free_server/warp_fast.conf
+```
+اندازه‌گیری: ۱۰ مگابایت با ۶۹٫۵ مگابایت بر ثانیه، تیک‌تاک ۴۵۰KB در ۰٫۴۴ ثانیه.
+اگر باز هم کند بود، `warp_fast2.conf` و `warp_fast3.conf` هم هستند
+([`free_server/SPEED_FA.md`](free_server/SPEED_FA.md)).
+
 اگر روی اپراتور تو کار نکرد، برو سراغ ۲.
 
 ---
