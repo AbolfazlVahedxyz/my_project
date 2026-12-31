@@ -11,4 +11,15 @@
         <item name="android:navigationBarColor">@color/bd_navy</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
     </style>
+
+    <!-- v19: shared card look for the Boost screen sections. -->
+    <style name="BoostCard">
+        <item name="cardBackgroundColor">@color/bd_card_dark</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardUseCompatPadding">true</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">@color/bd_navy_light</item>
+        <item name="contentPadding">0dp</item>
+    </style>
 </resources>

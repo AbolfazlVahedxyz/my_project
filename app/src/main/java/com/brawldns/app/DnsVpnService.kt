@@ -384,10 +384,27 @@ class DnsVpnService : VpnService() {
                     warpFallback(cfg, gen, "no-handshake-${WARP_HANDSHAKE_TIMEOUT_MS}ms")
                     return@Thread
                 }
+                // v19: a handshake only proves the peer answered. If the ISP
+                // throttles/kills the endpoint right after it (or packets
+                // blackhole), the tunnel looks "up" while carrying nothing
+                // and the game cannot even log in. Require real traffic.
+                var probeOk = false
+                var probeTries = 0
+                while (!probeOk && probeTries < 3 && generation.get() == gen) {
+                    probeOk = warpProbeThroughTunnel()
+                    probeTries++
+                    if (!probeOk) Thread.sleep(700)
+                }
+                if (generation.get() != gen) return@Thread
+                if (!probeOk) {
+                    runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) }
+                    warpFallback(cfg, gen, "traffic-probe-failed")
+                    return@Thread
+                }
                 running = true
                 VpnState.onWarpSession(cfg.label, true, cfg.boostGameId, endpointLabel)
                 LagSession.start(this, cfg.label, cfg.boostGameId)
-                LagSession.recordWarp("up_endpoint=$endpointLabel")
+                LagSession.recordWarp("up_endpoint=$endpointLabel_probe=ok")
                 Log.i(TAG, "WarpTunnel UP endpoint=$endpointLabel handshake=ok")
                 startWarpStatsLoop(cfg, gen, backend, tunnel, endpointLabel, resolved.config.peerPublicKey)
                 startEgressFetch(gen)
@@ -409,6 +426,7 @@ class DnsVpnService : VpnService() {
 
     private fun warpFallback(cfg: Cfg, gen: Int, why: String) {
         if (generation.get() != gen) return
+        stopWarpTunnel()
         pendingWarpFallback = true
         VpnState.recordWarp(false, -1L, 0L, 0L, "", fallback = true)
         LagSession.recordWarp("fallback_$why")
@@ -430,6 +448,26 @@ class DnsVpnService : VpnService() {
         } catch (_: Exception) {
             0L
         }
+
+    /**
+     * v19: end-to-end tunnel check — a bare TCP connect through the WARP
+     * TUN to Cloudflare. Deliberately NOT protect()ed: in warp mode the WG
+     * TUN is the default route, so this really traverses the tunnel.
+     */
+    private fun warpProbeThroughTunnel(): Boolean {
+        val socket = Socket()
+        return try {
+            socket.connect(InetSocketAddress(InetAddress.getByName("1.1.1.1"), 443), 2_000)
+            true
+        } catch (_: Exception) {
+            false
+        } finally {
+            try {
+                socket.close()
+            } catch (_: Exception) {
+            }
+        }
+    }
 
     /** One unprotected DNS packet: routes into the WARP TUN, forces a handshake. */
     private fun triggerTunnelTraffic() {
@@ -466,6 +504,7 @@ class DnsVpnService : VpnService() {
         endpointLabel: String,
         peerPubB64: String
     ) {
+        var probeFails = 0
         Thread {
             while (running && generation.get() == gen) {
                 try {
@@ -488,9 +527,17 @@ class DnsVpnService : VpnService() {
                         -1L
                     }
                     val healthy = ageSec in 0..120
-                    VpnState.recordWarp(healthy, ageSec, stats.totalRx(), stats.totalTx(), endpointLabel)
-                    LagSession.recordWarp("hs=${ageSec}s_rx=${stats.totalRx()}_tx=${stats.totalTx()}")
-                    Log.i(TAG, "WarpTunnel stats hsAge=${ageSec}s rx=${stats.totalRx()} tx=${stats.totalTx()}")
+                    // v19: health means traffic flows, not just a handshake.
+                    val probeOk = warpProbeThroughTunnel()
+                    if (probeOk) probeFails = 0 else probeFails++
+                    VpnState.recordWarp(healthy && probeOk, ageSec, stats.totalRx(), stats.totalTx(), endpointLabel)
+                    LagSession.recordWarp("hs=${ageSec}s_rx=${stats.totalRx()}_tx=${stats.totalTx()}_probe=${if (probeOk) "ok" else "fail"}")
+                    Log.i(TAG, "WarpTunnel stats hsAge=${ageSec}s rx=${stats.totalRx()} tx=${stats.totalTx()} probe=$probeOk")
+                    if (probeFails >= 3) {
+                        Log.w(TAG, "WarpTunnel traffic probe failed 3x in a row - falling back to direct")
+                        warpFallback(cfg, gen, "traffic-probe-failed-x3")
+                        break
+                    }
                 } catch (e: Exception) {
                     Log.w(TAG, "WarpTunnel stats failed: ${e.message}")
                 }

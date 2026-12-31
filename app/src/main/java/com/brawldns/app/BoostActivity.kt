@@ -131,7 +131,8 @@ class BoostActivity : AppCompatActivity() {
             val row = TextView(this).apply {
                 text = label
                 textSize = 16f
-                setPadding(dp(8), dp(10), dp(8), dp(10))
+                setTextColor(ContextCompat.getColor(this@BoostActivity, R.color.bd_text_on_dark))
+                setPadding(dp(12), dp(12), dp(12), dp(12))
                 setOnClickListener {
                     Prefs.setBoostGameId(this@BoostActivity, game.id)
                     refreshAll()
@@ -149,7 +150,8 @@ class BoostActivity : AppCompatActivity() {
             val row = TextView(this).apply {
                 text = "${preset.label} • ${preset.ip}"
                 textSize = 15f
-                setPadding(dp(8), dp(9), dp(8), dp(9))
+                setTextColor(ContextCompat.getColor(this@BoostActivity, R.color.bd_text_on_dark))
+                setPadding(dp(12), dp(12), dp(12), dp(12))
                 setOnClickListener { selectRoute(preset) }
             }
             routeRows[preset.id] = row
@@ -229,13 +231,13 @@ class BoostActivity : AppCompatActivity() {
         for ((id, row) in gameRows) {
             val on = id == selectedGame
             row.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            row.setBackgroundColor(if (on) 0x263238 else 0x00000000)
+            row.setBackgroundColor(if (on) 0x3322D3EE else 0x00000000)
         }
         val currentRoute = Prefs.effectivePreset(this)?.id ?: ""
         for ((id, row) in routeRows) {
             val on = id == currentRoute
             row.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            row.setBackgroundColor(if (on) 0x263238 else 0x00000000)
+            row.setBackgroundColor(if (on) 0x3322D3EE else 0x00000000)
         }
         refreshStatus()
     }

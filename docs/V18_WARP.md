@@ -98,3 +98,21 @@ connecting/down/fallback message, color-coded). Lag reports include a
   (that's the point of a VPN); turn the switch off to use them.
 - One WARP device per install (free tier); re-registration reuses the same
   keypair so the device identity is stable across restarts.
+
+## v19 addendum — traffic-verified tunnel + Boost redesign
+
+Field report on v18: on some ISPs the WireGuard handshake completes but the
+endpoint path is throttled/killed right after it, leaving a "healthy"
+full-tunnel carrying no traffic — the game then cannot even log in. v19
+therefore trusts **traffic, not the handshake**:
+
+- At startup, after the handshake, the service probes a real TCP connect
+  through the tunnel (1.1.1.1:443, unprotected socket). Three failed tries
+  → immediate fallback to the v17 direct/relay TUN (`traffic-probe-failed`).
+- The 3 s stats loop re-probes every cycle; three consecutive failures tear
+  the tunnel down and restart direct (`traffic-probe-failed-x3`), so a
+  tunnel that dies mid-session recovers in seconds instead of stranding
+  the user offline. Lag-report warp lines now include `probe=ok|fail`.
+- The Boost screen was redesigned around Material cards (shared `BoostCard`
+  style), a prominent BOOST button and cyan-tinted selection rows; all view
+  ids are unchanged.
