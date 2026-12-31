@@ -80,17 +80,6 @@ android {
     }
 }
 
-// AGP 8.2 + Groovy DSL: the coreLibraryDesugar configuration may not exist
-// yet at script-evaluation time (created lazily by AGP only when desugaring
-// is enabled), which breaks the `coreLibraryDesugar '...'` declaration below
-// with "Could not find method coreLibraryDesugar()". Create it if absent;
-// if AGP already made it (or makes it later via maybeCreate), this is a no-op.
-if (configurations.findByName('coreLibraryDesugar') == null) {
-    configurations.create('coreLibraryDesugar') {
-        canBeConsumed = false
-    }
-}
-
 dependencies {
     implementation 'androidx.core:core-ktx:1.12.0'
     implementation 'androidx.appcompat:appcompat:1.6.1'
@@ -100,7 +89,7 @@ dependencies {
     // v18: official WireGuard Android tunnel library (GoBackend + JNI).
     // BOOST mode uses it to run a Cloudflare WARP tunnel in-app, like a VPN.
     implementation 'com.wireguard.android:tunnel:1.0.20260102'
-    coreLibraryDesugar 'com.android.tools:desugar_jdk_libs:2.0.3'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
 
     // JVM unit tests for the pure packet / filter / preset logic.
     // Run in CI via testDebugUnitTest - no emulator needed.
