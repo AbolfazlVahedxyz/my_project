@@ -10,6 +10,8 @@ on:
     paths:
       - "v2ray_agent/warp_speed.py"
       - "v2ray_agent/warp_conf_to_singbox.py"
+      - "v2ray_agent/build_warp_profile.py"
+      - "v2ray_agent/free_server/warp*.conf"
       - ".github/workflows/warp-speed.yml"
   schedule:
     - cron: "23 */6 * * *"
