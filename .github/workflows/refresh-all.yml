@@ -1,15 +1,13 @@
 name: Refresh every artifact
 
 # Keeps every published file in step with the freshest source:
-#   main/sub_personal.txt      → v2box_sub.txt + v2box_first_link.txt
-#   sub_stable.txt + sub.txt   → resilient_singbox.json (+ resilient_xray.json)
-#   warp_fast*.conf            → warp_profile.json, endpoints re-measured first
+#   main/sub_personal.txt    → v2box_sub.txt + v2box_first_link.txt
+#   sub_stable.txt + sub.txt → resilient_singbox.json (+ resilient_xray.json)
+#   warp_fast*.conf          → warp_profile.json, endpoints re-measured first
 #
-# Why a sleeping chain instead of a cron: scheduled workflows only fire from the
-# repository's default branch, and this work lives on a feature branch. So each
-# run waits, refreshes, and commits a tick file whose push starts the next run.
-# The chain counts itself and stops after CHAIN_MAX passes, so it can never spin
-# forever; any later push (or a merge to the default branch) starts it again.
+# Scheduled workflows only fire from the default branch, and this work lives on a
+# feature branch — so each run refreshes, commits a counter, and that commit's
+# push starts the next run. After 60 passes the chain stops by itself.
 
 on:
   push:
@@ -18,8 +16,6 @@ on:
       - "v2ray_agent/refresh_all.py"
       - ".github/workflows/refresh-all.yml"
   workflow_dispatch:
-  schedule:
-    - cron: "*/30 * * * *"
 
 concurrency:
   group: refresh-all
@@ -27,10 +23,6 @@ concurrency:
 
 permissions:
   contents: write
-
-env:
-  CHAIN_MAX: "60"
-  PASS_SLEEP: "180"
 
 jobs:
   refresh:
@@ -40,50 +32,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: How many passes has this chain done?
-        id: chain
+      - name: Refresh, publish, and queue the next pass
         run: |
+          set +e
           count=$(cat v2ray_agent/.refresh-chain 2>/dev/null || echo 0)
-          echo "count=$count" >> "$GITHUB_OUTPUT"
-          echo "pass $count of $CHAIN_MAX"
+          echo "pass $count of 60"
+          if [ "$count" -ge 60 ]; then
+            echo "chain finished; a new push restarts it"
+            exit 0
+          fi
 
-      - name: Wait before refreshing
-        if: steps.chain.outputs.count < env.CHAIN_MAX
-        run: |
-          echo "sleeping ${PASS_SLEEP}s so updates land every few minutes"
-          sleep "$PASS_SLEEP"
+          sleep 150
 
-      - name: Re-measure the WARP endpoints
-        if: steps.chain.outputs.count < env.CHAIN_MAX
-        continue-on-error: true
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools iproute2
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wireguard-tools iproute2
           sudo -E python3 v2ray_agent/warp_speed.py \
             --conf v2ray_agent/free_server/warp.conf \
             --endpoints v2ray_agent/free_server/warp_endpoints.txt \
             --limit 6 --bytes 3000000 \
-            --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -8 \
-            || echo "speed pass skipped"
+            --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -8
 
-      - name: Rebuild everything
-        if: steps.chain.outputs.count < env.CHAIN_MAX
-        run: |
-          set +e
           python3 v2ray_agent/refresh_all.py --xray 2>&1 | tee /tmp/refresh.log
-          ls -l v2ray_agent/v2box_sub.txt v2ray_agent/resilient_singbox.json \
-                v2ray_agent/free_server/warp_profile.json 2>&1 | tee -a /tmp/refresh.log
 
-      - name: Publish and start the next pass
-        if: steps.chain.outputs.count < env.CHAIN_MAX
-        run: |
-          set +e
-          count=$(( ${{ steps.chain.outputs.count }} + 1 ))
-          echo "$count" > v2ray_agent/.refresh-chain
+          next=$((count + 1))
+          echo "$next" > v2ray_agent/.refresh-chain
           git config user.email "agent@arena.local"
           git config user.name "refresh bot"
           git add -A v2ray_agent
-          # no [skip ci] here: this commit's push is what starts the next pass
-          git commit -m "ci: refresh artifacts (pass $count)"
+          git commit -m "ci: refresh artifacts (pass $next)"
           for attempt in 1 2 3; do
             git fetch origin "$GITHUB_REF_NAME"
             git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break
