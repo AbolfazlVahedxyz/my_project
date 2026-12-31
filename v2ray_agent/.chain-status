@@ -1,3 +1,4 @@
-time=2026-12-31T14:37:21Z
+time=2026-12-31T14:41:54Z
 waiting=0
-dispatch=204
+dispatch=failed:1
+{"message":"Cannot trigger a 'workflow_dispatch' on a disabled workflow","documentation_url":"https://docs.github.com/rest/actions/workflows#create-a-workflow-dispatch-event","status":"422"}gh: Cannot trigger a 'workflow_dispatch' on a disabled workflow (HTTP 422)
