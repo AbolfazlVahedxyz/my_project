@@ -45,6 +45,24 @@ def test_speech_service_voice_selection_never_raises():
     svc.stop()
 
 
+def test_decide_backend_matrix():
+    """Backend choice: explicit edge:/SAPI choices win; auto prefers an
+    installed natural SAPI voice (offline), else Edge neural voices,
+    else any SAPI voice, else Qt."""
+    from linguamaster.core.speech import VoiceInfo, _decide_backend
+
+    natural = VoiceInfo("Microsoft Aria Online - English (United States)", "en-US", "Female")
+    robotic = VoiceInfo("Microsoft Zira Desktop - English (United States)", "en-US", "Female")
+    assert _decide_backend("edge:en-US-AriaNeural", natural, 140, True) == "edge"
+    assert _decide_backend("edge:en-US-AriaNeural", natural, 140, False) == "sapi"
+    assert _decide_backend("Microsoft Jenny Voice", robotic, -10, True) == "sapi"
+    assert _decide_backend("", natural, 140, True) == "sapi"    # natural installed: offline wins
+    assert _decide_backend("", robotic, -10, True) == "edge"    # only robot installed: go neural
+    assert _decide_backend("", robotic, -10, False) == "sapi"
+    assert _decide_backend("", None, -10**9, True) == "edge"
+    assert _decide_backend("", None, -10**9, False) == "qt"
+
+
 def test_speak_empty_text_returns_false():
     assert SpeechService().speak("") is False
     assert SpeechService().speak("   ") is False

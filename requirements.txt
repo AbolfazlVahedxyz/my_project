@@ -11,3 +11,7 @@ lemminflect>=0.2
 # dependency) has no wheel and pip tries to compile it from source, which
 # needs Microsoft C++ Build Tools. run.bat/install.bat prefer py -3.12.
 rapidocr-onnxruntime>=1.2.3
+# Native-sounding neural speech (Microsoft Edge voices, free, online):
+# used when no natural Windows voice is installed. >=7.3.1 required
+# (Microsoft changed its token check; older versions fail with 403).
+edge-tts>=7.3.1

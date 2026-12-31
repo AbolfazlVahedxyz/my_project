@@ -84,6 +84,25 @@ def test_word_and_sentence_lessons(dictionary, translator, grammar):
     assert wl.entry is not None and wl.entry.word == "achieve"
     assert "goal" in wl.body_en or "achieve" in wl.body_en.lower()
     sl = engine.sentence_lesson("She is reading a good book.", "reading")
-    assert sl.sentence_fa
+    # Offline (test translator): no fake sentence translation is
+    # presented or stored — the gloss table carries offline meaning.
+    assert sl.sentence_fa == ""
+    assert "ترجمه‌ی روان" in sl.body_fa
     assert sl.grammar
     assert sl.quiz
+
+
+def test_sentence_lesson_picks_one_sentence_and_hides_offline_salad(dictionary, translator, grammar):
+    """Regression (user screenshot): a whole paragraph was taught as
+    one 'sentence' (giant fill-in-the-blank) and the offline gloss
+    string was displayed as if it were Persian prose."""
+    engine = LessonEngine(dictionary, translator, grammar)
+    para = ("The youngest who reads voraciously does not gain wisdom. "
+            "A young man who has steeped himself in every novel can get her hands on wisdom.")
+    sl = engine.sentence_lesson(para, "voraciously")
+    assert sl.sentence.startswith("The youngest")
+    assert "steeped" not in sl.sentence
+    assert "جوان چه کسی" not in sl.body_fa          # no word-salad Persian
+    assert "voraciously" in sl.body_fa              # listed as unknown instead
+    fill = [q for q in sl.quiz if q.qtype == "fill_blank"]
+    assert fill and "_____" in fill[0].prompt and "steeped" not in fill[0].prompt

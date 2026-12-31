@@ -66,6 +66,50 @@ def rank_voices(voices: list[VoiceInfo]) -> list[VoiceInfo]:
     return sorted(voices or [], key=_voice_score, reverse=True)
 
 
+# Microsoft Edge neural voices via the open-source edge-tts package
+# (github.com/rany2/edge-tts): genuinely native-sounding, free, no API
+# key — but online.  Used when no natural SAPI voice is installed.
+EDGE_VOICE_ITEMS = [
+    ("en-US-AriaNeural", "Aria"),
+    ("en-US-JennyNeural", "Jenny"),
+    ("en-US-GuyNeural", "Guy"),
+    ("en-GB-SoniaNeural", "Sonia"),
+    ("en-GB-RyanNeural", "Ryan"),
+]
+_EDGE_OK: bool | None = None
+
+
+def _edge_importable() -> bool:
+    global _EDGE_OK
+    if _EDGE_OK is None:
+        try:
+            import edge_tts  # noqa: F401
+
+            _EDGE_OK = True
+        except Exception:
+            _EDGE_OK = False
+    return _EDGE_OK
+
+
+def _decide_backend(preferred_voice: str, sapi_best: VoiceInfo | None,
+                    sapi_best_score: int, edge_ok: bool) -> str:
+    """Pick the speech backend: 'edge' | 'sapi' | 'qt'.
+
+    Explicit user choice wins (edge:… selects Edge neural voices).
+    Auto: an installed NATURAL SAPI voice (score >= 100) beats the
+    online service (instant + offline); if only robotic voices are
+    installed, Edge neural speech wins; otherwise SAPI, else Qt."""
+    if preferred_voice.startswith("edge:"):
+        return "edge" if edge_ok else "sapi"
+    if preferred_voice:
+        return "sapi"
+    if sapi_best is not None and sapi_best_score >= 100:
+        return "sapi"
+    if edge_ok:
+        return "edge"
+    return "sapi" if sapi_best is not None else "qt"
+
+
 _VOICES_CACHE: list[VoiceInfo] | None = None
 
 
@@ -113,6 +157,10 @@ class SpeechService:
         self._voice = voice or ""
         self._auto_voice: str | None = None
         self._rate_f = float(rate)
+        self._player = None
+        self._audio_out = None
+        self._player_failed = False
+        self._edge_file = ""
         try:
             from PySide6.QtTextToSpeech import QTextToSpeech
 
@@ -145,15 +193,75 @@ class SpeechService:
         self._voice = name or ""
         self._auto_voice = None  # re-resolve if cleared back to auto
 
-    def _resolve_voice(self) -> str:
-        """Explicit choice wins; otherwise the best-ranked installed
-        voice (natural voices first).  '' means: no preference found."""
-        if self._voice:
-            return self._voice
+    def _best_sapi_name(self) -> str:
         if self._auto_voice is None:
             ranked = rank_voices(available_voices())
             self._auto_voice = ranked[0].name if ranked else ""
         return self._auto_voice
+
+    def _resolve_voice(self) -> str:
+        """SAPI voice name: explicit SAPI choice wins; an 'edge:…'
+        choice (or auto) falls back to the best installed SAPI voice
+        for the SAPI path.  '' means: no preference found."""
+        if self._voice and not self._voice.startswith("edge:"):
+            return self._voice
+        return self._best_sapi_name()
+
+    # -- Edge neural TTS (online, native-sounding) -----------------------------
+    def _edge_player(self):
+        if self._player_failed:
+            return None
+        if self._player is None:
+            try:
+                from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
+
+                self._audio_out = QAudioOutput()
+                self._player = QMediaPlayer()
+                self._player.setAudioOutput(self._audio_out)
+            except Exception:
+                self._player_failed = True
+                return None
+        return self._player
+
+    def _edge_voice_name(self) -> str:
+        if self._voice.startswith("edge:"):
+            return self._voice[5:] or EDGE_VOICE_ITEMS[0][0]
+        return EDGE_VOICE_ITEMS[0][0]
+
+    def _speak_edge(self, text: str) -> bool:
+        player = self._edge_player()
+        if player is None or not _edge_importable():
+            return False
+        try:
+            import asyncio
+            import tempfile
+
+            import edge_tts
+
+            fd, path = tempfile.mkstemp(prefix="linguamaster_tts_", suffix=".mp3")
+            os.close(fd)
+
+            async def _run() -> None:
+                await asyncio.wait_for(
+                    edge_tts.Communicate(text, self._edge_voice_name()).save(path),
+                    timeout=12)
+
+            asyncio.run(_run())
+            if not (os.path.exists(path) and os.path.getsize(path) > 1024):
+                return False
+            old, self._edge_file = self._edge_file, path
+            if old and old != path:
+                try:
+                    os.remove(old)
+                except Exception:
+                    pass
+            from PySide6.QtCore import QUrl
+
+            player.setSource(QUrl.fromLocalFile(path))
+            player.play()
+            return True
+        except Exception:
+            return False
 
     # -- Windows SAPI -----------------------------------------------------------
     def _speak_sapi(self, text: str) -> bool:
@@ -203,11 +311,20 @@ class SpeechService:
     def speak(self, text: str, language: str = "en-US") -> bool:
         if not text or not text.strip():
             return False
-        # Windows: SAPI first — that is where the natural-voice choice
-        # lives.  Qt (also SAPI-backed there, but voice-blind) is only a
-        # fallback if PowerShell/SAPI cannot start at all.
-        if os.name == "nt" and self._speak_sapi(text):
-            return True
+        # Windows: pick the best-sounding backend — an installed
+        # natural SAPI voice if there is one, else Edge neural voices
+        # (edge-tts) when available, else any SAPI voice.  Qt (also
+        # SAPI-backed there, but voice-blind) is the last resort.
+        if os.name == "nt":
+            ranked = rank_voices(available_voices())
+            best = ranked[0] if ranked else None
+            score = _voice_score(best) if best is not None else -10**9
+            backend = _decide_backend(self._voice, best, score, _edge_importable())
+            order = ("edge", "sapi") if backend == "edge" else ("sapi", "edge")
+            for name in order:
+                ok = self._speak_edge(text) if name == "edge" else self._speak_sapi(text)
+                if ok:
+                    return True
         if self._tts is not None:
             try:
                 from PySide6.QtCore import QLocale
@@ -229,6 +346,11 @@ class SpeechService:
         if self._tts is not None:
             try:
                 self._tts.stop()
+            except Exception:
+                pass
+        if self._player is not None:
+            try:
+                self._player.stop()
             except Exception:
                 pass
         self._stop_sapi()

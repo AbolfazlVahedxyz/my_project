@@ -201,7 +201,8 @@ class LessonPanel(QWidget):
         # first quiz item, if any
         if lesson.quiz:
             q = lesson.quiz[0]
-            self.quiz_label.setText(f"تمرین سریع: {q.prompt}\n{q.prompt_fa}\n(پاسخ در بخش «مرور» تمرین می‌شود)")
+            prompt_disp = q.prompt if len(q.prompt) <= 180 else q.prompt[:177].rstrip() + "…"
+            self.quiz_label.setText(f"تمرین سریع: {prompt_disp}\n{q.prompt_fa}\n(پاسخ در بخش «مرور» تمرین می‌شود)")
         else:
             self.quiz_label.setText("تمرین سریع برای این انتخاب ثبت نشده است؛ در تب «مرور» تمرین کنید.")
 
@@ -888,6 +889,14 @@ class SettingsPanel(QWidget):
         for v in voices:
             label = v.name + (f" ({v.culture})" if v.culture else "")
             self.voice_combo.addItem(label, v.name)
+        try:
+            from ..core.speech import EDGE_VOICE_ITEMS, _edge_importable
+
+            if _edge_importable():
+                for vid, label in EDGE_VOICE_ITEMS:
+                    self.voice_combo.addItem(f"{label} — آنلاین (نیتیو)", f"edge:{vid}")
+        except Exception:
+            pass
         idx = self.voice_combo.findData(self._pending_voice or "")
         self.voice_combo.setCurrentIndex(idx if idx >= 0 else 0)
         self.voice_combo.blockSignals(False)

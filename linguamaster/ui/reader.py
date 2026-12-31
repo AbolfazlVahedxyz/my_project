@@ -268,10 +268,10 @@ class PdfPageView(QWidget):
         painter.setPen(QPen(QColor(0, 0, 0, 60), 1))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawRect(r.adjusted(0, 0, -1, -1))
-        # saved highlights / current selection (line-merged bands,
-        # not a cage of per-word boxes)
-        painter.setPen(QPen(QColor("#e67e22"), 1))
-        painter.setBrush(QColor(255, 213, 79, 70))
+        # saved highlights / current selection (line-merged soft bands,
+        # no border — outlines made paragraphs look caged)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(255, 213, 79, 55))
         for rect in self._merged_overlay_rects():
             painter.drawRect(self._to_display(rect))
         if self.selection_rect_pt is not None:

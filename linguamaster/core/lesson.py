@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 from .dictionary import Dictionary, Entry
 from .grammar import GrammarAnalyzer
-from .text_utils import normalize_text, sentence_around, strip_punct, truncate
+from .text_utils import normalize_text, sentence_around, split_sentences, strip_punct, truncate
 from .translator import Translator, first_sense
 
 
@@ -86,9 +86,13 @@ class LessonEngine:
         sentence = context_sentence.strip()
         sentence_fa = ""
         gloss = self.translator.gloss_word(entry.word)
+        tr = None
         if sentence:
             tr = self.translator.translate_sentence(sentence)
-            sentence_fa = tr.persian
+            # Only a real (online) sentence translation is shown/stored;
+            # the offline gloss string reads as salad (see below).
+            if tr.source == "online":
+                sentence_fa = tr.persian
         pos_fa_map = {
             "n": "اسم", "noun": "اسم", "v": "فعل", "verb": "فعل",
             "adj": "صفت", "adjective": "صفت", "adv": "قید", "adverb": "قید",
@@ -143,8 +147,9 @@ class LessonEngine:
         if sentence:
             lines_en.append("")
             lines_en.append(f"In your book: “{sentence}”")
-            lines_fa.append(f"در جمله‌ی کتاب شما: {sentence_fa}")
-            unknowns = _unknown_words(tr.glosses)
+            if sentence_fa:
+                lines_fa.append(f"ترجمه‌ی جمله‌ی کتاب: {sentence_fa}")
+            unknowns = _unknown_words(tr.glosses) if tr is not None else []
             if unknowns:
                 lines_fa.append("کلمات ناشناخته در این جمله: " + "، ".join(unknowns[:12]))
         if entry.syn:
@@ -205,7 +210,25 @@ class LessonEngine:
     # -- sentence lesson -----------------------------------------------------
     def sentence_lesson(self, sentence: str, focus_word: str = "") -> Lesson:
         sentence = normalize_text(sentence).strip()
+        # A "sentence" arriving from OCR flow text is often a whole
+        # paragraph; a lesson (and especially its fill-in-the-blank
+        # quiz) must teach ONE sentence — the one holding the focus
+        # word when known, else the first.
+        candidates = [s.strip() for s in split_sentences(sentence) if s.strip()]
+        if len(candidates) > 1:
+            fw = (focus_word or "").strip().lower()
+            picked = next(
+                (s for s in candidates
+                 if fw and re.search(r"\b" + re.escape(fw) + r"\b", s, re.I)),
+                candidates[0],
+            )
+            sentence = picked
+        if len(sentence) > 320:
+            sentence = sentence[:317].rstrip() + "…"
         tr = self.translator.translate_sentence(sentence)
+        # Real sentence translation only when online produced one;
+        # the offline gloss string must never masquerade as Persian.
+        fa_explain = tr.persian if tr.source == "online" else ""
         analysis = self.grammar.analyze(sentence)
         lines_en: list[str] = [f"Sentence: “{sentence}”"]
         lines_fa: list[str] = []
@@ -213,10 +236,13 @@ class LessonEngine:
             lines_fa.append(f"ترجمه: {tr.persian}")
             lines_fa.append("این ترجمه آنلاین است و در حافظه‌ی برنامه ذخیره می‌شود.")
         else:
-            # Be honest about what offline glossing is: word-by-word
-            # substitution in English order is NOT Persian prose.
-            lines_fa.append(f"معنی کلمه‌به‌کلمه (آفلاین — ترتیب فارسی رعایت نشده): {tr.persian}")
-            lines_fa.append("برای ترجمه‌ی روان، «ترجمه‌ی آنلاین» را فعال کنید. جدول کلمه‌به‌کلمه‌ی پایین معنی هر کلمه را نشان می‌دهد.")
+            # No fake sentence translation offline (the gloss string
+            # in English order reads as nonsense Persian — the core
+            # of the user's "ridiculous" complaint).  Follow the
+            # Yomitan model: gloss per word (table below), and a real
+            # sentence rendering only from the online translator.
+            lines_fa.append("ترجمه‌ی روانِ جمله آفلاین در دسترس نیست؛ معنی کلمه‌به‌کلمه در جدول «کلمه‌به‌کلمه»ی درس آمده است.")
+            lines_fa.append("برای ترجمه‌ی جمله، «ترجمه‌ی آنلاین» را در تنظیمات فعال کنید.")
         unknowns = _unknown_words(tr.glosses)
         if unknowns:
             lines_fa.append("کلمات ناشناخته در این جمله (برای یادگیری): "
@@ -229,17 +255,22 @@ class LessonEngine:
             lines_fa.append(f"{h.title_fa}: {h.explanation_fa}")
         glosses = [g.to_dict() for g in tr.glosses]
         quiz: list[QuizItem] = []
-        known_words = [g.token for g in tr.glosses if g.known and len(g.token) > 2]
+        # Fill-in-the-blank target: a content word, not "The"/"of".
+        known_words = [g.token for g in tr.glosses
+                       if g.known and len(g.token) > 2
+                       and g.pos not in ("article", "prep", "conj", "pron", "det")]
+        if not known_words:
+            known_words = [g.token for g in tr.glosses if g.known and len(g.token) > 2]
         if focus_word and known_words:
             target = focus_word if focus_word in known_words else known_words[0]
             quiz.append(QuizItem(
                 qtype="fill_blank", prompt=_blank_out(sentence, target),
                 prompt_fa="جای خالی را پر کنید:", options=[], answer=target,
-                explain_en=sentence, explain_fa=tr.persian))
+                explain_en=sentence, explain_fa=fa_explain))
         quiz.append(QuizItem(
             qtype="dictation", prompt="Type the sentence exactly as you read it:",
             prompt_fa="جمله را دقیقاً همان‌طور که خواندید بنویسید:", options=[],
-            answer=sentence, explain_en=sentence, explain_fa=tr.persian))
+            answer=sentence, explain_en=sentence, explain_fa=fa_explain))
         tips = [
             "تکنیک سایه (Shadowing): جمله را بلند و هم‌زمان با صدای برنامه تکرار کنید.",
             "اگر روی یک کلمه کلیک کنید، درس همان کلمه نمایش داده می‌شود؛ با دابل‌کلیک، درس کل جمله می‌آید.",
@@ -247,7 +278,7 @@ class LessonEngine:
         return Lesson(
             kind="sentence", title=truncate(sentence, 90),
             body_en="\n".join(lines_en), body_fa="\n".join(lines_fa),
-            entry=None, sentence=sentence, sentence_fa=tr.persian,
+            entry=None, sentence=sentence, sentence_fa=fa_explain,
             glosses=glosses, grammar=[h.to_dict() for h in analysis.hints],
             quiz=quiz, tips_fa=tips,
         )
