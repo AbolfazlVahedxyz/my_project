@@ -38,12 +38,17 @@ jobs:
           done
           /tmp/bin/sing-box version | head -1
 
+      - name: Install wireguard-tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wireguard-tools iproute2
+          wg --version | head -1
+
       - name: Rank the endpoints
         run: |
           mkdir -p ci-results/warp_speed
           set +e
-          python3 v2ray_agent/warp_speed.py \
-            --bin /tmp/bin/sing-box \
+          sudo -E python3 v2ray_agent/warp_speed.py \
             --conf v2ray_agent/free_server/warp.conf \
             --endpoints v2ray_agent/free_server/warp_endpoints.txt \
             --limit 24 --bytes 8000000 \
@@ -54,11 +59,8 @@ jobs:
         run: |
           set +e
           sed -n '/\[Interface\]/,$p' v2ray_agent/free_server/warp_fast.conf > /tmp/fast.conf
-          python3 v2ray_agent/warp_conf_to_singbox.py /tmp/fast.conf /tmp/fast.json \
-            | tee -a ci-results/warp_speed/speed.log
-          /tmp/bin/sing-box run -c /tmp/fast.json > /tmp/sb.log 2>&1 &
-          echo $! > /tmp/sb.pid
-          sleep 5
+          sudo wg-quick up /tmp/fast.conf 2>&1 | tail -3
+          sleep 2
           P="-sS --max-time 40 --socks5-hostname 127.0.0.1:10808"
           {
             echo "== exit ==";      curl $P https://api.country.is
@@ -81,4 +83,4 @@ jobs:
 
       - name: Stop
         if: always()
-        run: kill "$(cat /tmp/sb.pid)" 2>/dev/null || true
+        run: sudo wg-quick down /tmp/fast.conf 2>/dev/null || true

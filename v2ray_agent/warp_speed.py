@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Rank WARP endpoints by real download throughput, not by ping.
+"""Find the fastest WARP entry point by downloading through it, not pinging it.
 
-    python3 warp_speed.py --conf free_server/warp.conf \
-        --endpoints free_server/warp_endpoints.txt --limit 24 \
-        --bin /tmp/bin/sing-box --out /tmp/speed.json
+    sudo python3 warp_speed.py --conf free_server/warp.conf \\
+        --endpoints free_server/warp_endpoints.txt --limit 24 \\
+        --out free_server/warp_fast.conf
 
-Ping says almost nothing about how fast a page loads; a server can answer in
-20 ms and still move 40 KB/s. This downloads a fixed payload through each
-candidate endpoint and prints MB/s, then rebuilds the WireGuard profile with the
-winner and the best MTU.
+Ping says nothing about throughput: an endpoint can answer in 20 ms and still
+move 40 KB/s. This brings the tunnel up for every candidate, downloads a fixed
+payload through it, prints Mbit/s, then writes a config with the winner and the
+MTU that measured best on it.
 """
 
 from __future__ import annotations
@@ -17,104 +17,100 @@ import argparse
 import json
 import re
 import socket
-import statistics
 import subprocess
 import tempfile
 import time
 from pathlib import Path
 
-PAYLOAD_URL = "https://speed.cloudflare.com/__down?bytes={bytes}"
+PAYLOAD_HOST = "speed.cloudflare.com"
+PAYLOAD_PATH = "/__down?bytes={bytes}"
 DEFAULT_BYTES = 8_000_000
-PORTS = [500, 854, 859, 1701, 2408, 4500]  # WARP's usual entry ports
+IFACE_CONF = Path("/tmp/wgspeed.conf")
 
 
-def parse_warp(text: str) -> dict:
-    def grab(pattern: str) -> str | None:
-        match = re.search(pattern, text)
-        return match.group(1).strip() if match else None
+def parse_conf(text: str) -> dict:
+    def grab(name: str) -> str:
+        match = re.search(rf"^\s*{name}\s*=\s*(\S+)", text, re.MULTILINE)
+        if not match:
+            raise SystemExit(f"{name} missing from the profile")
+        return match.group(1)
 
-    conf = {
-        "private_key": grab(r"PrivateKey\s*=\s*(\S+)"),
-        "address": grab(r"Address\s*=\s*([0-9./]+)"),
-        "public_key": grab(r"PublicKey\s*=\s*(\S+)"),
-        "mtu": int(grab(r"MTU\s*=\s*(\d+)") or 1280),
-    }
-    if not (conf["private_key"] and conf["public_key"]):
-        raise SystemExit("could not read PrivateKey/PublicKey from the config")
-    return conf
-
-
-def singbox_config(warp: dict, endpoint: str, mtu: int, socks_port: int) -> dict:
-    host, _, port = endpoint.partition(":")
     return {
-        "log": {"level": "error"},
-        "inbounds": [{
-            "type": "socks", "tag": "in", "listen": "127.0.0.1",
-            "listen_port": socks_port,
-        }],
-        "outbounds": [{
-            "type": "wireguard",
-            "tag": "wg",
-            "server": host,
-            "server_port": int(port),
-            "local_address": [warp["address"]],
-            "private_key": warp["private_key"],
-            "peer_public_key": warp["public_key"],
-            "mtu": mtu,
-            "reserved": [0, 0, 0],
-        }],
+        "private_key": grab("PrivateKey"),
+        "address": grab("Address"),
+        "public_key": grab("PublicKey"),
+        "mtu": int((re.search(r"^\s*MTU\s*=\s*(\d+)", text, re.MULTILINE) or [None, 1280])[1]),
     }
 
 
-def wait_port(port: int, timeout: float = 8.0) -> bool:
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        try:
-            with socket.create_connection(("127.0.0.1", port), timeout=0.5):
-                return True
-        except OSError:
-            time.sleep(0.2)
-    return False
+def conf_text(conf: dict, endpoint: str, mtu: int) -> str:
+    host, _, port = endpoint.partition(":")
+    return (
+        "[Interface]\n"
+        f"PrivateKey = {conf['private_key']}\n"
+        f"Address = {conf['address']}\n"
+        f"MTU = {mtu}\n\n"
+        "[Peer]\n"
+        f"PublicKey = {conf['public_key']}\n"
+        "AllowedIPs = 0.0.0.0/0\n"
+        f"Endpoint = {host}:{port or 2408}\n"
+        "PersistentKeepalive = 25\n"
+    )
 
 
-def measure(binary: Path, warp: dict, endpoint: str, mtu: int,
-            size: int, timeout: float) -> float:
-    """Megabits per second through this endpoint, 0.0 when it does not work."""
-    port = 10888
-    cfg = singbox_config(warp, endpoint, mtu, port)
-    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
-        json.dump(cfg, fh)
-        path = fh.name
-
-    proc = subprocess.Popen([str(binary), "run", "-c", path],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def resolve(host: str) -> str | None:
     try:
-        if not wait_port(port):
+        return socket.getaddrinfo(host, 443, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]
+    except OSError:
+        return None
+
+
+def sh(cmd: list[str], timeout: float = 30) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+
+
+def tunnel_up(conf: dict, endpoint: str, mtu: int) -> bool:
+    IFACE_CONF.write_text(conf_text(conf, endpoint, mtu), encoding="utf-8")
+    out = sh(["wg-quick", "up", str(IFACE_CONF)], timeout=45)
+    if out.returncode != 0:
+        print(f"    wg-quick: {(out.stderr or out.stdout).strip()[:160]}")
+        return False
+    return True
+
+
+def tunnel_down() -> None:
+    sh(["wg-quick", "down", str(IFACE_CONF)], timeout=30)
+    IFACE_CONF.unlink(missing_ok=True)
+
+
+def download(ip: str, size: int, timeout: float) -> tuple[int, float]:
+    started = time.monotonic()
+    url = f"https://{PAYLOAD_HOST}{PAYLOAD_PATH.format(bytes=size)}"
+    out = sh(["curl", "-s", "-o", "/dev/null", "--max-time", str(timeout),
+              "--resolve", f"{PAYLOAD_HOST}:443:{ip}",
+              "-w", "%{size_download}", url], timeout=timeout + 10)
+    elapsed = max(time.monotonic() - started, 0.001)
+    try:
+        got = int((out.stdout or "0").strip() or 0)
+    except ValueError:
+        got = 0
+    return got, elapsed
+
+
+def measure(conf: dict, endpoint: str, mtu: int, ip: str,
+            size: int, timeout: float) -> float:
+    if not tunnel_up(conf, endpoint, mtu):
+        return 0.0
+    try:
+        got, elapsed = download(ip, size, timeout)
+        if got < 200_000:
             return 0.0
-        started = time.monotonic()
-        res = subprocess.run(
-            ["curl", "-s", "-o", "/dev/null", "--max-time", str(timeout),
-             "--socks5-hostname", f"127.0.0.1:{port}",
-             "-w", "%{size_download}", PAYLOAD_URL.format(bytes=size)],
-            capture_output=True, text=True,
-        )
-        elapsed = time.monotonic() - started
-        got = int((res.stdout or "0").strip() or 0)
-        if got < 200_000:  # a stalled transfer is not a fast endpoint
-            return 0.0
-        return round((got * 8) / elapsed / 1_000_000, 2)
+        return round(got * 8 / elapsed / 1_000_000, 2)
     finally:
-        proc.terminate()
-        try:
-            proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-        Path(path).unlink(missing_ok=True)
+        tunnel_down()
 
 
-def read_endpoints(path: str | None) -> list[str]:
-    if not path:
-        return []
+def read_endpoints(path: str) -> list[str]:
     out = []
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         line = line.strip()
@@ -123,22 +119,17 @@ def read_endpoints(path: str | None) -> list[str]:
     return out
 
 
-def same_host_other_ports(endpoint: str) -> list[str]:
-    host = endpoint.split(":")[0]
-    return [f"{host}:{port}" for port in PORTS]
-
-
-def write_conf(warp: dict, endpoint: str, mtu: int, path: Path) -> None:
+def write_conf(conf: dict, endpoint: str, mtu: int, path: Path) -> None:
     path.write_text(
-        "# Cloudflare WARP — ساخته‌شده از روی اندازه‌گیری سرعت واقعی (نه ping)\n"
+        "# Cloudflare WARP — از روی اندازه‌گیری سرعت واقعی ساخته شد (نه ping)\n"
         "# در Hiddify / WireGuard ایمپورت کن.\n"
         "[Interface]\n"
-        f"PrivateKey = {warp['private_key']}\n"
-        f"Address = {warp['address']}\n"
+        f"PrivateKey = {conf['private_key']}\n"
+        f"Address = {conf['address']}\n"
         "DNS = 1.1.1.1, 1.0.0.1\n"
         f"MTU = {mtu}\n\n"
         "[Peer]\n"
-        f"PublicKey = {warp['public_key']}\n"
+        f"PublicKey = {conf['public_key']}\n"
         "AllowedIPs = 0.0.0.0/0, ::/0\n"
         f"Endpoint = {endpoint}\n"
         "PersistentKeepalive = 25\n",
@@ -150,61 +141,53 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--conf", default="v2ray_agent/free_server/warp.conf")
     ap.add_argument("--endpoints", default="v2ray_agent/free_server/warp_endpoints.txt")
-    ap.add_argument("--bin", required=True, help="sing-box binary")
     ap.add_argument("--limit", type=int, default=20)
     ap.add_argument("--bytes", type=int, default=DEFAULT_BYTES)
-    ap.add_argument("--timeout", type=float, default=25.0)
-    ap.add_argument("--report", default="", help="JSON report path")
-    ap.add_argument("--out", default="", help="write the fastest config here")
+    ap.add_argument("--timeout", type=float, default=20.0)
+    ap.add_argument("--report", default="")
+    ap.add_argument("--out", default="")
     args = ap.parse_args()
 
-    binary = Path(args.bin)
-    warp = parse_warp(Path(args.conf).read_text(encoding="utf-8"))
+    conf = parse_conf(Path(args.conf).read_text(encoding="utf-8"))
+    ip = resolve(PAYLOAD_HOST)
+    if not ip:
+        raise SystemExit(f"cannot resolve {PAYLOAD_HOST}")
+    print(f"payload: {PAYLOAD_HOST} ({ip}), {args.bytes / 1e6:.0f} MB per sample")
 
-    candidates = read_endpoints(args.endpoints)[: args.limit]
-    if not candidates:
-        raise SystemExit("no endpoints to test")
-
-    results = []
-    for endpoint in candidates:
-        mbps = measure(binary, warp, endpoint, warp["mtu"], args.bytes, args.timeout)
-        results.append({"endpoint": endpoint, "mtu": warp["mtu"], "mbps": mbps})
+    rows = []
+    for endpoint in read_endpoints(args.endpoints)[: args.limit]:
+        mbps = measure(conf, endpoint, conf["mtu"], ip, args.bytes, args.timeout)
+        rows.append({"endpoint": endpoint, "mtu": conf["mtu"], "mbps": mbps})
         print(f"  {endpoint:<24} {mbps:>7.2f} Mbps", flush=True)
 
-    winners = sorted([r for r in results if r["mbps"] > 0],
-                     key=lambda r: r["mbps"], reverse=True)
-    if not winners:
-        print("هیچ endpoint ای جواب نداد")
+    usable = sorted([r for r in rows if r["mbps"] > 0],
+                    key=lambda r: r["mbps"], reverse=True)
+    if not usable:
+        print("هیچ endpoint ای از این ماشین جواب نداد")
         return 1
 
-    best = winners[0]
-    print(f"\nبهترین: {best['endpoint']} با {best['mbps']} Mbps")
+    best = usable[0]
+    print(f"\nبهترین endpoint: {best['endpoint']} — {best['mbps']} Mbps")
 
-    # MTU matters as much as the endpoint on mobile links
     mtu_rows = []
     for mtu in (1280, 1360, 1420):
-        mbps = measure(binary, warp, best["endpoint"], mtu, args.bytes, args.timeout)
+        mbps = measure(conf, best["endpoint"], mtu, ip, args.bytes, args.timeout)
         mtu_rows.append({"mtu": mtu, "mbps": mbps})
         print(f"  MTU {mtu:<5} {mbps:>7.2f} Mbps", flush=True)
-    best_mtu = max(mtu_rows, key=lambda r: r["mbps"])
-    usable = [r for r in mtu_rows if r["mbps"] > 0]
-    if usable:
-        values = [r["mbps"] for r in usable]
-        print(f"  میانهٔ MTU: {statistics.median(values):.2f} Mbps")
-        best_mtu = max(usable, key=lambda r: r["mbps"])
+    mtu_usable = [r for r in mtu_rows if r["mbps"] > 0]
+    best_mtu = max(mtu_usable, key=lambda r: r["mbps"]) if mtu_usable else mtu_rows[0]
 
     if args.out:
-        write_conf(warp, best["endpoint"], best_mtu["mtu"], Path(args.out))
-        print(f"کانفیگ سریع‌تر نوشته شد: {args.out} "
-              f"({best['endpoint']}, MTU {best_mtu['mtu']})")
+        write_conf(conf, best["endpoint"], best_mtu["mtu"], Path(args.out))
+        print(f"کانفیگ ساخته شد: {args.out} → {best['endpoint']}، MTU {best_mtu['mtu']}")
 
     if args.report:
         Path(args.report).write_text(json.dumps({
             "payload_bytes": args.bytes,
-            "endpoints": results,
+            "endpoints": rows,
             "mtu": mtu_rows,
-            "best": {"endpoint": best["endpoint"], "mtu": best_mtu["mtu"],
-                     "mbps": max(best["mbps"], best_mtu["mbps"])},
+            "best": best,
+            "best_mtu": best_mtu,
         }, indent=2), encoding="utf-8")
 
     return 0
