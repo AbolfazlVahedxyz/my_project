@@ -5,6 +5,46 @@ import os
 from linguamaster.core.speech import SpeechService
 
 
+def test_rank_voices_prefers_natural_english():
+    """Regression: stock robotic voices (David/Zira) must rank below
+    natural ones (Jenny/Aria/Sonia) and wrong-language voices last —
+    the user heard the robot and asked for native-sounding speech."""
+    from linguamaster.core.speech import VoiceInfo, rank_voices
+
+    voices = [
+        VoiceInfo("Microsoft David Desktop - English (United States)", "en-US", "Male"),
+        VoiceInfo("Microsoft Zira Desktop - English (United States)", "en-US", "Female"),
+        VoiceInfo("Microsoft Jenny Online - English (United States)", "en-US", "Female"),
+        VoiceInfo("Microsoft Sonia Online - English (United Kingdom)", "en-GB", "Female"),
+        VoiceInfo("Microsoft Katja - German (Germany)", "de-DE", "Female"),
+    ]
+    ranked = rank_voices(voices)
+    names = [v.name for v in ranked]
+    assert "Jenny" in names[0]
+    assert ranked[-1].culture == "de-DE"
+    sonia = next(i for i, n in enumerate(names) if "Sonia" in n)
+    zira = next(i for i, n in enumerate(names) if "Zira" in n)
+    assert sonia < zira
+    assert rank_voices([]) == []
+
+
+def test_available_voices_never_raises():
+    from linguamaster.core.speech import available_voices
+
+    voices = available_voices()
+    assert isinstance(voices, list)
+    if os.name != "nt":
+        assert voices == []
+
+
+def test_speech_service_voice_selection_never_raises():
+    svc = SpeechService(voice="No Such Voice")
+    svc.set_voice("")
+    svc.set_rate(2.0)  # out-of-range input is clamped, never raises
+    assert svc.speak("") is False
+    svc.stop()
+
+
 def test_speak_empty_text_returns_false():
     assert SpeechService().speak("") is False
     assert SpeechService().speak("   ") is False

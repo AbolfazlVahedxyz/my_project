@@ -825,6 +825,12 @@ class SettingsPanel(QWidget):
         self.rate_slider.setRange(-10, 10)
         self.rate_label = _label("سرعت گفتار: متوسط")
         self.rate_slider.valueChanged.connect(self._rate_changed)
+        # Voice picker, populated lazily on first show (enumerating
+        # SAPI voices spawns PowerShell — not at panel construction).
+        self.voice_combo = QComboBox()
+        self.voice_combo.addItem("خودکار (طبیعی‌ترین صدای موجود)", "")
+        self._voices_loaded = False
+        self._pending_voice = ""
         self.goal_spin = QSpinBox()
         self.goal_spin.setRange(1, 500)
         self.goal_spin.setValue(20)
@@ -839,6 +845,7 @@ class SettingsPanel(QWidget):
             ("ترجمه آنلاین:", self.online_box),
             ("صدای سیستم:", self.tts_box),
             (self.rate_label, self.rate_slider),
+            ("صدای گفتار:", self.voice_combo),
             ("هدف مرور روزانه:", self.goal_spin),
             ("پوسته:", self.theme_combo),
             ("زوم پیش‌فرض خواندن:", self.zoom_spin),
@@ -862,12 +869,36 @@ class SettingsPanel(QWidget):
     def _rate_changed(self, value: int) -> None:
         self.rate_label.setText(f"سرعت گفتار: {value}")
 
+    def showEvent(self, event):  # noqa: N802 (Qt naming)
+        super().showEvent(event)
+        if not self._voices_loaded:
+            self._voices_loaded = True
+            self._populate_voices()
+
+    def _populate_voices(self) -> None:
+        try:
+            from ..core.speech import available_voices, rank_voices
+
+            voices = rank_voices(available_voices())
+        except Exception:
+            voices = []
+        self.voice_combo.blockSignals(True)
+        self.voice_combo.clear()
+        self.voice_combo.addItem("خودکار (طبیعی‌ترین صدای موجود)", "")
+        for v in voices:
+            label = v.name + (f" ({v.culture})" if v.culture else "")
+            self.voice_combo.addItem(label, v.name)
+        idx = self.voice_combo.findData(self._pending_voice or "")
+        self.voice_combo.setCurrentIndex(idx if idx >= 0 else 0)
+        self.voice_combo.blockSignals(False)
+
     def values(self) -> dict:
         themes = ["light", "dark", "sepia"]
         return {
             "online": self.online_box.isChecked(),
             "tts": self.tts_box.isChecked(),
             "tts_rate": self.rate_slider.value() / 10.0,
+            "tts_voice": self.voice_combo.currentData() or "",
             "daily_goal": self.goal_spin.value(),
             "theme": themes[self.theme_combo.currentIndex()],
             "zoom": self.zoom_spin.value() / 100.0,
@@ -877,6 +908,11 @@ class SettingsPanel(QWidget):
         self.online_box.setChecked(bool(values.get("online", False)))
         self.tts_box.setChecked(bool(values.get("tts", True)))
         self.rate_slider.setValue(int(float(values.get("tts_rate", 0.0)) * 10))
+        self._pending_voice = str(values.get("tts_voice", "") or "")
+        if self._voices_loaded:
+            idx = self.voice_combo.findData(self._pending_voice)
+            if idx >= 0:
+                self.voice_combo.setCurrentIndex(idx)
         self.goal_spin.setValue(int(values.get("daily_goal", 20)))
         themes = ["light", "dark", "sepia"]
         theme = values.get("theme", "light")

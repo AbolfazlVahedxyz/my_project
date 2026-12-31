@@ -59,6 +59,7 @@ class MainWindow(QMainWindow):
             "online": self.db.get_setting("online", "0") == "1",
             "tts": self.db.get_setting("tts", "1") == "1",
             "tts_rate": self._float_setting("tts_rate", 0.0),
+            "tts_voice": self.db.get_setting("tts_voice", "") or "",
             "daily_goal": int(self._float_setting("daily_goal", 20)),
             "theme": self.db.get_setting("theme", "light") or "light",
             "zoom": self._float_setting("zoom", 1.15),
@@ -124,7 +125,9 @@ class MainWindow(QMainWindow):
     @property
     def speech(self) -> SpeechService:
         if self._speech is None:
-            self._speech = SpeechService(rate=self.settings.get("tts_rate", 0.0))
+            self._speech = SpeechService(
+                rate=self.settings.get("tts_rate", 0.0),
+                voice=self.settings.get("tts_voice", ""))
         return self._speech
 
     @speech.setter
@@ -663,6 +666,7 @@ class MainWindow(QMainWindow):
         self._save_setting("online", "1" if values["online"] else "0")
         self._save_setting("tts", "1" if values["tts"] else "0")
         self._save_setting("tts_rate", values["tts_rate"])
+        self._save_setting("tts_voice", values.get("tts_voice", ""))
         self._save_setting("daily_goal", values["daily_goal"])
         self._save_setting("theme", values["theme"])
         self.settings.update(values)
@@ -671,6 +675,7 @@ class MainWindow(QMainWindow):
         self.translator_panel.set_online(bool(values["online"]))
         if self._speech is not None:
             self._speech.set_rate(float(values["tts_rate"]))
+            self._speech.set_voice(values.get("tts_voice", ""))
         self._apply_theme(values["theme"])
         if self.reader.is_open():
             self.reader.set_zoom(float(values["zoom"]))
