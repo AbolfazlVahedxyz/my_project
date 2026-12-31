@@ -1,5 +1,5 @@
-vless://dafdc760-10ee-48dd-810e-de7c37b798f2@2.27.14.26:443?type=grpc&security=reality&sni=zov.pikofiles.lat&fp=chrome&pbk=FiuQgYIDbCD-XwIkJSRNRmzUAlxx2rhfeYgTQlE9mX4&serviceName=grpc&mode=gun&encryption=none#SE 🇸🇪 | @Raydikalx | C8CA64
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@67.219.151.70:19999#PR 🇵🇷 | @Raydikalx | A558FE
+vless://dafdc760-10ee-48dd-810e-de7c37b798f2@2.27.14.26:443?type=grpc&security=reality&sni=zov.pikofiles.lat&fp=chrome&pbk=FiuQgYIDbCD-XwIkJSRNRmzUAlxx2rhfeYgTQlE9mX4&serviceName=grpc&mode=gun&encryption=none#SE 🇸🇪 | @Raydikalx | C8CA64
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@140.150.199.26:19999#US 🇺🇸 | @Raydikalx | 2200EE
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@140.150.199.42:19999#US 🇺🇸 | @Raydikalx | F909EF
 ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M=@173.244.56.6:443#US 🇺🇸 | @Raydikalx | C86ABA
