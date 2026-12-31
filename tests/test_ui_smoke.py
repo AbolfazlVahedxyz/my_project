@@ -116,6 +116,55 @@ def test_reading_panels_have_no_extra_buttons(qapp, tmp_path):
         window.close()
 
 
+def test_header_toolbar_has_only_library_button(qapp, tmp_path):
+    """User request: every header section except «کتابخانه» is gone.
+    The removed commands keep working through their keyboard
+    shortcuts (window-level actions, invisible in the header), and
+    opening a new PDF is offered inside the library dialog."""
+    from PySide6.QtWidgets import QToolBar
+
+    sample = _make_sample_pdf(tmp_path / "header.pdf")
+    window = MainWindow(db_path=str(tmp_path / "header.db"), open_path=str(sample))
+    try:
+        toolbars = window.findChildren(QToolBar)
+        assert len(toolbars) == 1
+        texts = [a.text() for a in toolbars[0].actions()]
+        assert texts == ["کتابخانه"], texts
+        shortcuts = {a.shortcut().toString() for a in window.actions()}
+        assert {"Ctrl+O", "Ctrl+B", "Ctrl+H", "Ctrl+S", "Ctrl+T", "Ctrl+F"} <= shortcuts
+    finally:
+        window.close()
+
+
+def test_library_dialog_offers_open_new_pdf(qapp, tmp_path, monkeypatch):
+    """With the header's open button gone, the library dialog is the
+    way to open a new book — its button must exist and route to the
+    file dialog (cancelled here)."""
+    from PySide6.QtWidgets import QDialog, QPushButton
+
+    sample = _make_sample_pdf(tmp_path / "lib.pdf")
+    window = MainWindow(db_path=str(tmp_path / "lib.db"), open_path=str(sample))
+    seen = {}
+
+    monkeypatch.setattr(
+        "linguamaster.ui.main_window.QFileDialog.getOpenFileName",
+        staticmethod(lambda *a, **k: ("", "")))
+
+    def fake_exec(dialog):
+        buttons = dialog.findChildren(QPushButton)
+        seen["texts"] = [b.text() for b in buttons]
+        target = next(b for b in buttons if "باز کردن PDF جدید" in b.text())
+        target.click()
+        return 0
+
+    monkeypatch.setattr(QDialog, "exec", fake_exec)
+    try:
+        window._show_library()
+    finally:
+        window.close()
+    assert any("باز کردن PDF جدید" in t for t in seen["texts"]), seen
+
+
 def test_ctrl_wheel_zoom(qapp, tmp_path):
     """Regression: 'زوم نداره' — Ctrl+wheel must zoom on the page and
     on the viewport margins; plain wheel must not zoom."""

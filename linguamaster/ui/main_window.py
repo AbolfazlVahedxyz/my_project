@@ -305,26 +305,32 @@ class MainWindow(QMainWindow):
         toolbar.setObjectName("mainToolbar")
         toolbar.setIconSize(QSize(18, 18))
 
-        def act(text, slot, shortcut=""):
+        # User request: the header carries only the library button.
+        # The other commands that used to sit here are duplicated by
+        # the reader/lesson panels (search box, save-word, speak) or
+        # now live inside the library dialog (open a new PDF).  Their
+        # keyboard shortcuts keep working as window-level actions —
+        # present, but taking no header space.
+        library_action = QAction("کتابخانه", self)
+        library_action.triggered.connect(self._show_library)
+        toolbar.addAction(library_action)
+
+        def shortcut(text, slot, keys):
             a = QAction(text, self)
+            a.setShortcut(keys)
             a.triggered.connect(slot)
-            if shortcut:
-                a.setShortcut(shortcut)
-            toolbar.addAction(a)
+            self.addAction(a)  # window-level only; not shown anywhere
             return a
 
-        act("باز کردن PDF", self._open_dialog, "Ctrl+O")
-        act("کتابخانه", self._show_library)
-        act("نشانک", self._add_bookmark, "Ctrl+B")
-        act("هایلایت انتخاب", self._highlight_current, "Ctrl+H")
-        act("ذخیره کلمه", lambda: self._save_current_vocab("learning"), "Ctrl+S")
-        act("گفتن", self._speak_focus, "Ctrl+T")
-        act("راهنما", self._show_help)
+        shortcut("باز کردن PDF", self._open_dialog, "Ctrl+O")
+        shortcut("نشانک", self._add_bookmark, "Ctrl+B")
+        shortcut("هایلایت انتخاب", self._highlight_current, "Ctrl+H")
+        shortcut("ذخیره کلمه", lambda: self._save_current_vocab("learning"), "Ctrl+S")
+        shortcut("گفتن", self._speak_focus, "Ctrl+T")
+        shortcut("راهنما", self._show_help, "F1")
         # find shortcut focuses the reader search box
-        find_action = QAction("جست‌وجو در کتاب", self)
-        find_action.setShortcut("Ctrl+F")
-        find_action.triggered.connect(lambda: self.reader._find_edit.setFocus())
-        toolbar.addAction(find_action)
+        shortcut("جست‌وجو در کتاب",
+                 lambda: self.reader._find_edit.setFocus(), "Ctrl+F")
 
     # -- wiring ---------------------------------------------------------------------
     def _connect(self) -> None:
@@ -425,7 +431,7 @@ class MainWindow(QMainWindow):
             item.setData(256, path)  # Qt.UserRole
             books_list.addItem(item)
         if not books_list.count():
-            books_list.addItem("(هنوز کتابی باز نشده است)")
+            books_list.addItem("(هنوز کتابی باز نشده است؛ با «باز کردن PDF جدید» در پایین یک کتاب انتخاب کنید)")
 
         def _open_book_item(item) -> None:
             path = item.data(256)
@@ -462,9 +468,19 @@ class MainWindow(QMainWindow):
             highlights_list.addItem("(هنوز هایلایتی ثبت نشده است)")
         tabs.addTab(highlights_list, "هایلایت‌ها")
         layout.addWidget(tabs)
+        buttons = QHBoxLayout()
+        open_btn = QPushButton("باز کردن PDF جدید…")
+
+        def _open_new() -> None:
+            dialog.accept()
+            self._open_dialog()
+
+        open_btn.clicked.connect(_open_new)
+        buttons.addWidget(open_btn)
         close_btn = QPushButton("بستن")
         close_btn.clicked.connect(dialog.accept)
-        layout.addWidget(close_btn)
+        buttons.addWidget(close_btn)
+        layout.addLayout(buttons)
         dialog.exec()
 
     def _add_bookmark(self) -> None:
@@ -863,7 +879,7 @@ class MainWindow(QMainWindow):
     def _show_help(self) -> None:
         text = (
             "راهنمای سریع LinguaMaster\n\n"
-            "۱) با «باز کردن PDF» (Ctrl+O) کتاب انگلیسی‌تان را باز کنید، یا فایل PDF را از Explorer روی پنجره برنامه بکشید و رها کنید (Drag & Drop).\n"
+            "۱) از هدر «کتابخانه» را بزنید و «باز کردن PDF جدید» را انتخاب کنید (میانبر: Ctrl+O)، یا فایل PDF را از Explorer روی پنجره برنامه بکشید و رها کنید (Drag & Drop).\n"
             "۲) روی یک کلمه کلیک کنید: معنی فارسی (دوزبانه)، تعریف انگلیسی (تک‌زبانه)، تلفظ، مثال، مترادف/متضاد و خانواده‌ی کلمه همان‌جا نمایش داده می‌شود.\n"
             "۳) روی یک جمله دابل‌کلیک کنید: ترجمه، جدول کلمه‌به‌کلمه و تحلیل گرامری جمله نمایش داده می‌شود.\n"
             "۴) با کشیدن موس روی صفحه چند کلمه/جمله را انتخاب کنید.\n"
