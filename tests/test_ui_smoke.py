@@ -87,6 +87,12 @@ def test_reading_screen_has_only_lesson_panel(qapp, tmp_path):
         assert window.lesson_panel.lesson is not None
         # Lesson body renders bidi-safe HTML, not a scrambled blob.
         assert "rtl" in window.lesson_panel.body.toHtml()
+        # Quick-exercise section removed (user request): no quiz
+        # card/label anywhere in the lesson panel.
+        from PySide6.QtWidgets import QLabel as _QL
+        assert not hasattr(window.lesson_panel, "quiz_label")
+        assert "تمرین سریع" not in " ".join(
+            l.text() for l in window.lesson_panel.findChildren(_QL))
         # The lesson panel sits in the reading splitter (not hidden
         # inside a tab stack) and the reader is its neighbour.
         assert window.lesson_panel.parentWidget() is not None

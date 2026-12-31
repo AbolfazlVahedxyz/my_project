@@ -89,7 +89,6 @@ def test_word_and_sentence_lessons(dictionary, translator, grammar):
     assert sl.sentence_fa == ""
     assert "ترجمه‌ی روان" in sl.body_fa
     assert sl.grammar
-    assert sl.quiz
 
 
 def test_sentence_lesson_picks_one_sentence_and_hides_offline_salad(dictionary, translator, grammar):
@@ -104,5 +103,4 @@ def test_sentence_lesson_picks_one_sentence_and_hides_offline_salad(dictionary, 
     assert "steeped" not in sl.sentence
     assert "جوان چه کسی" not in sl.body_fa          # no word-salad Persian
     assert "voraciously" in sl.body_fa              # listed as unknown instead
-    fill = [q for q in sl.quiz if q.qtype == "fill_blank"]
-    assert fill and "_____" in fill[0].prompt and "steeped" not in fill[0].prompt
+    assert not hasattr(sl, "quiz")  # quick-exercise section removed (user request)

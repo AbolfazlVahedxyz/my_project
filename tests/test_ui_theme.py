@@ -29,9 +29,10 @@ def test_all_themes_render_complete_stylesheets():
         for marker in ("QPushButton.secondary", "QPushButton.option",
                        "QPushButton.g0", "QPushButton.danger",
                        "QLabel.scoreBanner", "QFrame.barCard",
-                       "QFrame.quizCard", "QProgressBar", "QLabel.emptyState"):
+                       "QProgressBar", "QLabel.emptyState"):
             assert marker in css, (theme, marker)
         assert reader_background(theme)
+        assert "quizCard" not in css  # quick-exercise card removed
     # unknown theme falls back to dark instead of raising
     assert stylesheet("nope") == stylesheet("dark")
 

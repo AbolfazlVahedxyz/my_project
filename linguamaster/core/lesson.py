@@ -42,7 +42,6 @@ class Lesson:
     sentence_fa: str = ""
     glosses: list[dict] = field(default_factory=list)
     grammar: list[dict] = field(default_factory=list)
-    quiz: list[QuizItem] = field(default_factory=list)
     tips_fa: list[str] = field(default_factory=list)
 
     def to_text(self) -> str:
@@ -167,52 +166,18 @@ class LessonEngine:
             "روش یادگیری: اول بلند بخوانید، بعد مثال خودتان را با همین کلمه بسازید، در پایان آن را در مرور (SRS) ذخیره کنید.",
             "اگر این کلمه برایتان «معروف» است، دکمه‌ی «می‌دانم» را بزنید؛ اگر نه، «یادگیری» را انتخاب کنید تا در مرورها برگردد.",
         ]
-        quiz = self._word_quiz(entry, sentence)
         return Lesson(
             kind="word", title=title,
             body_en="\n".join(lines_en), body_fa="\n".join(lines_fa),
             entry=entry, sentence=sentence, sentence_fa=sentence_fa,
-            glosses=[gloss.to_dict()], grammar=[], quiz=quiz, tips_fa=tips,
+            glosses=[gloss.to_dict()], grammar=[], tips_fa=tips,
         )
-
-    def _word_quiz(self, entry: Entry, context_sentence: str = "") -> list[QuizItem]:
-        items: list[QuizItem] = []
-        pool = [e for e in self.dictionary.core.values()
-                if e.word != entry.word and e.fa_def and e.pos == entry.pos][:400]
-        if pool and entry.fa_def:
-            rng = random.Random(hash(entry.word) & 0xFFFF)
-            distractors = rng.sample(pool, min(3, len(pool)))
-            options = [first_sense(entry.fa_def)] + [first_sense(d.fa_def) for d in distractors]
-            rng.shuffle(options)
-            items.append(QuizItem(
-                qtype="fa_meaning", prompt=f"What does “{entry.word}” mean?",
-                prompt_fa=f"معنی «{entry.word}» چیست؟",
-                options=options, answer=first_sense(entry.fa_def),
-                explain_en=entry.en_def, explain_fa=entry.fa_def))
-        example = context_sentence or entry.en_ex
-        if example and re.search(r"\b" + re.escape(entry.word) + r"\b", example, re.I):
-            items.append(QuizItem(
-                qtype="fill_blank", prompt="Complete the sentence:",
-                prompt_fa="جای خالی را با کلمه‌ی درست پر کنید:",
-                options=[], answer=entry.word,
-                explain_en=f"“{example}”", explain_fa=entry.fa_ex,
-            ))
-            # store the blanked prompt in explain/options display via prompt swap:
-            items[-1].prompt = _blank_out(example, entry.word)
-        if entry.en_ex and len(entry.en_ex) > 12:
-            items.append(QuizItem(
-                qtype="dictation", prompt="Listen/read and type the example sentence:",
-                prompt_fa="به جمله‌ی مثال با دقت گوش کنید/بخوانید و همان را بنویسید:",
-                options=[], answer=entry.en_ex,
-                explain_en=entry.en_def, explain_fa=entry.fa_ex))
-        return items
 
     # -- sentence lesson -----------------------------------------------------
     def sentence_lesson(self, sentence: str, focus_word: str = "") -> Lesson:
         sentence = normalize_text(sentence).strip()
         # A "sentence" arriving from OCR flow text is often a whole
-        # paragraph; a lesson (and especially its fill-in-the-blank
-        # quiz) must teach ONE sentence — the one holding the focus
+        # paragraph; a lesson must teach ONE sentence — the one holding the focus
         # word when known, else the first.
         candidates = [s.strip() for s in split_sentences(sentence) if s.strip()]
         if len(candidates) > 1:
@@ -254,23 +219,6 @@ class LessonEngine:
             lines_en.append(f"{h.title_en}: {h.explanation_en} Example: {h.example}")
             lines_fa.append(f"{h.title_fa}: {h.explanation_fa}")
         glosses = [g.to_dict() for g in tr.glosses]
-        quiz: list[QuizItem] = []
-        # Fill-in-the-blank target: a content word, not "The"/"of".
-        known_words = [g.token for g in tr.glosses
-                       if g.known and len(g.token) > 2
-                       and g.pos not in ("article", "prep", "conj", "pron", "det")]
-        if not known_words:
-            known_words = [g.token for g in tr.glosses if g.known and len(g.token) > 2]
-        if focus_word and known_words:
-            target = focus_word if focus_word in known_words else known_words[0]
-            quiz.append(QuizItem(
-                qtype="fill_blank", prompt=_blank_out(sentence, target),
-                prompt_fa="جای خالی را پر کنید:", options=[], answer=target,
-                explain_en=sentence, explain_fa=fa_explain))
-        quiz.append(QuizItem(
-            qtype="dictation", prompt="Type the sentence exactly as you read it:",
-            prompt_fa="جمله را دقیقاً همان‌طور که خواندید بنویسید:", options=[],
-            answer=sentence, explain_en=sentence, explain_fa=fa_explain))
         tips = [
             "تکنیک سایه (Shadowing): جمله را بلند و هم‌زمان با صدای برنامه تکرار کنید.",
             "اگر روی یک کلمه کلیک کنید، درس همان کلمه نمایش داده می‌شود؛ با دابل‌کلیک، درس کل جمله می‌آید.",
@@ -280,7 +228,7 @@ class LessonEngine:
             body_en="\n".join(lines_en), body_fa="\n".join(lines_fa),
             entry=None, sentence=sentence, sentence_fa=fa_explain,
             glosses=glosses, grammar=[h.to_dict() for h in analysis.hints],
-            quiz=quiz, tips_fa=tips,
+            tips_fa=tips,
         )
 
     # -- review quiz ---------------------------------------------------------

@@ -224,15 +224,6 @@ class LessonPanel(QWidget):
         self.tabs.addTab(self.gloss, "کلمه‌به‌کلمه")
         layout.addWidget(self.tabs, 1)
 
-        self.quiz_box = QVBoxLayout()
-        self.quiz_label = _label("آزمون این درس پس از انتخاب متن نمایش داده می‌شود.")
-        self.quiz_box.addWidget(self.quiz_label)
-        self.quiz_box.setContentsMargins(14, 10, 14, 10)
-        _quiz_frame = QFrame()
-        _quiz_frame.setProperty("class", "quizCard")
-        _quiz_frame.setObjectName("quizCard")
-        _quiz_frame.setLayout(self.quiz_box)
-        layout.addWidget(_quiz_frame)
         self._set_enabled(False)
 
     def _set_enabled(self, enabled: bool) -> None:
@@ -280,14 +271,6 @@ class LessonPanel(QWidget):
                 self.gloss.setItem(r, c, QTableWidgetItem(str(v)))
         self.gloss.resizeColumnsToContents()
         self._set_enabled(True)
-        # first quiz item, if any
-        if lesson.quiz:
-            q = lesson.quiz[0]
-            prompt_disp = q.prompt if len(q.prompt) <= 180 else q.prompt[:177].rstrip() + "…"
-            self.quiz_label.setText(f"تمرین سریع: {prompt_disp}\n{q.prompt_fa}\n(پاسخ در بخش «مرور» تمرین می‌شود)")
-        else:
-            self.quiz_label.setText("تمرین سریع برای این انتخاب ثبت نشده است؛ در تب «مرور» تمرین کنید.")
-
     def clear(self) -> None:
         self.lesson = None
         self.title.setText("هنوز چیزی انتخاب نشده است")
