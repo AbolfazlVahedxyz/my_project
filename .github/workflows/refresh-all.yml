@@ -15,9 +15,9 @@ name: Refresh every artifact
 #     on a feature branch;
 #   * a push made with the built-in token does not start another run, so a
 #     push-triggered chain stops after one hop.
-# So one run loops by itself, refreshing every ten minutes — four sequential
-# jobs of five and a half hours each, roughly a day per push. Each job's own
-# limit is six hours; the jobs hand over to each other with needs:.
+# On a feature branch one run loops by itself (four jobs of five and a half
+# hours, roughly a day per push). On main each run does a single pass and then
+# dispatches its successor, so the cadence comes from the chain, not the cron.
 
 on:
   # only fires on the default branch; harmless on a feature branch
@@ -31,8 +31,8 @@ on:
       - "v2ray_agent/.refresh-tick"
 
 concurrency:
-  # queue, never cancel: a cancelled run has already done half the work with the newest code instead of
-  # queueing behind a five-hour job
+  # queue, never cancel: cancel-in-progress used to kill a run that had already
+  # done half the work
   group: refresh-all-${{ github.ref_name }}
   cancel-in-progress: false
 
@@ -90,23 +90,42 @@ jobs:
 
       - name: hand the baton to the next run
         if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF: ${{ github.ref_name }}
         run: |
           set +e
           REPO="${{ github.repository }}"
           WF="refresh-all.yml"
-          # If another run of this workflow is already waiting, do not add a
-          # second one: two chains would double the cadence forever.
-          others=$(gh api "repos/$REPO/actions/workflows/$WF/runs?per_page=30" \
-            --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and .head_branch == \"${{ github.ref_name }}\" and (.status == \"queued\" or .status == \"in_progress\" or .status == \"pending\" or .status == \"waiting\"))] | length" 2>/dev/null)
-          others=${others:-0}
-          echo "runs already waiting: $others"
-          if [ "$others" -gt 0 ]; then
-            echo "a successor is already scheduled — not dispatching"
-            exit 0
+          BASE="repos/$REPO/actions/workflows/$WF"
+
+          # Count only WAITING runs. A running one is the chain itself and a
+          # stale queued one is already a successor, so anything waiting means
+          # "do not add another". Ignoring in_progress keeps this from stalling
+          # when a sibling run overlaps.
+          queued=$(gh api "$BASE/runs?per_page=30" \
+            --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and .head_branch == \"$REF\" and (.status == \"queued\" or .status == \"waiting\"))] | length" 2>/dev/null)
+          case "$queued" in
+            ''|*[!0-9]*) echo "run list unreadable, dispatching anyway"; queued=0 ;;
+          esac
+          echo "waiting runs: $queued"
+          if [ "$queued" -gt 0 ]; then
+            echo "a successor is already waiting — not dispatching"
+            code=skipped
+          else
+            gh api -X POST "$BASE/dispatches" -f ref="$REF" >/tmp/dispatch.out 2>&1
+            rc=$?
+            code=$([ $rc -eq 0 ] && echo 204 || echo "failed:$rc")
+            echo "dispatch result: $code"
           fi
-          gh api -X POST "repos/$REPO/actions/workflows/$WF/dispatches" \
-            -f ref="${{ github.ref_name }}" \
-            && echo "dispatched the next run" || echo "::warning::could not dispatch the next run"
+
+          { echo "time=$(date -u +%FT%TZ)"; echo "waiting=$queued"; echo "dispatch=$code";
+            [ -s /tmp/dispatch.out ] && head -c 300 /tmp/dispatch.out; } > v2ray_agent/.chain-status
+          git add v2ray_agent/.chain-status
+          git commit -q -m "ci: chain status [skip ci]" || true
+          git fetch -q origin "$REF" || true
+          git rebase "origin/$REF" >/dev/null 2>&1 || true
+          git push -q origin "HEAD:$REF" || true
 
   window2:
     runs-on: ubuntu-22.04
