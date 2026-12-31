@@ -71,8 +71,8 @@ for needle, label in [
     ("compileSdk 34", "compileSdk 34"),
     ("targetSdk 34", "targetSdk 34 (Android 14)"),
     ("minSdk 21", "minSdk 21 (wide Xiaomi compatibility)"),
-    ("versionCode 13", "versionCode 13"),
-    ('versionName "13.0"', 'versionName "13.0"'),
+    ("versionCode 14", "versionCode 14"),
+    ('versionName "14.0"', 'versionName "14.0"'),
     ("signingConfigs", "signing config present (A2)"),
     ("KEYSTORE_FILE", "release signing from CI secrets/env (A2)"),
     ("minifyEnabled true", "release minification on"),
@@ -222,6 +222,17 @@ check("C4 Boost", "service endpoint steering + boost prefs", has(
 check("C4 Boost", "dns answer ip patching helpers", has(
     "app/src/main/java/com/brawldns/app/DnsPacket.kt", "patchFirstAnswerIp") and has(
     "app/src/main/java/com/brawldns/app/VpnState.kt", "recordBoostEndpoint"))
+check("C4 Lag v14", "lag session recorder present", has(
+    "app/src/main/java/com/brawldns/app/LagSession.kt", "object LagSession") and has(
+    "app/src/main/java/com/brawldns/app/LagSession.kt", "recordProbe"))
+check("C4 Lag v14", "service lag sampler + query forwarding", has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "startLagSampler") and has(
+    "app/src/main/java/com/brawldns/app/VpnState.kt", "LagSession.recordQuery"))
+check("C4 Lag v14", "boost screen lag summary + share", has(
+    "app/src/main/java/com/brawldns/app/BoostActivity.kt", "shareLagReport") and has(
+    "app/src/main/res/layout/activity_boost.xml", "buttonShareLag"))
+check("C4 Lag v14", "lag unit tests present", has(
+    "app/src/test/java/com/brawldns/app/LagSessionTest.kt", "summarize_basic"))
 
 # ---------------------------------------------------------------- Agent E
 print("Agent E - Research (clean-room)")

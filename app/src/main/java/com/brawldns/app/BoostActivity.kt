@@ -50,6 +50,7 @@ class BoostActivity : AppCompatActivity() {
         buildRouteRows()
         binding.buttonBoost.setOnClickListener { toggleBoost() }
         binding.buttonLaunchGame.setOnClickListener { launchSelectedGame() }
+        binding.buttonShareLag.setOnClickListener { shareLagReport() }
     }
 
     override fun onResume() {
@@ -200,5 +201,55 @@ class BoostActivity : AppCompatActivity() {
         } else {
             getString(R.string.boost_status_off)
         }
+        refreshLagSummary()
+    }
+
+    private fun refreshLagSummary() {
+        val stats = LagSession.probeStats()
+        val dnsAvg = LagSession.avgQueryMs()
+        val queryCount = LagSession.queryCount.get()
+        val queryFail = LagSession.queryFailCount.get()
+        val text = when {
+            stats.count > 0 && stats.avgMs >= 0 && dnsAvg >= 0 -> getString(
+                R.string.lag_live,
+                stats.count,
+                stats.lost,
+                stats.avgMs,
+                stats.minMs,
+                stats.maxMs,
+                stats.jitterMs,
+                dnsAvg,
+                queryFail
+            )
+            stats.count > 0 && stats.avgMs >= 0 -> getString(
+                R.string.lag_live_nodns,
+                stats.count,
+                stats.lost,
+                stats.avgMs,
+                stats.minMs,
+                stats.maxMs,
+                stats.jitterMs
+            )
+            stats.count > 0 -> getString(R.string.lag_live_lost, stats.count, stats.lost)
+            dnsAvg >= 0 -> getString(R.string.lag_live_dns, queryCount, dnsAvg, queryFail)
+            !LagSession.active && LagSession.hasSavedData(this) ->
+                getString(R.string.lag_live_saved)
+            else -> getString(R.string.lag_live_empty)
+        }
+        binding.textLagSummary.text = text
+    }
+
+    private fun shareLagReport() {
+        if (!LagSession.hasData() && !LagSession.hasSavedData(this)) {
+            Toast.makeText(this, getString(R.string.lag_no_data), Toast.LENGTH_LONG).show()
+            return
+        }
+        val report = LagSession.buildReport(this)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.lag_share_title))
+            putExtra(Intent.EXTRA_TEXT, report)
+        }
+        startActivity(Intent.createChooser(send, getString(R.string.lag_share_title)))
     }
 }

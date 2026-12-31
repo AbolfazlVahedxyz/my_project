@@ -56,4 +56,13 @@
     <string name="boost_status_on">بوست روشن است • بهترین سرور بازی: %1$s (%2$dms)</string>
     <string name="boost_status_on_wait">بوست روشن است • در حال یافتن بهترین سرور بازی…</string>
     <string name="boost_note">بوست یعنی DNS سریع + انتخاب خودکار سریع‌ترین و در دسترس‌ترین IP سرور بازی و گرم‌کردن اتصال قبل از ورود به بازی. پینگ وسط مسابقه به مسیر اپراتور تا سرور بازی بستگی دارد و با DNS تغییر نمی‌کند؛ این حالت لود و اتصال بازی را سریع و پایدار می‌کند.</string>
+    <string name="lag_share_button">اشتراک گزارش لگ</string>
+    <string name="lag_share_title">گزارش لگ BrawlDNS</string>
+    <string name="lag_no_data">هنوز دادهٔ لگی ثبت نشده؛ اول بوست/DNS را روشن کن و چند ثانیه بازی کن</string>
+    <string name="lag_live_empty">ثبت لگ: هنوز نمونه‌ای نیست؛ بوست/DNS را روشن کن و چند ثانیه بازی کن.</string>
+    <string name="lag_live_saved">ثبت لگ: گزارش ذخیره‌شده از اجرای قبلی موجود است؛ برای ارسال، دکمهٔ زیر را بزن.</string>
+    <string name="lag_live_lost">ثبت لگ • %1$d نمونه • همه از دست رفته‌اند (%2$d)</string>
+    <string name="lag_live_dns">ثبت لگ • %1$d کوئری DNS • میانگین %2$dms | خطا %3$d</string>
+    <string name="lag_live_nodns">ثبت لگ • نمونه %1$d (از دست‌رفته %2$d) • RTT میانگین %3$dms | کمینه %4$d | بیشینه %5$d | جیتر %6$dms</string>
+    <string name="lag_live">ثبت لگ • نمونه %1$d (از دست‌رفته %2$d) • RTT میانگین %3$dms | کمینه %4$d | بیشینه %5$d | جیتر %6$dms • DNS میانگین %7$dms | خطا %8$d</string>
 </resources>

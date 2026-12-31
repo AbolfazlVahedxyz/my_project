@@ -1,0 +1,327 @@
+package com.brawldns.app
+
+import android.content.Context
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicLong
+
+/**
+ * v14 lag recorder: while a VPN/boost session runs, it collects upstream
+ * probe RTT samples (a light UDP probe every ~3s from the service, plus the
+ * watchdog samples) and real DNS query latencies, then renders a shareable
+ * plain-text report. Samples are also appended to filesDir/lag_session.txt
+ * so a report can still be built if the process was killed mid-session.
+ *
+ * Honesty note (shown in the UI): this measures the DNS path and the
+ * resolver/link RTT — in-match ping to the game server depends on the ISP
+ * route and is not changed by DNS.
+ */
+object LagSession {
+
+    data class ProbeStats(
+        val count: Int,
+        val lost: Int,
+        val avgMs: Long,
+        val minMs: Long,
+        val maxMs: Long,
+        val jitterMs: Long
+    )
+
+    private const val FILE_NAME = "lag_session.txt"
+    private const val MAX_REPORT_SAMPLES = 90
+
+    @Volatile
+    var active: Boolean = false
+        private set
+
+    @Volatile
+    var startedAtMs: Long = 0L
+        private set
+
+    @Volatile
+    var endedAtMs: Long = 0L
+        private set
+
+    @Volatile
+    var serverLabel: String = ""
+        private set
+
+    @Volatile
+    var boostGameId: String = ""
+        private set
+
+    @Volatile
+    var boostEndpointIp: String = ""
+        private set
+
+    @Volatile
+    var boostEndpointMs: Long = -1L
+        private set
+
+    private val lock = Object()
+    private val probes = ArrayList<Long>()
+
+    @Volatile
+    private var logFile: File? = null
+
+    val queryCount = AtomicLong(0)
+    val queryFailCount = AtomicLong(0)
+    private val queryLatencyTotalMs = AtomicLong(0)
+    private val queryLatencySamples = AtomicLong(0)
+
+    fun start(ctx: Context, label: String, boostGame: String) {
+        synchronized(lock) {
+            probes.clear()
+            serverLabel = label
+            boostGameId = boostGame
+            startedAtMs = System.currentTimeMillis()
+            endedAtMs = 0L
+            boostEndpointIp = ""
+            boostEndpointMs = -1L
+            queryCount.set(0)
+            queryFailCount.set(0)
+            queryLatencyTotalMs.set(0)
+            queryLatencySamples.set(0)
+            active = true
+            logFile = runCatching { File(ctx.applicationContext.filesDir, FILE_NAME) }.getOrNull()
+            logFile?.let { f ->
+                runCatching { f.writeText("START $startedAtMs boost=$boostGame server=$label\n") }
+            }
+        }
+    }
+
+    fun stop() {
+        synchronized(lock) {
+            if (!active) return
+            active = false
+            endedAtMs = System.currentTimeMillis()
+            logFile?.let { f -> runCatching { f.appendText("END $endedAtMs\n") } }
+        }
+    }
+
+    fun recordProbe(ms: Long?) {
+        if (!active) return
+        val v = ms ?: -1L
+        synchronized(lock) {
+            probes.add(v)
+            logFile?.let { f ->
+                runCatching { f.appendText("P ${System.currentTimeMillis()} $v\n") }
+            }
+        }
+    }
+
+    fun recordQuery(ms: Long, ok: Boolean) {
+        if (!active) return
+        queryCount.incrementAndGet()
+        queryLatencyTotalMs.addAndGet(ms)
+        queryLatencySamples.incrementAndGet()
+        if (!ok) queryFailCount.incrementAndGet()
+    }
+
+    fun recordBoostEndpoint(ip: String, ms: Long) {
+        if (!active) return
+        synchronized(lock) {
+            boostEndpointIp = ip
+            boostEndpointMs = ms
+            logFile?.let { f ->
+                runCatching { f.appendText("B ${System.currentTimeMillis()} $ip $ms\n") }
+            }
+        }
+    }
+
+    fun hasData(): Boolean =
+        synchronized(lock) { probes.isNotEmpty() } || queryCount.get() > 0
+
+    fun hasSavedData(ctx: Context): Boolean = runCatching {
+        val f = File(ctx.applicationContext.filesDir, FILE_NAME)
+        f.exists() && f.length() > 0 && f.readLines().any { it.startsWith("P ") }
+    }.getOrDefault(false)
+
+    fun probeStats(): ProbeStats = synchronized(lock) { summarize(probes) }
+
+    fun avgQueryMs(): Long {
+        val n = queryLatencySamples.get()
+        return if (n > 0) queryLatencyTotalMs.get() / n else -1L
+    }
+
+    /** Pure aggregation — unit-tested. Negative entries count as lost. */
+    fun summarize(samples: List<Long>): ProbeStats {
+        var lost = 0
+        var sum = 0L
+        var okCount = 0
+        var min = Long.MAX_VALUE
+        var max = 0L
+        var jitterSum = 0.0
+        var jitterN = 0
+        var prevOk: Long? = null
+        for (v in samples) {
+            if (v < 0) {
+                lost++
+            } else {
+                okCount++
+                sum += v
+                if (v < min) min = v
+                if (v > max) max = v
+                val p = prevOk
+                if (p != null) {
+                    jitterSum += kotlin.math.abs(v - p).toDouble()
+                    jitterN++
+                }
+                prevOk = v
+            }
+        }
+        return ProbeStats(
+            count = samples.size,
+            lost = lost,
+            avgMs = if (okCount > 0) sum / okCount else -1L,
+            minMs = if (okCount > 0) min else -1L,
+            maxMs = if (okCount > 0) max else -1L,
+            jitterMs = if (jitterN > 0) (jitterSum / jitterN).toLong() else 0L
+        )
+    }
+
+    fun buildReport(ctx: Context): String {
+        val samples: List<Long> = synchronized(lock) { probes.toList() }
+        if (samples.isEmpty() && queryCount.get() == 0L) {
+            val parsed = parseFile(ctx)
+            return renderReport(
+                startedAtMs = parsed.startMs,
+                endedAtMs = parsed.endMs,
+                serverLabel = parsed.server,
+                boostGameId = parsed.boost,
+                stats = parsed.stats,
+                samples = parsed.samples,
+                queryCount = 0,
+                queryFail = 0,
+                avgQueryMs = -1L,
+                fromFile = true,
+                boostEndpointIp = parsed.boostEndpointIp,
+                boostEndpointMs = parsed.boostEndpointMs
+            )
+        }
+        return renderReport(
+            startedAtMs = startedAtMs,
+            endedAtMs = endedAtMs,
+            serverLabel = serverLabel,
+            boostGameId = boostGameId,
+            stats = summarize(samples),
+            samples = samples,
+            queryCount = queryCount.get(),
+            queryFail = queryFailCount.get(),
+            avgQueryMs = avgQueryMs(),
+            fromFile = false,
+            boostEndpointIp = boostEndpointIp,
+            boostEndpointMs = boostEndpointMs
+        )
+    }
+
+    private data class FileReport(
+        val startMs: Long,
+        val endMs: Long,
+        val server: String,
+        val boost: String,
+        val boostEndpointIp: String,
+        val boostEndpointMs: Long,
+        val samples: List<Long>,
+        val stats: ProbeStats
+    )
+
+    private fun parseFile(ctx: Context): FileReport {
+        var start = 0L
+        var end = 0L
+        var server = ""
+        var boost = ""
+        var boostEndpointIp = ""
+        var boostEndpointMs = -1L
+        val samples = ArrayList<Long>()
+        runCatching {
+            val f = File(ctx.applicationContext.filesDir, FILE_NAME)
+            if (f.exists()) {
+                for (line in f.readLines()) {
+                    when {
+                        line.startsWith("START ") -> {
+                            val parts = line.split(" ")
+                            start = parts.getOrNull(1)?.toLongOrNull() ?: 0L
+                            server = if (line.contains("server=")) line.substringAfter("server=") else ""
+                            boost = parts.firstOrNull { it.startsWith("boost=") }
+                                ?.removePrefix("boost=") ?: ""
+                        }
+                        line.startsWith("END ") ->
+                            end = line.split(" ").getOrNull(1)?.toLongOrNull() ?: 0L
+                        line.startsWith("B ") -> {
+                            val bp = line.split(" ")
+                            boostEndpointIp = bp.getOrNull(2) ?: boostEndpointIp
+                            boostEndpointMs = bp.getOrNull(3)?.toLongOrNull() ?: boostEndpointMs
+                        }
+                        line.startsWith("P ") ->
+                            line.split(" ").getOrNull(2)?.toLongOrNull()?.let { samples.add(it) }
+                    }
+                }
+            }
+        }
+        return FileReport(start, end, server, boost, boostEndpointIp, boostEndpointMs, samples, summarize(samples))
+    }
+
+    fun renderReport(
+        startedAtMs: Long,
+        endedAtMs: Long,
+        serverLabel: String,
+        boostGameId: String,
+        stats: ProbeStats,
+        samples: List<Long>,
+        queryCount: Long,
+        queryFail: Long,
+        avgQueryMs: Long,
+        fromFile: Boolean,
+        boostEndpointIp: String = "",
+        boostEndpointMs: Long = -1L
+    ): String {
+        val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+        val sb = StringBuilder()
+        sb.append("BrawlDNS lag report\n")
+        sb.append("start: ")
+            .append(if (startedAtMs > 0) fmt.format(Date(startedAtMs)) else "-")
+            .append("\n")
+        sb.append("end: ")
+            .append(
+                when {
+                    endedAtMs > 0 -> fmt.format(Date(endedAtMs))
+                    fromFile -> "unknown"
+                    else -> "(still recording)"
+                }
+            )
+            .append("\n")
+        sb.append("server: ").append(serverLabel.ifEmpty { "-" }).append("\n")
+        sb.append("boost game: ").append(boostGameId.ifEmpty { "-" }).append("\n")
+        if (boostEndpointIp.isNotEmpty()) {
+            sb.append("boost endpoint: ").append(boostEndpointIp)
+            if (boostEndpointMs >= 0) sb.append(" (").append(boostEndpointMs).append("ms)")
+            sb.append("\n")
+        }
+        sb.append("probe samples: ").append(stats.count)
+            .append(" (lost ").append(stats.lost).append(")\n")
+        if (stats.avgMs >= 0) {
+            sb.append("probe RTT avg/min/max ms: ")
+                .append(stats.avgMs).append(" / ").append(stats.minMs)
+                .append(" / ").append(stats.maxMs).append("\n")
+            sb.append("probe jitter avg ms: ").append(stats.jitterMs).append("\n")
+        }
+        sb.append("DNS queries: ").append(queryCount)
+            .append(" (failed ").append(queryFail).append(")\n")
+        if (avgQueryMs >= 0) {
+            sb.append("DNS latency avg ms: ").append(avgQueryMs).append("\n")
+        }
+        if (fromFile) sb.append("source: saved session file (app was closed)\n")
+        val tail = if (samples.size > MAX_REPORT_SAMPLES) {
+            samples.takeLast(MAX_REPORT_SAMPLES)
+        } else {
+            samples
+        }
+        sb.append("samples(ms, -1=lost): ")
+        sb.append(tail.joinToString(","))
+        sb.append("\n")
+        return sb.toString()
+    }
+}

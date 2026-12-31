@@ -74,6 +74,8 @@ class DnsVpnService : VpnService() {
         private const val NOTIF_ID = 1
         private const val PROBE_INTERVAL_MS = 20_000L
         private const val PROBE_FAILURE_LIMIT = 2
+        private const val LAG_PROBE_INTERVAL_MS = 3_000L
+        private const val LAG_PROBE_TIMEOUT_MS = 2_000
         private const val BOOST_PROBE_TIMEOUT_MS = 650
         private const val BOOST_MAX_CANDIDATES = 4
 
@@ -219,15 +221,18 @@ class DnsVpnService : VpnService() {
         running = true
         val gen = generation.incrementAndGet()
         VpnState.onStarted(cfg.label, cfg.boostEnabled, cfg.boostGameId)
+        LagSession.start(this, cfg.label, cfg.boostGameId)
         pool = Executors.newFixedThreadPool(16)
         Log.i(TAG, "VPN up dns=${cfg.dns} mode=${cfg.mode} filter=${cfg.filterEnabled} gen=$gen")
         worker = Thread(VpnWorker(vpnInterface!!.fileDescriptor, cfg)).also { it.start() }
         if (cfg.prefetchEnabled) startPrefetch(cfg, gen)
         if (cfg.boostEnabled) startBoostWarmup(cfg, gen)
         if (cfg.failoverEnabled) startWatchdog(cfg, gen)
+        startLagSampler(cfg, gen)
     }
 
     private fun stopVpn() {
+        LagSession.stop()
         running = false
         generation.incrementAndGet()
         try {
@@ -273,6 +278,7 @@ class DnsVpnService : VpnService() {
                 }
                 if (!running || generation.get() != gen) break
                 val ms = probeUpstream(cfg)
+                LagSession.recordProbe(ms)
                 if (ms != null) {
                     failures = 0
                     VpnState.lastProbeMs = ms
@@ -297,6 +303,24 @@ class DnsVpnService : VpnService() {
                     }
                     break
                 }
+            }
+        }.also { it.isDaemon = true; it.start() }
+    }
+
+    /** v14: light upstream probe every ~3s while a lag session records. */
+    private fun startLagSampler(cfg: Cfg, gen: Int) {
+        Thread {
+            while (running && generation.get() == gen) {
+                try {
+                    Thread.sleep(LAG_PROBE_INTERVAL_MS)
+                } catch (_: InterruptedException) {
+                    break
+                }
+                if (!running || generation.get() != gen) break
+                val ms = probeUpstream(cfg, LAG_PROBE_TIMEOUT_MS)
+                LagSession.recordProbe(ms)
+                VpnState.lastProbeMs = ms ?: -1L
+                VpnState.lastProbeOk = ms != null
             }
         }.also { it.isDaemon = true; it.start() }
     }
@@ -335,6 +359,7 @@ class DnsVpnService : VpnService() {
         val best = GameCatalog.pickBest(HashMap(results)) ?: return null
         val bestMs = results[best] ?: return null
         VpnState.recordBoostEndpoint(host, best, bestMs)
+        LagSession.recordBoostEndpoint(best, bestMs)
         Log.d(TAG, "boost steer $host -> $best (${bestMs}ms, ${results.size}/${candidates.size} reachable)")
         val bestBytes = best.split('.').map { it.toInt().toByte() }.toByteArray()
         return DnsPacket.patchFirstAnswerIp(resp, bestBytes)
@@ -380,11 +405,11 @@ class DnsVpnService : VpnService() {
     }
 
     /** One-shot health probe in the configured mode. Returns RTT ms or null. */
-    private fun probeUpstream(cfg: Cfg): Long? {
+    private fun probeUpstream(cfg: Cfg, timeoutMs: Int = 3000): Long? {
         val id = Random().nextInt(65536)
         val payload = DnsPacket.buildQuery("example.com", DnsPacket.TYPE_A, id)
         val start = System.nanoTime()
-        val resp = upstreamQuery(payload, cfg, timeoutMs = 3000) ?: return null
+        val resp = upstreamQuery(payload, cfg, timeoutMs = timeoutMs) ?: return null
         if (DnsPacket.messageId(resp) != id) return null
         return (System.nanoTime() - start) / 1_000_000
     }

@@ -101,6 +101,9 @@ object VpnState {
         if (isRunning && startedAtMs > 0) System.currentTimeMillis() - startedAtMs else 0L
 
     fun record(entry: QueryLogEntry) {
+        // v14: forward every real DNS query to the lag recorder (no-op when
+        // no lag session is active).
+        LagSession.recordQuery(entry.latencyMs, entry.ok)
         queryCount.incrementAndGet()
         if (entry.blocked) blockedCount.incrementAndGet()
         synchronized(logLock) {
