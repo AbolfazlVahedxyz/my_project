@@ -54,6 +54,7 @@ jobs:
           REF: ${{ github.ref_name }}
         run: |
           set +e
+          date +%s > /tmp/window-start
           REPO="${{ github.repository }}"
           BASE="repos/$REPO/actions/workflows/refresh-all.yml"
 
@@ -138,8 +139,11 @@ jobs:
         if: always() && github.ref == 'refs/heads/main'
         run: |
           set +e
-          started=$(date -d "${{ github.run_started_at }}" +%s 2>/dev/null || echo 0)
-          [ "$started" -le 0 ] && exit 0
+          # Do not use github.run_started_at: when the context is empty,
+          # `date -d ""` silently returns midnight, the slack turns negative and
+          # the pacing never sleeps. The clock is written by the first step.
+          started=$(cat /tmp/window-start 2>/dev/null)
+          case "$started" in ''|*[!0-9]*) started=$(date +%s) ;; esac
           slack=$(( 900 - ( $(date +%s) - started ) ))
           if [ "$slack" -gt 0 ]; then
             echo "sleeping ${slack}s so the next pass starts about 15 minutes after this one"
