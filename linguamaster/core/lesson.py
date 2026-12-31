@@ -58,20 +58,6 @@ class Lesson:
         return "\n".join(parts)
 
 
-def _unknown_words(glosses) -> list[str]:
-    """Gloss tokens the offline dictionary could not translate, in
-    order, de-duplicated — i.e. exactly the words worth learning
-    from this sentence."""
-    out: list[str] = []
-    seen: set[str] = set()
-    for g in glosses or []:
-        tok = getattr(g, "token", "") or ""
-        if tok and not getattr(g, "known", True) and tok.lower() not in seen:
-            seen.add(tok.lower())
-            out.append(tok)
-    return out
-
-
 def _blank_out(sentence: str, word: str) -> str:
     pattern = re.compile(r"\b" + re.escape(word) + r"\b", re.IGNORECASE)
     return pattern.sub("_____", sentence, count=1)
@@ -88,103 +74,42 @@ class LessonEngine:
     def word_lesson(self, word: str, context_sentence: str = "") -> Lesson:
         entry = self.dictionary.define(strip_punct(word))
         sentence = context_sentence.strip()
-        sentence_fa = ""
         gloss = self.translator.gloss_word(entry.word)
-        tr = None
-        if sentence:
-            tr = self.translator.translate_sentence(sentence)
-            # Only a real (online) sentence translation is shown/stored;
-            # the offline gloss string reads as salad (see below).
-            if tr.source == "online":
-                sentence_fa = tr.persian
-        pos_fa_map = {
-            "n": "اسم", "noun": "اسم", "v": "فعل", "verb": "فعل",
-            "adj": "صفت", "adjective": "صفت", "adv": "قید", "adverb": "قید",
-            "prep": "حرف اضافه", "preposition": "حرف اضافه",
-            "conj": "حرف ربط", "conjunction": "حرف ربط",
-            "pron": "ضمیر", "pronoun": "ضمیر",
-            "modal": "فعل وجهی", "article": "حرف تعریف",
-            "det": "تعیین‌کننده", "determiner": "تعیین‌کننده",
-            "interj": "عبارت تعجبی", "interjection": "عبارت تعجبی",
-            "phrase": "عبارت",
-        }
-        pos_fa = pos_fa_map.get(entry.pos, entry.pos)
-        lines_en: list[str] = []
+        # Translation only (user request): synonyms/antonyms/family,
+        # examples, tips and other lesson material are gone from the
+        # word lesson — the panel header already shows IPA/POS/level.
+        # The context sentence is deliberately NOT translated here
+        # anymore: that full gloss pass on every click made word
+        # selection feel slow, and nothing displayed its result.
         lines_fa: list[str] = []
-        ipa_disp = entry.ipa.strip("/") if entry.ipa else ""
-        title = f"{entry.word}  /{ipa_disp}/" if ipa_disp else entry.word
-        if entry.pos:
-            lines_en.append(f"Part of speech: {entry.pos}. Frequency/CEFR: {entry.cefr or '—'}.")
-        # Persian meta line: only the parts that exist (an empty IPA used
-        # to render a bare "تلفظ: //" — and guessed full-form POS values
-        # like "adverb" duplicated when the short map missed them).
-        fa_bits: list[str] = []
-        if entry.pos:
-            fa_bits.append(f"نقش دستوری: {pos_fa}"
-                           + (f" ({entry.pos})" if pos_fa != entry.pos else ""))
-        if entry.cefr:
-            fa_bits.append(f"سطح تقریبی: {entry.cefr}")
-        if ipa_disp:
-            fa_bits.append(f"تلفظ: /{ipa_disp}/")
-        if fa_bits:
-            lines_fa.append("؛ ".join(fa_bits))
-        if entry.en_def:
-            lines_en.append(f"Monolingual definition (English only): {entry.en_def}")
-        else:
-            lines_en.append("No monolingual definition is stored for this word yet; read it in its sentence below.")
         if entry.fa_def:
-            lines_fa.append(f"Bilingual meaning (معنی فارسی): {entry.fa_def}")
+            lines_fa.append(f"معنی فارسی: {entry.fa_def}")
         else:
             equivalents = self.translator.reverse_lookup(entry.word)
             if equivalents:
                 gloss.fa = ", ".join(equivalents)
                 gloss.known = True
                 gloss.lemma = equivalents[0]
-                lines_en.append(f"English equivalents: {', '.join(equivalents)}")
-                lines_fa.append(f"معادل انگلیسی این واژه‌ی فارسی: {', '.join(equivalents)}")
+                lines_fa.append(f"معادل انگلیسی: {', '.join(equivalents)}")
             else:
-                lines_fa.append("معنی فارسی برای این کلمه در دیکشنری آفلاین ثبت نشده است؛ می‌توانید آن را ذخیره و خودتان معنی را اضافه کنید.")
-        if entry.en_ex:
-            lines_en.append(f"Example: “{entry.en_ex}”")
-            if entry.fa_ex:
-                lines_fa.append(f"ترجمه مثال: {entry.fa_ex}")
-        if sentence:
-            lines_en.append("")
-            lines_en.append(f"In your book: “{sentence}”")
-            if sentence_fa:
-                lines_fa.append(f"ترجمه‌ی جمله‌ی کتاب: {sentence_fa}")
-            unknowns = _unknown_words(tr.glosses) if tr is not None else []
-            if unknowns:
-                lines_fa.append("کلمات ناشناخته در این جمله: " + "، ".join(unknowns[:12]))
-        if entry.syn:
-            lines_en.append(f"Synonyms: {', '.join(entry.syn)}")
-            lines_fa.append(f"مترادف‌ها: {', '.join(entry.syn)}")
-        if entry.ant:
-            lines_en.append(f"Antonyms: {', '.join(entry.ant)}")
-            lines_fa.append(f"متضادها: {', '.join(entry.ant)}")
-        if entry.family:
-            lines_en.append(f"Word family: {', '.join(entry.family)}")
-            lines_fa.append(f"خانواده‌ی کلمه: {', '.join(entry.family)}")
-        if entry.note and entry.note.strip() not in {"", "|"}:
-            lines_fa.append(f"نکته: {entry.note}")
-        tips = [
-            "روش یادگیری: اول بلند بخوانید، بعد مثال خودتان را با همین کلمه بسازید، در پایان آن را در مرور (SRS) ذخیره کنید.",
-        ]
+                lines_fa.append("معنی فارسی برای این کلمه در دیکشنری آفلاین ثبت نشده است.")
+        ipa_disp = entry.ipa.strip("/") if entry.ipa else ""
+        title = f"{entry.word}  /{ipa_disp}/" if ipa_disp else entry.word
         return Lesson(
             kind="word", title=title,
-            body_en="\n".join(lines_en), body_fa="\n".join(lines_fa),
-            entry=entry, sentence=sentence, sentence_fa=sentence_fa,
+            body_en="", body_fa="\n".join(lines_fa),
+            entry=entry, sentence=sentence, sentence_fa="",
             full_text=sentence,
-            glosses=[gloss.to_dict()], grammar=[], tips_fa=tips,
+            glosses=[gloss.to_dict()], grammar=[], tips_fa=[],
         )
 
     # -- sentence lesson -----------------------------------------------------
     def sentence_lesson(self, sentence: str, focus_word: str = "") -> Lesson:
         sentence = normalize_text(sentence).strip()
-        full_text = sentence  # uncapped original, for speech
+        full_text = sentence  # uncapped original, for speech + translation
         # A "sentence" arriving from OCR flow text is often a whole
-        # paragraph; a lesson must teach ONE sentence — the one holding the focus
-        # word when known, else the first.
+        # paragraph; the LESSON still teaches ONE sentence (the one
+        # holding the focus word when known, else the first) ...
         candidates = [s.strip() for s in split_sentences(sentence) if s.strip()]
         if len(candidates) > 1:
             fw = (focus_word or "").strip().lower()
@@ -196,46 +121,28 @@ class LessonEngine:
             sentence = picked
         if len(sentence) > 320:
             sentence = sentence[:317].rstrip() + "…"
-        tr = self.translator.translate_sentence(sentence)
-        # Real sentence translation only when online produced one;
-        # the offline gloss string must never masquerade as Persian.
+        # ... but TRANSLATION has no vocabulary/length limit (user
+        # request): every word of the full selected text is glossed
+        # and, when online mode is on, the whole text is translated.
+        # The body is the translation only — grammar hints, building
+        # blocks and unknown-word lists were removed (user request).
+        tr = self.translator.translate_sentence(full_text)
         fa_explain = tr.persian if tr.source == "online" else ""
-        analysis = self.grammar.analyze(sentence)
-        lines_en: list[str] = [f"Sentence: “{sentence}”"]
-        lines_fa: list[str] = []
         if tr.source == "online":
-            lines_fa.append(f"ترجمه: {tr.persian}")
-            lines_fa.append("این ترجمه آنلاین است و در حافظه‌ی برنامه ذخیره می‌شود.")
+            lines_fa = [f"ترجمه: {tr.persian}"]
         else:
             # No fake sentence translation offline (the gloss string
             # in English order reads as nonsense Persian — the core
-            # of the user's "ridiculous" complaint).  Follow the
-            # Yomitan model: gloss per word (table below), and a real
-            # sentence rendering only from the online translator.
-            lines_fa.append("ترجمه‌ی روانِ جمله آفلاین در دسترس نیست؛ معنی کلمه‌به‌کلمه در جدول «کلمه‌به‌کلمه»ی درس آمده است.")
-            lines_fa.append("برای ترجمه‌ی جمله، «ترجمه‌ی آنلاین» را در تنظیمات فعال کنید.")
-        unknowns = _unknown_words(tr.glosses)
-        if unknowns:
-            lines_fa.append("کلمات ناشناخته در این جمله (برای یادگیری): "
-                            + "، ".join(unknowns[:12]))
-        if analysis.subject or analysis.verb_phrase:
-            lines_en.append(f"Building blocks — subject: {analysis.subject or '—'} | verb phrase: {analysis.verb_phrase or '—'} | rest: {analysis.object_phrase or '—'}")
-            lines_fa.append(f"اجزای جمله — فاعل: {analysis.subject or '—'} | عبارت فعلی: {analysis.verb_phrase or '—'} | بقیه جمله: {analysis.object_phrase or '—'}")
-        for h in analysis.hints[:4]:
-            lines_en.append(f"{h.title_en}: {h.explanation_en} Example: {h.example}")
-            lines_fa.append(f"{h.title_fa}: {h.explanation_fa}")
+            # of the user's "ridiculous" complaint).  The gloss
+            # table carries the offline meaning word by word.
+            lines_fa = ["ترجمه‌ی روانِ جمله آفلاین در دسترس نیست؛ معنی کلمه‌به‌کلمه در جدول «کلمه‌به‌کلمه»ی درس آمده است."]
         glosses = [g.to_dict() for g in tr.glosses]
-        tips = [
-            "تکنیک سایه (Shadowing): جمله را بلند و هم‌زمان با صدای برنامه تکرار کنید.",
-            "اگر روی یک کلمه کلیک کنید، درس همان کلمه نمایش داده می‌شود؛ با دابل‌کلیک، درس کل جمله می‌آید.",
-        ]
         return Lesson(
             kind="sentence", title=truncate(sentence, 90),
-            body_en="\n".join(lines_en), body_fa="\n".join(lines_fa),
+            body_en="", body_fa="\n".join(lines_fa),
             entry=None, sentence=sentence, sentence_fa=fa_explain,
             full_text=full_text,
-            glosses=glosses, grammar=[h.to_dict() for h in analysis.hints],
-            tips_fa=tips,
+            glosses=glosses, grammar=[], tips_fa=[],
         )
 
     # -- review quiz ---------------------------------------------------------

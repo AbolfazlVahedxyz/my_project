@@ -69,7 +69,9 @@ def rank_voices(voices: list[VoiceInfo]) -> list[VoiceInfo]:
 
 # Microsoft Edge neural voices via the open-source edge-tts package
 # (github.com/rany2/edge-tts): genuinely native-sounding, free, no API
-# key — but online.  Used when no natural SAPI voice is installed.
+# key — but online.  Used ONLY when the user explicitly picks an
+# Edge voice in Settings; auto mode is fully local (user request:
+# weak internet must never block speaking).
 EDGE_VOICE_ITEMS = [
     ("en-US-AriaNeural", "Aria"),
     ("en-US-JennyNeural", "Jenny"),
@@ -96,18 +98,14 @@ def _decide_backend(preferred_voice: str, sapi_best: VoiceInfo | None,
                     sapi_best_score: int, edge_ok: bool) -> str:
     """Pick the speech backend: 'edge' | 'sapi' | 'qt'.
 
-    Explicit user choice wins (edge:… selects Edge neural voices).
-    Auto: an installed NATURAL SAPI voice (score >= 100) beats the
-    online service (instant + offline); if only robotic voices are
-    installed, Edge neural speech wins; otherwise SAPI, else Qt."""
+    Auto is LOCAL-only (user request — weak internet must not block
+    speaking): the best installed SAPI voice, else Qt.  Explicit
+    user choice wins: an 'edge:…' voice selects Edge neural speech,
+    any other explicit voice selects SAPI."""
     if preferred_voice.startswith("edge:"):
         return "edge" if edge_ok else "sapi"
     if preferred_voice:
         return "sapi"
-    if sapi_best is not None and sapi_best_score >= 100:
-        return "sapi"
-    if edge_ok:
-        return "edge"
     return "sapi" if sapi_best is not None else "qt"
 
 
@@ -392,7 +390,9 @@ class SpeechService:
             best = ranked[0] if ranked else None
             score = _voice_score(best) if best is not None else -10**9
             backend = _decide_backend(self._voice, best, score, _edge_importable())
-            order = ("edge", "sapi") if backend == "edge" else ("sapi", "edge")
+            # Local backends never fall through to the online one;
+            # only an explicit Edge choice talks to the network.
+            order = ("edge", "sapi") if backend == "edge" else ("sapi",)
             for name in order:
                 ok = self._speak_edge(text) if name == "edge" else self._speak_sapi(text)
                 if ok:

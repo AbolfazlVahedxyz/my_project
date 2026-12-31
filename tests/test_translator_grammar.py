@@ -82,13 +82,18 @@ def test_word_and_sentence_lessons(dictionary, translator, grammar):
     engine = LessonEngine(dictionary, translator, grammar)
     wl = engine.word_lesson("achieve", "You can achieve your goal.")
     assert wl.entry is not None and wl.entry.word == "achieve"
-    assert "goal" in wl.body_en or "achieve" in wl.body_en.lower()
+    # Translation only (user request): Persian meaning in the body,
+    # no synonyms/antonyms/examples/tips lesson material.
+    assert wl.body_fa.startswith("معنی فارسی:")
+    assert "مترادف" not in wl.body_fa and "متضاد" not in wl.body_fa
+    assert "Synonyms" not in wl.body_en and "Antonyms" not in wl.body_en
+    assert wl.full_text == "You can achieve your goal."
     sl = engine.sentence_lesson("She is reading a good book.", "reading")
     # Offline (test translator): no fake sentence translation is
     # presented or stored — the gloss table carries offline meaning.
     assert sl.sentence_fa == ""
     assert "ترجمه‌ی روان" in sl.body_fa
-    assert sl.grammar
+    assert sl.grammar == []  # grammar-hint lesson extras removed (user request)
 
 
 def test_sentence_lesson_picks_one_sentence_and_hides_offline_salad(dictionary, translator, grammar):
@@ -102,7 +107,12 @@ def test_sentence_lesson_picks_one_sentence_and_hides_offline_salad(dictionary, 
     assert sl.sentence.startswith("The youngest")
     assert "steeped" not in sl.sentence
     assert "جوان چه کسی" not in sl.body_fa          # no word-salad Persian
-    assert "voraciously" in sl.body_fa              # listed as unknown instead
+    # No length/vocabulary limit for translation: the gloss table
+    # covers the WHOLE paragraph (both sentences), while the body
+    # stays translation-only (no unknown-word lesson list).
+    gloss_tokens = [g["token"] for g in sl.glosses]
+    assert "voraciously" in gloss_tokens and "steeped" in gloss_tokens
+    assert "voraciously" not in sl.body_fa
     assert not hasattr(sl, "quiz")  # quick-exercise section removed (user request)
 
 
@@ -126,3 +136,25 @@ def test_sentence_lesson_full_text_is_uncapped_for_speech(dictionary, translator
     sl2 = engine.sentence_lesson(para, "voraciously")
     assert sl2.full_text == para
     assert sl2.sentence.startswith("The youngest")  # still ONE teaching sentence
+
+
+def test_online_translation_chunks_long_text_without_limit(dictionary, translator):
+    """User: remove the length limit for translation. Long online
+    translation is sent in <=400-char chunks (the endpoint rejects
+    very long single queries) and fully reassembled."""
+    calls = []
+
+    def fake_translate(text, target="fa"):
+        calls.append(text)
+        return f"[{text}]"
+
+    dictionary.translate_online = fake_translate
+    translator.online = True
+    para = " ".join(
+        f"Sentence {i} about reading books and learning new words every day."
+        for i in range(12))
+    out = translator.translate_sentence(para)
+    assert out.source == "online"
+    assert len(calls) > 1
+    assert all(len(c) <= 400 for c in calls)
+    assert out.persian.count("Sentence") == 12

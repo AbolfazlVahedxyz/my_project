@@ -13,7 +13,7 @@ import re
 from dataclasses import dataclass, field
 
 from .dictionary import Dictionary, Entry
-from .text_utils import detect_language, normalize_text, strip_punct, tokenize
+from .text_utils import detect_language, normalize_text, split_sentences, strip_punct, tokenize
 
 # Longest-first phrase table, matched on the lower-cased token stream.
 _PHRASES: dict[str, str] = {
@@ -276,11 +276,46 @@ class Translator:
         persian, source = offline, "offline"
         want_online = self.online if use_online is None else use_online
         if want_online and english:
-            online_text = self.dictionary.translate_online(english, "fa")
+            online_text = self._translate_online_chunked(english)
             if online_text:
                 persian, source = online_text, "online"
         return SentenceTranslation(english=english, persian_offline=offline,
                                    persian=persian, source=source, glosses=glosses)
+
+    def _translate_online_chunked(self, english: str, limit: int = 400) -> str:
+        """Translate arbitrarily long text online with no length cap
+        (user request): chunk on sentence/word boundaries (the
+        MyMemory endpoint rejects very long single queries) and
+        join the pieces.  Returns "" if any chunk fails."""
+        chunks: list[str] = []
+        cur = ""
+        for sent in split_sentences(english):
+            sent = sent.strip()
+            while sent:
+                room = limit - len(cur) - (1 if cur else 0)
+                if len(sent) <= room:
+                    cur = f"{cur} {sent}" if cur else sent
+                    sent = ""
+                elif cur:
+                    chunks.append(cur)
+                    cur = ""
+                else:
+                    cut = sent.rfind(" ", 0, limit)
+                    if cut <= 0:
+                        cut = limit
+                    chunks.append(sent[:cut].strip())
+                    sent = sent[cut:].strip()
+        if cur:
+            chunks.append(cur)
+        out: list[str] = []
+        for chunk in chunks:
+            if not chunk:
+                continue
+            piece = self.dictionary.translate_online(chunk, "fa")
+            if not piece:
+                return ""
+            out.append(piece.strip())
+        return " ".join(out)
 
     def translate_text(self, text: str, use_online: bool | None = None) -> str:
         return self.translate_sentence(text, use_online=use_online).persian
