@@ -61,7 +61,7 @@ npx cap sync       # کپی وب‌اپ جدید به هر دو پروژه‌ی 
 - **مک/لینوکس:** `./build-android.sh`
 - خروجی: `widgetool-android-debug.apk` (قابل نصب روی هر گوشی اندرویدی؛ برای انتشار در بازار/گوگل‌پلی نسخه‌ی Release با امضا بگیر).
 
-پیش‌نیاز: Node.js + جاوا ۱۷ + Android SDK — راحت‌ترین راه نصب **Android Studio** است (هر سه را با هم می‌دهد/راهنمایی می‌کند).
+پیش‌نیاز: Node.js + جاوا ۲۱ + Android SDK — راحت‌ترین راه نصب **Android Studio** است (هر سه را با هم می‌دهد/راهنمایی می‌کند).
 
 همچنین توی گیت‌هاب، ورک‌فلو‌ی **Build Widgetool Android APK** هست: از تب Actions آن را Run کن، APK ساخته شده را از Artifacts دانلود کن.
 

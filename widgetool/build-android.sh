@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # بیلد نسخه‌ی اندروید ویجتول (APK قابل نصب) — مک/لینوکس
-# پیش‌نیاز: Node.js، جاوا ۱۷ و Android SDK (نصب با Android Studio راحت‌ترین راهه)
+# پیش‌نیاز: Node.js، جاوا ۲۱ و Android SDK (نصب با Android Studio راحت‌ترین راهه)
 set -e
 cd "$(dirname "$0")"
 [ -d node_modules ] || npm install

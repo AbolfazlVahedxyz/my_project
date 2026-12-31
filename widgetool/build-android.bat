@@ -1,6 +1,6 @@
 @echo off
 REM ساخت نسخه اندروید ویجتول (APK) — ویندوز
-REM پیش‌نیاز: Node.js، جاوا ۱۷، Android SDK — راحت‌ترین راه: نصب Android Studio
+REM پیش‌نیاز: Node.js، جاوا ۲۱، Android SDK — راحت‌ترین راه: نصب Android Studio
 cd /d %~dp0
 if not exist node_modules call npm install
 call npx cap sync android
