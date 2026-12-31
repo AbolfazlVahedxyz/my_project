@@ -66,7 +66,8 @@ jobs:
           sleep 2
           curl -s -o /dev/null -w "dns ok, http %{http_code}\n" --max-time 20 https://example.com/ \
             | tee -a ci-results/warp_speed/speed.log
-          P="-sS --max-time 40 --socks5-hostname 127.0.0.1:10808"
+          # traffic already goes through the interface; no socks hop here
+          P="-sS --max-time 40"
           {
             echo "== exit ==";      curl $P https://api.country.is
             echo "== tiktok ==";    curl $P -o /dev/null -w "%{size_download} B in %{time_total}s\n" https://www.tiktok.com/
