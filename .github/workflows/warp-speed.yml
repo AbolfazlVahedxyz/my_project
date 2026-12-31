@@ -75,6 +75,32 @@ jobs:
             echo "== 10MB ==";      curl $P -o /dev/null -w "%{speed_download} B/s\n" "https://speed.cloudflare.com/__down?bytes=10000000"
           } | tee -a ci-results/warp_speed/speed.log
 
+      - name: Build the sing-box profile and prove it carries traffic
+        run: |
+          set +e
+          FILES="v2ray_agent/free_server/warp_fast.conf"
+          for extra in warp_fast2.conf warp_fast3.conf; do
+            [ -f "v2ray_agent/free_server/$extra" ] && FILES="$FILES --more v2ray_agent/free_server/$extra"
+          done
+          python3 v2ray_agent/build_warp_profile.py $FILES \
+            --out v2ray_agent/free_server/warp_profile.json 2>&1 | tee -a ci-results/warp_speed/speed.log
+          /tmp/bin/sing-box check -c v2ray_agent/free_server/warp_profile.json \
+            && echo "sing-box: profile OK" | tee -a ci-results/warp_speed/speed.log
+
+          sudo wg-quick down /tmp/fast.conf 2>/dev/null || true
+          /tmp/bin/sing-box run -c v2ray_agent/free_server/warp_profile.json > /tmp/sb.log 2>&1 &
+          echo $! > /tmp/sb.pid
+          sleep 6
+          P="-sS --max-time 40 --socks5-hostname 127.0.0.1:10808"
+          {
+            echo "== через sing-box profile =="
+            echo "== exit ==";      curl $P https://api.country.is
+            echo "== tiktok ==";    curl $P -o /dev/null -w "%{size_download} B in %{time_total}s\n" https://www.tiktok.com/
+            echo "== instagram =="; curl $P -o /dev/null -w "%{size_download} B in %{time_total}s\n" https://www.instagram.com/
+            echo "== 10MB ==";      curl $P -o /dev/null -w "%{speed_download} B/s\n" "https://speed.cloudflare.com/__down?bytes=10000000"
+          } | tee -a ci-results/warp_speed/speed.log
+          tail -5 /tmp/sb.log | tee -a ci-results/warp_speed/speed.log
+
       - name: Publish
         if: always()
         run: |
@@ -84,9 +110,12 @@ jobs:
           git config user.name "speed bot"
           git add -A ci-results/warp_speed
           test -f v2ray_agent/free_server/warp_fast.conf && git add v2ray_agent/free_server/warp_fast.conf
+          test -f v2ray_agent/free_server/warp_profile.json && git add v2ray_agent/free_server/warp_profile.json
           git commit -m "ci: WARP speed ranking [skip ci]"
           git push
 
       - name: Stop
         if: always()
-        run: sudo wg-quick down /tmp/fast.conf 2>/dev/null || true
+        run: |
+          kill "$(cat /tmp/sb.pid)" 2>/dev/null || true
+          sudo wg-quick down /tmp/fast.conf 2>/dev/null || true
