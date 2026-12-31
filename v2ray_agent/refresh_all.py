@@ -49,7 +49,20 @@ def refresh_v2box() -> int:
 
 
 def refresh_resilient(xray: bool) -> bool:
-    subs = [str(ROOT / "sub_stable.txt"), str(ROOT / "sub.txt")]
+    # The freshest list wins: main/sub_personal.txt is rebuilt every five
+    # minutes, the local sub_*.txt files are snapshots from days ago. Building
+    # the anti-drop profiles from the fresh one is the whole point of the loop.
+    subs = []
+    fresh = fetch(FRESH_LIST)
+    if fresh:
+        links = [line.strip() for line in fresh.splitlines()
+                 if line.strip().startswith(("vless://", "vmess://", "trojan://", "ss://"))]
+        if links:
+            fresh_path = ROOT / "sub_fresh.txt"
+            fresh_path.write_text("\n".join(links) + "\n", encoding="utf-8")
+            subs.append(str(fresh_path))
+            print(f"  fresh source: {len(links)} کانفیگ از main")
+    subs += [str(ROOT / "sub_stable.txt")]
     subs = [p for p in subs if Path(p).exists()]
     if not subs:
         return False
