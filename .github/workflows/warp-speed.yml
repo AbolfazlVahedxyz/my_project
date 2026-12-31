@@ -80,11 +80,14 @@ jobs:
       - name: Build the sing-box profile and prove it carries traffic
         run: |
           set +e
-          FILES="v2ray_agent/free_server/warp_fast.conf"
+          # build_warp_profile.py takes --conf/--more flags; passing the path
+          # positionally made argparse fail with "--conf is required" and left
+          # warp_profile.json stale (it still carried a dead key).
+          ARGS=(--conf v2ray_agent/free_server/warp_fast.conf)
           for extra in warp_fast2.conf warp_fast3.conf; do
-            [ -f "v2ray_agent/free_server/$extra" ] && FILES="$FILES --more v2ray_agent/free_server/$extra"
+            [ -f "v2ray_agent/free_server/$extra" ] && ARGS+=(--more "v2ray_agent/free_server/$extra")
           done
-          python3 v2ray_agent/build_warp_profile.py $FILES \
+          python3 v2ray_agent/build_warp_profile.py "${ARGS[@]}" \
             --out v2ray_agent/free_server/warp_profile.json 2>&1 | tee -a ci-results/warp_speed/speed.log
           /tmp/bin/sing-box check -c v2ray_agent/free_server/warp_profile.json \
             && echo "sing-box: profile OK" | tee -a ci-results/warp_speed/speed.log
