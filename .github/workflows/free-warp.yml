@@ -150,7 +150,7 @@ jobs:
           git config user.email "agent@arena.local"
           git config user.name "Arena Agent"
           mkdir -p v2ray_agent/free_server/logs
-          cp /tmp/warp_gen.log /tmp/warp_scan.log /tmp/warp_verify.log /tmp/warp_client.log /tmp/wgtest.log /tmp/warp_probe.log \
+          cp /tmp/warp_gen.log /tmp/warp_reuse.log /tmp/warp_scan.log /tmp/warp_verify.log /tmp/warp_client.log /tmp/wgtest.log /tmp/warp_probe.log \
              v2ray_agent/free_server/logs/ 2>/dev/null
           # No -f: v2ray_agent/free_server/.gitignore excludes warp_key.json
           # (a live WARP credential). Forcing the add would commit it again.
