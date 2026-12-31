@@ -106,7 +106,7 @@ boot_test() { # $1 = label, $2 = timeout seconds, $3 = avd, $4 = keep|kill
   raw "--- boot_test $label avd=$avd (timeout ${tmo}s) ---"
   adb kill-server >/dev/null 2>&1 || true
   emulator @$avd ${EXTRA_EMU_OPTS:-} -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot \
-    -noaudio -no-boot-anim -writable-system -wipe-data > "/tmp/emu_${label}.log" 2>&1 &
+    -noaudio -no-boot-anim -writable-system -wipe-data ${EMU_TAIL:-} > "/tmp/emu_${label}.log" 2>&1 &
   local emu_pid=$!
   while [ $elapsed -lt "$tmo" ]; do
     sleep 5
@@ -146,44 +146,54 @@ boot_test() { # $1 = label, $2 = timeout seconds, $3 = avd, $4 = keep|kill
 mkdir -p "$ANDROID_AVD_HOME"
 yes | avdmanager create avd -n probe -k "system-images;android-35;google_apis_playstore;x86_64" -d pixel_6 --force >> "$REPORT" 2>&1 || true
 
-raw "=== ROUND8: bootconfig key forms ==="
-dump2() { # $1 = tag
+raw "=== ROUND9: kernel-level tells (qemu empty, cpu model) ==="
+dump9() { # $1 = tag
   if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" != "1" ]; then
     raw "$1 not booted - skip dumps"
     return 0
   fi
-  for gp in ro.boot.serialno ro.serialno ro.bootimage.build.fingerprint ro.boot.bootimage.build.fingerprint vendor.qemu.sf.fake_camera ro.kernel.qemu ro.boot.qemu ro.hardware ro.boot.hardware ro.boot.verifiedbootstate ro.boot.vbmeta.device_state; do
+  for gp in ro.kernel.qemu ro.boot.qemu ro.hardware ro.boot.hardware ro.dalvik.vm.native.bridge ro.boot.verifiedbootstate; do
     echo "$1 $gp=$(adb shell getprop $gp 2>/dev/null | tr -d '\r')" >> "$REPORT" || true
   done
+  { echo "$1 uname_a: $(adb shell uname -a 2>/dev/null | tr -d '\r')"
+    echo "$1 uname_m: $(adb shell uname -m 2>/dev/null | tr -d '\r')"
+    echo "$1 cpuinfo_model: $(adb shell "grep -m1 'model name' /proc/cpuinfo" 2>/dev/null | tr -d '\r')"
+    echo "$1 cpuinfo_vendor: $(adb shell "grep -m1 vendor_id /proc/cpuinfo" 2>/dev/null | tr -d '\r')"
+    echo "$1 cpuinfo_head:"; adb shell "head -12 /proc/cpuinfo" 2>/dev/null
+  } >> "$REPORT" 2>&1 || true
 }
 kill_emu() {
-  adb emu kill >/dev/null 2>&1 || true
+  timeout 20 adb emu kill >/dev/null 2>&1 || true
   sleep 3; pkill -9 -f qemu-system >/dev/null 2>&1 || true; adb kill-server >/dev/null 2>&1 || true
   sleep 2
 }
 yes | avdmanager create avd -n probe2 -k "system-images;android-35;google_apis;x86_64" -d pixel_6 --force >> "$REPORT" 2>&1 || true
 
 restore
-EXTRA_EMU_OPTS="-append-userspace-opt ro.bootimage.build.fingerprint=google/Pixel_6/oriole:15/AE3A.240806.043/12960925:user/release-keys"
-boot_test F5b_direct_bootimage_key 240 probe2 keep
-dump2 F5b
+boot_test G0_control 240 probe2 keep
+dump9 G0
 kill_emu
 
-EXTRA_EMU_OPTS="-append-userspace-opt androidboot.serialno=1A2B3C4D5E6F"
-boot_test F3b_append_serialno 240 probe2 keep
-dump2 F3b
-kill_emu
-
-EXTRA_EMU_OPTS="-append-userspace-opt androidboot.qemu=0 -append-userspace-opt androidboot.verifiedbootstate=green"
-boot_test F7_qemu0_green 240 probe2 keep
-dump2 F7
-kill_emu
-
-EXTRA_EMU_OPTS="-append-userspace-opt androidboot.hardware=oriole"
-boot_test F8_hardware_oriole 240 probe2 keep
-dump2 F8
+restore
+EXTRA_EMU_OPTS="-append-userspace-opt androidboot.qemu="
+boot_test G1_qemu_empty 240 probe2 keep
+dump9 G1
 kill_emu
 unset EXTRA_EMU_OPTS
+
+restore
+EMU_TAIL="-qemu -cpu max"
+boot_test G2_cpu_max 240 probe2 keep
+dump9 G2
+kill_emu
+unset EMU_TAIL
+
+restore
+EMU_TAIL="-qemu -cpu qemu64"
+boot_test G3_cpu_qemu64 240 probe2 keep
+dump9 G3
+kill_emu
+unset EMU_TAIL
 restore
 
 raw "=== BOOTRESULT SUMMARY ==="
