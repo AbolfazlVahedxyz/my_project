@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>زبان‌یار | LinguaBook + LinguaMaster — یادگیری زبان با کتاب، PDF، ویدیو و هوش مصنوعی</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-emoji">🦉</span>
+    <div>
+      <h1>زبان‌یار</h1>
+      <p>LinguaBook + LinguaMaster — کتاب، PDF، ویدیو و معلم زبان</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="stat-pill" title="امتیاز تجربه">⭐ <span id="xpVal">0</span> XP</div>
+    <div class="stat-pill" title="روزهای متوالی">🔥 <span id="streakVal">0</span></div>
+    <div class="stat-pill" title="سطح یادگیرنده">🏅 سطح <span id="levelVal">1</span></div>
+    <button class="icon-btn" id="themeBtn" title="تغییر پوسته">🌙</button>
+    <button class="icon-btn" id="settingsBtn" title="تنظیمات">⚙️</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="reader">📚 کتاب‌خوان</button>
+  <button class="tab" data-tab="lm">🧠 LinguaMaster</button>
+  <button class="tab" data-tab="video">🎬 ویدیو</button>
+  <button class="tab" data-tab="cards">🃏 فلش‌کارت <span class="badge" id="dueBadge" hidden>0</span></button>
+  <button class="tab" data-tab="lessons">🎓 درس‌ها</button>
+  <button class="tab" data-tab="tutor">🤖 معلم AI</button>
+  <button class="tab" data-tab="plan">📅 برنامه مطالعه</button>
+  <button class="tab" data-tab="progress">📊 پیشرفت</button>
+</nav>
+
+<main>
+  <!-- ============ READER ============ -->
+  <section id="tab-reader" class="panel active">
+    <div class="toolbar card">
+      <label class="btn primary">
+        📂 آپلود کتاب (EPUB / TXT)
+        <input type="file" id="bookFile" accept=".epub,.txt,.md" hidden>
+      </label>
+      <button class="btn" id="sampleBookBtn">📖 کتاب نمونه</button>
+      <button class="btn" id="bilingualBtn">🌐 حالت دوزبانه: خاموش</button>
+      <button class="btn" id="fontBtn">A+</button>
+      <button class="btn danger" id="clearBookBtn">🗑 پاک کردن</button>
+      <span class="hint">روی هر کلمه کلیک کن تا ترجمه‌اش رو ببینی و ذخیره کنی 👆</span>
+    </div>
+    <div id="bookArea" class="book card">
+      <div class="empty-state">
+        <div class="empty-emoji">📚</div>
+        <h3>هنوز کتابی باز نکردی</h3>
+        <p>یه کتاب EPUB یا TXT آپلود کن، یا «کتاب نمونه» رو بزن تا همین الان شروع کنی.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LINGUAMASTER: PDF READER + OFFLINE LESSONS ============ -->
+  <section id="tab-lm" class="panel">
+    <div class="toolbar card lm-toolbar">
+      <label class="btn primary">
+        📂 باز کردن PDF
+        <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden>
+      </label>
+      <button class="btn" id="lmSampleBtn">📖 صفحه‌ی نمونه</button>
+      <button class="btn" id="lmZoomOut" title="کوچک‌تر">−</button>
+      <span class="hint" id="lmZoomLabel">۱۰۰٪</span>
+      <button class="btn" id="lmZoomIn" title="بزرگ‌تر">+</button>
+      <button class="btn" id="lmPrevPage">➤ صفحه قبل</button>
+      <span class="hint" id="lmPageLabel">بدون PDF</span>
+      <button class="btn" id="lmNextPage">صفحه بعد ➤</button>
+      <button class="btn" id="lmBookmark">🔖 نشانک</button>
+      <button class="btn primary" id="lmLessonBtn">🎓 درس از این صفحه</button>
+    </div>
+
+    <div id="lmDrop" class="lm-drop card">
+      <div class="empty-emoji">📄</div>
+      <h3>کتاب PDF خودت رو اینجا رها کن</h3>
+      <p class="muted">یا دکمه‌ی «باز کردن PDF» رو بزن. متن صفحه کلیک‌پذیر می‌شه؛ روی کلمه برای درس کلمه و دابل‌کلیک برای درس جمله.</p>
+    </div>
+
+    <div class="lm-grid">
+      <div class="card lm-pdf-card">
+        <div class="lm-pdf-tools">
+          <input type="search" id="lmSearch" class="text-input" placeholder="جست‌وجو در متن PDF…">
+          <button class="btn" id="lmSearchBtn">جست‌وجو</button>
+          <span class="hint" id="lmSearchResults"></span>
+        </div>
+        <div id="lmPdfViewer" class="lm-pdf-viewer" hidden>
+          <canvas id="lmCanvas"></canvas>
+        </div>
+        <div id="lmPdfEmpty" class="empty-state">
+          <div class="empty-emoji">🧠</div>
+          <h3>LinguaMaster</h3>
+          <p>درس کلمه و جمله، گرامر، واژگان آفلاین و معلم صفحه‌ی باز اینجا هست.</p>
+        </div>
+        <div id="lmPdfText" class="book lm-pdf-text" hidden></div>
+      </div>
+
+      <aside class="card lm-side">
+        <h3>📘 درس انتخابی</h3>
+        <div id="lmLesson" class="lm-lesson">
+          <p class="muted">روی یک کلمه یا جمله کلیک کن تا معنی، نقش دستوری، سطح CEFR، مثال و توضیح گرامر رو ببینی.</p>
+        </div>
+        <hr>
+        <h3>🌐 مترجم LinguaMaster</h3>
+        <textarea id="lmTranslateInput" class="text-input lm-textarea" rows="3" placeholder="متن انگلیسی یا فارسی رو اینجا بنویس…"></textarea>
+        <div class="toolbar lm-mini-tools">
+          <button class="btn primary" id="lmTranslateBtn">ترجمه</button>
+          <button class="btn" id="lmSpeakSelection">🔊 خواندن انتخاب</button>
+        </div>
+        <div id="lmTranslateOutput" class="lm-translate-output muted">ترجمه‌ی روان آنلاین اختیاریه؛ جدول کلمه‌به‌کلمه همیشه آفلاین کار می‌کنه.</div>
+        <hr>
+        <h3>📝 یادداشت‌ها</h3>
+        <button class="btn" id="lmAddNote">＋ یادداشت صفحه‌ی باز</button>
+        <div id="lmNotes" class="lm-notes"></div>
+        <hr>
+        <h3>📚 کتابخانه و نشانک‌ها</h3>
+        <div id="lmLibrary" class="lm-library"></div>
+      </aside>
+    </div>
+
+    <div class="card lm-tutor-card">
+      <h3>🤖 معلم صفحه‌ی باز</h3>
+      <p class="muted">این معلم بدون اینترنت از متن صفحه و دیکشنری آفلاین جواب می‌ده: معنی بپرس، گرامر بخواه یا از صفحه آزمون بگیر.</p>
+      <div class="chat-input-row">
+        <input type="text" id="lmTutorInput" placeholder="مثلاً: معنی achieve چیست؟ یا گرامر این صفحه رو بگو" autocomplete="off">
+        <button class="btn primary" id="lmTutorSend">ارسال ➤</button>
+      </div>
+      <div id="lmTutorOutput" class="lm-tutor-output muted">هنوز سؤالی نپرسیدی.</div>
+    </div>
+  </section>
+
+  <!-- ============ VIDEO ============ -->
+  <section id="tab-video" class="panel">
+    <div class="toolbar card">
+      <label class="btn primary">
+        🎥 آپلود ویدیو
+        <input type="file" id="videoFile" accept="video/*" hidden>
+      </label>
+      <label class="btn">
+        💬 آپلود زیرنویس SRT
+        <input type="file" id="srtFile" accept=".srt" hidden>
+      </label>
+      <select id="speedSel" class="select">
+        <option value="0.5">سرعت ۰٫۵×</option>
+        <option value="0.75">سرعت ۰٫۷۵×</option>
+        <option value="1" selected>سرعت ۱×</option>
+        <option value="1.25">سرعت ۱٫۲۵×</option>
+        <option value="1.5">سرعت ۱٫۵×</option>
+      </select>
+      <span class="hint">زیرنویس دوزبانه (متن اصلی + ترجمه) نمایش داده می‌شه</span>
+    </div>
+    <div class="video-grid">
+      <div class="card video-box">
+        <video id="player" controls playsinline></video>
+        <div id="dualSub" class="dual-sub">
+          <div class="sub-orig" id="subOrig">زیرنویس اینجا نمایش داده می‌شه…</div>
+          <div class="sub-trans" id="subTrans"></div>
+        </div>
+      </div>
+      <div class="card sub-list-box">
+        <h3>📜 لیست زیرنویس</h3>
+        <div id="subList" class="sub-list">
+          <p class="muted">اول ویدیو و فایل SRT رو آپلود کن.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FLASHCARDS ============ -->
+  <section id="tab-cards" class="panel">
+    <div class="stats-row">
+      <div class="card stat"><span class="stat-num" id="statDue">0</span><span class="stat-label">برای مرور امروز</span></div>
+      <div class="card stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">کل فلش‌کارت‌ها</span></div>
+      <div class="card stat"><span class="stat-num" id="statMastered">0</span><span class="stat-label">تسلط‌یافته</span></div>
+      <div class="card stat"><span class="stat-num" id="statReviewed">0</span><span class="stat-label">مرور شده امروز</span></div>
+    </div>
+
+    <div class="card review-box" id="reviewBox">
+      <div class="empty-state">
+        <div class="empty-emoji">🃏</div>
+        <h3>مرور فلش‌کارت</h3>
+        <p>کلمات جدید رو از کتاب‌خوان یا ویدیو ذخیره کن، بعد اینجا با تکرار فاصله‌دار (SM-2) مرور کن.</p>
+        <button class="btn primary" id="startReviewBtn">▶ شروع مرور</button>
+      </div>
+    </div>
+
+    <div class="toolbar card">
+      <button class="btn" id="exportAnkiBtn">📤 خروجی Anki (CSV)</button>
+      <label class="btn">
+        📥 ورودی از Anki
+        <input type="file" id="importAnkiFile" accept=".csv,.txt" hidden>
+      </label>
+      <button class="btn danger" id="clearCardsBtn">🗑 حذف همه</button>
+    </div>
+    <div id="cardList" class="card-list"></div>
+  </section>
+
+  <!-- ============ LESSONS ============ -->
+  <section id="tab-lessons" class="panel">
+    <div class="card" id="lessonHome">
+      <h2>🎓 درس‌های تعاملی</h2>
+      <p class="muted">مثل دولینگو: تست چندگزینه‌ای، جای خالی، تطبیق کلمات و شنیداری — بر اساس سطح CEFR و کلمات خودت.</p>
+      <div class="level-grid" id="levelGrid"></div>
+      <div class="toolbar">
+        <button class="btn primary" id="startLessonBtn">▶ شروع درس</button>
+        <button class="btn" id="startMyLessonBtn">🃏 درس از کلمات من</button>
+        <span class="hint" id="lessonHint"></span>
+      </div>
+    </div>
+    <div class="card lesson-runner" id="lessonRunner" hidden>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="lessonProgress"></div>
+      </div>
+      <div id="lessonBody"></div>
+    </div>
+  </section>
+
+  <!-- ============ AI TUTOR ============ -->
+  <section id="tab-tutor" class="panel">
+    <div class="card tutor-box">
+      <div class="tutor-head">
+        <h2>🤖 معلم هوش مصنوعی</h2>
+        <p class="muted">مکالمه تمرین کن، متن‌هات رو اصلاح کن، گرامر بپرس. پیش‌فرض رایگان کار می‌کنه؛ برای مدل قوی‌تر از تنظیمات کلید API بذار.</p>
+        <div class="chips">
+          <button class="chip" data-prompt="لطفاً این متن رو اصلاح کن و اشتباه‌هام رو به فارسی توضیح بده: ">✍️ اصلاح متن</button>
+          <button class="chip" data-prompt="بیا با هم مکالمه‌ی انگلیسی تمرین کنیم. تو نقش یک دوست انگلیسی‌زبان رو بازی کن و از من سؤال بپرس.">💬 تمرین مکالمه</button>
+          <button class="chip" data-prompt="امروز یه نکته‌ی گرامری مهم و کاربردی بهم یاد بده با مثال.">📘 گرامر امروز</button>
+          <button class="chip" data-prompt="۱۰ کلمه‌ی جدید و کاربردی در سطح من بهم یاد بده با مثال و ترجمه‌ی فارسی.">✨ کلمات جدید</button>
+        </div>
+      </div>
+      <div id="chatArea" class="chat-area">
+        <div class="msg ai">سلام! 👋 من معلم زبان توام. هر چی دوست داری بپرس — اصلاح متن، مکالمه، گرامر یا کلمات جدید.</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="پیامت رو بنویس…" autocomplete="off">
+        <button class="btn primary" id="sendChatBtn">ارسال ➤</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STUDY PLAN ============ -->
+  <section id="tab-plan" class="panel">
+    <div class="card">
+      <h2>📅 برنامه‌ی مطالعه‌ی CEFR</h2>
+      <p class="muted">سطح و زمان روزانه‌ت رو انتخاب کن؛ یه برنامه‌ی ۷ روزه بر اساس همه‌ی ابزارهای این اپ می‌سازم.</p>
+      <div class="plan-controls">
+        <label>سطح فعلی:
+          <select id="planLevel" class="select">
+            <option value="A1">A1 — مبتدی</option>
+            <option value="A2">A2 — مقدماتی</option>
+            <option value="B1">B1 — متوسط</option>
+            <option value="B2">B2 — متوسط رو به بالا</option>
+          </select>
+        </label>
+        <label>زمان روزانه:
+          <select id="planTime" class="select">
+            <option value="15">۱۵ دقیقه</option>
+            <option value="30" selected>۳۰ دقیقه</option>
+            <option value="60">۱ ساعت</option>
+          </select>
+        </label>
+        <button class="btn primary" id="genPlanBtn">✨ ساخت برنامه</button>
+      </div>
+    </div>
+    <div id="planArea"></div>
+  </section>
+
+  <!-- ============ PROGRESS / LINGUAMASTER DASHBOARD ============ -->
+  <section id="tab-progress" class="panel">
+    <div class="stats-row">
+      <div class="card stat"><span class="stat-num" id="progressLevel">1</span><span class="stat-label">سطح یادگیرنده</span></div>
+      <div class="card stat"><span class="stat-num" id="progressXp">0</span><span class="stat-label">امتیاز تجربه</span></div>
+      <div class="card stat"><span class="stat-num" id="progressStreak">0</span><span class="stat-label">روز متوالی</span></div>
+      <div class="card stat"><span class="stat-num" id="progressDue">0</span><span class="stat-label">واژه‌ی سررسیده</span></div>
+    </div>
+    <div class="card">
+      <h2>🎯 هدف روزانه</h2>
+      <p class="muted">هر فعالیت، درس و مرور XP می‌سازه. هدف رو بر اساس زمانت تنظیم کن.</p>
+      <div class="toolbar">
+        <label class="hint">هدف روزانه (XP):
+          <input type="number" id="goalInput" class="text-input goal-input" min="10" max="10000" step="10" value="100">
+        </label>
+        <button class="btn primary" id="saveGoalBtn">ذخیره‌ی هدف</button>
+      </div>
+      <div class="progress-wrap goal-progress"><div class="progress-bar" id="goalBar"></div></div>
+      <p class="hint" id="goalText"></p>
+    </div>
+    <div class="card">
+      <h2>📈 نمودار ۷ روز اخیر</h2>
+      <div id="activityChart" class="activity-chart"></div>
+    </div>
+    <div class="card">
+      <h2>🃏 وضعیت واژگان</h2>
+      <div id="vocabStatus" class="stats-row"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Word popup -->
+<div id="wordPopup" class="popup" hidden>
+  <button class="popup-close" id="popupClose">✕</button>
+  <div class="popup-word" id="popupWord">—</div>
+  <div class="popup-trans" id="popupTrans">در حال ترجمه…</div>
+  <div class="popup-example" id="popupExample" hidden></div>
+  <div class="popup-meta" id="popupMeta"></div>
+  <div class="popup-actions">
+    <button class="btn" id="popupSpeak">🔊 تلفظ</button>
+    <button class="btn" id="popupLesson">📘 درس کامل</button>
+    <button class="btn primary" id="popupSave">💾 ذخیره در فلش‌کارت</button>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div id="settingsModal" class="modal" hidden>
+  <div class="modal-card card">
+    <h2>⚙️ تنظیمات</h2>
+    <label>زبان مبدأ (زبانی که یاد می‌گیری):
+      <select id="setSrc" class="select">
+        <option value="en">English — انگلیسی</option>
+        <option value="de">Deutsch — آلمانی</option>
+        <option value="fr">Français — فرانسوی</option>
+        <option value="es">Español — اسپانیایی</option>
+        <option value="it">Italiano — ایتالیایی</option>
+        <option value="ru">Русский — روسی</option>
+        <option value="ja">日本語 — ژاپنی</option>
+        <option value="ko">한국어 — کره‌ای</option>
+        <option value="ar">العربية — عربی</option>
+        <option value="tr">Türkçe — ترکی</option>
+      </select>
+    </label>
+    <label>زبان مقصد (زبان خودت):
+      <select id="setTgt" class="select">
+        <option value="fa">فارسی</option>
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+      </select>
+    </label>
+    <hr>
+    <label class="check-label"><input type="checkbox" id="setOnline"> فعال‌سازی ترجمه‌ی آنلاین LinguaMaster (MyMemory / Wiktionary)</label>
+    <label>پوسته‌ی برنامه:
+      <select id="setTheme" class="select">
+        <option value="dark">تیره</option>
+        <option value="light">روشن</option>
+        <option value="sepia">کرمی</option>
+      </select>
+    </label>
+    <label>سرعت تلفظ: <span id="speechRateLabel">۱×</span>
+      <input type="range" id="setSpeechRate" min="0.5" max="1.5" step="0.1" value="1">
+    </label>
+    <label>هدف روزانه (XP):
+      <input type="number" id="setDailyGoal" class="text-input" min="10" max="10000" step="10" value="100">
+    </label>
+    <hr>
+    <p class="muted">معلم AI: پیش‌فرض رایگان (Pollinations). برای مدل قوی‌تر، آدرس API سازگار با OpenAI + کلید رو وارد کن:</p>
+    <label>آدرس API (مثلاً https://api.openai.com/v1):
+      <input type="text" id="setApiBase" class="text-input" placeholder="خالی = رایگان">
+    </label>
+    <label>کلید API:
+      <input type="password" id="setApiKey" class="text-input" placeholder="sk-…">
+    </label>
+    <label>مدل:
+      <input type="text" id="setApiModel" class="text-input" placeholder="gpt-4o-mini">
+    </label>
+    <div class="modal-actions">
+      <button class="btn primary" id="saveSettingsBtn">💾 ذخیره</button>
+      <button class="btn" id="closeSettingsBtn">بستن</button>
+    </div>
+  </div>
+</div>
+
+<!-- Note editor -->
+<div id="noteModal" class="modal" hidden>
+  <div class="modal-card card">
+    <h2>📝 یادداشت جدید</h2>
+    <p class="muted" id="noteContext"></p>
+    <textarea id="noteText" class="text-input lm-textarea" rows="5" placeholder="نکته، جمله یا یادداشتت رو بنویس…"></textarea>
+    <div class="modal-actions">
+      <button class="btn primary" id="saveNoteBtn">💾 ذخیره‌ی یادداشت</button>
+      <button class="btn" id="closeNoteBtn">بستن</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+<script src="data/dictionary-data.js"></script>
+<script src="linguamaster.js"></script>
+</body>
+</html>
