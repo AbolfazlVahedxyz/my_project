@@ -1,0 +1,59 @@
+name: Build Widgetool Android APK
+
+# بیلد خودکار نسخه‌ی اندروید «ویجتول» و تحویل APK به‌صورت Artifact
+# اجرا: دستی (Actions -> Run workflow) یا با هر پوش روی widgetool/**
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "widgetool/**"
+      - ".github/workflows/build-widgetool-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: widgetool/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 35
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Install web deps and sync into Android project
+        working-directory: widgetool
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Build debug APK
+        working-directory: widgetool/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: widgetool-android-debug-apk
+          path: widgetool/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
