@@ -67,3 +67,15 @@ https://deploy.workers.cloudflare.com/?url=https://github.com/AbolfazlVahedxyz/m
 
 بساز و بگو کدام مسیر، در کدام مرحله. یا بنویس «قطع شد» — با همان تست ۳۰ درخواستی
 می‌سنجم و می‌گویم مشکل از سرور است یا از خط تو.
+
+## چک کردن Worker خودت (اختیاری، بدون دکمه)
+
+اگر Worker خودت را روی کلودفلر ساختی، فقط این را پر کن و کامیت کن:
+
+```bash
+# v2ray_agent/.verify-target
+host=my-worker.my-name.workers.dev
+uuid=
+```
+
+workflow «Verify a deployed worker» خودش اجرا می‌شود، از داخل خودِ Worker صفحهٔ واقعی می‌گیرد و نتیجه را در `v2ray_agent/ci-results/verify_worker/` می‌نویسد. اگر `uuid` را خالی بگذاری، از روی نام host حساب می‌شود.
