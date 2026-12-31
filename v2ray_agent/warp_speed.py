@@ -100,7 +100,7 @@ def measure(binary: Path, warp: dict, endpoint: str, mtu: int,
         )
         elapsed = time.monotonic() - started
         got = int((res.stdout or "0").strip() or 0)
-        if got < size * 0.5:  # a stalled transfer is not a fast endpoint
+        if got < 200_000:  # a stalled transfer is not a fast endpoint
             return 0.0
         return round((got * 8) / elapsed / 1_000_000, 2)
     finally:

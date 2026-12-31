@@ -70,11 +70,14 @@ jobs:
       - name: Publish
         if: always()
         run: |
+          set +e
+          ls -la ci-results/warp_speed
           git config user.email "agent@arena.local"
           git config user.name "speed bot"
-          git add ci-results/warp_speed v2ray_agent/free_server/warp_fast.conf
-          git commit -m "ci: WARP speed ranking [skip ci]" || echo "nothing to commit"
-          git push || echo "push skipped"
+          git add -A ci-results/warp_speed
+          test -f v2ray_agent/free_server/warp_fast.conf && git add v2ray_agent/free_server/warp_fast.conf
+          git commit -m "ci: WARP speed ranking [skip ci]"
+          git push
 
       - name: Stop
         if: always()
