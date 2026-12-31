@@ -6,6 +6,15 @@
 
 /* ---------------- State ---------------- */
 const LS_KEY = 'linguabook_v1';
+let storageWarningShown = false;
+let lastSaveSucceeded = true;
+const $ = id => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const todayStr = () => new Date().toDateString();
+const asArray = value => Array.isArray(value) ? value : [];
+const asObject = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+const finiteNumber = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+
 let state = loadState();
 
 function defaultState(){
@@ -19,28 +28,106 @@ function defaultState(){
     xp: 0, streak: 0, lastDay: '', activity: {},
     reviewedToday: { date:'', count:0 },
     plan: null,           // {level, minutes, days:[{title, tasks:[{text, mins, done}]}]}
-    chat: [], notes: [], library: [], bookmarks: [], lmBook: null, lmContext: ''
+    chat: [], notes: [], library: [], bookmarks: [], lmTutor: [],
+    lmBook: null, lmContext: ''
+  };
+}
+function normaliseCard(card){
+  if(!card || typeof card !== 'object') return null;
+  const word = String(card.word || '').trim();
+  if(!word) return null;
+  const status = ['new','learning','known'].includes(card.status) ? card.status : 'new';
+  return {
+    ...card,
+    id: String(card.id || uid()), word,
+    trans: String(card.trans || card.fa_def || ''),
+    ex: String(card.ex || card.en_ex || ''),
+    ease: Math.min(2.8, Math.max(1.3, finiteNumber(card.ease, 2.5))),
+    interval: Math.max(0, finiteNumber(card.interval, 0)),
+    reps: Math.max(0, finiteNumber(card.reps, 0)),
+    lapses: Math.max(0, finiteNumber(card.lapses, 0)),
+    due: finiteNumber(card.due, Date.now()),
+    createdAt: finiteNumber(card.createdAt, Date.now()),
+    status
+  };
+}
+function normalisePlan(plan){
+  if(!plan || typeof plan !== 'object' || !Array.isArray(plan.days)) return null;
+  return {
+    ...plan,
+    days: plan.days.map(day => ({
+      ...asObject(day),
+      name: String(day && day.name || ''),
+      tasks: asArray(day && day.tasks).map(task => ({
+        ...asObject(task),
+        text: String(task && task.text || ''),
+        mins: Math.max(0, finiteNumber(task && task.mins, 0)),
+        done: !!(task && task.done),
+        rewarded: !!(task && (task.rewarded || task.done))
+      }))
+    }))
   };
 }
 function loadState(){
   const base = defaultState();
   try{
     const s = JSON.parse(localStorage.getItem(LS_KEY));
-    if(!s) return base;
+    if(!s || typeof s !== 'object' || Array.isArray(s)) return base;
+    const settings = {...base.settings, ...asObject(s.settings)};
+    settings.srcLang = String(settings.srcLang || 'en');
+    settings.tgtLang = String(settings.tgtLang || 'fa');
+    settings.apiBase = String(settings.apiBase || '');
+    settings.apiKey = String(settings.apiKey || '');
+    settings.apiModel = String(settings.apiModel || 'gpt-4o-mini');
+    settings.online = !!settings.online;
+    settings.theme = ['dark','light','sepia'].includes(settings.theme) ? settings.theme : 'dark';
+    settings.speechRate = Math.min(1.5, Math.max(0.5, finiteNumber(settings.speechRate, 1)));
+    settings.dailyGoal = Math.min(10000, Math.max(10, finiteNumber(settings.dailyGoal, 100)));
+    const activity = asObject(s.activity);
+    Object.keys(activity).forEach(key => { activity[key] = Math.max(0, finiteNumber(activity[key], 0)); });
     return {
-      ...base, ...s,
-      settings: {...base.settings, ...(s.settings || {})},
-      book: {...base.book, ...(s.book || {})},
-      reviewedToday: {...base.reviewedToday, ...(s.reviewedToday || {})},
-      activity: s.activity || {}, notes: s.notes || [], library: s.library || [],
-      bookmarks: s.bookmarks || [], lmBook: s.lmBook || null, lmContext: s.lmContext || ''
+      ...base, ...asObject(s), settings,
+      cards: asArray(s.cards).map(normaliseCard).filter(Boolean),
+      book: {
+        ...base.book, ...asObject(s.book),
+        title: String(s.book && s.book.title || ''),
+        text: String(s.book && s.book.text || ''),
+        bilingual: !!(s.book && s.book.bilingual), big: !!(s.book && s.book.big)
+      },
+      xp: Math.max(0, finiteNumber(s.xp, 0)), streak: Math.max(0, finiteNumber(s.streak, 0)),
+      lastDay: String(s.lastDay || ''), activity,
+      reviewedToday: {
+        date: String(s.reviewedToday && s.reviewedToday.date || ''),
+        count: Math.max(0, finiteNumber(s.reviewedToday && s.reviewedToday.count, 0))
+      },
+      plan: normalisePlan(s.plan),
+      chat: asArray(s.chat).filter(m => m && (m.role === 'user' || m.role === 'ai')).map(m => ({role:m.role, text:String(m.text || '')})),
+      notes: asArray(s.notes).filter(n => n && typeof n === 'object'),
+      library: asArray(s.library).filter(b => b && typeof b === 'object'),
+      bookmarks: asArray(s.bookmarks).filter(b => b && typeof b === 'object'),
+      lmTutor: asArray(s.lmTutor).filter(m => m && (m.role === 'user' || m.role === 'ai')).map(m => ({role:m.role, text:String(m.text || '')})),
+      lmBook: s.lmBook && typeof s.lmBook === 'object' ? {...s.lmBook, pages:Array.isArray(s.lmBook.pages) ? s.lmBook.pages : undefined} : null,
+      lmContext: String(s.lmContext || '')
     };
   }catch(e){ return base; }
 }
-function saveState(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
-const $ = id => document.getElementById(id);
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-const todayStr = () => new Date().toDateString();
+function saveState(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    lastSaveSucceeded = true;
+    storageWarningShown = false;
+    return true;
+  }catch(e){
+    // Keep the app usable in private mode or when a large book exceeds quota.
+    console.warn('Could not persist language-app state', e);
+    if(!storageWarningShown && typeof toast === 'function'){
+      storageWarningShown = true;
+      toast('⚠️ ذخیره در مرورگر ممکن نشد؛ داده‌ها فقط در همین جلسه می‌مانند.');
+    }
+    lastSaveSucceeded = false;
+    return false;
+  }
+}
 
 function toast(msg){
   const t = $('toast'); t.textContent = msg; t.hidden = false;
@@ -83,17 +170,23 @@ document.querySelectorAll('.tab').forEach(btn=>{
 /* ---------------- Translation (MyMemory, free) ---------------- */
 const transCache = {};
 async function translate(text){
+  text = String(text || '').trim();
+  if(!text) return '';
   const s = state.settings;
   const key = s.srcLang+'|'+s.tgtLang+'|'+text;
   if(transCache[key]) return transCache[key];
   const url = 'https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+s.srcLang+'|'+s.tgtLang;
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timeout = controller ? setTimeout(()=>controller.abort(), 8000) : null;
   try{
-    const r = await fetch(url);
+    const r = await fetch(url, controller ? {signal:controller.signal} : undefined);
+    if(r.ok === false) return '';
     const j = await r.json();
     const t = (j.responseData && j.responseData.translatedText) || '';
-    transCache[key] = t;
+    if(t) transCache[key] = t;
     return t;
   }catch(e){ return ''; }
+  finally{ if(timeout) clearTimeout(timeout); }
 }
 
 /* ---------------- TTS ---------------- */
@@ -131,6 +224,7 @@ $('sampleBookBtn').addEventListener('click', ()=>{
   state.book.title = SAMPLE_BOOK.title;
   state.book.text = SAMPLE_BOOK.text;
   saveState(); renderBook();
+  if(typeof syncReaderBook === 'function') syncReaderBook(state.book);
   toast('📖 کتاب نمونه باز شد — روی کلمات کلیک کن!');
 });
 
@@ -143,30 +237,63 @@ $('bookFile').addEventListener('change', async e=>{
     state.book.title = f.name.replace(/\.(epub|txt|md)$/i,'');
     state.book.text = text;
     saveState(); renderBook();
+    if(typeof syncReaderBook === 'function') syncReaderBook(state.book);
     toast('✅ کتاب «'+state.book.title+'» باز شد');
   }catch(err){ toast('❌ خطا در خواندن کتاب: '+err.message); }
   e.target.value = '';
 });
 
+function resolveEpubPath(base, href){
+  const raw = String(href || '').split('#')[0].split('?')[0];
+  const absolute = raw.startsWith('/');
+  const clean = raw.replace(/^\/+/, '');
+  const parts = (absolute ? clean : base + clean).split('/');
+  const output = [];
+  parts.forEach(part=>{
+    if(!part || part === '.') return;
+    if(part === '..') output.pop();
+    else output.push(part);
+  });
+  return output.join('/');
+}
+function extractXhtmlText(xhtml){
+  const doc = new DOMParser().parseFromString(xhtml, 'text/html');
+  if(!doc.body) return doc.textContent || '';
+  const blockTags = new Set(['p','div','section','article','header','footer','aside','main','nav','h1','h2','h3','h4','h5','h6','li','ul','ol','blockquote','pre','table','tr']);
+  function walk(node){
+    if(node.nodeType === 3) return node.nodeValue || '';
+    if(node.nodeType !== 1 && node.nodeType !== 9 && node.nodeType !== 11) return '';
+    const tag = node.tagName ? node.tagName.toLowerCase() : '';
+    if(tag === 'script' || tag === 'style') return '';
+    let text = Array.from(node.childNodes || []).map(walk).join('');
+    if(tag === 'br') text += '\n';
+    if(blockTags.has(tag)) text += '\n';
+    return text;
+  }
+  return walk(doc.body).replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 async function parseEPUB(file){
   const zip = await JSZip.loadAsync(new Uint8Array(await file.arrayBuffer()));
   const opfPath = Object.keys(zip.files).find(p=>p.toLowerCase().endsWith('.opf'));
   if(!opfPath) throw new Error('فایل EPUB معتبر نیست');
   const opfText = await zip.file(opfPath).async('text');
   const doc = new DOMParser().parseFromString(opfText,'text/xml');
+  if(doc.querySelector('parsererror')) throw new Error('فایل OPF معتبر نیست');
   const manifest = {};
   doc.querySelectorAll('item').forEach(i=> manifest[i.getAttribute('id')] = i.getAttribute('href'));
   const spine = [...doc.querySelectorAll('itemref')].map(r=> manifest[r.getAttribute('idref')]).filter(Boolean);
-  const base = opfPath.slice(0, opfPath.lastIndexOf('/')+1);
-  let full = '';
+  const base = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/')+1) : '';
+  const chapters = [];
   for(const href of spine){
-    const entry = zip.file(base+href) || zip.file(href);
+    let decoded = href;
+    try{ decoded = decodeURIComponent(href); }catch(e){}
+    const entry = zip.file(resolveEpubPath(base, href)) || zip.file(resolveEpubPath(base, decoded)) || zip.file(decoded) || zip.file(href);
     if(!entry) continue;
-    const xhtml = await entry.async('text');
-    const d = new DOMParser().parseFromString(xhtml,'text/html');
-    full += (d.body ? d.body.textContent : d.textContent) + '\n\n';
+    const text = extractXhtmlText(await entry.async('text'));
+    if(text) chapters.push(text);
   }
-  return full.trim();
+  if(!chapters.length) throw new Error('متن قابل خواندن در EPUB پیدا نشد');
+  return chapters.join('\n\n');
 }
 
 $('bilingualBtn').addEventListener('click', ()=>{
@@ -179,10 +306,14 @@ $('fontBtn').addEventListener('click', ()=>{
 });
 $('clearBookBtn').addEventListener('click', ()=>{
   state.book.title = ''; state.book.text = '';
-  saveState(); renderBook(); toast('🗑 کتاب پاک شد');
+  saveState(); renderBook();
+  if(typeof syncReaderBook === 'function') syncReaderBook(state.book);
+  toast('🗑 کتاب پاک شد');
 });
 
+let bookRenderToken = 0;
 function renderBook(){
+  const token = ++bookRenderToken;
   const area = $('bookArea');
   const b = state.book;
   $('bilingualBtn').textContent = '🌐 حالت دوزبانه: ' + (b.bilingual ? 'روشن' : 'خاموش');
@@ -192,12 +323,13 @@ function renderBook(){
   }
   area.classList.toggle('big', !!b.big);
   const savedWords = new Set(state.cards.map(c=>c.word.toLowerCase()));
-  const paras = b.text.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+  const paras = String(b.text || '').split(/\n\s*\n|\n/).map(p=>p.trim()).filter(Boolean);
   let html = '<h2 class="book-title">'+escapeHtml(b.title || 'کتاب')+'</h2>';
   for(const p of paras){
     html += '<p>' + p.split(/\s+/).map(w=>{
       const clean = w.replace(/^[^A-Za-zÀ-ÿ']+|[^A-Za-zÀ-ÿ']+$/g,'');
-      const isSaved = clean && savedWords.has(clean.toLowerCase());
+      if(!clean) return escapeHtml(w)+' ';
+      const isSaved = savedWords.has(clean.toLowerCase());
       return '<span class="w'+(isSaved?' saved':'')+'" data-w="'+escapeHtml(clean)+'">'+escapeHtml(w)+'</span> ';
     }).join('') + '</p>';
     if(b.bilingual) html += '<span class="trans-line" data-src="'+escapeHtml(p)+'">…</span>';
@@ -208,7 +340,8 @@ function renderBook(){
   });
   if(b.bilingual){
     area.querySelectorAll('.trans-line').forEach(async el=>{
-      el.textContent = await translate(el.dataset.src) || '(ترجمه در دسترس نیست)';
+      const translated = await translate(el.dataset.src);
+      if(token === bookRenderToken && el.isConnected) el.textContent = translated || '(ترجمه در دسترس نیست)';
     });
   }
 }
@@ -219,80 +352,118 @@ function escapeHtml(s){
 
 /* ---------------- Word popup ---------------- */
 let popupWord = '';
+let popupRequest = 0;
 async function openWordPopup(word){
-  if(!word || word.length < 2) return;
-  popupWord = word;
-  $('popupWord').textContent = word;
+  const cleanWord = String(word || '').trim();
+  if(cleanWord.length < 2) return;
+  const request = ++popupRequest;
+  popupWord = cleanWord;
+  $('popupWord').textContent = cleanWord;
   $('popupExample').hidden = true;
+  $('popupExample').textContent = '';
   $('wordPopup').hidden = false;
   let lmEntry = null;
-  if(typeof decorateWordPopup === 'function') lmEntry = decorateWordPopup(word) || null;
-  $('popupTrans').textContent = lmEntry && lmEntry.fa_def ? lmEntry.fa_def : 'در حال ترجمه…';
-  const t = await translate(word);
-  if(t) $('popupTrans').textContent = t;
-  else if(!lmEntry || !lmEntry.fa_def) $('popupTrans').textContent = '(ترجمه پیدا نشد)';
-  else $('popupTrans').textContent = '(معنی آفلاین ثبت نشده)';
+  if(typeof decorateWordPopup === 'function') lmEntry = decorateWordPopup(cleanWord) || null;
+  const hasOfflineMeaning = !!(lmEntry && lmEntry.fa_def);
+  $('popupTrans').textContent = hasOfflineMeaning ? lmEntry.fa_def : 'در حال ترجمه…';
   if(lmEntry && lmEntry.en_ex){
     $('popupExample').textContent = lmEntry.en_ex + (lmEntry.fa_ex ? ' — ' + lmEntry.fa_ex : '');
     $('popupExample').hidden = false;
-  }else if(t){
-    const ex = await translate('Example: I use the word "'+word+'" every day.');
-    $('popupExample').textContent = ex;
-    $('popupExample').hidden = false;
   }
-  if(typeof decorateWordPopup === 'function') decorateWordPopup(word);
+
+  // The offline dictionary is immediate. Online translation is only needed for
+  // unknown words, or when the user explicitly enabled online mode.
+  if(!hasOfflineMeaning || state.settings.online){
+    const translated = await translate(cleanWord);
+    if(request !== popupRequest || popupWord !== cleanWord) return;
+    if(translated){
+      $('popupTrans').textContent = translated;
+      if(!(lmEntry && lmEntry.en_ex)){
+        const example = await translate('Example: I use the word "'+cleanWord+'" every day.');
+        if(request !== popupRequest || popupWord !== cleanWord) return;
+        if(example){
+          $('popupExample').textContent = example;
+          $('popupExample').hidden = false;
+        }
+      }
+    }else if(!hasOfflineMeaning){
+      $('popupTrans').textContent = '(ترجمه پیدا نشد)';
+    }
+  }
 }
-$('popupClose').addEventListener('click', ()=> $('wordPopup').hidden = true);
+$('popupClose').addEventListener('click', ()=>{ popupRequest++; $('wordPopup').hidden = true; });
 $('popupSpeak').addEventListener('click', ()=> speak(popupWord));
-$('popupSave').addEventListener('click', async ()=>{
-  const trans = $('popupTrans').textContent;
-  if(!trans || trans.includes('در حال') || trans.includes('پیدا نشد')){ toast('اول صبر کن ترجمه بیاد ⏳'); return; }
-  addCard(popupWord, trans, $('popupExample').hidden ? '' : $('popupExample').textContent);
+$('popupSave').addEventListener('click', ()=>{
+  const trans = $('popupTrans').textContent.trim();
+  if(!trans || /در حال|پیدا نشد|ثبت نشده|در دسترس/.test(trans) || trans === '؟'){
+    toast('اول یک ترجمه‌ی معتبر بگیر ⏳');
+    return;
+  }
+  const added = addCard(popupWord, trans, $('popupExample').hidden ? '' : $('popupExample').textContent);
+  if(!added){ toast('این کلمه قبلاً در فهرست است ✅'); return; }
+  const cardSaved = lastSaveSucceeded !== false;
+  popupRequest++;
   $('wordPopup').hidden = true;
   renderBook();
-  toast('💾 «'+popupWord+'» ذخیره شد — آفرین! +5 XP');
   addXP(5);
+  if(cardSaved && lastSaveSucceeded !== false) toast('💾 «'+popupWord+'» ذخیره شد — آفرین! +5 XP');
+  else toast('کلمه و XP فقط در این جلسه ماندند؛ ذخیره‌ی دائمی ممکن نشد.');
 });
 
 /* ============================================================
    2) VIDEO + DUAL SUBTITLES  (LLPlayer)
    ============================================================ */
-let cues = [];           // {start, end, text, trans}
+let cues = [];           // {start, end, text, trans, pending, translationFailed}
 let videoURL = null;
+let activeSubtitleIndex = -1;
 
+function clearDualSubtitles(){
+  $('subOrig').textContent = 'زیرنویس اینجا نمایش داده می‌شه…';
+  $('subTrans').textContent = '';
+}
 $('videoFile').addEventListener('change', e=>{
   const f = e.target.files[0]; if(!f) return;
   if(videoURL) URL.revokeObjectURL(videoURL);
   videoURL = URL.createObjectURL(f);
   $('player').src = videoURL;
+  $('player').playbackRate = parseFloat($('speedSel').value) || 1;
+  cues = []; activeSubtitleIndex = -1;
+  renderSubList(); clearDualSubtitles();
   toast('🎥 ویدیو بارگذاری شد');
   e.target.value = '';
 });
 $('srtFile').addEventListener('change', async e=>{
   const f = e.target.files[0]; if(!f) return;
-  cues = parseSRT(await f.text());
-  renderSubList();
-  toast('💬 '+cues.length+' زیرنویس بارگذاری شد');
+  try{
+    cues = parseSRT(await f.text());
+    activeSubtitleIndex = -1;
+    renderSubList(); clearDualSubtitles();
+    toast('💬 '+cues.length+' زیرنویس بارگذاری شد');
+  }catch(err){ toast('❌ خطا در خواندن زیرنویس: '+err.message); }
   e.target.value = '';
 });
 $('speedSel').addEventListener('change', e=>{ $('player').playbackRate = parseFloat(e.target.value); });
 
 function parseSRT(text){
   const toSec = t=>{
-    const m = t.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
-    return m ? (+m[1])*3600 + (+m[2])*60 + (+m[3]) + (+m[4])/1000 : 0;
+    const m = String(t || '').trim().match(/(\d+):(\d{1,2}):(\d{1,2})(?:[,.](\d{1,3}))?/);
+    if(!m) return NaN;
+    const milliseconds = String(m[4] || '0').padEnd(3, '0').slice(0, 3);
+    return (+m[1])*3600 + (+m[2])*60 + (+m[3]) + (+milliseconds)/1000;
   };
-  return text.trim().split(/\r?\n\r?\n/).map(block=>{
+  return String(text || '').trim().split(/\r?\n\r?\n/).map(block=>{
     const lines = block.split(/\r?\n/);
     const tl = lines.find(l=>l.includes('-->'));
     if(!tl) return null;
     const [s,en] = tl.split('-->');
-    return { start: toSec(s), end: toSec(en), text: lines.slice(lines.indexOf(tl)+1).join(' ').trim(), trans:'' };
+    const start = toSec(s), end = toSec(en);
+    if(!Number.isFinite(start) || !Number.isFinite(end) || end < start) return null;
+    return { start, end, text: lines.slice(lines.indexOf(tl)+1).join(' ').trim(), trans:'', pending:null, translationFailed:false };
   }).filter(Boolean);
 }
 function fmtTime(s){
-  const m = Math.floor(s/60), sec = Math.floor(s%60);
-  return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+  const hours = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = Math.floor(s%60);
+  return (hours ? String(hours).padStart(2,'0')+':' : '')+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
 }
 function renderSubList(){
   const list = $('subList');
@@ -301,33 +472,70 @@ function renderSubList(){
     '<div class="sub-item" data-i="'+i+'"><span class="t">'+fmtTime(c.start)+'</span> '+escapeHtml(c.text)+'<span class="tr" data-tr="'+i+'"></span></div>'
   ).join('');
   list.querySelectorAll('.sub-item').forEach(el=>{
-    el.addEventListener('click', ()=>{ $('player').currentTime = cues[+el.dataset.i].start; $('player').play(); });
+    el.addEventListener('click', ()=>{
+      const cue = cues[+el.dataset.i];
+      if(!cue) return;
+      $('player').currentTime = cue.start;
+      const playing = $('player').play();
+      if(playing && playing.catch) playing.catch(()=>{});
+    });
   });
 }
-$('player').addEventListener('timeupdate', async ()=>{
-  const v = $('player'); if(!cues.length) return;
+$('player').addEventListener('timeupdate', ()=>{
+  const v = $('player');
+  if(!cues.length){ activeSubtitleIndex = -1; clearDualSubtitles(); return; }
   const idx = cues.findIndex(c=> v.currentTime >= c.start && v.currentTime <= c.end);
+  activeSubtitleIndex = idx;
   document.querySelectorAll('.sub-item').forEach(el=> el.classList.toggle('now', +el.dataset.i === idx));
-  if(idx >= 0){
-    const c = cues[idx];
-    $('subOrig').textContent = c.text;
-    if(!c.trans){
-      c.trans = await translate(c.text) || '';
+  if(idx < 0){ clearDualSubtitles(); return; }
+  const c = cues[idx];
+  $('subOrig').textContent = c.text;
+  if(c.trans || c.translationFailed){
+    $('subTrans').textContent = c.trans || '(ترجمه در دسترس نیست)';
+    const trEl = document.querySelector('[data-tr="'+idx+'"]');
+    if(trEl) trEl.textContent = c.trans;
+    return;
+  }
+  $('subTrans').textContent = 'در حال ترجمه…';
+  if(c.pending) return;
+  c.pending = translate(c.text).then(translated=>{
+    c.trans = translated || '';
+    c.translationFailed = !c.trans;
+    c.pending = null;
+    // A response for an old cue must never overwrite the current subtitle.
+    if(activeSubtitleIndex === idx && cues[idx] === c){
+      $('subTrans').textContent = c.trans || '(ترجمه در دسترس نیست)';
       const trEl = document.querySelector('[data-tr="'+idx+'"]');
       if(trEl) trEl.textContent = c.trans;
     }
-    $('subTrans').textContent = c.trans;
-  }
+  }).catch(()=>{
+    c.pending = null; c.translationFailed = true;
+    if(activeSubtitleIndex === idx && cues[idx] === c) $('subTrans').textContent = '(ترجمه در دسترس نیست)';
+  });
 });
 
 /* ============================================================
    3) FLASHCARDS + SM-2  (Read Frog + freelingo)
    ============================================================ */
 function addCard(word, trans, ex){
-  const w = word.toLowerCase();
-  if(state.cards.some(c=>c.word.toLowerCase() === w)){ toast('این کلمه قبلاً ذخیره شده ✅'); return; }
-  state.cards.unshift({ id:uid(), word, trans, ex: ex||'', ease:2.5, interval:0, reps:0, lapses:0, status:'new', due:Date.now(), createdAt:Date.now() });
+  const cleanWord = String(word || '').trim();
+  const cleanTrans = String(trans || '').trim();
+  const cleanEx = String(ex || '').trim();
+  if(!cleanWord || !cleanTrans) return false;
+  const w = cleanWord.toLowerCase();
+  const existing = state.cards.find(c => String(c.word || '').trim().toLowerCase() === w);
+  if(existing){
+    // Do not create a duplicate or award XP twice; fill missing details if possible.
+    let changed = false;
+    if(!existing.trans && cleanTrans){ existing.trans = cleanTrans; changed = true; }
+    if(!existing.ex && cleanEx){ existing.ex = cleanEx; changed = true; }
+    if(changed) saveState();
+    return false;
+  }
+  state.cards.unshift({ id:uid(), word:cleanWord, trans:cleanTrans, ex:cleanEx, ease:2.5, interval:0, reps:0, lapses:0, status:'new', due:Date.now(), createdAt:Date.now() });
   saveState();
+  if(typeof refreshSavedWords === 'function') refreshSavedWords();
+  return true;
 }
 function sm2(card, q){ // q: 0..5 — compact SM-2, compatible with LinguaMaster
   q = Math.max(0, Math.min(5, Number(q) || 0));
@@ -356,16 +564,19 @@ function sm2(card, q){ // q: 0..5 — compact SM-2, compatible with LinguaMaster
   }
   return { xp };
 }
-function dueCards(){ return state.cards.filter(c=> c.due <= Date.now()); }
+function dueCards(){ return state.cards.filter(c => c && Number.isFinite(Number(c.due)) && Number(c.due) <= Date.now()); }
 function cardStatus(card){
-  return card.status || ((card.reps >= 3 && card.interval >= 21) ? 'known' : (card.reps || card.lapses ? 'learning' : 'new'));
+  if(!card) return 'new';
+  if(card.reps >= 3 && card.interval >= 21) return 'known';
+  if(card.reps || card.lapses || card.interval > 0) return 'learning';
+  return 'new';
 }
 
 function renderCards(){
   const due = dueCards().length;
   $('statDue').textContent = due;
   $('statTotal').textContent = state.cards.length;
-  $('statMastered').textContent = state.cards.filter(c=>c.interval >= 21).length;
+  $('statMastered').textContent = state.cards.filter(c=>cardStatus(c) === 'known').length;
   $('statReviewed').textContent = state.reviewedToday.date === todayStr() ? state.reviewedToday.count : 0;
   const badge = $('dueBadge');
   badge.hidden = due === 0; badge.textContent = due;
@@ -377,7 +588,7 @@ function renderCards(){
   }
   list.innerHTML = state.cards.map(c=>
     '<div class="mini-card">'+
-      '<button class="del" data-del="'+c.id+'" title="حذف">🗑</button>'+
+      '<button class="del" data-del="'+escapeHtml(c.id)+'" title="حذف">🗑</button>'+
       '<button class="speak" data-spk="'+escapeHtml(c.word)+'" title="تلفظ">🔊</button>'+
       '<div class="mw">'+escapeHtml(c.word)+'</div>'+
       '<div class="mt">'+escapeHtml(c.trans)+'</div>'+
@@ -392,22 +603,33 @@ function renderCards(){
 }
 
 /* --- Review session --- */
-let reviewQueue = [], reviewIdx = 0, reviewFlipped = false;
-$('startReviewBtn').addEventListener('click', ()=>{
+let reviewQueue = [], reviewIdx = 0, reviewFlipped = false, reviewSession = 0;
+function renderReviewIdle(message){
+  const box = $('reviewBox');
+  box.innerHTML = '<div class="empty-state"><div class="empty-emoji">🃏</div><h3>مرور فلش‌کارت</h3><p>'+escapeHtml(message)+'</p><button class="btn primary" id="startReviewBtn">▶ شروع مرور</button></div>';
+  $('startReviewBtn').addEventListener('click', startReview);
+}
+function startReview(){
+  reviewSession++;
   reviewQueue = dueCards().sort((a,b)=>a.due-b.due);
   reviewIdx = 0;
-  if(!reviewQueue.length){ toast('🎉 امروز همه رو مرور کردی!'); return; }
+  reviewFlipped = false;
+  if(!reviewQueue.length){ renderReviewIdle('🎉 امروز همه رو مرور کردی!'); return; }
   showReviewCard();
-});
+}
+$('startReviewBtn').addEventListener('click', startReview);
 function showReviewCard(){
+  const session = reviewSession;
   const box = $('reviewBox');
+  // A card can be deleted from the list while a review session is open.
+  while(reviewIdx < reviewQueue.length && !state.cards.some(card => card.id === reviewQueue[reviewIdx].id)) reviewIdx++;
   if(reviewIdx >= reviewQueue.length){
-    box.innerHTML = '<div class="empty-state"><div class="empty-emoji">🎉</div><h3>آفرین! مرور تموم شد</h3><p>'+reviewQueue.length+' کلمه مرور کردی و XP گرفتی.</p><button class="btn primary" id="againBtn">مرور دوباره</button></div>';
-    $('againBtn').addEventListener('click', ()=> location.reload());
+    renderReviewIdle('آفرین! مرور تموم شد — '+reviewQueue.length+' کلمه مرور کردی و XP گرفتی.');
     renderCards();
     return;
   }
   reviewFlipped = false;
+  const questionIndex = reviewIdx;
   const c = reviewQueue[reviewIdx];
   box.innerHTML =
     '<div class="review-progress">کارت '+(reviewIdx+1)+' از '+reviewQueue.length+'</div>'+
@@ -429,6 +651,12 @@ function showReviewCard(){
     $('gradeRow').hidden = false;
   });
   box.querySelectorAll('[data-q]').forEach(b=> b.addEventListener('click', ()=>{
+    if(session !== reviewSession || questionIndex !== reviewIdx || reviewQueue[questionIndex] !== c || !reviewFlipped) return;
+    if(!state.cards.some(card => card.id === c.id)){
+      reviewIdx++;
+      showReviewCard();
+      return;
+    }
     const result = sm2(c, +b.dataset.q);
     addXP(result.xp);
     if(state.reviewedToday.date !== todayStr()) state.reviewedToday = { date: todayStr(), count:0 };
@@ -438,29 +666,76 @@ function showReviewCard(){
   }));
 }
 $('clearCardsBtn').addEventListener('click', ()=>{
-  if(confirm('همه‌ی فلش‌کارت‌ها حذف بشن؟')){ state.cards = []; saveState(); renderCards(); }
+  if(confirm('همه‌ی فلش‌کارت‌ها حذف بشن؟')){
+    state.cards = [];
+    reviewSession++;
+    reviewQueue = []; reviewIdx = 0; reviewFlipped = false;
+    saveState(); renderCards(); renderReviewIdle('همه‌ی فلش‌کارت‌ها حذف شدن.');
+  }
 });
 
-/* --- Anki CSV export/import (lector) --- */
+/* --- Anki CSV/TSV export/import (lector) --- */
+function parseDelimited(text, delimiter){
+  const rows = [];
+  let row = [], field = '', quoted = false;
+  const input = String(text || '');
+  for(let i=0; i<input.length; i++){
+    const ch = input[i];
+    if(quoted){
+      if(ch === '"'){
+        if(input[i+1] === '"'){ field += '"'; i++; }
+        else quoted = false;
+      }else field += ch;
+    }else if(ch === '"' && field === '') quoted = true;
+    else if(ch === delimiter){ row.push(field); field = ''; }
+    else if(ch === '\n' || ch === '\r'){
+      if(ch === '\r' && input[i+1] === '\n') i++;
+      row.push(field); field = '';
+      if(row.some(cell => cell.trim() !== '')) rows.push(row);
+      row = [];
+    }else field += ch;
+  }
+  if(field !== '' || row.length){
+    row.push(field);
+    if(row.some(cell => cell.trim() !== '')) rows.push(row);
+  }
+  return rows;
+}
+function parseAnkiImport(text){
+  const input = String(text || '');
+  const firstContentLine = input.split(/\r?\n/).find(line => line.trim() && !line.trim().startsWith('#')) || '';
+  const delimiter = firstContentLine.includes('\t') ? '\t' : firstContentLine.includes(';') ? ';' : ',';
+  const rows = parseDelimited(input, delimiter).filter(row => {
+    const first = String(row[0] || '').trim();
+    return first && !first.startsWith('#') && row.some(cell => String(cell).trim() !== '');
+  });
+  if(rows.length && /^word$/i.test(rows[0][0].trim()) && /trans|meaning|back/i.test(rows[0][1] || '')) rows.shift();
+  return rows;
+}
 $('exportAnkiBtn').addEventListener('click', ()=>{
   if(!state.cards.length){ toast('فلش‌کارتی برای خروجی نیست'); return; }
-  const csv = '#separator:Tab\n#html:false\n' + state.cards.map(c=> c.word+'\t'+c.trans).join('\n');
+  const clean = value => String(value || '').replace(/[\t\r\n]+/g, ' ').trim();
+  const csv = '#separator:Tab\n#html:false\n' + state.cards.map(c=> clean(c.word)+'\t'+clean(c.trans)).join('\n');
+  const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
-  a.download = 'linguabook-anki.csv'; a.click();
+  a.href = url; a.download = 'linguabook-anki.csv'; a.click();
+  setTimeout(()=> URL.revokeObjectURL(url), 1000);
   toast('📤 فایل Anki دانلود شد');
 });
 $('importAnkiFile').addEventListener('change', async e=>{
   const f = e.target.files[0]; if(!f) return;
-  const text = await f.text();
-  let added = 0;
-  text.split(/\r?\n/).forEach(line=>{
-    if(!line.trim() || line.startsWith('#')) return;
-    const parts = line.split(/\t|;|,/).map(x=>x.trim()).filter(Boolean);
-    if(parts.length >= 2){ addCard(parts[0], parts[1], ''); added++; }
-  });
-  saveState(); renderCards();
-  toast('📥 '+added+' کلمه اضافه شد');
+  try{
+    const rows = parseAnkiImport(await f.text());
+    let added = 0, duplicates = 0;
+    rows.forEach(row=>{
+      const parts = row.map(cell => String(cell || '').trim());
+      if(parts.length < 2 || !parts[0] || !parts[1]) return;
+      if(addCard(parts[0], parts[1], parts[2] || '')) added++;
+      else duplicates++;
+    });
+    const saved = saveState(); renderCards(); renderBook();
+    toast('📥 '+added+' کلمه اضافه شد'+(duplicates ? ' · '+duplicates+' تکراری نادیده گرفته شد' : '')+(saved ? '' : ' · فقط در این جلسه ماند'));
+  }catch(err){ toast('❌ خطا در خواندن فایل Anki: '+err.message); }
   e.target.value = '';
 });
 
@@ -532,36 +807,66 @@ function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor
 function pick(arr,n,exclude){ return shuffle(arr.filter(x=>x!==exclude)).slice(0,n); }
 
 let lesson = null; // {qs:[], i, score, xp}
+function normaliseLessonWords(words){
+  return asArray(words).map(item=>{
+    if(Array.isArray(item)) return [String(item[0] || '').trim(), String(item[1] || '').trim(), String(item[2] || '').trim()];
+    if(item && typeof item === 'object') return [String(item.word || '').trim(), String(item.trans || item.fa_def || '').trim(), String(item.ex || item.en_ex || '').trim()];
+    return ['', '', ''];
+  }).filter(w => w[0] && w[1]);
+}
+function uniqueOptions(answer, candidates){
+  const seen = new Set([answer]);
+  const options = [answer];
+  shuffle(candidates).forEach(value=>{
+    const clean = String(value || '').trim();
+    if(clean && !seen.has(clean)){ seen.add(clean); options.push(clean); }
+  });
+  return shuffle(options);
+}
+function blankExample(word){
+  if(!word[2]) return '';
+  const escaped = word[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp('\\b'+escaped+'\\b', 'i');
+  if(!pattern.test(word[2])) return '';
+  return word[2].replace(pattern, '______');
+}
 function buildQuestions(words){
+  const valid = normaliseLessonWords(words);
+  if(valid.length < 2) return [];
   const qs = [];
   const types = ['mc-trans','mc-word','fill','listen','match','mc-trans','fill','mc-word'];
   for(let k=0;k<8;k++){
-    const type = types[k % types.length];
-    const w = words[Math.floor(Math.random()*words.length)];
-    if(type === 'mc-trans'){
-      const opts = shuffle([w[1], ...pick(words.map(x=>x[1]),3,w[1])]);
-      qs.push({ type, title:'معنی «'+w[0]+'» چیست؟', answer:w[1], opts, word:w[0] });
+    const w = valid[Math.floor(Math.random()*valid.length)];
+    const other = valid.filter(v => v[0] !== w[0] || v[1] !== w[1]);
+    let type = types[k % types.length];
+    const example = blankExample(w);
+    if(type === 'fill' && !example) type = k % 2 ? 'mc-word' : 'mc-trans';
+    if(type === 'match' && valid.length < 2) type = 'mc-trans';
+    if(type === 'mc-trans' || type === 'listen'){
+      qs.push({
+        type,
+        title:type === 'listen' ? 'به کلمه گوش کن و معنی‌ش رو انتخاب کن 🔊' : 'معنی «'+w[0]+'» چیست؟',
+        answer:w[1], opts:uniqueOptions(w[1], other.map(x=>x[1])), word:w[0]
+      });
     }else if(type === 'mc-word'){
-      const opts = shuffle([w[0], ...pick(words.map(x=>x[0]),3,w[0])]);
-      qs.push({ type, title:'ترجمه‌ی «'+w[1]+'» چیست؟', answer:w[0], opts });
+      qs.push({ type, title:'ترجمه‌ی «'+w[1]+'» چیست؟', answer:w[0], opts:uniqueOptions(w[0], other.map(x=>x[0])) });
     }else if(type === 'fill'){
-      const blanked = w[2].replace(new RegExp(w[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'), '______');
-      const opts = shuffle([w[0], ...pick(words.map(x=>x[0]),3,w[0])]);
-      qs.push({ type, title:'جای خالی رو با کلمه‌ی درست پر کن:', sentence:blanked, answer:w[0], opts });
-    }else if(type === 'listen'){
-      const opts = shuffle([w[1], ...pick(words.map(x=>x[1]),3,w[1])]);
-      qs.push({ type, title:'به کلمه گوش کن و معنی‌ش رو انتخاب کن 🔊', answer:w[1], opts, word:w[0] });
-    }else{ // match
-      const set = shuffle(words).slice(0,4);
-      qs.push({ type, title:'کلمات رو با معنی‌شون تطبیق بده:', pairs:set.map(x=>[x[0],x[1]]) });
+      qs.push({ type, title:'جای خالی رو با کلمه‌ی درست پر کن:', sentence:example, answer:w[0], opts:uniqueOptions(w[0], other.map(x=>x[0])) });
+    }else{
+      const set = shuffle(valid).slice(0, Math.min(4, valid.length));
+      qs.push({ type:'match', title:'کلمات رو با معنی‌شون تطبیق بده:', pairs:set.map(x=>[x[0],x[1]]) });
     }
   }
   return qs;
 }
 
 function startLesson(words, label){
-  if(!words.length){ toast('کلمه‌ای برای درس نیست'); return; }
-  lesson = { qs: buildQuestions(words), i:0, score:0, xp:0, label };
+  const valid = normaliseLessonWords(words);
+  if(valid.length < 2){ toast('برای ساختن درس به حداقل ۲ کلمه‌ی معتبر نیاز هست'); return; }
+  const questions = buildQuestions(valid);
+  if(!questions.length){ toast('سوال‌های این مجموعه ساخته نشد'); return; }
+  if(lesson && lesson.speechTimer) clearTimeout(lesson.speechTimer);
+  lesson = { qs:questions, i:0, score:0, xp:0, label:String(label || 'درس'), answered:false, completed:false, speechTimer:null };
   $('lessonHome').hidden = true;
   $('lessonRunner').hidden = false;
   showQuestion();
@@ -573,14 +878,23 @@ $('startMyLessonBtn').addEventListener('click', ()=>{
 });
 
 function showQuestion(){
+  if(!lesson) return;
+  if(lesson.i >= lesson.qs.length){ showLessonResult(); return; }
+  if(lesson.speechTimer){ clearTimeout(lesson.speechTimer); lesson.speechTimer = null; }
+  lesson.answered = false;
   const q = lesson.qs[lesson.i];
-  $('lessonProgress').style.width = (lesson.i/lesson.qs.length*100)+'%';
+  const currentLesson = lesson;
+  const questionIndex = lesson.i;
+  const canAnswer = () => lesson === currentLesson && lesson.i === questionIndex && !lesson.answered && !lesson.completed;
+  $('lessonProgress').style.width = (questionIndex/currentLesson.qs.length*100)+'%';
   const body = $('lessonBody');
-  let html = '<div class="q-title">'+q.title+'</div>';
+  let html = '<div class="q-title">'+escapeHtml(q.title)+'</div>';
   if(q.sentence) html += '<div class="q-sentence" dir="ltr">'+escapeHtml(q.sentence)+'</div>';
   if(q.type === 'listen'){
     html += '<div style="text-align:center;margin-bottom:16px"><button class="btn primary" id="listenBtn">🔊 پخش کلمه</button></div>';
-    setTimeout(()=> speak(q.word), 400);
+    currentLesson.speechTimer = setTimeout(()=>{
+      if(lesson === currentLesson && lesson.i === questionIndex) speak(q.word);
+    }, 400);
   }
   if(q.type === 'match'){
     const items = shuffle(q.pairs.map((p,i)=>({t:p[0], i})));
@@ -600,35 +914,49 @@ function showQuestion(){
   if(listenBtn) listenBtn.addEventListener('click', ()=> speak(q.word));
 
   if(q.type === 'match'){
-    let selW = null, matched = 0;
+    let selected = null, matched = 0, mistakes = 0;
     body.querySelectorAll('.match-item').forEach(el=> el.addEventListener('click', ()=>{
-      if(el.classList.contains('done')) return;
-      if(el.dataset.side === 'w'){ selW = el; el.classList.add('sel'); }
-      else if(selW){
-        if(selW.dataset.i === el.dataset.i){
-          selW.classList.add('done'); el.classList.add('done'); selW.classList.remove('sel');
-          matched++; selW = null;
-          if(matched === q.pairs.length) finishQuestion(true);
-        }else{
-          el.classList.add('wrong'); setTimeout(()=>el.classList.remove('wrong'),600);
-          selW.classList.remove('sel'); selW = null;
-        }
+      if(!canAnswer() || el.classList.contains('done')) return;
+      if(!selected){ selected = el; el.classList.add('sel'); return; }
+      if(selected === el){ el.classList.remove('sel'); selected = null; return; }
+      if(selected.dataset.side === el.dataset.side){
+        selected.classList.remove('sel'); selected = el; el.classList.add('sel'); return;
+      }
+      const first = selected;
+      if(first.dataset.i === el.dataset.i){
+        first.classList.add('done'); el.classList.add('done');
+        first.classList.remove('sel'); el.classList.remove('sel');
+        matched++; selected = null;
+        if(matched === q.pairs.length) finishQuestion(mistakes === 0, currentLesson, questionIndex);
+      }else{
+        mistakes++;
+        [first, el].forEach(item=>{
+          item.classList.add('wrong');
+          setTimeout(()=>item.classList.remove('wrong'), 600);
+        });
+        first.classList.remove('sel'); selected = null;
       }
     }));
   }else{
     body.querySelectorAll('.opt').forEach(el=> el.addEventListener('click', ()=>{
+      if(!canAnswer()) return;
       const ok = el.dataset.v === q.answer;
       body.querySelectorAll('.opt').forEach(o=>{ o.disabled = true; if(o.dataset.v === q.answer) o.classList.add('correct'); });
       if(!ok) el.classList.add('wrong');
-      finishQuestion(ok);
+      finishQuestion(ok, currentLesson, questionIndex);
     }));
   }
-  $('nextQBtn').addEventListener('click', ()=>{
-    if(lesson.i >= lesson.qs.length - 1) showLessonResult();
-    else { lesson.i++; showQuestion(); }
+  $('nextQBtn').addEventListener('click', event=>{
+    const button = event.currentTarget;
+    if(button.disabled || lesson !== currentLesson || currentLesson.completed) return;
+    button.disabled = true;
+    if(currentLesson.i >= currentLesson.qs.length - 1) showLessonResult();
+    else { currentLesson.i++; showQuestion(); }
   });
 }
-function finishQuestion(ok){
+function finishQuestion(ok, expectedLesson = lesson, expectedIndex = lesson && lesson.i){
+  if(!lesson || lesson !== expectedLesson || lesson.i !== expectedIndex || lesson.answered || lesson.completed) return;
+  lesson.answered = true;
   const feed = $('qFeed');
   if(ok){ lesson.score++; lesson.xp += 10; feed.textContent = '✅ آفرین! +10 XP'; feed.className = 'q-feedback ok'; }
   else{ feed.textContent = '❌ اشتباه بود — ادامه بده!'; feed.className = 'q-feedback bad'; }
@@ -636,6 +964,9 @@ function finishQuestion(ok){
   if(lesson.i === lesson.qs.length - 1) $('nextQBtn').textContent = 'مشاهده‌ی نتیجه 🏁';
 }
 function showLessonResult(){
+  if(!lesson || lesson.completed) return;
+  lesson.completed = true;
+  if(lesson.speechTimer){ clearTimeout(lesson.speechTimer); lesson.speechTimer = null; }
   $('lessonProgress').style.width = '100%';
   const pct = Math.round(lesson.score/lesson.qs.length*100);
   $('lessonBody').innerHTML =
@@ -643,9 +974,10 @@ function showLessonResult(){
     '<h2>درس «'+escapeHtml(lesson.label)+'» تموم شد!</h2>'+
     '<p class="muted">'+lesson.score+' از '+lesson.qs.length+' درست · '+pct+'٪ · '+lesson.xp+' XP</p>'+
     '<button class="btn primary" id="backHomeBtn">↩ برگشت به درس‌ها</button></div>';
-  addXP(lesson.xp);
+  if(lesson.xp > 0) addXP(lesson.xp);
   $('backHomeBtn').addEventListener('click', ()=>{
     $('lessonRunner').hidden = true; $('lessonHome').hidden = false;
+    lesson = null;
   });
 }
 
@@ -658,29 +990,34 @@ let chatBusy = false;
 function renderChat(){
   const area = $('chatArea');
   area.innerHTML = state.chat.length
-    ? state.chat.map(m=>'<div class="msg '+m.role+'">'+escapeHtml(m.text)+'</div>').join('')
+    ? state.chat.map(m=>'<div class="msg '+(m.role === 'user' ? 'user' : 'ai')+'">'+escapeHtml(m.text)+'</div>').join('')
     : '<div class="msg ai">سلام! 👋 من معلم زبان توام. هر چی دوست داری بپرس — اصلاح متن، مکالمه، گرامر یا کلمات جدید.</div>';
   area.scrollTop = area.scrollHeight;
 }
 async function aiReply(messages){
   const s = state.settings;
+  let response;
   if(s.apiBase && s.apiKey){
-    const r = await fetch(s.apiBase.replace(/\/$/,'')+'/chat/completions', {
+    response = await fetch(s.apiBase.replace(/\/$/,'')+'/chat/completions', {
       method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+s.apiKey},
       body: JSON.stringify({ model: s.apiModel || 'gpt-4o-mini', messages })
     });
-    const j = await r.json();
-    return j.choices[0].message.content;
+  }else{
+    response = await fetch('https://text.pollinations.ai/openai', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'openai', messages })
+    });
   }
-  const r = await fetch('https://text.pollinations.ai/openai', {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ model:'openai', messages })
-  });
-  const j = await r.json();
-  return j.choices[0].message.content;
+  if(response.ok === false) throw new Error('AI request failed ('+response.status+')');
+  const data = await response.json();
+  const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if(!content) throw new Error('AI returned an empty response');
+  return content;
 }
 async function sendChat(text){
-  if(chatBusy || !text.trim()) return;
+  text = String(text || '').trim();
+  if(chatBusy){ toast('درخواست قبلی هنوز در حال انجام است…'); return; }
+  if(!text) return;
   chatBusy = true;
   state.chat.push({ role:'user', text }); saveState(); renderChat();
   const area = $('chatArea');
@@ -699,11 +1036,20 @@ async function sendChat(text){
       : '⚠️ اتصال به هوش مصنوعی برقرار نشد. اینترنت رو چک کن یا از تنظیمات کلید API بذار.';
     state.chat.push({ role:'ai', text: fallback });
     saveState();
+  }finally{
+    typing.remove(); chatBusy = false; renderChat();
   }
-  typing.remove(); renderChat(); chatBusy = false;
 }
-$('sendChatBtn').addEventListener('click', ()=>{ sendChat($('chatInput').value); $('chatInput').value=''; });
-$('chatInput').addEventListener('keydown', e=>{ if(e.key === 'Enter'){ sendChat(e.target.value); e.target.value=''; } });
+function submitChat(){
+  const input = $('chatInput');
+  const text = input.value.trim();
+  if(chatBusy){ toast('درخواست قبلی هنوز در حال انجام است…'); return; }
+  if(!text) return;
+  input.value = '';
+  sendChat(text);
+}
+$('sendChatBtn').addEventListener('click', submitChat);
+$('chatInput').addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); submitChat(); } });
 document.querySelectorAll('.chip').forEach(ch=> ch.addEventListener('click', ()=> sendChat(ch.dataset.prompt)));
 
 /* ============================================================
@@ -726,7 +1072,7 @@ $('genPlanBtn').addEventListener('click', ()=>{
     level, minutes: mins,
     days: base.map((d,i)=>({
       name: dayNames[i],
-      tasks: d.tasks.map(t=>({ text:t[0], mins: Math.max(2, Math.round(t[1]*scale)), done:false }))
+      tasks: d.tasks.map(t=>({ text:t[0], mins: Math.max(2, Math.round(t[1]*scale)), done:false, rewarded:false }))
     }))
   };
   saveState(); renderPlan();
@@ -736,15 +1082,22 @@ function renderPlan(){
   const area = $('planArea');
   if(!state.plan){ area.innerHTML = '<div class="card empty-state"><div class="empty-emoji">🗓</div><h3>هنوز برنامه‌ای نداری</h3><p>سطح و زمان روزانه‌ت رو انتخاب کن و «ساخت برنامه» رو بزن.</p></div>'; return; }
   area.innerHTML = state.plan.days.map((d,di)=>
-    '<div class="card day-card"><h3><span class="day-num">روز '+(di+1)+'</span> '+d.name+'</h3>'+
+    '<div class="card day-card"><h3><span class="day-num">روز '+(di+1)+'</span> '+escapeHtml(d.name)+'</h3>'+
     d.tasks.map((t,ti)=>
       '<label class="task'+(t.done?' done':'')+'"><input type="checkbox" data-d="'+di+'" data-t="'+ti+'" '+(t.done?'checked':'')+'> <span>'+escapeHtml(t.text)+'</span><span class="mins">'+t.mins+' دقیقه</span></label>'
     ).join('')+'</div>'
   ).join('');
   area.querySelectorAll('input[type=checkbox]').forEach(cb=> cb.addEventListener('change', ()=>{
-    state.plan.days[+cb.dataset.d].tasks[+cb.dataset.t].done = cb.checked;
+    const day = state.plan.days[+cb.dataset.d];
+    const task = day && day.tasks[+cb.dataset.t];
+    if(!task) return;
+    const wasDone = task.done;
+    task.done = cb.checked;
+    if(task.done && !wasDone && !task.rewarded){
+      task.rewarded = true;
+      addXP(3);
+    }
     saveState();
-    if(cb.checked) addXP(3);
     renderPlan();
   }));
 }
@@ -761,6 +1114,7 @@ $('settingsBtn').addEventListener('click', ()=>{
   if($('setOnline')) $('setOnline').checked = !!state.settings.online;
   if($('setTheme')) $('setTheme').value = state.settings.theme || 'dark';
   if($('setSpeechRate')) $('setSpeechRate').value = state.settings.speechRate || 1;
+  if($('speechRateLabel')) $('speechRateLabel').textContent = Number(state.settings.speechRate || 1).toFixed(1)+'×';
   if($('setDailyGoal')) $('setDailyGoal').value = state.settings.dailyGoal || 100;
   $('settingsModal').hidden = false;
 });
@@ -773,14 +1127,16 @@ $('saveSettingsBtn').addEventListener('click', ()=>{
   state.settings.apiModel = $('setApiModel').value.trim() || 'gpt-4o-mini';
   if($('setOnline')) state.settings.online = $('setOnline').checked;
   if($('setTheme')) state.settings.theme = $('setTheme').value;
-  if($('setSpeechRate')) state.settings.speechRate = Number($('setSpeechRate').value) || 1;
-  if($('setDailyGoal')) state.settings.dailyGoal = Math.max(10, Number($('setDailyGoal').value) || 100);
-  saveState();
+  if($('setSpeechRate')) state.settings.speechRate = Math.min(1.5, Math.max(0.5, Number($('setSpeechRate').value) || 1));
+  if($('setDailyGoal')) state.settings.dailyGoal = Math.min(10000, Math.max(10, Number($('setDailyGoal').value) || 100));
+  if($('speechRateLabel')) $('speechRateLabel').textContent = state.settings.speechRate.toFixed(1)+'×';
+  const saved = saveState();
   $('settingsModal').hidden = true;
   if(typeof applyTheme === 'function') applyTheme();
   if(typeof renderProgress === 'function') renderProgress();
   renderBook();
-  toast('💾 تنظیمات ذخیره شد');
+  if(saved) toast('💾 تنظیمات ذخیره شد');
+  else toast('تنظیمات فقط در این جلسه ماند؛ ذخیره‌ی دائمی ممکن نشد.');
 });
 
 /* ---------------- Init ---------------- */

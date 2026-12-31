@@ -35,10 +35,13 @@
   state.cards = Array.isArray(state.cards) ? state.cards : [];
 
   function persist() {
-    try { saveState(); }
-    catch (error) {
-      notify('حجم داده‌های محلی زیاد شده؛ کتاب بزرگ رو دوباره باز کن یا بخشی رو پاک کن.');
+    try {
+      // saveState() owns the user-facing quota warning; avoid showing it twice.
+      return saveState() !== false;
+    } catch (error) {
       console.warn(error);
+      notify('⚠️ ذخیره در مرورگر ممکن نشد؛ داده‌ها فقط در همین جلسه می‌مانند.');
+      return false;
     }
   }
 
@@ -113,7 +116,7 @@
   const IRREGULAR_LEMMAS = {
     children:'child', men:'man', women:'woman', people:'person', mice:'mouse',
     geese:'goose', feet:'foot', teeth:'tooth', ran:'run', went:'go', saw:'see',
-    wrote:'write', wrote:'write', taken:'take', gave:'give', made:'make',
+    wrote:'write', taken:'take', gave:'give', made:'make',
     found:'find', left:'leave', knew:'know', grew:'grow', thought:'think',
     brought:'bring', bought:'buy', caught:'catch', taught:'teach', felt:'feel'
   };
@@ -207,13 +210,16 @@
     const result = [];
     for (const raw of words) {
       const word = normaliseWord(raw);
-      if (!word || seen.has(word)) continue;
+      if (!word) continue;
       const entry = lookup(word);
-      if (entry.known && entry.fa_def) {
-        seen.add(word);
-        result.push([entry.word, entry.fa_def, entry.en_ex || '']);
-        if (result.length >= limit) break;
-      }
+      if (!entry.known || !entry.fa_def) continue;
+      const key = entry.lemma || word;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const contextSentence = sentenceContaining(text, word);
+      const example = entry.en_ex || (contextSentence.length < 500 ? contextSentence : '');
+      result.push([entry.word, entry.fa_def, example]);
+      if (result.length >= limit) break;
     }
     return result;
   }
@@ -308,12 +314,19 @@
     const key = source + '|' + target + '|' + text;
     if (onlineCache.has(key)) return onlineCache.get(key);
     const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=' + source + '|' + target;
-    const response = await fetch(url);
-    const data = await response.json();
-    const translated = data && data.responseData && data.responseData.translatedText;
-    if (!translated) throw new Error('translation unavailable');
-    onlineCache.set(key, translated);
-    return translated;
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeout = controller ? setTimeout(() => controller.abort(), 8000) : null;
+    try {
+      const response = await fetch(url, controller ? { signal:controller.signal } : undefined);
+      if (response.ok === false) throw new Error('translation request failed');
+      const data = await response.json();
+      const translated = data && data.responseData && data.responseData.translatedText;
+      if (!translated) throw new Error('translation unavailable');
+      onlineCache.set(key, translated);
+      return translated;
+    } finally {
+      if (timeout) clearTimeout(timeout);
+    }
   }
 
   async function translateLM(text) {
@@ -340,21 +353,24 @@
   }
 
   /* ---------- Lessons ---------- */
-  const savedLmBook = state.lmBook;
-  const savedLibraryBook = savedLmBook && state.library.find(item => item.id === savedLmBook.id && Array.isArray(item.pages));
+  const savedLmBook = state.lmBook && typeof state.lmBook === 'object' ? state.lmBook : null;
+  const savedLibraryBook = savedLmBook && state.library.find(item => item.id === savedLmBook.id && Array.isArray(item.pages) && item.pages.length);
   let currentBook = null;
-  if (savedLmBook && Array.isArray(savedLmBook.pages)) currentBook = savedLmBook;
+  if (savedLmBook && Array.isArray(savedLmBook.pages) && savedLmBook.pages.length) currentBook = savedLmBook;
   else if (savedLibraryBook) currentBook = { ...savedLibraryBook, ...savedLmBook, pages:savedLibraryBook.pages };
-  let currentPage = currentBook ? Math.max(0, Math.min(currentBook.currentPage || 0, currentBook.pages.length - 1)) : 0;
+  let currentPage = currentBook ? Math.max(0, Math.min(Number(currentBook.currentPage) || 0, currentBook.pages.length - 1)) : 0;
   let pdfDoc = null;
   let pdfScale = 1;
+  let openRequest = 0;
   let lessonToken = 0;
+  let translateRequest = 0;
   let pdfRenderToken = 0;
+  let activePdfRender = null;
   let popupContext = '';
 
   function currentPageText() {
-    if (currentBook && currentBook.pages && currentBook.pages[currentPage] != null) return currentBook.pages[currentPage] || '';
-    return state.book && state.book.text ? state.book.text : '';
+    if (currentBook && currentBook.pages && currentBook.pages[currentPage] != null) return String(currentBook.pages[currentPage] || '');
+    return state.book && state.book.text ? String(state.book.text) : '';
   }
 
   function sentenceContaining(text, word) {
@@ -362,7 +378,10 @@
     if (!source) return '';
     const sentences = source.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [source];
     const normalized = normaliseWord(word);
-    return (sentences.find(s => s.toLowerCase().includes(normalized)) || source).trim();
+    if(!normalized) return source.trim();
+    const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp('(^|[^A-Za-z])'+escaped+'(?=[^A-Za-z]|$)', 'i');
+    return (sentences.find(s => pattern.test(s)) || source).trim();
   }
 
   function sentenceForWord(container, word) {
@@ -395,7 +414,10 @@
   }
 
   function showWordLesson(word, context = '') {
-    popupContext = context || popupContext;
+    // Invalidate a pending sentence translation when the user chooses a word.
+    lessonToken++;
+    // Never reuse a previous word's sentence when the new click has no context.
+    popupContext = String(context || '');
     const text = popupContext || currentPageText();
     state.lmContext = String(text || '').slice(0, 6000);
     persist();
@@ -418,9 +440,14 @@
     const analysis = analyzeSentence(sentence);
     const glosses = glossText(sentence);
     el('lmLesson').innerHTML = '<p class="muted">در حال آماده‌سازی درس جمله…</p>';
-    state.lmContext = currentPageText().slice(0, 6000) || sentence.slice(0, 6000);
+    state.lmContext = String(currentPageText() || '').slice(0, 6000) || sentence.slice(0, 6000);
     persist();
-    const translation = await translateLM(sentence);
+    let translation;
+    try {
+      translation = await translateLM(sentence);
+    } catch (error) {
+      translation = { text:offlineGlossString(glosses), source:'offline', glosses };
+    }
     if (token !== lessonToken) return;
     el('lmLesson').innerHTML = sentenceLessonHTML(sentence, translation, analysis, glosses);
   }
@@ -518,15 +545,30 @@
     renderLibrary();
   }
 
+  function cancelActivePdfRender() {
+    const task = activePdfRender;
+    activePdfRender = null;
+    if (!task || typeof task.cancel !== 'function') return;
+    try {
+      const result = task.cancel();
+      if (result && result.catch) result.catch(() => {});
+    } catch (error) { /* the render may already have finished */ }
+  }
+
   async function renderPdfPage() {
-    if (!currentBook) return;
-    state.lmContext = String(currentBook.pages[currentPage] || '').slice(0, 6000);
+    const book = currentBook;
+    const pageNumber = currentPage;
+    const token = ++pdfRenderToken;
+    cancelActivePdfRender();
+    if (!book || !Array.isArray(book.pages) || !book.pages.length) return;
+    state.lmContext = String(book.pages[pageNumber] || '').slice(0, 6000);
     updatePageLabel();
-    if (pdfDoc) {
-      const token = ++pdfRenderToken;
+    const document = pdfDoc;
+    if (document) {
+      let renderTask = null;
       try {
-        const page = await pdfDoc.getPage(currentPage + 1);
-        if (token !== pdfRenderToken || !el('lmCanvas')) return;
+        const page = await document.getPage(pageNumber + 1);
+        if (token !== pdfRenderToken || book !== currentBook || pageNumber !== currentPage || document !== pdfDoc) return;
         const viewport = page.getViewport({ scale:pdfScale });
         const canvas = el('lmCanvas');
         const ratio = window.devicePixelRatio || 1;
@@ -538,31 +580,55 @@
         context.setTransform(ratio, 0, 0, ratio, 0, 0);
         el('lmPdfViewer').hidden = false;
         el('lmPdfEmpty').hidden = true;
-        await page.render({ canvasContext:context, viewport }).promise;
+        renderTask = page.render({ canvasContext:context, viewport });
+        activePdfRender = renderTask;
+        await renderTask.promise;
+        if (activePdfRender === renderTask) activePdfRender = null;
+        if (token !== pdfRenderToken || book !== currentBook || pageNumber !== currentPage || document !== pdfDoc) {
+          if (renderTask.cancel) renderTask.cancel();
+          return;
+        }
       } catch (error) {
-        console.warn('PDF render failed', error);
-        notify('رندر صفحه‌ی PDF ناموفق بود؛ متن استخراج‌شده همچنان در دسترسه.');
+        if (activePdfRender === renderTask) activePdfRender = null;
+        if (token === pdfRenderToken && book === currentBook && pageNumber === currentPage) {
+          console.warn('PDF render failed', error);
+          notify('رندر صفحه‌ی PDF ناموفق بود؛ متن استخراج‌شده همچنان در دسترسه.');
+        }
       }
     } else {
       el('lmPdfViewer').hidden = true;
       el('lmPdfEmpty').hidden = true;
     }
-    renderClickableText(el('lmPdfText'), currentBook.pages[currentPage] || '');
+    if (token !== pdfRenderToken || book !== currentBook || pageNumber !== currentPage) return;
+    renderClickableText(el('lmPdfText'), book.pages[pageNumber] || '');
+  }
+
+  function destroyPdfDocument(document) {
+    if (!document) return;
+    try {
+      const result = document.destroy();
+      if (result && result.catch) result.catch(() => {});
+    } catch (error) { /* already destroyed */ }
   }
 
   async function openPdf(file) {
     if (!file) return;
+    lessonToken++;
+    const request = ++openRequest;
+    let loadedDocument = null;
     notify('در حال باز کردن PDF و استخراج متن…');
     try {
       if (!window.pdfjsLib) throw new Error('PDF reader is not loaded');
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
       const data = await file.arrayBuffer();
-      const document = await window.pdfjsLib.getDocument({ data }).promise;
-      pdfDoc = document;
+      if (request !== openRequest) return;
+      loadedDocument = await window.pdfjsLib.getDocument({ data }).promise;
+      if (request !== openRequest) { destroyPdfDocument(loadedDocument); return; }
       pdfScale = 1;
       const pages = [];
-      for (let number = 1; number <= document.numPages; number++) {
-        const page = await document.getPage(number);
+      for (let number = 1; number <= loadedDocument.numPages; number++) {
+        if (request !== openRequest) { destroyPdfDocument(loadedDocument); return; }
+        const page = await loadedDocument.getPage(number);
         const content = await page.getTextContent();
         let text = '';
         content.items.forEach(item => {
@@ -570,35 +636,53 @@
           text += item.hasEOL ? '\n' : ' ';
         });
         pages.push(text.replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim());
-        if (number % 5 === 0 || number === document.numPages) {
-          el('lmPageLabel').textContent = 'استخراج ' + faDigits(number) + ' از ' + faDigits(document.numPages);
+        if (number % 5 === 0 || number === loadedDocument.numPages) {
+          el('lmPageLabel').textContent = 'استخراج ' + faDigits(number) + ' از ' + faDigits(loadedDocument.numPages);
           await new Promise(resolve => setTimeout(resolve, 0));
         }
       }
+      if (request !== openRequest) { destroyPdfDocument(loadedDocument); return; }
+      if (!pages.length) throw new Error('این PDF صفحه‌ی قابل خواندن ندارد');
+      const pageCount = loadedDocument.numPages;
+      const previousDocument = pdfDoc;
+      pdfDoc = loadedDocument;
+      loadedDocument = null;
+      if (previousDocument && previousDocument !== pdfDoc) destroyPdfDocument(previousDocument);
+      pdfRenderToken++;
       currentBook = {
-        id:makeId(), title:file.name.replace(/\.pdf$/i, ''), type:'pdf', pages,
-        pageCount:document.numPages, currentPage:0, addedAt:Date.now()
+        id:makeId(), title:String(file.name || 'PDF').replace(/\.pdf$/i, ''), type:'pdf', pages,
+        pageCount, currentPage:0, addedAt:Date.now()
       };
       currentPage = 0;
+      popupContext = '';
       addLibraryBook(currentBook);
+      el('lmSearchResults').innerHTML = '';
+      el('lmLesson').innerHTML = '<p class="muted">روی یک کلمه یا جمله کلیک کن تا درسش را ببینی.</p>';
       el('lmDrop').hidden = true;
       el('lmPdfEmpty').hidden = true;
       await renderPdfPage();
-      notify('✅ PDF «' + currentBook.title + '» باز شد (' + faDigits(document.numPages) + ' صفحه)');
+      if (request === openRequest) notify('✅ PDF «' + currentBook.title + '» باز شد (' + faDigits(pages.length) + ' صفحه)');
     } catch (error) {
+      if (loadedDocument) destroyPdfDocument(loadedDocument);
+      if (request !== openRequest) return;
       console.error(error);
       notify('خطا در باز کردن PDF: ' + error.message);
     }
   }
 
   function openSample() {
-    pdfDoc = null;
+    lessonToken++;
+    openRequest++;
+    if (pdfDoc) { destroyPdfDocument(pdfDoc); pdfDoc = null; }
+    pdfRenderToken++;
+    popupContext = '';
     currentBook = {
       id:'sample', title:'The Little Fox and the River', type:'sample', pages:LM_SAMPLE_PAGES,
       pageCount:LM_SAMPLE_PAGES.length, currentPage:0, addedAt:Date.now()
     };
     currentPage = 0;
     addLibraryBook(currentBook);
+    el('lmSearchResults').innerHTML = '';
     el('lmDrop').hidden = true;
     el('lmPdfEmpty').hidden = true;
     renderPdfPage();
@@ -607,9 +691,14 @@
   }
 
   function goToPage(number) {
-    if (!currentBook) return;
-    currentPage = Math.max(0, Math.min(Number(number) || 0, currentBook.pages.length - 1));
+    if (!currentBook || !Array.isArray(currentBook.pages) || !currentBook.pages.length) return;
+    lessonToken++;
+    const requested = Number(number);
+    const safeNumber = Number.isFinite(requested) ? Math.trunc(requested) : 0;
+    currentPage = Math.max(0, Math.min(safeNumber, currentBook.pages.length - 1));
     currentBook.currentPage = currentPage;
+    popupContext = '';
+    el('lmLesson').innerHTML = '<p class="muted">روی یک کلمه یا جمله کلیک کن تا درسش را ببینی.</p>';
     const libraryEntry = state.library.find(item => item.id === currentBook.id);
     if (libraryEntry) {
       libraryEntry.currentPage = currentPage;
@@ -621,13 +710,22 @@
   }
 
   function searchPdf() {
-    if (!currentBook) { notify('اول یک PDF یا صفحه‌ی نمونه باز کن.'); return; }
+    if (!currentBook || !Array.isArray(currentBook.pages)) { notify('اول یک PDF یا صفحه‌ی نمونه باز کن.'); return; }
     const query = el('lmSearch').value.trim().toLowerCase();
     if (!query) { el('lmSearchResults').textContent = ''; return; }
     const results = [];
-    currentBook.pages.forEach((text, index) => {
-      const at = text.toLowerCase().indexOf(query);
-      if (at >= 0) results.push({ page:index, snippet:text.slice(Math.max(0, at - 45), at + query.length + 75) });
+    currentBook.pages.forEach((rawText, index) => {
+      const original = String(rawText || '');
+      const text = original.toLowerCase();
+      let from = 0;
+      while (from <= text.length) {
+        const at = text.indexOf(query, from);
+        if (at < 0) break;
+        results.push({ page:index, snippet:original.slice(Math.max(0, at - 45), at + query.length + 75) });
+        from = at + query.length;
+        if (results.length >= 100) break;
+      }
+      if (results.length >= 100) return;
     });
     el('lmSearchResults').innerHTML = results.length
       ? results.slice(0, 20).map(result => '<button class="search-result" data-page="' + result.page + '">صفحه ' + faDigits(result.page + 1) + ': ' + esc(result.snippet) + '</button>').join('')
@@ -640,8 +738,8 @@
     const books = state.library || [];
     const bookmarks = state.bookmarks || [];
     el('lmLibrary').innerHTML =
-      '<div class="lm-library-list">' + (books.length ? books.map(book => '<button class="library-item" data-book="' + esc(book.id) + '"><b>' + esc(book.title) + '</b><small>' + (book.type === 'pdf' ? 'PDF' : 'متن') + ' · ' + faDigits(book.pageCount || (book.pages && book.pages.length) || 0) + ' صفحه</small></button>').join('') : '<p class="muted">هنوز کتابی در کتابخانه نیست.</p>') + '</div>' +
-      '<h4>نشانک‌ها</h4><div class="lm-bookmarks">' + (bookmarks.length ? bookmarks.map(mark => '<button class="bookmark-item" data-mark-book="' + esc(mark.bookId) + '" data-mark-page="' + mark.page + '">🔖 ' + esc(mark.title) + ' · صفحه ' + faDigits(mark.page) + '</button>').join('') : '<p class="muted">نشانکی ذخیره نشده.</p>') + '</div>';
+      '<div class="lm-library-list">' + (books.length ? books.map(book => '<button class="library-item" data-book="' + esc(book.id) + '"><b>' + esc(book.title) + '</b><small>' + (book.type === 'pdf' ? 'PDF' : 'متن') + ' · ' + esc(faDigits(book.pageCount || (book.pages && book.pages.length) || 0)) + ' صفحه</small></button>').join('') : '<p class="muted">هنوز کتابی در کتابخانه نیست.</p>') + '</div>' +
+      '<h4>نشانک‌ها</h4><div class="lm-bookmarks">' + (bookmarks.length ? bookmarks.map(mark => '<button class="bookmark-item" data-mark-book="' + esc(mark.bookId) + '" data-mark-page="' + esc(mark.page) + '">🔖 ' + esc(mark.title) + ' · صفحه ' + esc(faDigits(mark.page)) + '</button>').join('') : '<p class="muted">نشانکی ذخیره نشده.</p>') + '</div>';
   }
 
   function openLibraryBook(id) {
@@ -651,16 +749,24 @@
     if (id === currentBook?.id && pdfDoc) { goToPage(book.currentPage || 0); return true; }
     // The PDF binary is deliberately not put in localStorage. Extracted text is
     // enough to continue learning after a reload; choose the PDF again for canvas.
-    const pages = id === 'sample' ? LM_SAMPLE_PAGES : (Array.isArray(book.pages) ? book.pages : (currentBook?.id === id && currentBook.pages ? currentBook.pages : []));
+    const pages = id === 'sample' ? LM_SAMPLE_PAGES : (Array.isArray(book.pages) && book.pages.length ? book.pages : (currentBook?.id === id && Array.isArray(currentBook.pages) ? currentBook.pages : []));
     if (!pages.length) {
       notify('برای رندر دوباره‌ی این PDF، فایلش رو از دکمه‌ی «باز کردن PDF» انتخاب کن.');
       return false;
     }
-    pdfDoc = null;
-    currentBook = { ...book, pages, pageCount:pages.length, currentPage:book.currentPage || 0 };
+    lessonToken++;
+    openRequest++;
+    if (pdfDoc) { destroyPdfDocument(pdfDoc); pdfDoc = null; }
+    pdfRenderToken++;
+    popupContext = '';
+    const requestedPage = Number(book.currentPage);
+    const safePage = Number.isFinite(requestedPage) ? Math.trunc(requestedPage) : 0;
+    currentBook = { ...book, pages, pageCount:book.pageCount || pages.length, currentPage:Math.max(0, Math.min(safePage, pages.length - 1)) };
     currentPage = currentBook.currentPage;
     state.lmBook = { ...currentBook, pages:undefined };
     persist();
+    el('lmSearchResults').innerHTML = '';
+    el('lmLesson').innerHTML = '<p class="muted">روی یک کلمه یا جمله کلیک کن تا درسش را ببینی.</p>';
     el('lmDrop').hidden = true;
     el('lmPdfEmpty').hidden = true;
     renderPdfPage();
@@ -670,7 +776,7 @@
   function renderNotes() {
     if (!el('lmNotes')) return;
     el('lmNotes').innerHTML = state.notes.length
-      ? state.notes.map(note => '<div class="note-item"><p>' + esc(note.text) + '</p><small>' + esc(note.bookTitle || 'یادداشت') + (note.page ? ' · صفحه ' + faDigits(note.page) : '') + '</small><button class="link-btn" data-note-delete="' + esc(note.id) + '">حذف</button></div>').join('')
+      ? state.notes.map(note => '<div class="note-item"><p>' + esc(note.text) + '</p><small>' + esc(note.bookTitle || 'یادداشت') + (note.page ? ' · صفحه ' + esc(faDigits(note.page)) : '') + '</small><button class="link-btn" data-note-delete="' + esc(note.id) + '">حذف</button></div>').join('')
       : '<p class="muted">هنوز یادداشتی نداری.</p>';
   }
 
@@ -682,19 +788,64 @@
     setTimeout(() => el('noteText').focus(), 50);
   }
 
+  /* ---------- Keep the reader and LinguaMaster in sync ---------- */
+  function syncReaderBook(book) {
+    const text = String(book && book.text || '').trim();
+    if (!text) {
+      if (!currentBook || currentBook.id !== 'reader') return;
+      lessonToken++;
+      openRequest++;
+      pdfRenderToken++;
+      currentBook = null;
+      currentPage = 0;
+      state.lmBook = null;
+      state.lmContext = '';
+      popupContext = '';
+      persist();
+      el('lmPdfText').hidden = true;
+      el('lmPdfViewer').hidden = true;
+      el('lmPdfEmpty').hidden = false;
+      el('lmDrop').hidden = false;
+      el('lmSearchResults').innerHTML = '';
+      el('lmLesson').innerHTML = '<p class="muted">روی یک کلمه یا جمله کلیک کن تا درسش را ببینی.</p>';
+      updatePageLabel();
+      return;
+    }
+    // A PDF or the dedicated sample is a separate book; don't overwrite it.
+    if (currentBook && currentBook.id !== 'reader') return;
+    lessonToken++;
+    openRequest++;
+    const pages = text.split(/\n\s*\n|\n/).map(part => part.trim()).filter(Boolean);
+    if (pdfDoc) { destroyPdfDocument(pdfDoc); pdfDoc = null; }
+    pdfRenderToken++;
+    currentBook = {
+      id:'reader', title:String(book.title || 'کتاب خوان'), type:'text',
+      pages:pages.length ? pages : [text], pageCount:pages.length || 1,
+      currentPage:0, addedAt:Date.now()
+    };
+    currentPage = 0;
+    popupContext = '';
+    addLibraryBook(currentBook);
+    el('lmSearchResults').innerHTML = '';
+    el('lmLesson').innerHTML = '<p class="muted">روی یک کلمه یا جمله کلیک کن تا درسش را ببینی.</p>';
+    el('lmDrop').hidden = true;
+    el('lmPdfEmpty').hidden = true;
+    renderPdfPage();
+  }
+
   /* ---------- Progress dashboard ---------- */
   function renderProgress() {
     if (!el('progressLevel')) return;
     const level = Math.floor((state.xp || 0) / 500) + 1;
     const goal = Math.max(10, Number(state.settings.dailyGoal) || 100);
     const today = new Date().toDateString();
-    const todayXp = (state.activity && state.activity[today]) || 0;
-    const due = state.cards.filter(card => (card.due || 0) <= Date.now()).length;
+    const todayXp = Math.max(0, Number(state.activity && state.activity[today]) || 0);
+    const due = state.cards.filter(card => card && Number.isFinite(Number(card.due)) && Number(card.due) <= Date.now()).length;
     el('progressLevel').textContent = faDigits(level);
     el('progressXp').textContent = faDigits(state.xp || 0);
     el('progressStreak').textContent = faDigits(state.streak || 0);
     el('progressDue').textContent = faDigits(due);
-    el('goalInput').value = goal;
+    if (document.activeElement !== el('goalInput')) el('goalInput').value = goal;
     const percent = Math.min(100, Math.round(todayXp / goal * 100));
     el('goalBar').style.width = percent + '%';
     el('goalText').textContent = faDigits(todayXp) + ' از ' + faDigits(goal) + ' XP امروز · ' + faDigits(percent) + '٪';
@@ -709,7 +860,7 @@
 
     const counts = { new:0, learning:0, known:0 };
     state.cards.forEach(card => {
-      const status = card.status || ((card.reps >= 3 && card.interval >= 21) ? 'known' : card.reps || card.lapses ? 'learning' : 'new');
+      const status = typeof cardStatus === 'function' ? cardStatus(card) : 'new';
       counts[status] = (counts[status] || 0) + 1;
     });
     el('vocabStatus').innerHTML = [
@@ -817,7 +968,7 @@
     if (!currentBook) { notify('اول یک صفحه باز کن.'); return; }
     if (state.bookmarks.some(mark => mark.bookId === currentBook.id && mark.page === currentPage + 1)) { notify('این صفحه قبلاً نشانک شده.'); return; }
     state.bookmarks.push({ id:makeId(), bookId:currentBook.id, title:currentBook.title, page:currentPage + 1, createdAt:Date.now() });
-    persist(); renderLibrary(); notify('🔖 نشانک ذخیره شد');
+    if(persist()) { renderLibrary(); notify('🔖 نشانک ذخیره شد'); }
   });
   el('lmSearchBtn').addEventListener('click', searchPdf);
   el('lmSearch').addEventListener('keydown', event => { if (event.key === 'Enter') searchPdf(); });
@@ -846,14 +997,20 @@
     const text = el('noteText').value.trim();
     if (!text || !currentBook) return;
     state.notes.unshift({ id:makeId(), text, bookId:currentBook.id, bookTitle:currentBook.title, page:currentPage + 1, createdAt:Date.now() });
-    persist(); renderNotes(); el('noteModal').hidden = true; notify('📝 یادداشت ذخیره شد');
+    if(persist()) { renderNotes(); el('noteModal').hidden = true; notify('📝 یادداشت ذخیره شد'); }
   });
   el('lmTranslateBtn').addEventListener('click', async () => {
     const text = el('lmTranslateInput').value.trim();
     if (!text) { notify('متن رو وارد کن.'); return; }
+    const request = ++translateRequest;
     el('lmTranslateOutput').innerHTML = '<p class="muted">در حال ترجمه…</p>';
-    const result = await translateLM(text);
-    el('lmTranslateOutput').innerHTML = '<div class="lm-translation-result"><b>' + (result.source === 'online' ? 'ترجمه‌ی روان آنلاین' : 'معنی کلمه‌به‌کلمه آفلاین') + ':</b><p dir="' + (result.source === 'online' && /[\u0600-\u06FF]/.test(text) ? 'rtl' : 'ltr') + '">' + esc(result.text) + '</p>' + glossTable(result.glosses) + '</div>';
+    try {
+      const result = await translateLM(text);
+      if (request !== translateRequest) return;
+      el('lmTranslateOutput').innerHTML = '<div class="lm-translation-result"><b>' + (result.source === 'online' ? 'ترجمه‌ی روان آنلاین' : 'معنی کلمه‌به‌کلمه آفلاین') + ':</b><p dir="' + (result.source === 'online' && /[\u0600-\u06FF]/.test(text) ? 'rtl' : 'ltr') + '">' + esc(result.text) + '</p>' + glossTable(result.glosses) + '</div>';
+    } catch (error) {
+      if (request === translateRequest) el('lmTranslateOutput').innerHTML = '<p class="muted">ترجمه انجام نشد؛ متن را دوباره امتحان کن.</p>';
+    }
   });
   el('lmSpeakSelection').addEventListener('click', () => {
     const selection = (window.getSelection ? window.getSelection().toString().trim() : '') || el('lmTranslateInput').value.trim();
@@ -877,8 +1034,13 @@
     if (save) {
       const entry = lookup(save.dataset.lmSave);
       if (!entry.fa_def) { notify('برای این کلمه معنی آفلاین وجود ندارد.'); return; }
-      addCard(entry.word, entry.fa_def, entry.en_ex || popupContext || '');
-      addXP(5); renderCards(); notify('💾 کلمه به واژگان اضافه شد');
+      const added = addCard(entry.word, entry.fa_def, entry.en_ex || popupContext || '');
+      if (!added) { notify('این کلمه قبلاً ذخیره شده ✅'); return; }
+      const cardSaved = typeof lastSaveSucceeded === 'undefined' || lastSaveSucceeded !== false;
+      addXP(5); renderCards();
+      if (typeof renderBook === 'function') renderBook();
+      if (cardSaved) notify('💾 کلمه به واژگان اضافه شد');
+      else notify('کلمه فقط در این جلسه اضافه شد؛ ذخیره دائمی ممکن نشد.');
     }
     if (speakButton && typeof speak === 'function') speak(speakButton.dataset.lmSpeak);
     if (word) showWordLesson(word.dataset.lmWord, popupContext);
@@ -895,11 +1057,13 @@
   el('themeBtn').addEventListener('click', () => {
     const themes = ['dark', 'light', 'sepia'];
     state.settings.theme = themes[(themes.indexOf(state.settings.theme) + 1) % themes.length];
-    persist(); applyTheme(); notify('پوسته عوض شد: ' + state.settings.theme);
+    if(persist()) { applyTheme(); notify('پوسته عوض شد: ' + state.settings.theme); }
+    else applyTheme();
   });
   el('saveGoalBtn').addEventListener('click', () => {
-    state.settings.dailyGoal = Math.max(10, Number(el('goalInput').value) || 100);
-    persist(); renderProgress(); notify('🎯 هدف روزانه ذخیره شد');
+    state.settings.dailyGoal = Math.min(10000, Math.max(10, Number(el('goalInput').value) || 100));
+    if(persist()) { renderProgress(); notify('🎯 هدف روزانه ذخیره شد'); }
+    else renderProgress();
   });
   el('setSpeechRate').addEventListener('input', event => {
     el('speechRateLabel').textContent = faDigits(Number(event.target.value).toFixed(1)) + '×';
@@ -931,6 +1095,12 @@
 
   // Expose hooks used by app.js (classic scripts share the window object).
   window.decorateWordPopup = decorateWordPopup;
+  window.syncReaderBook = syncReaderBook;
+  window.refreshSavedWords = () => {
+    if (currentBook && Array.isArray(currentBook.pages) && currentBook.pages[currentPage] != null) {
+      renderClickableText(el('lmPdfText'), currentBook.pages[currentPage] || '');
+    }
+  };
   window.applyTheme = applyTheme;
   window.renderProgress = renderProgress;
   window.lmOfflineReply = lmOfflineReply;
@@ -942,7 +1112,9 @@
   renderNotes();
   renderLmTutor();
   updatePageLabel();
-  if (currentBook) {
+  if (state.book && state.book.text && (!currentBook || currentBook.id === 'reader')) {
+    syncReaderBook(state.book);
+  } else if (currentBook) {
     el('lmDrop').hidden = true;
     el('lmPdfEmpty').hidden = true;
     renderPdfPage();
