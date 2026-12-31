@@ -1,26 +1,25 @@
 name: Refresh every artifact
 
-# Keeps every published file in step with the freshest source:
+# Rebuilds every published file from the freshest source, then hands the baton
+# to the next run:
 #   main/sub_personal.txt    → v2box_sub.txt + v2box_first_link.txt
-#   sub_stable.txt + sub.txt → resilient_singbox.json (+ resilient_xray.json)
-#   warp_fast*.conf          → warp_profile.json, endpoints re-measured first
+#   the fresh list           → resilient_singbox.json, resilient_xray.json
+#   free_server/warp_fast*   → warp_profile.json (endpoints re-measured first)
 #
-# The GitHub cron in this repository is unreliable: a */5 workflow has fired
-# every five or six HOURS, not every five minutes. So this file does not depend
-# on it — every run hands the baton to a successor with workflow_dispatch, and
+# Why the chain and not just the cron: in this repository the cron fires every
+# five or six HOURS, not every twenty minutes (measured from the run history on
+# 2026-12-31). So each run dispatches its successor with workflow_dispatch and
 # the cron is only a safety net for the day the chain breaks.
 #
-# Two GitHub rules shape this file:
-#   * scheduled workflows only fire from the default branch, and this work lives
-#     on a feature branch;
-#   * a push made with the built-in token does not start another run, so a
-#     push-triggered chain stops after one hop.
-# On a feature branch one run loops by itself (four jobs of five and a half
-# hours, roughly a day per push). On main each run does a single pass and then
-# dispatches its successor, so the cadence comes from the chain, not the cron.
+# Two GitHub rules still shape the file:
+#   * scheduled workflows only fire from the default branch;
+#   * a push made with the built-in token does not start another run.
+#
+# The successor is dispatched at the START of a run, while this one is still
+# alive. Dispatching at the end made the chain fork: several runs finished
+# together, each saw an empty queue and each added a successor.
 
 on:
-  # only fires on the default branch; harmless on a feature branch
   schedule:
     - cron: "*/20 * * * *"
   workflow_dispatch:
@@ -38,18 +37,12 @@ concurrency:
 
 permissions:
   contents: write
-  actions: write          # dispatch the next run
+  actions: write          # dispatch the successor
 
 jobs:
-  window1:
+  refresh:
     runs-on: ubuntu-22.04
-    # On main the cron trigger repeats by itself, so every run — scheduled or
-    # triggered by a push — does exactly one pass and exits. Off main, where cron
-    # never fires, the same job becomes a long window that keeps things fresh.
-    timeout-minutes: ${{ github.ref == 'refs/heads/main' && 25 || 350 }}
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      PASSES: ${{ github.ref == 'refs/heads/main' && '1' || '33' }}
+    timeout-minutes: 25
 
     steps:
       - uses: actions/checkout@v4
@@ -64,11 +57,6 @@ jobs:
           REPO="${{ github.repository }}"
           BASE="repos/$REPO/actions/workflows/refresh-all.yml"
 
-          # Dispatch FIRST, while this run is still going. The successor waits in
-          # the concurrency queue, so the chain never has a gap and — because it
-          # is already queued — no sibling run can add a second one. Dispatching
-          # at the end instead made the chain multiply: several runs finished at
-          # the same moment, each saw an empty queue and each added a successor.
           queued=$(gh api "$BASE/runs?per_page=30" \
             --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and .head_branch == \"$REF\" and (.status == \"queued\" or .status == \"waiting\"))] | length" 2>/dev/null)
           case "$queued" in ''|*[!0-9]*) echo "run list unreadable"; queued=0 ;; esac
@@ -82,15 +70,18 @@ jobs:
             result=$([ $rc -eq 0 ] && echo dispatched || echo "failed:$rc")
           fi
           echo "baton: $result"
+
           { echo "time=$(date -u +%FT%TZ)"; echo "queued_seen=$queued"; echo "baton=$result";
             [ -s /tmp/dispatch.out ] && head -c 300 /tmp/dispatch.out; } > v2ray_agent/.chain-status
+          git config user.email "agent@arena.local"
+          git config user.name "refresh bot"
           git add v2ray_agent/.chain-status
           git commit -q -m "ci: chain status [skip ci]" || true
           git fetch -q origin "$REF" || true
           git rebase "origin/$REF" >/dev/null 2>&1 || true
           git push -q origin "HEAD:$REF" || true
 
-      - name: Loop
+      - name: one pass over every artifact
         run: |
           set +e
           git config user.email "agent@arena.local"
@@ -98,44 +89,34 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq wireguard-tools iproute2
 
-          for pass in $(seq 1 "$PASSES"); do
-            echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
+          # Measure the WARP endpoints at most every 45 minutes: it needs root
+          # and wireguard-tools, and a fresh number every few minutes is noise.
+          if [ -f v2ray_agent/.warp-stamp ]; then
+            last=$(date -d "$(cat v2ray_agent/.warp-stamp)" +%s 2>/dev/null || echo 0)
+            age=$(( $(date +%s) - last ))
+          else
+            age=999999
+          fi
+          if [ "$age" -gt 2700 ]; then
+            sudo -E python3 v2ray_agent/warp_speed.py \
+              --conf v2ray_agent/free_server/warp.conf \
+              --endpoints v2ray_agent/free_server/warp_endpoints.txt \
+              --limit 6 --bytes 3000000 \
+              --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -6
+            date -u +%FT%TZ > v2ray_agent/.warp-stamp
+          fi
+          echo "warp age was ${age}s"
 
-            # Measure the WARP endpoints at most every 45 minutes: it needs
-            # root and wireguard-tools, and a fresh number every three minutes
-            # is noise, not information.
-            stamp_done=0
-            if [ -f v2ray_agent/.warp-stamp ]; then
-              last=$(date -d "$(cat v2ray_agent/.warp-stamp)" +%s 2>/dev/null || echo 0)
-              age=$(( $(date +%s) - last ))
-            else
-              age=999999
-            fi
-            if [ "$age" -gt 2700 ]; then
-              sudo -E python3 v2ray_agent/warp_speed.py \
-                --conf v2ray_agent/free_server/warp.conf \
-                --endpoints v2ray_agent/free_server/warp_endpoints.txt \
-                --limit 6 --bytes 3000000 \
-                --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -6
-              date -u +%FT%TZ > v2ray_agent/.warp-stamp
-              stamp_done=1
-            fi
-            echo "warp measured: $stamp_done (last was ${age}s ago)"
+          python3 v2ray_agent/refresh_all.py --xray 2>&1 | tail -8
 
-            python3 v2ray_agent/refresh_all.py --xray 2>&1 | tail -6
-
-            git add -A v2ray_agent
-            if git diff --cached --quiet; then
-              echo "nothing changed this pass"
-            else
-              git commit -m "ci: refresh artifacts (pass $pass of this window)"
-              git fetch origin "$GITHUB_REF_NAME"
-              git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
-            fi
-
-            [ "$pass" -lt "$PASSES" ] && sleep 570
-          done
-          echo "window finished (PASSES=$PASSES)"
+          git add -A v2ray_agent
+          if git diff --cached --quiet; then
+            echo "nothing changed this pass"
+          else
+            git commit -m "ci: refresh artifacts"
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
 
       - name: hold the cadence
         if: always() && github.ref == 'refs/heads/main'
@@ -148,171 +129,3 @@ jobs:
             echo "sleeping ${slack}s so the next pass starts about 15 minutes after this one"
             sleep "$slack"
           fi
-
-  window2:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 350
-    needs: window1
-    if: always() && github.ref != 'refs/heads/main'
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Loop
-        run: |
-          set +e
-          git config user.email "agent@arena.local"
-          git config user.name "refresh bot"
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq wireguard-tools iproute2
-
-          for pass in $(seq 1 "$PASSES"); do
-            echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
-
-            # Measure the WARP endpoints at most every 45 minutes: it needs
-            # root and wireguard-tools, and a fresh number every three minutes
-            # is noise, not information.
-            stamp_done=0
-            if [ -f v2ray_agent/.warp-stamp ]; then
-              last=$(date -d "$(cat v2ray_agent/.warp-stamp)" +%s 2>/dev/null || echo 0)
-              age=$(( $(date +%s) - last ))
-            else
-              age=999999
-            fi
-            if [ "$age" -gt 2700 ]; then
-              sudo -E python3 v2ray_agent/warp_speed.py \
-                --conf v2ray_agent/free_server/warp.conf \
-                --endpoints v2ray_agent/free_server/warp_endpoints.txt \
-                --limit 6 --bytes 3000000 \
-                --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -6
-              date -u +%FT%TZ > v2ray_agent/.warp-stamp
-              stamp_done=1
-            fi
-            echo "warp measured: $stamp_done (last was ${age}s ago)"
-
-            python3 v2ray_agent/refresh_all.py --xray 2>&1 | tail -6
-
-            git add -A v2ray_agent
-            if git diff --cached --quiet; then
-              echo "nothing changed this pass"
-            else
-              git commit -m "ci: refresh artifacts (pass $pass of this window)"
-              git fetch origin "$GITHUB_REF_NAME"
-              git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
-            fi
-
-            [ "$pass" -lt "$PASSES" ] && sleep 570
-          done
-          echo "window finished (PASSES=$PASSES)"
-
-  window3:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 350
-    needs: window2
-    if: always() && github.ref != 'refs/heads/main'
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Loop
-        run: |
-          set +e
-          git config user.email "agent@arena.local"
-          git config user.name "refresh bot"
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq wireguard-tools iproute2
-
-          for pass in $(seq 1 "$PASSES"); do
-            echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
-
-            # Measure the WARP endpoints at most every 45 minutes: it needs
-            # root and wireguard-tools, and a fresh number every three minutes
-            # is noise, not information.
-            stamp_done=0
-            if [ -f v2ray_agent/.warp-stamp ]; then
-              last=$(date -d "$(cat v2ray_agent/.warp-stamp)" +%s 2>/dev/null || echo 0)
-              age=$(( $(date +%s) - last ))
-            else
-              age=999999
-            fi
-            if [ "$age" -gt 2700 ]; then
-              sudo -E python3 v2ray_agent/warp_speed.py \
-                --conf v2ray_agent/free_server/warp.conf \
-                --endpoints v2ray_agent/free_server/warp_endpoints.txt \
-                --limit 6 --bytes 3000000 \
-                --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -6
-              date -u +%FT%TZ > v2ray_agent/.warp-stamp
-              stamp_done=1
-            fi
-            echo "warp measured: $stamp_done (last was ${age}s ago)"
-
-            python3 v2ray_agent/refresh_all.py --xray 2>&1 | tail -6
-
-            git add -A v2ray_agent
-            if git diff --cached --quiet; then
-              echo "nothing changed this pass"
-            else
-              git commit -m "ci: refresh artifacts (pass $pass of this window)"
-              git fetch origin "$GITHUB_REF_NAME"
-              git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
-            fi
-
-            [ "$pass" -lt "$PASSES" ] && sleep 570
-          done
-          echo "window finished (PASSES=$PASSES)"
-
-  window4:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 350
-    needs: window3
-    if: always() && github.ref != 'refs/heads/main'
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Loop
-        run: |
-          set +e
-          git config user.email "agent@arena.local"
-          git config user.name "refresh bot"
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq wireguard-tools iproute2
-
-          for pass in $(seq 1 "$PASSES"); do
-            echo "===== pass $pass at $(date -u +%H:%M:%S) ====="
-
-            # Measure the WARP endpoints at most every 45 minutes: it needs
-            # root and wireguard-tools, and a fresh number every three minutes
-            # is noise, not information.
-            stamp_done=0
-            if [ -f v2ray_agent/.warp-stamp ]; then
-              last=$(date -d "$(cat v2ray_agent/.warp-stamp)" +%s 2>/dev/null || echo 0)
-              age=$(( $(date +%s) - last ))
-            else
-              age=999999
-            fi
-            if [ "$age" -gt 2700 ]; then
-              sudo -E python3 v2ray_agent/warp_speed.py \
-                --conf v2ray_agent/free_server/warp.conf \
-                --endpoints v2ray_agent/free_server/warp_endpoints.txt \
-                --limit 6 --bytes 3000000 \
-                --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -6
-              date -u +%FT%TZ > v2ray_agent/.warp-stamp
-              stamp_done=1
-            fi
-            echo "warp measured: $stamp_done (last was ${age}s ago)"
-
-            python3 v2ray_agent/refresh_all.py --xray 2>&1 | tail -6
-
-            git add -A v2ray_agent
-            if git diff --cached --quiet; then
-              echo "nothing changed this pass"
-            else
-              git commit -m "ci: refresh artifacts (pass $pass of this window)"
-              git fetch origin "$GITHUB_REF_NAME"
-              git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
-            fi
-
-            [ "$pass" -lt "$PASSES" ] && sleep 570
-          done
-          echo "window finished (PASSES=$PASSES)"
