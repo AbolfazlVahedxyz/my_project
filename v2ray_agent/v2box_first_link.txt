@@ -1,1 +1,1 @@
-vless://dafdc760-10ee-48dd-810e-de7c37b798f2@2.27.14.26:443?type=grpc&security=reality&sni=zov.pikofiles.lat&fp=chrome&pbk=FiuQgYIDbCD-XwIkJSRNRmzUAlxx2rhfeYgTQlE9mX4&serviceName=grpc&mode=gun&encryption=none#SE 🇸🇪 | @Raydikalx | C8CA64
+ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.186:8080#NL 🇳🇱 | @Raydikalx | BA9EC2
