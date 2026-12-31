@@ -32,6 +32,24 @@ dump_ui() { # $1 = local output file
   adb pull /sdcard/window_dump.xml "$1" >/dev/null 2>&1
 }
 
+# The emulator occasionally pops the system ANR dialog ("isn't responding",
+# android:id/aerr_*) over the app during heavy tap/dump sequences; dumps then
+# show only the dialog. Tap "Wait" (aerr_wait) to dismiss and let the caller
+# re-dump. Returns 0 when a dialog was dismissed.
+dismiss_anr_if_present() { # $1 = dump file just captured
+  if grep -q "android:id/aerr_close" "$1" 2>/dev/null; then
+    local abtn
+    abtn=$(python3 scripts/ui_tap.py "$1" rid "aerr_wait" 2>/dev/null || true)
+    if [ -n "$abtn" ]; then
+      note "dismissing ANR dialog (tap Wait at $abtn)"
+      adb shell input tap $abtn
+      sleep 2
+      return 0
+    fi
+  fi
+  return 1
+}
+
 tap_by() { # $1 = mode (rid|text|text_contains)  $2 = value  $3 = dump tag
   local dumpf="$ART/dump_$3.xml"
   local coords=""
@@ -43,6 +61,7 @@ tap_by() { # $1 = mode (rid|text|text_contains)  $2 = value  $3 = dump tag
     dump_ui "$dumpf"
     coords=$(python3 scripts/ui_tap.py "$dumpf" "$1" "$2" 2>/dev/null || true)
     [ -n "$coords" ] && break
+    if dismiss_anr_if_present "$dumpf"; then continue; fi
     sleep 2
   done
   if [ -z "$coords" ]; then
