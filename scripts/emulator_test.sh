@@ -56,6 +56,21 @@ tap_by() { # $1 = mode (rid|text|text_contains)  $2 = value  $3 = dump tag
   adb shell input tap $coords
 }
 
+# BoostActivity is a long ScrollView: views below the fold (buttonBoost sits
+# after the game list, route list and the warp/relay sections) are absent
+# from uiautomator dumps until scrolled into view on this emulator profile.
+# Try tapping; if not found, swipe up and retry (a few rounds cover the
+# full scroll height). Final attempt goes through tap_by so its failure
+# diagnostics (focused window + dump ids) land in the error annotation.
+tap_after_scroll() { # $1 = rid value, $2 = dump tag
+  for _s in 1 2 3; do
+    if (tap_by rid "$1" "$2") 2>/dev/null; then return 0; fi
+    adb shell input swipe 540 1600 540 500 300
+    sleep 1
+  done
+  (tap_by rid "$1" "$2") || true
+}
+
 # ---- wait for emulator -------------------------------------------------------
 adb wait-for-device
 for _ in $(seq 1 30); do
@@ -189,9 +204,9 @@ sleep 1
 AM_OUT=$(adb shell am start -W -n "$PKG/.BoostActivity" --es relay_host 10.0.2.2 --es relay_port 5353 --es relay_token citoken --ez relay_on true 2>&1 | tail -3 | tr '\n' ' ' | cut -c1-180 || true)
 note "boost relay am start: $AM_OUT"
 sleep 2
-(tap_by rid "buttonBoost" boost_on) || true
+tap_after_scroll "buttonBoost" boost_on || true
 sleep 2
-(tap_by rid "buttonBoost" boost_on2) || true
+tap_after_scroll "buttonBoost" boost_on2 || true
 sleep 20
 OPT_LINES=$(adb logcat -d 2>/dev/null | grep -c "RouteOptimizer" || true)
 echo "route-optimizer log lines: $OPT_LINES"
@@ -217,7 +232,7 @@ sleep 1
 AM_OUT=$(adb shell am start -W -n "$PKG/.BoostActivity" --ez warp_on true 2>&1 | tail -3 | tr '\n' ' ' | cut -c1-180 || true)
 note "boost warp am start: $AM_OUT"
 sleep 2
-(tap_by rid "buttonBoost" warp_on) || true
+tap_after_scroll "buttonBoost" warp_on || true
 sleep 40
 WARP_UP=$(adb logcat -d 2>/dev/null | grep -c "WarpTunnel UP" || true)
 WARP_FALLBACK=$(adb logcat -d 2>/dev/null | grep -c "WarpTunnel FALLBACK" || true)
