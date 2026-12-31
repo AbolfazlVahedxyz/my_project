@@ -20,8 +20,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REPO = "AbolfazlVahedxyz/my_project"
-FRESH_LIST = (f"https://raw.githubusercontent.com/{REPO}/main/"
-              "v2ray_agent/sub_personal.txt")
+# The refreshed list has lived on different branches over time, so every
+# candidate is tried and the one with the most usable configs wins. Getting this
+# wrong is silent: the artifacts still build, just from a frozen list.
+LIST_SOURCES = [
+    (f"https://raw.githubusercontent.com/{REPO}/main/v2ray_agent/sub_personal.txt"),
+    (f"https://raw.githubusercontent.com/{REPO}/arena/b9cc6881-my-project/"
+     "v2ray_agent/sub_personal.txt"),
+]
+FRESH_LIST = LIST_SOURCES[0]
+PREFIXES = ("vless://", "vmess://", "trojan://", "ss://")
 
 
 def fetch(url: str, timeout: int = 30) -> str | None:
@@ -33,12 +41,22 @@ def fetch(url: str, timeout: int = 30) -> str | None:
         return None
 
 
+def fresh_links() -> list[str]:
+    best: list[str] = []
+    for url in LIST_SOURCES:
+        text = fetch(url)
+        if not text:
+            continue
+        links = [line.strip() for line in text.splitlines()
+                 if line.strip().startswith(PREFIXES)]
+        print(f"  {len(links)} کانفیگ از {url.split('/my_project/')[1].split('/')[0]}")
+        if len(links) > len(best):
+            best = links
+    return best
+
+
 def refresh_v2box() -> int:
-    text = fetch(FRESH_LIST)
-    if not text:
-        return 0
-    links = [line.strip() for line in text.splitlines()
-             if line.strip().startswith(("vless://", "vmess://", "trojan://", "ss://"))]
+    links = fresh_links()
     if not links:
         return 0
     payload = ("\n".join(links) + "\n").encode()
@@ -53,15 +71,11 @@ def refresh_resilient(xray: bool) -> bool:
     # minutes, the local sub_*.txt files are snapshots from days ago. Building
     # the anti-drop profiles from the fresh one is the whole point of the loop.
     subs = []
-    fresh = fetch(FRESH_LIST)
-    if fresh:
-        links = [line.strip() for line in fresh.splitlines()
-                 if line.strip().startswith(("vless://", "vmess://", "trojan://", "ss://"))]
-        if links:
-            fresh_path = ROOT / "sub_fresh.txt"
-            fresh_path.write_text("\n".join(links) + "\n", encoding="utf-8")
-            subs.append(str(fresh_path))
-            print(f"  fresh source: {len(links)} کانفیگ از main")
+    links = fresh_links()
+    if links:
+        fresh_path = ROOT / "sub_fresh.txt"
+        fresh_path.write_text("\n".join(links) + "\n", encoding="utf-8")
+        subs.append(str(fresh_path))
     subs += [str(ROOT / "sub_stable.txt")]
     subs = [p for p in subs if Path(p).exists()]
     if not subs:

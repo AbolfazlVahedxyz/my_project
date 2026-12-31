@@ -15,6 +15,9 @@ name: Refresh every artifact
 # limit is six hours; the jobs hand over to each other with needs:.
 
 on:
+  # only fires on the default branch; harmless on a feature branch
+  schedule:
+    - cron: "*/20 * * * *"
   workflow_dispatch:
   push:
     paths:
