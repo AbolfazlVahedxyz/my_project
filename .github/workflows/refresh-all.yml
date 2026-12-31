@@ -1,13 +1,15 @@
 name: Refresh every artifact
 
 # Keeps every published file in step with the freshest source:
-#   main/sub_personal.txt → v2box_sub.txt + v2box_first_link.txt
-#   sub_stable.txt + sub.txt → resilient_singbox.json (+ resilient_xray.json)
-#   warp_fast*.conf → warp_profile.json, re-measured first
+#   main/sub_personal.txt      → v2box_sub.txt + v2box_first_link.txt
+#   sub_stable.txt + sub.txt   → resilient_singbox.json (+ resilient_xray.json)
+#   warp_fast*.conf            → warp_profile.json, endpoints re-measured first
 #
-# Scheduled workflows only fire from the repository's default branch, and this
-# work lives on a feature branch — so each run commits a tick file whose push
-# triggers the next run. The age guard keeps that from turning into a spin.
+# Why a sleeping chain instead of a cron: scheduled workflows only fire from the
+# repository's default branch, and this work lives on a feature branch. So each
+# run waits, refreshes, and commits a tick file whose push starts the next run.
+# The chain counts itself and stops after CHAIN_MAX passes, so it can never spin
+# forever; any later push (or a merge to the default branch) starts it again.
 
 on:
   push:
@@ -26,6 +28,10 @@ concurrency:
 permissions:
   contents: write
 
+env:
+  CHAIN_MAX: "30"
+  PASS_SLEEP: "600"
+
 jobs:
   refresh:
     runs-on: ubuntu-22.04
@@ -34,54 +40,49 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: How long since the last refresh?
-        id: guard
+      - name: How many passes has this chain done?
+        id: chain
         run: |
-          if [ -f v2ray_agent/.refresh-tick ]; then
-            last=$(date -d "$(cat v2ray_agent/.refresh-tick)" +%s 2>/dev/null || echo 0)
-            age=$(( $(date -u +%s) - last ))
-          else
-            age=999999
-          fi
-          echo "age=$age" >> "$GITHUB_OUTPUT"
-          echo "last refresh was ${age}s ago"
+          count=$(cat v2ray_agent/.refresh-chain 2>/dev/null || echo 0)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "pass $count of $CHAIN_MAX"
 
-      - name: Re-measure the WARP endpoints (cheap)
-        if: steps.guard.outputs.age >= 1500 || github.event_name != 'push'
+      - name: Wait before refreshing
+        if: steps.chain.outputs.count < env.CHAIN_MAX
+        run: |
+          echo "sleeping ${PASS_SLEEP}s so updates land every ~10 minutes"
+          sleep "$PASS_SLEEP"
+
+      - name: Re-measure the WARP endpoints
+        if: steps.chain.outputs.count < env.CHAIN_MAX
         continue-on-error: true
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools iproute2
-          mkdir -p /tmp/bin
-          for v in 1.12.9 1.11.15; do
-            if curl -fsSL -o /tmp/sb.tar.gz \
-              "https://github.com/SagerNet/sing-box/releases/download/v${v}/sing-box-${v}-linux-amd64.tar.gz"; then
-              tar xzf /tmp/sb.tar.gz -C /tmp/bin --strip-components=1 "sing-box-${v}-linux-amd64/sing-box" 2>/dev/null \
-                || tar xzf /tmp/sb.tar.gz -C /tmp/bin
-              break
-            fi
-          done
           sudo -E python3 v2ray_agent/warp_speed.py \
             --conf v2ray_agent/free_server/warp.conf \
             --endpoints v2ray_agent/free_server/warp_endpoints.txt \
             --limit 6 --bytes 3000000 \
-            --out v2ray_agent/free_server/warp_fast.conf || echo "speed pass skipped"
+            --out v2ray_agent/free_server/warp_fast.conf 2>&1 | tail -8 \
+            || echo "speed pass skipped"
 
       - name: Rebuild everything
-        if: steps.guard.outputs.age >= 1500 || github.event_name != 'push'
+        if: steps.chain.outputs.count < env.CHAIN_MAX
         run: |
           set +e
           python3 v2ray_agent/refresh_all.py --xray 2>&1 | tee /tmp/refresh.log
           ls -l v2ray_agent/v2box_sub.txt v2ray_agent/resilient_singbox.json \
                 v2ray_agent/free_server/warp_profile.json 2>&1 | tee -a /tmp/refresh.log
 
-      - name: Publish and schedule the next pass
-        if: steps.guard.outputs.age >= 1500 || github.event_name != 'push'
+      - name: Publish and start the next pass
+        if: steps.chain.outputs.count < env.CHAIN_MAX
         run: |
           set +e
+          count=$(( ${{ steps.chain.outputs.count }} + 1 ))
+          echo "$count" > v2ray_agent/.refresh-chain
           git config user.email "agent@arena.local"
           git config user.name "refresh bot"
           git add -A v2ray_agent
-          git commit -m "ci: refresh artifacts [skip ci]"
+          git commit -m "ci: refresh artifacts (pass $count) [skip ci]"
           for attempt in 1 2 3; do
             git fetch origin "$GITHUB_REF_NAME"
             git rebase "origin/$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break
