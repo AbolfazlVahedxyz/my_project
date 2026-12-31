@@ -1,1 +1,1 @@
-vless://fd2d497a-8aa5-4786-a0ef-5ac778d249f3@81.180.93.162:858?encryption=none&flow=xtls-rprx-vision&fp=chrome&pbk=pkXw-bIo_cCG58wzJX_U2IDxnLnrevJk3Zdo4ft2eTE&security=reality&sid=b25fad35f7a026d8&sni=mobile.telekom.ro&type=tcp#RO 🇷🇴 | @Raydikalx | A05761
+vless://ca52e2b6-fb9f-4dac-b6dc-49da9923f251@209.200.246.148:443?security=reality&type=tcp&packetEncoding=xudp&sni=www.cloudflare.com&fp=chrome&flow=xtls-rprx-vision&sid=f98843107912e782&pbk=uTmb-ytXsx8p0fkBz7A76SHpWk7_oVutIA4LGTE8BQk#CA 🇨🇦 | @Raydikalx | 31AC44
