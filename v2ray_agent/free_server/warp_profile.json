@@ -26,7 +26,7 @@
       "type": "wireguard",
       "tag": "warp-1",
       "system": false,
-      "mtu": 1420,
+      "mtu": 1360,
       "address": [
         "172.16.0.2/32"
       ],
