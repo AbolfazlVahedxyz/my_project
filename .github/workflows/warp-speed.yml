@@ -6,6 +6,11 @@ name: WARP speed rank
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "v2ray_agent/warp_speed.py"
+      - "v2ray_agent/warp_conf_to_singbox.py"
+      - ".github/workflows/warp-speed.yml"
   schedule:
     - cron: "23 */6 * * *"
 
