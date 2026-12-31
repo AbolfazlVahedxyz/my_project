@@ -67,10 +67,10 @@ def outbound(tag: str, address: str, host: str, uuid: str, path: str,
         "utls": {"enabled": True, "fingerprint": "chrome"},
     }
     if fragment:
-        # sing-box 1.15 turned this into a size range string and deprecated
-        # record_fragment, so it is opt-in: a wrong value here makes the whole
-        # profile fail to load, and Hiddify has the same switch in its UI.
-        tls["fragment"] = fragment
+        # sing-box 1.12–1.14 want a boolean here, 1.15 wants a size range such
+        # as "1-3". A wrong type makes the whole profile fail to load, so the
+        # caller decides, and Hiddify has the same switch in its UI anyway.
+        tls["fragment"] = True if fragment.lower() == "true" else fragment
     return {
         "type": "vless",
         "tag": tag,
@@ -145,8 +145,9 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=443)
     ap.add_argument("--ips", nargs="*", default=[], help="extra addresses to try first")
     ap.add_argument("--fragment", default="",
-                    help='TLS fragmentation range, e.g. "1-3" (empty = leave it '
-                         'to the client; Hiddify has the same switch in its UI)')
+                    help='"true" for sing-box 1.12-1.14, a range like "1-3" for '
+                         '1.15+, empty to leave it to the client (Hiddify has the '
+                         'same switch in its UI)')
     ap.add_argument("--out", default="cf_profile.json")
     args = ap.parse_args()
 

@@ -58,8 +58,13 @@ python3 build_cf_profile.py --host myvpn.<اسم‌حساب>.workers.dev \
 هم اضافه کن:
 
 ```bash
+# هستهٔ sing-box نسخهٔ 1.12 تا 1.14:
+python3 build_cf_profile.py --host ... --uuid ... --fragment true
+# هستهٔ 1.15 و بالاتر:
 python3 build_cf_profile.py --host ... --uuid ... --fragment 1-3
 ```
+اگر مطمئن نیستی، `--fragment` را نده و در Hiddify دکمهٔ Fragment را روشن کن
+(همان کار را می‌کند و نسخه‌اش را هم خودش می‌داند).
 
 ## ۳) اگر روی موبایل وصل شد ولی هیچ سایتی باز نشد
 

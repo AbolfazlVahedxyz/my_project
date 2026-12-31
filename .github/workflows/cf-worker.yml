@@ -147,7 +147,7 @@ jobs:
             --out /tmp/cf_profile.json | tee /tmp/profile.log
           python3 v2ray_agent/cf_worker/build_cf_profile.py \
             --host example.workers.dev --uuid 11111111-2222-3333-4444-555555555555 \
-            --fragment 1-3 --out /tmp/cf_profile_frag.json | tail -2 | tee -a /tmp/profile.log
+            --fragment true --out /tmp/cf_profile_frag.json | tail -1 | tee -a /tmp/profile.log
           mkdir -p /tmp/bin
           for v in 1.12.9 1.11.15; do
             if curl -fsSL -o /tmp/sb.tar.gz \
@@ -165,9 +165,9 @@ jobs:
               echo "sing-box: profile REJECTED" | tee -a /tmp/profile.log
             fi
             if /tmp/bin/sing-box check -c /tmp/cf_profile_frag.json; then
-              echo "sing-box: fragment variant OK" | tee -a /tmp/profile.log
+              echo "sing-box: fragment (bool) variant OK" | tee -a /tmp/profile.log
             else
-              echo "sing-box: fragment variant REJECTED" | tee -a /tmp/profile.log
+              echo "sing-box: fragment (bool) variant REJECTED — this core is ≥1.15, pass a range like 1-3 instead" | tee -a /tmp/profile.log
             fi
           else
             echo "sing-box: not downloaded" | tee -a /tmp/profile.log
