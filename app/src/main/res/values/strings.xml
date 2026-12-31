@@ -95,4 +95,13 @@
     <string name="route_opt_status">مسیر بهینه بازی: %1$s (%2$dms) • پاسخ پیش‌فرض DNS: %3$dms • کاندید بررسی‌شده: %4$d</string>
     <string name="route_opt_status_nobase">مسیر بهینه بازی: %1$s (%2$dms) • کاندید بررسی‌شده: %3$d</string>
     <string name="lag_dx_healthy">مسیر و DNS شما سالم است. اگر باز هم لگ داری، احتمالاً از سرور بازی یا شلوغی لحظه‌ای است؛ یک بار با داده موبایل تست کن تا وای‌فای از اپراتور جدا شود.</string>
+    <!-- v20 one-button home screen -->
+    <string name="big_on">ON</string>
+    <string name="big_off">OFF</string>
+    <string name="main_tagline">فقط یک دکمه — همه‌چیز خودکار</string>
+    <string name="main_hint_on">برای خاموش کردن، دکمه را لمس کنید</string>
+    <string name="main_hint_off">برای روشن کردن، دکمه را لمس کنید</string>
+    <string name="advanced_settings">تنظیمات پیشرفته</string>
+    <string name="footer_logs">گزارش‌ها</string>
+    <string name="footer_help">راهنما</string>
 </resources>

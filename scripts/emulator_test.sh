@@ -146,22 +146,11 @@ PID=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)
 echo "APP_RUNNING pid=$PID"
 screenshot "01_main.png"
 
-# ---- choose Cloudflare preset (v10 card picker) -------------------------------
-# Cards carry content-desc "preset_<id>"; the Cloudflare card is below the
-# fold on small screens, so swipe up first, then tap by description.
-adb shell input swipe 540 1400 540 500 300
-sleep 1
-adb shell input swipe 540 1400 540 500 300
-sleep 1
-screenshot "02_server_cards.png"
-tap_by desc_contains "preset_cloudflare" cloudflare_pick
-sleep 1
-screenshot "02b_cloudflare_selected.png"
+# v20: one-button home screen — no server cards, no scrolling; the big
+# ON/OFF button is always visible.
+screenshot "02_main_simple.png"
 
 # ---- turn VPN on (real permission-dialog flow) --------------------------------
-# Scroll back to the top so the toggle button is on screen again.
-adb shell input swipe 540 500 540 1500 300
-sleep 1
 tap_at_top "buttonToggle" toggle
 sleep 3
 screenshot "03_after_toggle.png"
@@ -240,6 +229,11 @@ FLOW_OK=0
 # when the tunnel is correctly carrying queries: accept service-up log +
 # successful resolution through the tunnel as flow evidence too.
 if [ "$RESOLVED" = "1" ] && [ "$VPN_UP_EVIDENCE" != "0" ]; then FLOW_OK=1; fi
+# v20: the big button starts BOOST+WARP; in warp mode the app TUN is not
+# established, so accept WarpTunnel evidence + resolution as flow proof.
+WARP_MAIN=$(adb logcat -d 2>/dev/null | grep -cE "WarpTunnel (UP|FALLBACK)" || true)
+echo "warp-tunnel evidence (main toggle): $WARP_MAIN"
+if [ "$RESOLVED" = "1" ] && [ "$WARP_MAIN" != "0" ]; then FLOW_OK=1; fi
 echo "dns-routed-via-vpn evidence: $FLOW_OK"
 
 if [ "$RESOLVED" != "1" ] || [ "$FLOW_OK" != "1" ]; then

@@ -1,46 +1,36 @@
 package com.brawldns.app
 
 import android.Manifest
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.ConnectivityManager
-import android.net.LinkProperties
+import android.content.res.ColorStateList
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.util.TypedValue
-import android.view.Gravity
-import android.view.View
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.brawldns.app.databinding.ActivityMainBinding
-import com.google.android.material.card.MaterialCardView
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * BrawlDNS v10 home screen (Agent C - Premium UI supervisor).
- * Card-based server picker with live latency, UDP/DoH mode, on-device
- * filter + boot toggles, live counters, query-log and Xiaomi-help screens.
+ * BrawlDNS v20 home screen: ONE big ON/OFF button. Everything else —
+ * fastest-DNS benchmarking, BOOST mode, the traffic-verified WARP tunnel
+ * with automatic direct fallback, route optimization — runs automatically
+ * in the background service. Advanced options (relay server, game/route
+ * pickers, lag report) live on the Boost screen behind the small footer
+ * link; logs, excluded-apps and help stay one tap away at the bottom.
  */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private val benchmarkPool = Executors.newFixedThreadPool(32)
     private val latencyById = HashMap<String, Long?>()
-    private val latencyViews = HashMap<String, TextView>()
-
-    @Volatile
-    private var privateDnsOn = false
-    private val cardViews = HashMap<String, MaterialCardView>()
     private val handler = Handler(Looper.getMainLooper())
 
     private val vpnPermissionLauncher =
@@ -60,48 +50,17 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        buildServerCards()
-        restoreUiFromPrefs()
-
         binding.buttonToggle.setOnClickListener { toggle() }
-        binding.buttonBenchmark.setOnClickListener { benchmarkAll() }
-        binding.buttonFastest.setOnClickListener { pickFastest() }
-        binding.buttonCustom.setOnClickListener { applyCustom() }
+        binding.buttonBoost.setOnClickListener {
+            startActivity(Intent(this, BoostActivity::class.java))
+        }
         binding.buttonLogs.setOnClickListener {
             startActivity(Intent(this, LogsActivity::class.java))
         }
         binding.buttonHelp.setOnClickListener {
             startActivity(Intent(this, HelpActivity::class.java))
         }
-        binding.radioMode.setOnCheckedChangeListener { _, checkedId ->
-            Prefs.setMode(
-                this,
-                when (checkedId) {
-                    binding.radioDot.id -> DnsMode.DOT
-                    binding.radioDoh.id -> DnsMode.DOH
-                    else -> DnsMode.UDP
-                }
-            )
-        }
-        binding.switchFilter.setOnCheckedChangeListener { _, on ->
-            Prefs.setFilterEnabled(this, on)
-        }
-        binding.switchBoot.setOnCheckedChangeListener { _, on ->
-            Prefs.setBootEnabled(this, on)
-        }
-        binding.switchAutoBest.setOnCheckedChangeListener { _, on ->
-            Prefs.setAutoBestEnabled(this, on)
-        }
-        binding.switchFailover.setOnCheckedChangeListener { _, on ->
-            Prefs.setFailoverEnabled(this, on)
-        }
-        binding.switchPrefetch.setOnCheckedChangeListener { _, on ->
-            Prefs.setPrefetchEnabled(this, on)
-        }
         binding.buttonExcluded.setOnClickListener { showExcludedAppsDialog() }
-        binding.buttonBoost.setOnClickListener {
-            startActivity(Intent(this, BoostActivity::class.java))
-        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
@@ -110,7 +69,7 @@ class MainActivity : AppCompatActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
 
-        updatePrivateDnsWarning()
+        updateExcludedButton()
     }
 
     override fun onResume() {
@@ -130,175 +89,6 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    // ------------------------------------------------------------------ UI
-
-    private fun buildServerCards() {
-        val container = binding.serverList
-        container.removeAllViews()
-        cardViews.clear()
-        latencyViews.clear()
-
-        for (preset in DnsPresets.ALL) {
-            val card = MaterialCardView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = dp(10) }
-                radius = dp(18).toFloat()
-                cardElevation = dp(2).toFloat()
-                setCardBackgroundColor(
-                    ContextCompat.getColor(this@MainActivity, R.color.bd_card_dark)
-                )
-                contentDescription = "preset_${preset.id}"
-            }
-            val inner = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(16), dp(14), dp(16), dp(14))
-            }
-            val titleRow = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-            }
-            val nameTv = TextView(this).apply {
-                text = preset.name
-                textSize = 17f
-                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.bd_text_on_dark))
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-            }
-            val latencyTv = TextView(this).apply {
-                text = "— ms"
-                textSize = 13f
-                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.bd_subtext_on_dark))
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { marginStart = dp(10) }
-            }
-            titleRow.addView(nameTv)
-            titleRow.addView(latencyTv)
-            inner.addView(titleRow)
-
-            val subTv = TextView(this).apply {
-                text = "${preset.ip}  •  ${preset.category}  •  ${preset.note}"
-                textSize = 13f
-                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.bd_subtext_on_dark))
-                setPadding(0, dp(4), 0, 0)
-            }
-            inner.addView(subTv)
-            card.addView(inner)
-            card.setOnClickListener { selectPreset(preset.id) }
-            container.addView(card)
-            cardViews[preset.id] = card
-            latencyViews[preset.id] = latencyTv
-        }
-        refreshCardSelection()
-    }
-
-    private fun restoreUiFromPrefs() {
-        binding.editCustomDns.setText(Prefs.getCustomIp(this))
-        when (Prefs.getMode(this)) {
-            DnsMode.DOT -> binding.radioMode.check(binding.radioDot.id)
-            DnsMode.DOH -> binding.radioMode.check(binding.radioDoh.id)
-            DnsMode.UDP -> binding.radioMode.check(binding.radioUdp.id)
-        }
-        binding.switchFilter.isChecked = Prefs.isFilterEnabled(this)
-        binding.switchBoot.isChecked = Prefs.isBootEnabled(this)
-        binding.switchAutoBest.isChecked = Prefs.isAutoBestEnabled(this)
-        binding.switchFailover.isChecked = Prefs.isFailoverEnabled(this)
-        binding.switchPrefetch.isChecked = Prefs.isPrefetchEnabled(this)
-        updateExcludedButton()
-    }
-
-    private fun refreshCardSelection() {
-        val selectedId = Prefs.getPresetId(this)
-        val custom = Prefs.getCustomIp(this)
-        val customActive = IpChecks.isValidIpv4(custom)
-        for ((id, card) in cardViews) {
-            val selected = !customActive && id == selectedId
-            val stroke = if (selected) {
-                R.color.bd_cyan
-            } else {
-                R.color.bd_navy_light
-            }
-            card.strokeColor = ContextCompat.getColor(this, stroke)
-            card.strokeWidth = if (selected) dp(2) else dp(1)
-            card.contentDescription = "preset_$id" + if (selected) " selected" else ""
-        }
-    }
-
-    private fun selectPreset(id: String) {
-        Prefs.setPresetId(this, id)
-        // A preset tap clears any custom override so the choice is obvious.
-        Prefs.setCustomIp(this, "")
-        binding.editCustomDns.setText("")
-        refreshCardSelection()
-        if (VpnState.isRunning) launchVpn(restart = true)
-    }
-
-    private fun applyCustom() {
-        val ip = binding.editCustomDns.text.toString().trim()
-        if (!IpChecks.isValidIpv4(ip)) {
-            Toast.makeText(this, getString(R.string.invalid_ip), Toast.LENGTH_LONG).show()
-            return
-        }
-        Prefs.setCustomIp(this, ip)
-        refreshCardSelection()
-        Toast.makeText(this, "DNS دلخواه: $ip", Toast.LENGTH_SHORT).show()
-        if (VpnState.isRunning) launchVpn(restart = true)
-    }
-
-    // ------------------------------------------------------------- benchmark
-
-    /**
-     * Benchmark every preset. [onDone] (UI thread) runs when all probes
-     * finished — used by the v11 auto-best connect flow.
-     */
-    private fun benchmarkAll(onDone: (() -> Unit)? = null) {
-        if (onDone == null) {
-            Toast.makeText(this, "در حال تست سرعت سرورها…", Toast.LENGTH_SHORT).show()
-        }
-        val remaining = AtomicInteger(DnsPresets.ALL.size)
-        for (preset in DnsPresets.ALL) {
-            benchmarkPool.execute {
-                val ms = DnsBenchmark.pingBestOf(preset.ip, preset.secondaryIp)
-                runOnUiThread {
-                    latencyById[preset.id] = ms
-                    latencyViews[preset.id]?.text =
-                        ms?.let { getString(R.string.ping_ms, it) }
-                            ?: getString(R.string.ping_fail)
-                    if (remaining.decrementAndGet() == 0) {
-                        if (onDone != null) {
-                            onDone()
-                        } else {
-                            Toast.makeText(this, "تست سرعت تمام شد", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /** Select the lowest-latency probed preset. Returns false when nothing answered. */
-    private fun pickFastestInternal(): Boolean {
-        val best = latencyById.entries
-            .filter { it.value != null }
-            .minByOrNull { it.value!! } ?: return false
-        selectPreset(best.key)
-        Toast.makeText(
-            this,
-            "سریع‌ترین: ${DnsPresets.byId(best.key)?.name} (${best.value} ms)",
-            Toast.LENGTH_LONG
-        ).show()
-        return true
-    }
-
-    private fun pickFastest() {
-        if (!pickFastestInternal()) {
-            Toast.makeText(this, "اول «تست سرعت همه سرورها» را بزنید", Toast.LENGTH_LONG).show()
-            benchmarkAll()
-        }
-    }
-
     // ---------------------------------------------------------------- toggle
 
     private fun toggle() {
@@ -312,7 +102,11 @@ class MainActivity : AppCompatActivity() {
             refreshStats()
             return
         }
-        // v11 auto-best: benchmark first, connect to the fastest responder.
+        // Fully automatic: BOOST (and traffic-verified WARP when enabled in
+        // prefs) starts with the same extras the Boost screen sends.
+        Prefs.setBoostEnabled(this, true)
+        // v11 auto-best: benchmark all presets in the background first,
+        // then connect to the fastest responder.
         if (Prefs.isAutoBestEnabled(this)) {
             binding.buttonToggle.isEnabled = false
             binding.buttonToggle.text = "در حال یافتن سریع‌ترین سرور…"
@@ -345,24 +139,79 @@ class MainActivity : AppCompatActivity() {
             putExtra(DnsVpnService.EXTRA_DOT_HOST, preset.dotHost)
             putExtra(DnsVpnService.EXTRA_MODE, Prefs.getMode(this@MainActivity).name)
             putExtra(DnsVpnService.EXTRA_FILTER, Prefs.isFilterEnabled(this@MainActivity))
+            putExtra(DnsVpnService.EXTRA_BOOST, true)
+            putExtra(DnsVpnService.EXTRA_BOOST_GAME, Prefs.getBoostGameId(this@MainActivity))
+            putExtra(DnsVpnService.EXTRA_WARP, Prefs.isWarpEnabled(this@MainActivity))
         }
         try {
             ContextCompat.startForegroundService(this, intent)
         } catch (e: Exception) {
-            Toast.makeText(this, "خطا در روشن کردن DNS: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "خطا در روشن کردن: ${e.message}", Toast.LENGTH_LONG).show()
             return
         }
         refreshToggleUi()
         if (restart) {
-            Toast.makeText(this, "سرور جدید اعمال شد: ${preset.label}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "تنظیمات جدید اعمال شد: ${preset.label}", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    // ------------------------------------------------------------- benchmark
+
+    /**
+     * Benchmark every preset in the background. [onDone] (UI thread) runs
+     * when all probes finished — used by the auto-best connect flow.
+     */
+    private fun benchmarkAll(onDone: (() -> Unit)? = null) {
+        if (onDone == null) {
+            Toast.makeText(this, "در حال تست سرعت سرورها…", Toast.LENGTH_SHORT).show()
+        }
+        val remaining = AtomicInteger(DnsPresets.ALL.size)
+        for (preset in DnsPresets.ALL) {
+            benchmarkPool.execute {
+                val ms = DnsBenchmark.pingBestOf(preset.ip, preset.secondaryIp)
+                runOnUiThread {
+                    latencyById[preset.id] = ms
+                    if (remaining.decrementAndGet() == 0) {
+                        if (onDone != null) {
+                            onDone()
+                        } else {
+                            Toast.makeText(this, "تست سرعت تمام شد", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Select the lowest-latency probed preset. Returns false when nothing answered. */
+    private fun pickFastestInternal(): Boolean {
+        val best = latencyById.entries
+            .filter { it.value != null }
+            .minByOrNull { it.value!! } ?: return false
+        Prefs.setPresetId(this, best.key)
+        // A benchmark win clears any custom override so the choice is obvious.
+        Prefs.setCustomIp(this, "")
+        Toast.makeText(
+            this,
+            "سریع‌ترین: ${DnsPresets.byId(best.key)?.name} (${best.value} ms)",
+            Toast.LENGTH_LONG
+        ).show()
+        return true
     }
 
     // ---------------------------------------------------------------- status
 
     private fun refreshToggleUi() {
         val on = VpnState.isRunning
-        binding.buttonToggle.text = getString(if (on) R.string.turn_off else R.string.turn_on)
+        binding.buttonToggle.text = getString(if (on) R.string.big_on else R.string.big_off)
+        binding.buttonToggle.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(this, if (on) R.color.bd_cyan else R.color.bd_card_dark)
+        )
+        binding.buttonToggle.setTextColor(
+            ContextCompat.getColor(this, if (on) R.color.bd_navy else R.color.bd_cyan)
+        )
+        binding.textToggleHint.text =
+            getString(if (on) R.string.main_hint_on else R.string.main_hint_off)
         binding.textStatus.text = if (on) {
             "${getString(R.string.status_on)} • ${VpnState.activeServerLabel}"
         } else {
@@ -374,28 +223,31 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshStats() {
-        binding.textQueries.text = VpnState.queryCount.get().toString()
-        binding.textBlocked.text = VpnState.blockedCount.get().toString()
-        val sec = VpnState.uptimeMs() / 1000
-        binding.textUptime.text = "%02d:%02d".format(sec / 60, sec % 60)
         binding.textDiag.text = diagText()
         if (VpnState.isRunning) refreshToggleUi()
     }
 
-    /** v11 network diagnostics line (Agent C6): tunnel, Private-DNS, upstream probe. */
+    /** One-line background status: WARP verified / WARP fallback / direct DNS. */
     private fun diagText(): String {
-        val vpn = if (VpnState.isRunning) {
-            "VPN روشن • ${VpnState.activeServerLabel}"
-        } else {
-            "VPN خاموش"
+        if (!VpnState.isRunning) {
+            return if (Prefs.isWarpEnabled(this)) {
+                "حالت خودکار: اول WARP — اگر مسیر خراب باشد، مستقیم ادامه می‌دهد"
+            } else {
+                "حالت خودکار: مسیر مستقیم با بهترین DNS"
+            }
         }
-        val priv = if (privateDnsOn) "Private DNS روشن (تداخل!)" else "Private DNS خاموش"
-        val probe = when {
-            VpnState.lastProbeOk -> "پاسخ سرور: ${VpnState.lastProbeMs}ms"
-            VpnState.isRunning -> "پاسخ سرور: در انتظار پروب…"
-            else -> "پاسخ سرور: —"
+        if (VpnState.warpFallback) {
+            return "WARP در دسترس نبود — مسیر مستقیم فعال است • ${VpnState.activeServerLabel}"
         }
-        return "وضعیت شبکه: $vpn\n$priv • $probe"
+        if (VpnState.warpMode) {
+            return if (VpnState.warpHealthy) {
+                "WARP فعال • ترافیک تأییدشده • ${VpnState.warpEndpoint}"
+            } else {
+                "WARP در حال بررسی مسیر…"
+            }
+        }
+        val probe = if (VpnState.lastProbeOk) " • پاسخ ${VpnState.lastProbeMs}ms" else ""
+        return "مسیر مستقیم • ${VpnState.activeServerLabel}$probe"
     }
 
     // ------------------------------------------------------- excluded apps (v11)
@@ -428,25 +280,4 @@ class MainActivity : AppCompatActivity() {
             .setNegativeButton("لغو", null)
             .show()
     }
-
-    @Suppress("DEPRECATION")
-    private fun updatePrivateDnsWarning() {
-        var warn = false
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-                val network = cm.activeNetwork
-                val props: LinkProperties? = network?.let { cm.getLinkProperties(it) }
-                warn = !props?.privateDnsServerName.isNullOrBlank()
-            }
-        } catch (_: Exception) {
-        }
-        privateDnsOn = warn
-        binding.textPrivateDnsWarn.visibility = if (warn) View.VISIBLE else View.GONE
-    }
-
-    private fun dp(v: Int): Int =
-        TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics
-        ).toInt()
 }

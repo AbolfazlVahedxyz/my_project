@@ -71,8 +71,8 @@ for needle, label in [
     ("compileSdk 34", "compileSdk 34"),
     ("targetSdk 34", "targetSdk 34 (Android 14)"),
     ("minSdk 24", "minSdk 24 (WireGuard tunnel lib requirement)"),
-    ("versionCode 19", "versionCode 19"),
-    ('versionName "19.0"', 'versionName "19.0"'),
+    ("versionCode 20", "versionCode 20"),
+    ('versionName "20.0"', 'versionName "20.0"'),
     ("signingConfigs", "signing config present (A2)"),
     ("KEYSTORE_FILE", "release signing from CI secrets/env (A2)"),
     ("minifyEnabled true", "release minification on"),
@@ -160,12 +160,8 @@ check("B Split tunnel", "excluded apps bypass tunnel", has(
 # ---------------------------------------------------------------- Agent C
 print("Agent C - Premium UI/UX")
 layout = read("app/src/main/res/layout/activity_main.xml") or ""
-for rid in ["buttonToggle", "serverList", "textStatus", "textQueries",
-            "textBlocked", "textUptime", "buttonBenchmark", "buttonFastest",
-            "textDiag", "radioDot", "switchAutoBest", "switchFailover",
-            "switchPrefetch", "buttonExcluded",
-            "editCustomDns", "radioDoh", "radioUdp", "switchFilter",
-            "switchBoot", "buttonLogs", "buttonHelp"]:
+for rid in ["buttonToggle", "textStatus", "textDiag", "textToggleHint",
+            "buttonBoost", "buttonLogs", "buttonHelp", "buttonExcluded"]:
     check("C UI", f"layout id @{rid}", f"@+id/{rid}" in layout)
 for rel, label in [
     ("app/src/main/java/com/brawldns/app/LogsActivity.kt", "C3 LogsActivity"),
@@ -292,6 +288,11 @@ check("C4 Warp v19", "warp traffic probe + auto-fallback present", has(
 check("C4 Warp v19", "boost screen card redesign present", has(
     "app/src/main/res/layout/activity_boost.xml", "MaterialCardView") and has(
     "app/src/main/res/values/themes.xml", "BoostCard"))
+check("C4 Warp v20", "one-button home: big toggle starts boost+warp in background", has(
+    "app/src/main/res/layout/activity_main.xml", "buttonToggle") and has(
+    "app/src/main/res/layout/activity_main.xml", "150dp") and has(
+    "app/src/main/java/com/brawldns/app/MainActivity.kt", "EXTRA_WARP") and has(
+    ".github/workflows/build-apk.yml", "v20.*"))
 check("C4 Runtime v15", "droidloom/redroid game-test workflow present", has(
     ".github/workflows/droidloom-game-test.yml", "droidloom_game_test.sh") and has(
     "scripts/droidloom_game_test.sh", "DROIDLOOM_RESULT"))

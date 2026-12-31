@@ -116,3 +116,18 @@ therefore trusts **traffic, not the handshake**:
 - The Boost screen was redesigned around Material cards (shared `BoostCard`
   style), a prominent BOOST button and cyan-tinted selection rows; all view
   ids are unchanged.
+
+## v20 addendum — one-button home screen
+
+User request: a single big ON/OFF button in the middle, everything else in
+the background. The home screen is now just the title, status, one giant
+150dp ON/OFF MaterialButton and a one-line background status (WARP
+verified / WARP fallback → direct / direct DNS). Tapping it runs the full
+automatic stack: background preset benchmark (auto-best), BOOST on, WARP
+on (per prefs, default on) with the v19 traffic probe + direct fallback.
+No scrolling, no server cards, no mode radios on the home screen.
+Advanced controls (relay, game/route pickers, lag evidence) remain on the
+Boost screen behind a small footer link next to logs/excluded-apps/help.
+The old granular controls (mode radios, filter/boot/failover/prefetch
+switches, custom DNS field) keep their saved prefs and defaults — they are
+simply no longer surfaced on the home screen.
