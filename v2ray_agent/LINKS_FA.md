@@ -8,10 +8,12 @@
 
 نه VPS، نه دامنه، نه پول. یک Worker روی حساب رایگان Cloudflare که فقط مال خودت است.
 
-۱. <https://dash.cloudflare.com/sign-up> ثبت‌نام کن (کارت نمی‌خواهد)
+۰. سریع‌ترین راه — یک کلیک: <https://deploy.workers.cloudflare.com/?url=https://github.com/AbolfazlVahedxyz/my_project>
+۱. یا دستی: <https://dash.cloudflare.com/sign-up> ثبت‌نام کن (کارت نمی‌خواهد)
 ۲. Workers & Pages → Create → Worker → Deploy
 ۳. Edit code → کل [`cf_worker/_worker.js`](cf_worker/_worker.js) را جای کد بچسبان → Deploy
-۴. Settings → Variables: `UUID` = یک uuid v4 تازه، `PATH` = `/`  → Deploy
+۴. (اختیاری) Settings → Variables: `UUID` = یک uuid v4 تازه، `PATH` = `/`  → Deploy
+   بدون این‌ها هم کار می‌کند؛ UUID را خودش می‌سازد و روی صفحه نشان می‌دهد.
 ۵. آدرس worker را باز کن؛ همان‌جا لینک کانفیگت هست
 ۶. پروفایل چندآدرسی با failover:
 

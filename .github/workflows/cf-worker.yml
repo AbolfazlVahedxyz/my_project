@@ -46,6 +46,18 @@ jobs:
           done
           curl -sS -o /tmp/info.html -w "info page: %{http_code}\n" http://127.0.0.1:8787/
 
+      - name: Start a second worker with no UUID at all
+        working-directory: v2ray_agent/cf_worker
+        run: |
+          npx wrangler dev --port 8788 --ip 127.0.0.1 --var UUID: > /tmp/wrangler2.log 2>&1 &
+          echo $! > /tmp/wrangler2.pid
+          for i in $(seq 1 90); do
+            if curl -fsS -o /dev/null http://127.0.0.1:8788/ 2>/dev/null; then
+              echo "zero-config worker up after ${i}s"; break
+            fi
+            sleep 2
+          done
+
       - name: VLESS handshake through the worker (node client)
         working-directory: v2ray_agent/cf_worker
         run: |
@@ -53,6 +65,15 @@ jobs:
           node test/client.mjs ws://127.0.0.1:8787/ 11111111-2222-3333-4444-555555555555 registry.npmjs.org 80 /left-pad | tee /tmp/vless_client.log
           echo "---- wrong uuid must be refused ----" | tee -a /tmp/vless_client.log
           node test/client.mjs ws://127.0.0.1:8787/ 99999999-2222-3333-4444-555555555555 registry.npmjs.org 80 /left-pad | tee -a /tmp/vless_client.log
+          echo "---- no UUID set: the worker derives one from its own host ----" | tee -a /tmp/vless_client.log
+          DERIVED=$(node -e "
+            const c=require('crypto');
+            const h=c.createHash('sha256').update('127.0.0.1:8788|/|vless-on-workers').digest('hex');
+            console.log(h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-a'+h.slice(17,20)+'-'+h.slice(20,32));
+          ")
+          echo "expected uuid: $DERIVED" | tee -a /tmp/vless_client.log
+          node test/client.mjs ws://127.0.0.1:8788/ "$DERIVED" registry.npmjs.org 80 /left-pad | tee -a /tmp/vless_client.log
+          curl -s http://127.0.0.1:8788/ | grep -c "$DERIVED" | sed "s/^/landing page shows the same uuid: /" | tee -a /tmp/vless_client.log
 
       - name: Get xray
         run: |
@@ -149,6 +170,7 @@ jobs:
         run: |
           mkdir -p ci-results/cf_worker
           cp /tmp/vless_client.log /tmp/sites.log /tmp/profile.log ci-results/cf_worker/ 2>/dev/null
+          tail -n 20 /tmp/wrangler2.log > ci-results/cf_worker/wrangler_zero_config.log 2>/dev/null
           tail -n 40 /tmp/wrangler.log > ci-results/cf_worker/wrangler.log 2>/dev/null
           tail -n 20 /tmp/xray.log > ci-results/cf_worker/xray.log 2>/dev/null
           git config user.email "agent@arena.local"
@@ -162,3 +184,4 @@ jobs:
         run: |
           kill "$(cat /tmp/xray.pid)" 2>/dev/null || true
           kill "$(cat /tmp/wrangler.pid)" 2>/dev/null || true
+          kill "$(cat /tmp/wrangler2.pid)" 2>/dev/null || true

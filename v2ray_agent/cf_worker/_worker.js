@@ -68,6 +68,25 @@ function concat(a, b) {
   return out;
 }
 
+/**
+ * A fresh deploy with no variables still has to work: derive a stable UUID from
+ * the worker's own hostname instead of refusing to start. Set UUID in the
+ * dashboard to replace it with a secret of your own.
+ */
+async function effectiveUuid(env, request) {
+  const explicit = (env.UUID || '').trim().toLowerCase();
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(explicit)) {
+    return explicit;
+  }
+  const host = new URL(request.url).host;
+  const data = enc.encode(`${host}|${env.PATH || '/'}|vless-on-workers`);
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+  const hex = Array.from(digest.slice(0, 16))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
+
 /* ------------------------------------------------------- VLESS header */
 
 /**
@@ -215,10 +234,9 @@ function runUdp(ws, firstPayload) {
   };
 }
 
-async function handleVless(request, env) {
-  const expected = uuidToBytes(env.UUID || '');
+async function handleVless(request, env, expected) {
   if (!expected) {
-    return new Response('worker has no UUID variable', { status: 500 });
+    return new Response('worker has no usable UUID', { status: 500 });
   }
 
   const pair = new WebSocketPair();
@@ -290,24 +308,27 @@ async function handleVless(request, env) {
 
 /* ------------------------------------------------------------- pages */
 
-function clientLink(request, env) {
-  const uuid = (env.UUID || '').trim();
+function clientLink(request, env, uuid) {
   const wsPath = (env.PATH && env.PATH !== '' ? env.PATH : '/');
   const host = new URL(request.url).host;
   const q = new URLSearchParams({ encryption: 'none', security: 'tls', sni: host, type: 'ws', host, path: `${wsPath}?ed=2048`, fp: 'chrome' });
   return `vless://${uuid}@${host}:443?${q.toString()}#cf-worker`;
 }
 
-function infoPage(request, env) {
-  const link = clientLink(request, env);
-  const uuid = (env.UUID || '').trim();
-  const masked = uuid ? `${uuid.slice(0, 8)}…` : '(UUID تنظیم نشده)';
-  return `<!doctype html><meta charset="utf-8"><title>ok</title>
-<body style="font-family:system-ui;max-width:42rem;margin:3rem auto;line-height:1.9">
-<h1>Worker is up</h1>
-<p>UUID: <code>${masked}</code></p>
-<pre style="white-space:pre-wrap;word-break:break-all;background:#f4f4f4;padding:1rem;border-radius:6px">${link}</pre>
-<p>این لینک را در Hiddify / v2rayNG / Streisand وارد کن.</p>
+function infoPage(request, env, uuid) {
+  const link = clientLink(request, env, uuid);
+  const derived = !(env.UUID || '').trim();
+  return `<!doctype html><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ok</title>
+<body style="font-family:system-ui;max-width:42rem;margin:2rem auto;padding:0 1rem;line-height:1.9">
+<h1 style="margin-bottom:.2rem">سرورت آماده است</h1>
+<p style="color:#666;margin-top:0">این آدرس مخصوص خودت است. لینک زیر را در Hiddify یا v2rayNG ایمپورت کن.</p>
+<pre id="link" style="white-space:pre-wrap;word-break:break-all;background:#f4f4f4;padding:1rem;border-radius:8px;font-size:12px;direction:ltr;text-align:left">${link}</pre>
+<button onclick="navigator.clipboard.writeText(document.getElementById('link').textContent.trim());this.textContent='کپی شد ✓'"
+ style="padding:.7rem 1.2rem;font-size:1rem;border:0;border-radius:8px;background:#111;color:#fff">کپی لینک</button>
+<p style="color:#666;font-size:13px">UUID: <code dir="ltr">${uuid}</code></p>
+${derived ? '<p style="color:#a35;font-size:13px">این UUID از روی آدرس worker ساخته شده. برای امنیت بیشتر، در Settings → Variables یک <code>UUID</code> از <span dir="ltr">uuidgenerator.net/version4</span> بگذار و دوباره Deploy کن.</p>' : ''}
 </body>`;
 }
 
@@ -317,12 +338,14 @@ export default {
     const wsPath = env.PATH && env.PATH !== '' ? env.PATH : '/';
     const upgrade = (request.headers.get('Upgrade') || '').toLowerCase();
 
+    const uuid = await effectiveUuid(env, request);
+
     if (upgrade === 'websocket') {
       if (url.pathname !== wsPath) return new Response('not found', { status: 404 });
-      return handleVless(request, env);
+      return handleVless(request, env, uuidToBytes(uuid));
     }
     if (url.pathname === '/' || url.pathname === '/link') {
-      return new Response(infoPage(request, env), {
+      return new Response(infoPage(request, env, uuid), {
         headers: { 'content-type': 'text/html; charset=utf-8' },
       });
     }
