@@ -76,8 +76,11 @@ class DnsVpnService : VpnService() {
         private const val PROBE_FAILURE_LIMIT = 2
         private const val LAG_PROBE_INTERVAL_MS = 3_000L
         private const val LAG_PROBE_TIMEOUT_MS = 2_000
-        private const val BOOST_PROBE_TIMEOUT_MS = 650
-        private const val BOOST_MAX_CANDIDATES = 4
+        private const val OPT_INTERVAL_MS = 15_000L
+        private const val OPT_PROBE_TIMEOUT_MS = 900
+        private const val OPT_MAX_CANDIDATES = 8
+        private const val OPT_HARVEST_TIMEOUT_MS = 1500
+        private val OPT_EXTRA_RESOLVERS = listOf("1.1.1.1", "8.8.8.8")
 
         /** Domains resolved into the cache at connect so joins feel instant (B8 prefetch). */
         private val PREFETCH_DOMAINS = listOf(
@@ -117,6 +120,7 @@ class DnsVpnService : VpnService() {
     private var worker: Thread? = null
     private var pool: ExecutorService? = null
     private val cache = DnsCache(maxEntries = 512)
+    private val routeOptimizer = RouteOptimizer()
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent != null && ACTION_STOP == intent.action) {
@@ -222,11 +226,12 @@ class DnsVpnService : VpnService() {
         val gen = generation.incrementAndGet()
         VpnState.onStarted(cfg.label, cfg.boostEnabled, cfg.boostGameId)
         LagSession.start(this, cfg.label, cfg.boostGameId)
+        routeOptimizer.clear()
         pool = Executors.newFixedThreadPool(16)
         Log.i(TAG, "VPN up dns=${cfg.dns} mode=${cfg.mode} filter=${cfg.filterEnabled} gen=$gen")
         worker = Thread(VpnWorker(vpnInterface!!.fileDescriptor, cfg)).also { it.start() }
         if (cfg.prefetchEnabled) startPrefetch(cfg, gen)
-        if (cfg.boostEnabled) startBoostWarmup(cfg, gen)
+        if (cfg.boostEnabled) startRouteOptimizer(cfg, gen)
         if (cfg.failoverEnabled) startWatchdog(cfg, gen)
         startLagSampler(cfg, gen)
         startEgressFetch(gen)
@@ -349,31 +354,15 @@ class DnsVpnService : VpnService() {
     }
 
     /**
-     * v12 Game Boost steering: probe the upstream's candidate A endpoints
-     * for a game host and rewrite the answer to the fastest reachable one.
-     * Returns null when steering is not possible (caller keeps the original).
+     * v16 live steering: patch the answer to the optimizer's current best
+     * endpoint. No probing on the query path (rounds run in background),
+     * so repeat lookups never stall behind connect probes.
      */
-    private fun steerAnswer(resp: ByteArray, host: String): ByteArray? {
-        val ips = DnsPacket.parseAnswerIpsA(resp)
-        if (ips.size < 2) return null
-        val candidates = ips.take(BOOST_MAX_CANDIDATES)
-        val results = ConcurrentHashMap<String, Long>()
-        val threads = candidates.map { ipBytes ->
-            Thread {
-                val ms = probeTcpConnect(ipBytes, 443, BOOST_PROBE_TIMEOUT_MS)
-                if (ms != null) {
-                    results[ipToString(ipBytes)] = ms
-                }
-            }.apply { isDaemon = true }
-        }
-        threads.forEach { it.start() }
-        threads.forEach { it.join(BOOST_PROBE_TIMEOUT_MS + 400L) }
-        val best = GameCatalog.pickBest(HashMap(results)) ?: return null
-        val bestMs = results[best] ?: return null
-        VpnState.recordBoostEndpoint(host, best, bestMs)
-        LagSession.recordBoostEndpoint(best, bestMs)
-        Log.d(TAG, "boost steer $host -> $best (${bestMs}ms, ${results.size}/${candidates.size} reachable)")
-        val bestBytes = best.split('.').map { it.toInt().toByte() }.toByteArray()
+    private fun steerWithOptimizer(resp: ByteArray, host: String): ByteArray? {
+        val best = routeOptimizer.bestFor(host) ?: return null
+        val bestBytes = runCatching { best.split('.').map { it.toInt().toByte() }.toByteArray() }
+            .getOrNull() ?: return null
+        if (bestBytes.size != 4) return null
         return DnsPacket.patchFirstAnswerIp(resp, bestBytes)
     }
 
@@ -398,22 +387,119 @@ class DnsVpnService : VpnService() {
     private fun ipToString(ip: ByteArray): String =
         ip.joinToString(".") { (it.toInt() and 0xff).toString() }
 
-    /** Warm game-host steering right after boost connect so the game opens instantly. */
-    private fun startBoostWarmup(cfg: Cfg, gen: Int) {
+    /**
+     * v16 RouteOptimizer loop: first round immediately (primes the cache
+     * with steered answers), then re-probe every [OPT_INTERVAL_MS] so the
+     * chosen endpoint tracks the real route (peak-hour changes included).
+     */
+    private fun startRouteOptimizer(cfg: Cfg, gen: Int) {
         val game = GameCatalog.byId(cfg.boostGameId) ?: return
-        // v13: warm all game hosts in parallel.
-        for (host in game.warmHosts) {
-            Thread {
-                if (!running || generation.get() != gen) return@Thread
+        Thread {
+            while (running && generation.get() != gen) {
                 try {
-                    val payload = DnsPacket.buildQuery(host, DnsPacket.TYPE_A, Random().nextInt(65536))
-                    val resp = upstreamQuery(payload, cfg) ?: return@Thread
-                    val steered = steerAnswer(resp, host) ?: resp
-                    cache.put(host, DnsPacket.TYPE_A, DnsPacket.CLASS_IN, steered)
-                } catch (_: Exception) {
+                    optimizeRound(cfg, game, gen)
+                    Thread.sleep(OPT_INTERVAL_MS)
+                } catch (_: InterruptedException) {
+                    break
+                } catch (e: Exception) {
+                    Log.w(TAG, "route optimizer round failed: ${e.message}")
+                    try {
+                        Thread.sleep(OPT_INTERVAL_MS)
+                    } catch (_: InterruptedException) {
+                        break
+                    }
                 }
-            }.also { it.isDaemon = true; it.start() }
+            }
+        }.also { it.isDaemon = true; it.start() }
+    }
+
+    private fun optimizeRound(cfg: Cfg, game: GameEntry, gen: Int) {
+        for (host in game.warmHosts) {
+            if (!running || generation.get() != gen) return
+            try {
+                optimizeHost(cfg, host)
+            } catch (e: Exception) {
+                Log.w(TAG, "route optimizer $host failed: ${e.message}")
+            }
         }
+    }
+
+    private fun optimizeHost(cfg: Cfg, host: String) {
+        val (candidates, baselineIp) = harvestCandidates(cfg, host)
+        if (candidates.isEmpty()) return
+        val state = routeOptimizer.stateFor(host)
+        synchronized(routeOptimizer) { state.noteBaseline(baselineIp) }
+        probeCandidates(host, candidates)
+        var pickedBest: String? = null
+        var bestMs = -1L
+        var bestScore = -1L
+        var baseMs = -1L
+        synchronized(routeOptimizer) {
+            val picked = state.pickBest()
+            val bestEp = picked?.let { state.endpoints[it] }
+            if (picked != null && bestEp != null) {
+                pickedBest = picked
+                bestMs = bestEp.ewmaMs.toLong()
+                bestScore = bestEp.score.toLong()
+                baseMs = state.baselineEndpoint()?.ewmaMs?.toLong() ?: -1L
+            }
+        }
+        val best = pickedBest ?: return
+        val changed = VpnState.boostEndpointIp != best
+        VpnState.recordBoostEndpoint(host, best, bestMs)
+        VpnState.recordOptimizer(best, bestMs, baseMs, candidates.size)
+        if (changed) LagSession.recordBoostEndpoint(best, bestMs)
+        Log.i(
+            TAG,
+            "RouteOptimizer $host best=$best (${bestMs}ms score=${bestScore}) " +
+                "baseline=${state.baselineIp} (${baseMs}ms) candidates=${candidates.size}"
+        )
+        refreshSteeredCache(cfg, host, best)
+    }
+
+    /** Candidate IPs: own resolver answer + two public resolvers (GeoDNS diversity), unioned. */
+    private fun harvestCandidates(cfg: Cfg, host: String): Pair<List<String>, String?> {
+        val answers = ArrayList<List<String>>()
+        var baseline: String? = null
+        val payload = DnsPacket.buildQuery(host, DnsPacket.TYPE_A, Random().nextInt(65536))
+        val resp = upstreamQuery(payload, cfg, OPT_HARVEST_TIMEOUT_MS)
+        if (resp != null) {
+            val ips = DnsPacket.parseAnswerIpsA(resp).map { ipToString(it) }
+            if (ips.isNotEmpty()) baseline = ips.first()
+            answers.add(ips)
+        }
+        for (resolver in OPT_EXTRA_RESOLVERS) {
+            val extra = queryUdp(
+                DnsPacket.buildQuery(host, DnsPacket.TYPE_A, Random().nextInt(65536)),
+                resolver,
+                OPT_HARVEST_TIMEOUT_MS
+            ) ?: continue
+            answers.add(DnsPacket.parseAnswerIpsA(extra).map { ipToString(it) })
+        }
+        return RouteOptimizer.unionCandidates(answers, OPT_MAX_CANDIDATES) to baseline
+    }
+
+    private fun probeCandidates(host: String, candidates: List<String>) {
+        val now = System.currentTimeMillis()
+        val threads = candidates.map { ip ->
+            Thread {
+                val bytes = runCatching { InetAddress.getByName(ip).address }.getOrNull()
+                val ms = bytes?.let { probeTcpConnect(it, 443, OPT_PROBE_TIMEOUT_MS) }
+                routeOptimizer.record(host, ip, ms, now)
+            }.apply { isDaemon = true }
+        }
+        threads.forEach { it.start() }
+        threads.forEach { it.join(OPT_PROBE_TIMEOUT_MS + 400L) }
+    }
+
+    private fun refreshSteeredCache(cfg: Cfg, host: String, bestIp: String) {
+        val payload = DnsPacket.buildQuery(host, DnsPacket.TYPE_A, Random().nextInt(65536))
+        val resp = upstreamQuery(payload, cfg, OPT_HARVEST_TIMEOUT_MS) ?: return
+        val bestBytes = runCatching { bestIp.split('.').map { it.toInt().toByte() }.toByteArray() }
+            .getOrNull() ?: return
+        if (bestBytes.size != 4) return
+        val patched = DnsPacket.patchFirstAnswerIp(resp, bestBytes) ?: resp
+        cache.put(host, DnsPacket.TYPE_A, DnsPacket.CLASS_IN, patched)
     }
 
     /** One-shot health probe in the configured mode. Returns RTT ms or null. */
@@ -656,7 +742,7 @@ class DnsVpnService : VpnService() {
 
             // 3) Upstream with fallbacks (+ v12 steering for game hosts).
             val resp0 = upstreamQuery(payload, cfg)
-            val resp = if (resp0 != null && steer) steerAnswer(resp0, domain) ?: resp0 else resp0
+            val resp = if (resp0 != null && steer) steerWithOptimizer(resp0, domain) ?: resp0 else resp0
             val ms = (System.nanoTime() - startNs) / 1_000_000
             if (resp != null) {
                 Log.d(TAG, "DNS answer ${resp.size} bytes via ${cfg.label}")

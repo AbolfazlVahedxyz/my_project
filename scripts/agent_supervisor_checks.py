@@ -71,8 +71,8 @@ for needle, label in [
     ("compileSdk 34", "compileSdk 34"),
     ("targetSdk 34", "targetSdk 34 (Android 14)"),
     ("minSdk 21", "minSdk 21 (wide Xiaomi compatibility)"),
-    ("versionCode 15", "versionCode 15"),
-    ('versionName "15.0"', 'versionName "15.0"'),
+    ("versionCode 16", "versionCode 16"),
+    ('versionName "16.0"', 'versionName "16.0"'),
     ("signingConfigs", "signing config present (A2)"),
     ("KEYSTORE_FILE", "release signing from CI secrets/env (A2)"),
     ("minifyEnabled true", "release minification on"),
@@ -217,7 +217,7 @@ check("C4 Boost", "game catalog + boost screen present", has(
     "app/src/main/java/com/brawldns/app/GameCatalog.kt", "com.supercell.brawlstars") and has(
     "app/src/main/java/com/brawldns/app/BoostActivity.kt", "buttonBoost"))
 check("C4 Boost", "service endpoint steering + boost prefs", has(
-    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "steerAnswer") and has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "steerWithOptimizer") and has(
     "app/src/main/java/com/brawldns/app/Prefs.kt", "boost_game_id"))
 check("C4 Boost", "dns answer ip patching helpers", has(
     "app/src/main/java/com/brawldns/app/DnsPacket.kt", "patchFirstAnswerIp") and has(
@@ -246,6 +246,16 @@ check("C4 LagDoctor v15", "boost verdict line + report diagnosis", has(
     "app/src/main/java/com/brawldns/app/LagSession.kt", "LagDiagnosis.diagnose"))
 check("C4 LagDoctor v15", "v15 unit tests present", has(
     "app/src/test/java/com/brawldns/app/V15FeaturesTest.kt", "diagnose_congested"))
+check("C4 RouteOpt v16", "continuous route optimizer present", has(
+    "app/src/main/java/com/brawldns/app/RouteOptimizer.kt", "class RouteOptimizer") and has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "startRouteOptimizer") and has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "harvestCandidates"))
+check("C4 RouteOpt v16", "optimizer live steering without query-path probes", has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "steerWithOptimizer") and has(
+    "app/src/main/java/com/brawldns/app/BoostActivity.kt", "refreshRouteOptimizer") and has(
+    "app/src/main/res/layout/activity_boost.xml", "textRouteOptimizer"))
+check("C4 RouteOpt v16", "v16 unit tests present", has(
+    "app/src/test/java/com/brawldns/app/V16FeaturesTest.kt", "pickBest_hysteresis"))
 check("C4 Runtime v15", "droidloom/redroid game-test workflow present", has(
     ".github/workflows/droidloom-game-test.yml", "droidloom_game_test.sh") and has(
     "scripts/droidloom_game_test.sh", "DROIDLOOM_RESULT"))

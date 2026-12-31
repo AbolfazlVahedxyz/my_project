@@ -71,4 +71,7 @@
     <string name="lag_dx_unstable">Lag cause: your link is unstable (jitter %1$dms, lost %2$d of %3$d) — usually Wi-Fi/mobile signal. Use 5GHz Wi-Fi near the router and stop background downloads.</string>
     <string name="lag_dx_congested">Lag cause: your ISP route to the game server is slow/congested (avg RTT %1$dms); this is not a DNS problem. Play off-peak or try a VPN with a better route; share the report with your ISP.</string>
     <string name="lag_dx_healthy">Your DNS and route look healthy. If lag persists it is likely game-server side or momentary — test once on mobile data to separate Wi-Fi from ISP.</string>
+    <string name="route_opt_measuring">Game route optimizer: measuring the best server… give it a few seconds.</string>
+    <string name="route_opt_status">Optimized game route: %1$s (%2$dms) • default DNS answer: %3$dms • candidates probed: %4$d</string>
+    <string name="route_opt_status_nobase">Optimized game route: %1$s (%2$dms) • candidates probed: %3$d</string>
 </resources>

@@ -77,6 +77,36 @@ object VpnState {
 
     private val boostRouteMs = ConcurrentHashMap<String, Long>()
 
+    /** v16 RouteOptimizer snapshot for the Boost screen (rolling endpoint quality). */
+    @Volatile
+    var optBestIp: String = ""
+        private set
+
+    @Volatile
+    var optBestMs: Long = -1L
+        private set
+
+    /** EWMA connect ms of the resolver's default endpoint (-1 = unknown). */
+    @Volatile
+    var optBaselineMs: Long = -1L
+        private set
+
+    @Volatile
+    var optCandidates: Int = 0
+        private set
+
+    @Volatile
+    var optUpdatedAtMs: Long = 0L
+        private set
+
+    fun recordOptimizer(bestIp: String, bestMs: Long, baselineMs: Long, candidates: Int) {
+        optBestIp = bestIp
+        optBestMs = bestMs
+        optBaselineMs = baselineMs
+        optCandidates = candidates
+        optUpdatedAtMs = System.currentTimeMillis()
+    }
+
     fun recordBoostEndpoint(host: String, ip: String, connectMs: Long) {
         boostEndpointIp = ip
         boostEndpointMs = connectMs
@@ -108,6 +138,11 @@ object VpnState {
         egressIp = ""
         egressLoc = ""
         egressColo = ""
+        optBestIp = ""
+        optBestMs = -1L
+        optBaselineMs = -1L
+        optCandidates = 0
+        optUpdatedAtMs = 0L
     }
 
     fun onStopped() {

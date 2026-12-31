@@ -201,7 +201,21 @@ class BoostActivity : AppCompatActivity() {
         } else {
             getString(R.string.boost_status_off)
         }
+        refreshRouteOptimizer()
         refreshLagSummary()
+    }
+
+    /** v16: live RouteOptimizer proof — chosen endpoint vs the plain-DNS default. */
+    private fun refreshRouteOptimizer() {
+        val ip = VpnState.optBestIp
+        val ms = VpnState.optBestMs
+        binding.textRouteOptimizer.text = when {
+            ip.isEmpty() || ms < 0 -> getString(R.string.route_opt_measuring)
+            VpnState.optBaselineMs >= 0 -> getString(
+                R.string.route_opt_status, ip, ms, VpnState.optBaselineMs, VpnState.optCandidates
+            )
+            else -> getString(R.string.route_opt_status_nobase, ip, ms, VpnState.optCandidates)
+        }
     }
 
     private fun refreshLagSummary() {

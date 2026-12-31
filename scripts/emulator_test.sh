@@ -168,6 +168,18 @@ if [ "$RESOLVED" != "1" ] || [ "$FLOW_OK" != "1" ]; then
 fi
 echo "DNS_RESOLUTION_VIA_VPN_OK"
 
+# ---- v16 RouteOptimizer evidence (soft: depends on reaching game endpoints) ----
+adb shell am start -W -n "$PKG/.BoostActivity" >/dev/null 2>&1 || true
+sleep 2
+(tap_by rid "buttonBoost" boost_on) || true
+sleep 2
+(tap_by rid "buttonBoost" boost_on2) || true
+sleep 20
+OPT_LINES=$(adb logcat -d 2>/dev/null | grep -c "RouteOptimizer" || true)
+echo "route-optimizer log lines: $OPT_LINES"
+adb logcat -d 2>/dev/null | grep "RouteOptimizer" | head -3 || true
+screenshot "06_boost_optimizer.png" || true
+
 screenshot "05_final.png"
 dump_ui "$ART/dump_final.xml" || true
 echo "EMULATOR_TEST_PASSED"
