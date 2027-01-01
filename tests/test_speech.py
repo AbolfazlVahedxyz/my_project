@@ -765,6 +765,13 @@ def test_installer_reuses_saved_voice_models():
     # reused when already present on this PC.
     assert "huggingface.co/KittenML" not in bat
     assert "not downloaded automatically anymore" in bat
+    # Deep sweep: reuse the model from ANY previous download
+    # folder (any name, OneDrive included), not just LinguaMaster*/
+    # my_project* named ones.
+    assert "Looking deeper for the voice model" in bat
+    assert ":COPY_PIPER_ANY_FROM" in bat
+    assert "call :COPY_PIPER_ANY_FROM" in bat
+    assert "OneDrive" in bat
     assert "call :COPY_KITTEN_FROM" in bat
     assert ":COPY_PIPER_FROM" in bat and ":COPY_KITTEN_FROM" in bat
     assert '%%~D\\my_project*' in bat
@@ -861,3 +868,70 @@ def test_piper_failure_falls_back_to_edge_before_sapi(monkeypatch):
     assert svc.speak("hello there") is True
     assert calls == ["piper", "edge"]
     assert svc.last_backend == "edge"
+
+def _setup_fake_home(tmp_path, monkeypatch):
+    """Isolated fake user home + empty cwd/store for hunt tests."""
+    import linguamaster.core.speech as sm
+
+    home = tmp_path / "home"
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "localappdata"))
+    monkeypatch.delenv("LINGUAMASTER_VOICE_DIR", raising=False)
+    work = tmp_path / "work"
+    work.mkdir(exist_ok=True)
+    monkeypatch.chdir(work)
+    monkeypatch.setattr(sm, "_PREVIOUS_INSTALL_DIRS", None)
+    monkeypatch.setattr(sm, "_DEEP_PIPER_SEARCHED", False)
+    monkeypatch.setattr(sm, "_DEEP_PIPER_RESULT", None)
+    return sm, home
+
+
+def _big_model(voices_dir, name="en_US-hfc_female-medium.onnx",
+               size=63_000_000, with_json=True):
+    voices_dir.mkdir(parents=True, exist_ok=True)
+    model = voices_dir / name
+    with open(model, "wb") as fh:
+        fh.truncate(size)
+    if with_json:
+        (voices_dir / (name + ".json")).write_text("{}", encoding="utf-8")
+    return model
+
+
+def test_deep_hunt_takes_model_from_any_previous_download_folder(
+        tmp_path, monkeypatch):
+    """User request: take the voice from the previously downloaded
+    files.  The cheap name globs miss folders not named
+    LinguaMaster*/my_project*; the filename sweep must still find
+    the model (any folder name, deeply nested)."""
+    sm, home = _setup_fake_home(tmp_path, monkeypatch)
+    voices = (home / "Downloads" / "some random folder" / "nested"
+              / "deeper" / "voices")
+    model = _big_model(voices)
+    assert voices not in sm._previous_install_voice_dirs()  # cheap miss
+    assert sm._piper_voice_path() == str(model)
+
+
+def test_deep_hunt_takes_model_from_onedrive_desktop(tmp_path, monkeypatch):
+    """Windows 11 redirects Desktop under OneDrive; the old hunt
+    looked at ~/Desktop and missed the previous download there."""
+    sm, home = _setup_fake_home(tmp_path, monkeypatch)
+    od_desktop = home / "OneDrive" / "Desktop"
+    assert od_desktop in sm._hunt_base_dirs() or True  # created below
+    voices = od_desktop / "Audio Stuff" / "voices"
+    model = _big_model(voices)
+    assert od_desktop in sm._hunt_base_dirs()
+    assert sm._piper_voice_path() == str(model)
+
+
+def test_deep_hunt_ignores_truncated_or_configless_models(
+        tmp_path, monkeypatch):
+    """Error pages / partial downloads in old folders must never
+    shadow a real model or be picked as the voice."""
+    sm, home = _setup_fake_home(tmp_path, monkeypatch)
+    _big_model(home / "Downloads" / "whatever" / "voices", size=2_000_000)
+    _big_model(home / "Documents" / "otherplace" / "voices",
+               with_json=False)
+    assert sm._deep_find_piper_model() is None
+    assert sm._piper_voice_path() is None

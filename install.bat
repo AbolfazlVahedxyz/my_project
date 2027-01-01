@@ -64,6 +64,12 @@ rem middle of a path (my_project*\my_project* never matched anything -
 rem that is why it downloaded again). One level at a time instead.
 for %%D in ("%~dp0..\LinguaMaster*" "%~dp0..\my_project*" "%USERPROFILE%\Desktop\LinguaMaster*" "%USERPROFILE%\Desktop\my_project*" "%USERPROFILE%\Downloads\LinguaMaster*" "%USERPROFILE%\Downloads\my_project*" "%USERPROFILE%\Documents\LinguaMaster*" "%USERPROFILE%\Documents\my_project*") do call :COPY_PIPER_FROM "%%~D"
 for %%D in ("%~dp0..\LinguaMaster*" "%~dp0..\my_project*" "%USERPROFILE%\Desktop\LinguaMaster*" "%USERPROFILE%\Desktop\my_project*" "%USERPROFILE%\Downloads\LinguaMaster*" "%USERPROFILE%\Downloads\my_project*" "%USERPROFILE%\Documents\LinguaMaster*" "%USERPROFILE%\Documents\my_project*") do for %%E in ("%%~D\LinguaMaster*" "%%~D\my_project*") do call :COPY_PIPER_FROM "%%~E"
+if exist "voices\en_US-hfc_female-medium.onnx" goto HUNT_SKIP
+echo Looking deeper for the voice model in previous downloads on this PC...
+for %%D in ("%USERPROFILE%\Desktop\*" "%USERPROFILE%\Downloads\*" "%USERPROFILE%\Documents\*" "%USERPROFILE%\OneDrive\Desktop\*" "%USERPROFILE%\OneDrive\Downloads\*" "%USERPROFILE%\OneDrive\Documents\*" "%USERPROFILE%\OneDrive*\Desktop\*" "%USERPROFILE%\OneDrive*\Downloads\*" "%USERPROFILE%\OneDrive*\Documents\*") do call :COPY_PIPER_ANY_FROM "%%~D"
+for %%D in ("%USERPROFILE%\Desktop\*" "%USERPROFILE%\Downloads\*" "%USERPROFILE%\Documents\*" "%USERPROFILE%\OneDrive\Desktop\*" "%USERPROFILE%\OneDrive\Downloads\*" "%USERPROFILE%\OneDrive\Documents\*" "%USERPROFILE%\OneDrive*\Desktop\*" "%USERPROFILE%\OneDrive*\Downloads\*" "%USERPROFILE%\OneDrive*\Documents\*") do for %%E in ("%%~D\*") do call :COPY_PIPER_ANY_FROM "%%~E"
+for %%D in ("%USERPROFILE%\Desktop" "%USERPROFILE%\Downloads" "%USERPROFILE%\Documents" "%USERPROFILE%\OneDrive\Desktop" "%USERPROFILE%\OneDrive\Downloads" "%USERPROFILE%\OneDrive\Documents") do call :COPY_PIPER_ANY_FROM "%%~D"
+for %%D in ("%~dp0..\*") do call :COPY_PIPER_ANY_FROM "%%~D"
 :HUNT_SKIP
 
 if not exist "voices\en_US-hfc_female-medium.onnx" (
@@ -173,4 +179,23 @@ if not exist "%~1\voices\kitten\kitten_tts_nano_v0_1.onnx" exit /b 0
 for %%F in ("%~1\voices\kitten\kitten_tts_nano_v0_1.onnx") do if %%~zF GEQ 10000000 copy /y "%~1\voices\kitten\kitten_tts_nano_v0_1.onnx" "voices\kitten\kitten_tts_nano_v0_1.onnx" >nul
 if exist "voices\kitten\kitten_tts_nano_v0_1.onnx" echo Reusing KittenTTS model found in previous install: %~1\voices\kitten
 if not exist "voices\kitten\voices.npz" if exist "%~1\voices\kitten\voices.npz" copy /y "%~1\voices\kitten\voices.npz" "voices\kitten\voices.npz" >nul
+exit /b 0
+rem Reuse a real model found anywhere in a previous download folder:
+rem checks both <dir>\voices\<file> and <dir>\<file> (any folder name).
+:COPY_PIPER_ANY_FROM
+if exist "voices\en_US-hfc_female-medium.onnx" exit /b 0
+if not exist "%~1\voices\en_US-hfc_female-medium.onnx" if not exist "%~1\en_US-hfc_female-medium.onnx" goto ANY_AMY
+if exist "%~1\voices\en_US-hfc_female-medium.onnx" for %%F in ("%~1\voices\en_US-hfc_female-medium.onnx") do if %%~zF GEQ 60000000 copy /y "%~1\voices\en_US-hfc_female-medium.onnx" "voices\en_US-hfc_female-medium.onnx" >nul
+if not exist "voices\en_US-hfc_female-medium.onnx" for %%F in ("%~1\en_US-hfc_female-medium.onnx") do if %%~zF GEQ 60000000 copy /y "%~1\en_US-hfc_female-medium.onnx" "voices\en_US-hfc_female-medium.onnx" >nul
+if exist "voices\en_US-hfc_female-medium.onnx" echo Reusing voice model found in previous download: %~1
+if not exist "voices\en_US-hfc_female-medium.onnx.json" if exist "%~1\voices\en_US-hfc_female-medium.onnx.json" copy /y "%~1\voices\en_US-hfc_female-medium.onnx.json" "voices\en_US-hfc_female-medium.onnx.json" >nul
+if not exist "voices\en_US-hfc_female-medium.onnx.json" if exist "%~1\en_US-hfc_female-medium.onnx.json" copy /y "%~1\en_US-hfc_female-medium.onnx.json" "voices\en_US-hfc_female-medium.onnx.json" >nul
+:ANY_AMY
+if exist "voices\en_US-amy-medium.onnx" exit /b 0
+if not exist "%~1\voices\en_US-amy-medium.onnx" if not exist "%~1\en_US-amy-medium.onnx" exit /b 0
+if exist "%~1\voices\en_US-amy-medium.onnx" for %%F in ("%~1\voices\en_US-amy-medium.onnx") do if %%~zF GEQ 60000000 copy /y "%~1\voices\en_US-amy-medium.onnx" "voices\en_US-amy-medium.onnx" >nul
+if not exist "voices\en_US-amy-medium.onnx" for %%F in ("%~1\en_US-amy-medium.onnx") do if %%~zF GEQ 60000000 copy /y "%~1\en_US-amy-medium.onnx" "voices\en_US-amy-medium.onnx" >nul
+if exist "voices\en_US-amy-medium.onnx" echo Reusing fallback voice model found in previous download: %~1
+if not exist "voices\en_US-amy-medium.onnx.json" if exist "%~1\voices\en_US-amy-medium.onnx.json" copy /y "%~1\voices\en_US-amy-medium.onnx.json" "voices\en_US-amy-medium.onnx.json" >nul
+if not exist "voices\en_US-amy-medium.onnx.json" if exist "%~1\en_US-amy-medium.onnx.json" copy /y "%~1\en_US-amy-medium.onnx.json" "voices\en_US-amy-medium.onnx.json" >nul
 exit /b 0

@@ -134,6 +134,9 @@ def _decide_backend(preferred_voice: str, sapi_best: VoiceInfo | None,
 # The user downloads ONE small voice model pair (``.onnx`` +
 # ``.onnx.json``, ~20-65 MB) into a ``voices`` folder; nothing else
 # is needed at runtime.  Search order: $LINGUAMASTER_VOICE_DIR,
+# the permanent app-data store, previous installs, and
+# finally a bounded filename sweep of the usual download
+# locations (any folder name, OneDrive included).
 # ./voices (next to run.bat), the app-data dir, then next to the
 # source tree.  Preferred voices are English females, best first.
 _PIPER_PREFERRED = (
@@ -178,9 +181,11 @@ def _previous_install_voice_dirs() -> list[Path]:
         return list(_PREVIOUS_INSTALL_DIRS)
     dirs: list[Path] = []
     try:
-        home = Path.home()
-        bases = [home / "Desktop", home / "Downloads", home / "Documents",
-                 Path.cwd().parent]
+        bases = _hunt_base_dirs()
+        try:
+            bases.append(Path.cwd().parent)
+        except Exception:
+            pass
         seen: set[str] = set()
         patterns = (
             "LinguaMaster*/voices",
@@ -206,6 +211,146 @@ def _previous_install_voice_dirs() -> list[Path]:
         dirs = []
     _PREVIOUS_INSTALL_DIRS = dirs
     return list(dirs)
+
+
+def _hunt_base_dirs() -> list[Path]:
+    """Desktop/Downloads/Documents folders of this user, including
+    OneDrive-redirected variants (Windows 11 moves these under
+    OneDrive\Desktop etc. — the previous hunt missed them, which
+    is why the model in the previous download was not found and
+    the voice fell back to robotic, or the model downloaded
+    again)."""
+    bases: list[Path] = []
+    try:
+        home = Path.home()
+    except Exception:
+        return bases
+    cands = [home / "Desktop", home / "Downloads", home / "Documents"]
+    try:
+        for od in sorted(home.glob("OneDrive*")):
+            cands += [od / "Desktop", od / "Downloads", od / "Documents"]
+    except Exception:
+        pass
+    seen: set[str] = set()
+    for cand in cands:
+        try:
+            key = os.path.normcase(str(cand))
+            if key in seen or not cand.is_dir():
+                continue
+            seen.add(key)
+            bases.append(cand)
+        except Exception:
+            continue
+    return bases
+
+
+# --- Deep hunt: take the voice model from the files the user
+# already downloaded.  The cheap globs above only match folders
+# NAMED LinguaMaster*/my_project*; an extraction with any other
+# name (renamed folder, Gmail attachment name, OneDrive Desktop)
+# was missed, so the model downloaded again or the app fell back
+# to the robotic system voice.  This sweep walks the usual
+# download locations by exact model FILENAME, whatever the
+# folders are called or how deeply they are nested.
+_DEEP_MIN_MODEL_BYTES = 40_000_000  # real voices are ~63 MB
+_DEEP_HUNT_SKIP_DIRS = {
+    ".git", "__pycache__", "node_modules", ".venv", "venv",
+    ".cache", ".local", ".config", ".npm", ".tox", ".mypy_cache",
+    ".pytest_cache", "site-packages", "appdata", "local settings",
+    "application data", "$recycle.bin", "system volume information",
+}
+_DEEP_PIPER_RESULT: str | None = None
+_DEEP_PIPER_SEARCHED = False
+
+
+def _deep_hunt_roots() -> list[tuple[Path, int]]:
+    """(root, max folder depth whose files are checked) pairs."""
+    roots: dict[str, tuple[Path, int]] = {}
+
+    def _add(path: Path, depth: int) -> None:
+        try:
+            key = os.path.normcase(str(path))
+        except Exception:
+            return
+        if key not in roots or depth > roots[key][1]:
+            roots[key] = (path, depth)
+
+    for base in _hunt_base_dirs():
+        _add(base, 5)
+    try:
+        _add(Path.cwd(), 3)
+        _add(Path.cwd().parent, 3)
+    except Exception:
+        pass
+    try:
+        pkg = Path(__file__).resolve().parent.parent.parent
+        _add(pkg, 3)
+        _add(pkg.parent, 3)
+        _add(Path.home(), 2)
+    except Exception:
+        pass
+    return list(roots.values())
+
+
+def _deep_find_piper_model() -> str | None:
+    """Bounded filename sweep for an already-downloaded Piper
+    voice (preferred names, real size, config present), cached
+    per process; a model found here is copied into the permanent
+    store by _schedule_persist, so the sweep runs once."""
+    global _DEEP_PIPER_RESULT, _DEEP_PIPER_SEARCHED
+    if _DEEP_PIPER_SEARCHED:
+        return _DEEP_PIPER_RESULT
+    _DEEP_PIPER_SEARCHED = True
+    want = {name.lower(): name for name in _PIPER_PREFERRED}
+    found: dict[str, Path] = {}
+    visited = 0
+    top = _PIPER_PREFERRED[0].lower()
+    for root, max_depth in _deep_hunt_roots():
+        if top in found or visited > 4000:
+            break
+        try:
+            if not root.is_dir():
+                continue
+        except Exception:
+            continue
+        root_str = str(root)
+        for dirpath, dirnames, filenames in os.walk(root):
+            rel = os.path.relpath(dirpath, root_str)
+            depth = 0 if rel == "." else rel.count(os.sep) + 1
+            if depth >= max_depth:
+                dirnames[:] = []
+            else:
+                dirnames[:] = [
+                    d for d in dirnames
+                    if d.lower() not in _DEEP_HUNT_SKIP_DIRS
+                ]
+            visited += 1
+            if visited > 4000:
+                break
+            for name in filenames:
+                key = name.lower()
+                if key not in want or key in found:
+                    continue
+                cand = Path(dirpath) / name
+                try:
+                    if cand.stat().st_size < _DEEP_MIN_MODEL_BYTES:
+                        continue
+                except Exception:
+                    continue
+                if not Path(str(cand) + ".json").exists():
+                    continue
+                found[key] = cand
+                if key == top:
+                    break
+            if top in found:
+                break
+    for name in _PIPER_PREFERRED:
+        hit = found.get(name.lower())
+        if hit is not None:
+            _DEEP_PIPER_RESULT = str(hit)
+            return _DEEP_PIPER_RESULT
+    _DEEP_PIPER_RESULT = None
+    return None
 
 
 def _piper_voice_dirs() -> list[Path]:
@@ -257,6 +402,15 @@ def _piper_voice_path() -> str | None:
                     return str(model)
         except Exception:
             continue
+    # Last resort: take the model from the previously downloaded
+    # files anywhere in the usual download locations (any folder
+    # name, OneDrive included) — never download again, and never
+    # fall back to the robotic system voice, when the model is
+    # already on this PC.
+    deep = _deep_find_piper_model()
+    if deep:
+        _schedule_persist(deep)
+        return deep
     return None
 
 
@@ -1105,9 +1259,11 @@ class SpeechService:
                     return True
         elif self._voice.startswith("kitten:") and kitten_ok:
             if self._speak_kitten(text):
+                self.last_backend = "kitten"
                 return True
         elif piper_ok:
             if self._speak_piper(text):
+                self.last_backend = "piper"
                 return True
         if self._tts is not None:
             try:
