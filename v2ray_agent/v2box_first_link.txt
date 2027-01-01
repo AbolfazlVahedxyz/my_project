@@ -1,1 +1,1 @@
-vless://755fc463-e20f-40ee-88c6-2783f85da778@192.177.26.82:443?flow=xtls-rprx-vision&security=reality&sni=usauss.bitrix-prog.ru&fp=firefox&pbk=eDY1YyoxhNWwBG3upVuAGL0XbaJTrRId_ZVktZDDfT4&sid=a1b2c3d4e5f6&encryption=none&type=tcp#US 🇺🇸 | @Raydikalx | FC191F
+vless://7cef0672-3db0-4e64-a528-bc61d7e277ff@77.221.148.194:777?encryption=none&fp=chrome&mode=gun&pbk=LB-v3X0LNt60t4_Utg_xtVlZLFWKLWLEIoN2ogQzWlY&security=reality&sid=f8169d83&sni=shield.nvidia.jp&spx=/3affdb4f7d031dd&type=grpc#NL 🇳🇱 | @Raydikalx | BE5DE9
