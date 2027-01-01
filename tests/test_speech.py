@@ -665,3 +665,44 @@ def test_agent_kitten_real_voice(tmp_path, monkeypatch):
     audio = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768
     assert float((audio ** 2).mean() ** 0.5) > 0.02
     assert float((abs(audio) > 0.01).mean()) > 0.4
+
+
+def test_piper_model_reused_from_persistent_store(tmp_path, monkeypatch):
+    """A voice model kept in the permanent app-data voices folder
+    (where install.bat saves its copy) is found even with no local
+    voices/ folder — reinstalling into a new folder must not force
+    a re-download."""
+    import linguamaster.core.speech as speech_mod
+    from linguamaster.core import paths as lm_paths
+
+    monkeypatch.delenv("LINGUAMASTER_VOICE_DIR", raising=False)
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "localappdata"))
+    monkeypatch.chdir(tmp_path)  # no local voices/ folder here
+    store = lm_paths.app_data_dir() / "voices"
+    store.mkdir(parents=True, exist_ok=True)
+    model = store / "en_US-hfc_female-medium.onnx"
+    with open(model, "wb") as fh:
+        fh.truncate(2_000_000)
+    (store / "en_US-hfc_female-medium.onnx.json").write_text("{}", encoding="utf-8")
+    assert speech_mod._piper_voice_path() == str(model)
+
+
+def test_kitten_model_reused_from_persistent_store(tmp_path, monkeypatch):
+    """Same reuse guarantee for the optional KittenTTS pair."""
+    import linguamaster.core.speech as speech_mod
+    from linguamaster.core import paths as lm_paths
+
+    monkeypatch.delenv("LINGUAMASTER_VOICE_DIR", raising=False)
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "localappdata"))
+    monkeypatch.chdir(tmp_path)
+    kdir = lm_paths.app_data_dir() / "voices" / "kitten"
+    kdir.mkdir(parents=True, exist_ok=True)
+    model = kdir / "kitten_tts_nano_v0_1.onnx"
+    with open(model, "wb") as fh:
+        fh.truncate(2_000_000)
+    (kdir / "voices.npz").write_bytes(b"x")
+    found = speech_mod._kitten_model_paths()
+    assert found is not None
+    assert found[0] == str(model)

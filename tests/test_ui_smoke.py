@@ -173,13 +173,52 @@ def test_header_toolbar_has_open_and_library_buttons(qapp, tmp_path):
         toolbars = window.findChildren(QToolBar)
         assert len(toolbars) == 1
         texts = [a.text() for a in toolbars[0].actions()]
-        assert texts == ["باز کردن PDF", "کتابخانه"], texts
+        assert texts == ["باز کردن PDF", "واژگان", "کتابخانه"], texts
         shortcuts = {a.shortcut().toString() for a in window.actions()}
         shortcuts |= {a.shortcut().toString() for a in toolbars[0].actions()}
         assert {"Ctrl+O", "Ctrl+B", "Ctrl+H", "Ctrl+S", "Ctrl+T", "Ctrl+F"} <= shortcuts
     finally:
         window.close()
 
+
+def test_vocab_section_restored_in_header(qapp, tmp_path):
+    """The vocabulary section is reachable again (user request):
+    the header «واژگان» button swaps the reading page for the
+    saved-words panel and back; activating a word returns to
+    the book so the lesson is visible."""
+    from PySide6.QtWidgets import QToolBar
+
+    sample = _make_sample_pdf(tmp_path / "vocab.pdf")
+    window = MainWindow(db_path=str(tmp_path / "vocab.db"), open_path=str(sample))
+    try:
+        window._show_word("achieve", "You will achieve your goal.", 0)
+        window._save_current_vocab("learning")
+        assert window.db.get_vocab("achieve") is not None
+
+        toolbar = window.findChildren(QToolBar)[0]
+        vocab_action = next(a for a in toolbar.actions() if a.text() == "واژگان")
+        reading_page = window.centralWidget()
+        assert reading_page is not window.vocab_panel
+        assert window.vocab_panel.isHidden()
+
+        vocab_action.trigger()
+        assert window.centralWidget() is window.vocab_panel
+        assert window.vocab_panel.table.rowCount() >= 1
+        shown = {window.vocab_panel.table.item(r, 0).text()
+                 for r in range(window.vocab_panel.table.rowCount())}
+        assert "achieve" in shown
+
+        # activating a word brings the reading screen back
+        window._activate_vocab_word("achieve")
+        assert window.centralWidget() is reading_page
+
+        # the header button toggles back and forth
+        vocab_action.trigger()
+        assert window.centralWidget() is window.vocab_panel
+        vocab_action.trigger()
+        assert window.centralWidget() is reading_page
+    finally:
+        window.close()
 
 def test_library_dialog_offers_open_new_pdf(qapp, tmp_path, monkeypatch):
     """With the header's open button gone, the library dialog is the

@@ -41,11 +41,22 @@ set "VOICE_URL=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US
 set "HFC_URL=%VOICE_URL%/hfc_female/medium"
 set "AMY_URL=%VOICE_URL%/amy/medium"
 if not exist voices mkdir voices
+if not defined LOCALAPPDATA set "LOCALAPPDATA=%USERPROFILE%\AppData\Local"
+set "STORE=%LOCALAPPDATA%\LinguaMaster\voices"
+set "KSTORE=%LOCALAPPDATA%\LinguaMaster\voices\kitten"
 rem A truncated download must never block re-download: drop undersized files first.
 if exist "voices\en_US-hfc_female-medium.onnx" for %%F in ("voices\en_US-hfc_female-medium.onnx") do if %%~zF LSS 60000000 del "voices\en_US-hfc_female-medium.onnx"
 if exist "voices\en_US-hfc_female-medium.onnx.json" for %%F in ("voices\en_US-hfc_female-medium.onnx.json") do if %%~zF LSS 1000 del "voices\en_US-hfc_female-medium.onnx.json"
 if exist "voices\en_US-amy-medium.onnx" for %%F in ("voices\en_US-amy-medium.onnx") do if %%~zF LSS 60000000 del "voices\en_US-amy-medium.onnx"
 if exist "voices\en_US-amy-medium.onnx.json" for %%F in ("voices\en_US-amy-medium.onnx.json") do if %%~zF LSS 1000 del "voices\en_US-amy-medium.onnx.json"
+rem Reuse models already saved on this computer: they live in a permanent
+rem folder, so installing into a new folder never downloads them again.
+set "REUSED="
+if not exist "voices\en_US-hfc_female-medium.onnx" if exist "%STORE%\en_US-hfc_female-medium.onnx" copy /y "%STORE%\en_US-hfc_female-medium.onnx" "voices\en_US-hfc_female-medium.onnx" >nul && set "REUSED=1"
+if not exist "voices\en_US-hfc_female-medium.onnx.json" if exist "%STORE%\en_US-hfc_female-medium.onnx.json" copy /y "%STORE%\en_US-hfc_female-medium.onnx.json" "voices\en_US-hfc_female-medium.onnx.json" >nul && set "REUSED=1"
+if not exist "voices\en_US-amy-medium.onnx" if exist "%STORE%\en_US-amy-medium.onnx" copy /y "%STORE%\en_US-amy-medium.onnx" "voices\en_US-amy-medium.onnx" >nul && set "REUSED=1"
+if not exist "voices\en_US-amy-medium.onnx.json" if exist "%STORE%\en_US-amy-medium.onnx.json" copy /y "%STORE%\en_US-amy-medium.onnx.json" "voices\en_US-amy-medium.onnx.json" >nul && set "REUSED=1"
+if defined REUSED echo Found the voice model already saved on this PC - reusing it, no download needed.
 if not exist "voices\en_US-hfc_female-medium.onnx" (
   curl -k -L --fail --retry 3 --retry-all-errors --progress-bar -o "voices\en_US-hfc_female-medium.onnx" "%HFC_URL%/en_US-hfc_female-medium.onnx" || powershell -NoProfile -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri $env:HFC_URL/en_US-hfc_female-medium.onnx -OutFile voices\en_US-hfc_female-medium.onnx"
 )
@@ -67,6 +78,13 @@ echo Manual alternative: the files and links are in voices\README.txt
 goto VOICE_DONE
 :VOICE_OK
 echo Natural local voice downloaded into voices\ (fully offline from now on).
+rem Keep a permanent copy so future installs reuse it (no re-download).
+if not exist "%STORE%" mkdir "%STORE%"
+if exist "voices\en_US-hfc_female-medium.onnx" for %%F in ("voices\en_US-hfc_female-medium.onnx") do if %%~zF GEQ 60000000 copy /y "voices\en_US-hfc_female-medium.onnx" "%STORE%\en_US-hfc_female-medium.onnx" >nul
+if exist "voices\en_US-hfc_female-medium.onnx.json" for %%F in ("voices\en_US-hfc_female-medium.onnx.json") do if %%~zF GEQ 1000 copy /y "voices\en_US-hfc_female-medium.onnx.json" "%STORE%\en_US-hfc_female-medium.onnx.json" >nul
+if exist "voices\en_US-amy-medium.onnx" for %%F in ("voices\en_US-amy-medium.onnx") do if %%~zF GEQ 60000000 copy /y "voices\en_US-amy-medium.onnx" "%STORE%\en_US-amy-medium.onnx" >nul
+if exist "voices\en_US-amy-medium.onnx.json" for %%F in ("voices\en_US-amy-medium.onnx.json") do if %%~zF GEQ 1000 copy /y "voices\en_US-amy-medium.onnx.json" "%STORE%\en_US-amy-medium.onnx.json" >nul
+echo Voice model saved in %LOCALAPPDATA%\LinguaMaster\voices - future installs will reuse it instead of downloading again.
 :VOICE_DONE
 echo Verifying the voice model can actually load...
 if exist "voices\en_US-hfc_female-medium.onnx" %PYEXE% -c "from linguamaster.core.speech import _import_piper_voice_cls; _import_piper_voice_cls().load('voices/en_US-hfc_female-medium.onnx'); print('Piper voice model OK (hfc_female)')"
@@ -75,9 +93,16 @@ if errorlevel 1 echo WARNING: the voice model could not be loaded - delete the f
 echo.
 echo Downloading the optional KittenTTS voice (smallest highly-starred local TTS, best effort)...
 if not exist voices\kitten mkdir voices\kitten
+if exist "voices\kitten\kitten_tts_nano_v0_1.onnx" for %%F in ("voices\kitten\kitten_tts_nano_v0_1.onnx") do if %%~zF LSS 10000000 del "voices\kitten\kitten_tts_nano_v0_1.onnx"
+if exist "voices\kitten\voices.npz" for %%F in ("voices\kitten\voices.npz") do if %%~zF LSS 1000 del "voices\kitten\voices.npz"
+if not exist "voices\kitten\kitten_tts_nano_v0_1.onnx" if exist "%KSTORE%\kitten_tts_nano_v0_1.onnx" copy /y "%KSTORE%\kitten_tts_nano_v0_1.onnx" "voices\kitten\kitten_tts_nano_v0_1.onnx" >nul
+if not exist "voices\kitten\voices.npz" if exist "%KSTORE%\voices.npz" copy /y "%KSTORE%\voices.npz" "voices\kitten\voices.npz" >nul
 if not exist "voices\kitten\kitten_tts_nano_v0_1.onnx" curl -k -L --fail --retry 3 --retry-all-errors -o "voices\kitten\kitten_tts_nano_v0_1.onnx" "https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/kitten_tts_nano_v0_1.onnx"
 if not exist "voices\kitten\voices.npz" curl -k -L --fail --retry 3 --retry-all-errors -o "voices\kitten\voices.npz" "https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/voices.npz"
-echo KittenTTS voice ready if downloaded (choose it in Settings; default stays the measured-best Piper voice).
+if not exist "%KSTORE%" mkdir "%KSTORE%"
+if exist "voices\kitten\kitten_tts_nano_v0_1.onnx" for %%F in ("voices\kitten\kitten_tts_nano_v0_1.onnx") do if %%~zF GEQ 10000000 copy /y "voices\kitten\kitten_tts_nano_v0_1.onnx" "%KSTORE%\kitten_tts_nano_v0_1.onnx" >nul
+if exist "voices\kitten\voices.npz" for %%F in ("voices\kitten\voices.npz") do if %%~zF GEQ 1000 copy /y "voices\kitten\voices.npz" "%KSTORE%\voices.npz" >nul
+echo KittenTTS voice ready if downloaded (choose it in Settings; default stays the measured-best Piper voice; saved for future installs like the Piper voice).
 echo.
 echo Installation DONE. Close this window and double-click run.bat to start.
 pause
