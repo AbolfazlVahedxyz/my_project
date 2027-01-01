@@ -1,1 +1,1 @@
-Widgetool APK installed, MainActivity launched, and name/start interaction completed
+Widgetool APK installed, MainActivity launched, offline profile and quick activity interaction completed
