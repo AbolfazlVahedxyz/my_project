@@ -382,7 +382,7 @@ function enterOffline(name, avatar, cached = null) {
   toast("حالت آفلاین فعال شد؛ همه‌چیز روی همین گوشی ذخیره می‌شه 📱");
 }
 async function startWith(codeRaw) {
-  const name = ($("#nameInput").value || "").trim() || "ابوالفضل";
+  const name = ($("#nameInput").value || "").trim() || "آدرین";
   const code = (codeRaw ?? $("#codeInput").value ?? "").trim().toUpperCase();
   const err = $("#startError"); err.classList.add("hidden");
   try {
