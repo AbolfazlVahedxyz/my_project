@@ -1,1 +1,1 @@
-ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.187:8080#NL 🇳🇱 | @Raydikalx | B10C19
+vless://91dba296-5033-4204-885f-74ca707924f5@104.168.13.51:443/?type=tcp&encryption=none&flow=xtls-rprx-vision&sni=www.apple.com&fp=firefox&security=reality&pbk=1oRlWXtd4iw5SQAY2ql8AL3Yr-qnlNQXUXUDTTyZpVw&sid=bb4e051376b08276#US 🇺🇸 | @Raydikalx | 206CAA
