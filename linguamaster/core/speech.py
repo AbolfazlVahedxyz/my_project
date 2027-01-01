@@ -154,6 +154,45 @@ _PIPER_MIN_MODEL_BYTES = 1_000_000
 _PIPER_OK: bool | None = None
 
 
+_PREVIOUS_INSTALL_DIRS: list[Path] | None = None
+
+
+def _previous_install_voice_dirs() -> list[Path]:
+    """voices/ folders of earlier installs extracted elsewhere on
+    this machine (user request: take the downloads from the previous
+    files instead of downloading again).
+
+    Cheap top-level globs only — LinguaMaster* folders on the
+    Desktop/Downloads/Documents and siblings of the current install
+    — no recursive scans at runtime.  A model found here is copied
+    into the permanent app-data store by _schedule_persist, so it
+    is hunted exactly once."""
+    global _PREVIOUS_INSTALL_DIRS
+    if _PREVIOUS_INSTALL_DIRS is not None:
+        return list(_PREVIOUS_INSTALL_DIRS)
+    dirs: list[Path] = []
+    try:
+        home = Path.home()
+        bases = [home / "Desktop", home / "Downloads", home / "Documents",
+                 Path.cwd().parent]
+        seen: set[str] = set()
+        for base in bases:
+            try:
+                if not base.is_dir():
+                    continue
+                for cand in sorted(base.glob("LinguaMaster*/voices")):
+                    key = str(cand)
+                    if key not in seen:
+                        seen.add(key)
+                        dirs.append(cand)
+            except Exception:
+                continue
+    except Exception:
+        dirs = []
+    _PREVIOUS_INSTALL_DIRS = dirs
+    return list(dirs)
+
+
 def _piper_voice_dirs() -> list[Path]:
     dirs: list[Path] = []
     env = os.environ.get("LINGUAMASTER_VOICE_DIR")
@@ -166,6 +205,7 @@ def _piper_voice_dirs() -> list[Path]:
         dirs.append(_paths.app_data_dir() / "voices")
     except Exception:
         pass
+    dirs.extend(_previous_install_voice_dirs())
     dirs.append(Path(__file__).resolve().parent.parent.parent / "voices")
     return dirs
 

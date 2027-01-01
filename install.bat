@@ -57,6 +57,15 @@ if not exist "voices\en_US-hfc_female-medium.onnx.json" if exist "%STORE%\en_US-
 if not exist "voices\en_US-amy-medium.onnx" if exist "%STORE%\en_US-amy-medium.onnx" copy /y "%STORE%\en_US-amy-medium.onnx" "voices\en_US-amy-medium.onnx" >nul && set "REUSED=1"
 if not exist "voices\en_US-amy-medium.onnx.json" if exist "%STORE%\en_US-amy-medium.onnx.json" copy /y "%STORE%\en_US-amy-medium.onnx.json" "voices\en_US-amy-medium.onnx.json" >nul && set "REUSED=1"
 if defined REUSED echo Found the voice model already saved on this PC - reusing it, no download needed.
+if exist "voices\en_US-hfc_female-medium.onnx" goto HUNT_SKIP
+echo Looking for the voice model in previous installs on this PC...
+for %%D in ("%~dp0..\LinguaMaster*" "%USERPROFILE%\Desktop" "%USERPROFILE%\Downloads" "%USERPROFILE%\Documents" "%USERPROFILE%\Desktop\LinguaMaster*" "%USERPROFILE%\Downloads\LinguaMaster*" "%USERPROFILE%\Documents\LinguaMaster*") do (
+  if not exist "voices\en_US-hfc_female-medium.onnx" if exist "%%~D\voices\en_US-hfc_female-medium.onnx" for %%F in ("%%~D\voices\en_US-hfc_female-medium.onnx") do if %%~zF GEQ 60000000 copy /y "%%~D\voices\en_US-hfc_female-medium.onnx" "voices\en_US-hfc_female-medium.onnx" >nul && echo Reusing voice model found in previous install: %%~D\voices
+  if exist "%%~D\voices\en_US-hfc_female-medium.onnx.json" if not exist "voices\en_US-hfc_female-medium.onnx.json" copy /y "%%~D\voices\en_US-hfc_female-medium.onnx.json" "voices\en_US-hfc_female-medium.onnx.json" >nul
+  if not exist "voices\en_US-amy-medium.onnx" if exist "%%~D\voices\en_US-amy-medium.onnx" for %%F in ("%%~D\voices\en_US-amy-medium.onnx") do if %%~zF GEQ 60000000 copy /y "%%~D\voices\en_US-amy-medium.onnx" "voices\en_US-amy-medium.onnx" >nul && echo Reusing fallback voice model found in previous install: %%~D\voices
+  if exist "%%~D\voices\en_US-amy-medium.onnx.json" if not exist "voices\en_US-amy-medium.onnx.json" copy /y "%%~D\voices\en_US-amy-medium.onnx.json" "voices\en_US-amy-medium.onnx.json" >nul
+)
+:HUNT_SKIP
 if not exist "voices\en_US-hfc_female-medium.onnx" (
   curl -k -L --fail --retry 3 --retry-all-errors --progress-bar -o "voices\en_US-hfc_female-medium.onnx" "%HFC_URL%/en_US-hfc_female-medium.onnx" || powershell -NoProfile -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri $env:HFC_URL/en_US-hfc_female-medium.onnx -OutFile voices\en_US-hfc_female-medium.onnx"
 )
@@ -97,6 +106,13 @@ if exist "voices\kitten\kitten_tts_nano_v0_1.onnx" for %%F in ("voices\kitten\ki
 if exist "voices\kitten\voices.npz" for %%F in ("voices\kitten\voices.npz") do if %%~zF LSS 1000 del "voices\kitten\voices.npz"
 if not exist "voices\kitten\kitten_tts_nano_v0_1.onnx" if exist "%KSTORE%\kitten_tts_nano_v0_1.onnx" copy /y "%KSTORE%\kitten_tts_nano_v0_1.onnx" "voices\kitten\kitten_tts_nano_v0_1.onnx" >nul
 if not exist "voices\kitten\voices.npz" if exist "%KSTORE%\voices.npz" copy /y "%KSTORE%\voices.npz" "voices\kitten\voices.npz" >nul
+if exist "voices\kitten\kitten_tts_nano_v0_1.onnx" goto KHUNT_SKIP
+echo Looking for the KittenTTS model in previous installs on this PC...
+for %%D in ("%~dp0..\LinguaMaster*" "%USERPROFILE%\Desktop" "%USERPROFILE%\Downloads" "%USERPROFILE%\Documents" "%USERPROFILE%\Desktop\LinguaMaster*" "%USERPROFILE%\Downloads\LinguaMaster*" "%USERPROFILE%\Documents\LinguaMaster*") do (
+  if not exist "voices\kitten\kitten_tts_nano_v0_1.onnx" if exist "%%~D\voices\kitten\kitten_tts_nano_v0_1.onnx" for %%F in ("%%~D\voices\kitten\kitten_tts_nano_v0_1.onnx") do if %%~zF GEQ 10000000 copy /y "%%~D\voices\kitten\kitten_tts_nano_v0_1.onnx" "voices\kitten\kitten_tts_nano_v0_1.onnx" >nul && echo Reusing KittenTTS model found in previous install: %%~D\voices\kitten
+  if exist "%%~D\voices\kitten\voices.npz" if not exist "voices\kitten\voices.npz" copy /y "%%~D\voices\kitten\voices.npz" "voices\kitten\voices.npz" >nul
+)
+:KHUNT_SKIP
 if not exist "voices\kitten\kitten_tts_nano_v0_1.onnx" curl -k -L --fail --retry 3 --retry-all-errors -o "voices\kitten\kitten_tts_nano_v0_1.onnx" "https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/kitten_tts_nano_v0_1.onnx"
 if not exist "voices\kitten\voices.npz" curl -k -L --fail --retry 3 --retry-all-errors -o "voices\kitten\voices.npz" "https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/voices.npz"
 if not exist "%KSTORE%" mkdir "%KSTORE%"
