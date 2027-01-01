@@ -186,3 +186,24 @@ def test_common_english_words_covered_offline(dictionary):
     top = wordfreq.top_n_list("en", 3000)
     hits = sum(1 for w in top if dictionary.lookup(w) is not None)
     assert hits >= int(len(top) * 0.90), hits
+    # FastDic-style completeness: bilingual AND monolingual coverage
+    # must stay high deep into the frequency list too.
+    top10k = wordfreq.top_n_list("en", 10000)
+    fa_hits = 0
+    en_hits = 0
+    for w in top10k:
+        e = dictionary.lookup(w)
+        if e is not None and e.fa_def:
+            fa_hits += 1
+        if e is not None and e.en_def:
+            en_hits += 1
+    assert fa_hits >= int(len(top10k) * 0.90), fa_hits
+    assert en_hits >= int(len(top10k) * 0.88), en_hits
+
+
+def test_rare_words_have_bilingual_and_monolingual_entries(dictionary):
+    """Words far outside the common lists still resolve with a
+    Persian gloss and an English definition offline."""
+    for w in ["tsunami", "serendipity", "ephemeral", "quintessential"]:
+        e = dictionary.lookup(w)
+        assert e is not None and e.fa_def and e.en_def, w

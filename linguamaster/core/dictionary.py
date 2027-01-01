@@ -314,7 +314,12 @@ class Dictionary:
         self.core: dict[str, Entry] = {}
         self.basic: dict[str, Entry] = {}
         self._load()
-        self._keys: list[str] = sorted(set(self.core) | set(self.basic))
+        self._keys_small: list[str] = sorted(set(self.core) | set(self.basic))
+        self.bulk_fa: dict[str, str] = {}
+        self.bulk_en: dict[str, str] = {}
+        self.bulk_pos: dict[str, str] = {}
+        self._load_bulk()
+        self._keys: list[str] = sorted(set(self._keys_small) | set(self.bulk_fa))
 
     # -- loading ----------------------------------------------------------
     def _load(self) -> None:
@@ -352,6 +357,25 @@ class Dictionary:
                 source="basic", freq=0.0,
             )
 
+    def _load_bulk(self) -> None:
+        """Large merged lexicon (word|pos|fa|en): Persian glosses
+        merged from several published en-fa dictionaries plus
+        WordNet English definitions, so essentially every English
+        word has a meaning offline (monolingual + bilingual).
+        Stored as plain string dicts — no Entry objects — to keep
+        startup/memory cost low; Entries are built on demand."""
+        import sys as _sys
+
+        for row in _read_tsv(self.data_dir / "dictionary_bulk.tsv"):
+            if len(row) < 3:
+                continue
+            w = normalize_text(row[0]).strip().lower()
+            if not w or w in self.bulk_fa:
+                continue
+            self.bulk_pos[w] = _sys.intern(row[1].strip())
+            self.bulk_fa[w] = row[2].strip()
+            self.bulk_en[w] = row[3].strip() if len(row) > 3 else ""
+
     # -- lookup -----------------------------------------------------------
     def _enrich(self, e: Entry | None) -> Entry | None:
         """Fill IPA/frequency/CEFR for one entry on first use (cached on
@@ -376,6 +400,22 @@ class Dictionary:
             return self._enrich(e)
         e = self.basic.get(w)
         if e is not None:
+            if not e.en_def:
+                en = self.bulk_en.get(w)
+                if en:
+                    e.en_def = en
+            return self._enrich(e)
+        fa = self.bulk_fa.get(w)
+        if fa is not None or w in self.bulk_en:
+            cache = getattr(self, "_bulk_entries", None)
+            if cache is None:
+                cache = self._bulk_entries = {}
+            e = cache.get(w)
+            if e is None:
+                e = Entry(word=w, pos=self.bulk_pos.get(w, ""),
+                          fa_def=fa or "", en_def=self.bulk_en.get(w, ""),
+                          source="bulk", freq=0.0)
+                cache[w] = e
             return self._enrich(e)
         return None
 
@@ -488,7 +528,8 @@ class Dictionary:
         cand.sort(key=lambda k: (-frequency(k), k))
         out.extend(cand[:limit])
         if len(out) < limit:
-            for m in difflib.get_close_matches(w, keys, n=limit * 2, cutoff=0.55):
+            small = getattr(self, "_keys_small", keys)
+            for m in difflib.get_close_matches(w, small, n=limit * 2, cutoff=0.55):
                 if m != w and m not in out:
                     out.append(m)
                 if len(out) >= limit:
