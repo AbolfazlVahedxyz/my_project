@@ -451,15 +451,29 @@ class MainWindow(QMainWindow):
         self.refresh_panels()
         return True
 
+    def _set_central(self, widget) -> None:
+        """Make `widget` the central page AND actually visible.
+
+        setCentralWidget alone does NOT clear an explicit hide():
+        the study panels are constructed hidden, so they stayed
+        invisible at their default 100x30 while the main-window
+        layout hid the reading page — a completely blank window
+        with no way back (user screenshot: «واژگان/دیکشنری
+        می‌زنم هیچی نمیاد، امکان برگشت هم نداره»). show() after
+        the switch lets the layout resize it to the central area.
+        """
+        self.setCentralWidget(widget)
+        widget.show()
+
     def _toggle_central(self, panel, refresh=None) -> None:
         """Show `panel` as the central page, or return to the book
         when it is already showing."""
         if self.centralWidget() is panel:
-            self.setCentralWidget(self._reading_page)
+            self._set_central(self._reading_page)
         else:
             if refresh is not None:
                 refresh()
-            self.setCentralWidget(panel)
+            self._set_central(panel)
 
     def _show_vocab(self) -> None:
         """Toggle the vocabulary section as the central page.
@@ -841,7 +855,7 @@ class MainWindow(QMainWindow):
         # Lesson/search results live on the reading screen: leave
         # the vocabulary page so the found word is visible there.
         if self.centralWidget() is self.vocab_panel:
-            self.setCentralWidget(self._reading_page)
+            self._set_central(self._reading_page)
         if self.current_book is None:
             self._show_word(word, "")
             return
@@ -1058,7 +1072,7 @@ class MainWindow(QMainWindow):
         # «واژگان» button leads back to the word list, and once
         # more to the book.
         self.review_panel.restart(rows)
-        self.setCentralWidget(self.review_panel)
+        self._set_central(self.review_panel)
 
     def _show_help(self) -> None:
         text = (

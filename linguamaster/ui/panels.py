@@ -314,6 +314,12 @@ class VocabPanel(QWidget):
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.doubleClicked.connect(self._activated)
         layout.addWidget(self.table, 1)
+        # Empty-state hint: an empty table alone looks broken.
+        self.empty_label = _styled_label(
+            "کلمه‌ای در این فهرست نیست — در کتاب روی یک کلمه کلیک کنید و "
+            "«ذخیره در واژگان» را بزنید، یا همین‌جا دستی اضافه کنید.",
+            "infoPill", word_wrap=True)
+        layout.addWidget(self.empty_label)
 
         btns = QHBoxLayout()
         self._delete_btn = _btn("حذف انتخاب‌شده", "danger")
@@ -351,6 +357,7 @@ class VocabPanel(QWidget):
         status = self.STATUS_ORDER[self.status_combo.currentIndex()]
         self.rows = self.db.list_vocab(status=status, query=self.search.text().strip())
         self.count_label.setText(f"{len(self.rows)} کلمه")
+        self.empty_label.setVisible(len(self.rows) == 0)
         self.table.setRowCount(0)
         for row in self.rows:
             r = self.table.rowCount(); self.table.insertRow(r)

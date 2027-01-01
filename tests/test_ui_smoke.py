@@ -720,3 +720,53 @@ def test_crop_ocr_answers_click_on_scanned_page(qapp, tmp_path):
     finally:
         reader.close_book()
         reader.deleteLater()
+
+def test_vocab_and_dictionary_pages_are_visible_and_toggle_back(qapp, tmp_path):
+    """Regression (user screenshot): clicking «واژگان»/«دیکشنری»
+    showed a completely blank window with no way back.
+    setCentralWidget does not clear the explicit hide() the
+    panels were constructed with, so they stayed invisible at
+    100x30 and the reading page stayed hidden forever.  The
+    older tests never showed the window, so they could not
+    catch it — this one shows it and checks real visibility."""
+    from PySide6.QtWidgets import QToolBar
+
+    sample = _make_sample_pdf(tmp_path / "vis.pdf")
+    window = MainWindow(db_path=str(tmp_path / "vis.db"), open_path=str(sample))
+    try:
+        window.resize(1000, 700)
+        window.show()
+        qapp.processEvents()
+        toolbar = window.findChildren(QToolBar)[0]
+        vocab_action = next(a for a in toolbar.actions() if a.text() == "واژگان")
+        dict_action = next(a for a in toolbar.actions() if a.text() == "دیکشنری")
+
+        vocab_action.trigger()
+        qapp.processEvents()
+        assert window.centralWidget() is window.vocab_panel
+        assert window.vocab_panel.isVisible()
+        assert window.vocab_panel.width() > 300
+        assert window.vocab_panel.height() > 200
+
+        dict_action.trigger()
+        qapp.processEvents()
+        assert window.centralWidget() is window.dict_panel
+        assert window.dict_panel.isVisible()
+        assert window.dict_panel.width() > 300
+        assert window.dict_panel.search.isVisible()
+
+        # way back: toggling the same header button restores the book
+        dict_action.trigger()
+        qapp.processEvents()
+        assert window.centralWidget() is window._reading_page
+        assert window._reading_page.isVisible()
+
+        vocab_action.trigger()
+        qapp.processEvents()
+        assert window.vocab_panel.isVisible()
+        vocab_action.trigger()
+        qapp.processEvents()
+        assert window.centralWidget() is window._reading_page
+        assert window._reading_page.isVisible()
+    finally:
+        window.close()
