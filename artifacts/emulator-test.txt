@@ -1,0 +1,1 @@
+Widgetool APK installed and MainActivity launched successfully
