@@ -168,7 +168,7 @@ class MainActivity : AppCompatActivity() {
         val remaining = AtomicInteger(DnsPresets.ALL.size)
         for (preset in DnsPresets.ALL) {
             benchmarkPool.execute {
-                val ms = DnsBenchmark.pingBestOf(preset.ip, preset.secondaryIp)
+                val ms = DnsBenchmark.pingBestOf(preset.ip, preset.secondaryIp, timeoutMs = 2000)
                 runOnUiThread {
                     latencyById[preset.id] = ms
                     if (remaining.decrementAndGet() == 0) {
@@ -185,8 +185,13 @@ class MainActivity : AppCompatActivity() {
 
     /** Select the lowest-latency probed preset. Returns false when nothing answered. */
     private fun pickFastestInternal(): Boolean {
-        val best = latencyById.entries
-            .filter { it.value != null }
+        val answered = latencyById.entries.filter { it.value != null }
+        // v21: inside Iran, foreign resolvers can answer example.com fast
+        // (ISP-hijacked) yet never open the game. Prefer the fastest
+        // answering Iranian anti-sanction resolver; only fall back to any
+        // answering resolver when no Iranian one responded at all.
+        val iranian = answered.filter { it.key in DnsPresets.IRANIAN_IDS }
+        val best = (iranian.ifEmpty { answered })
             .minByOrNull { it.value!! } ?: return false
         Prefs.setPresetId(this, best.key)
         // A benchmark win clears any custom override so the choice is obvious.

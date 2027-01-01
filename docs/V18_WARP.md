@@ -131,3 +131,20 @@ Boost screen behind a small footer link next to logs/excluded-apps/help.
 The old granular controls (mode radios, filter/boot/failover/prefetch
 switches, custom DNS field) keep their saved prefs and defaults — they are
 simply no longer surfaced on the home screen.
+
+## v21 addendum — Iran DNS auto-pick + dual-target tunnel probe
+
+Field report: from inside Iran the game would not even open with any DNS.
+Two causes: (1) auto-best used raw answer speed, but foreign resolvers
+(Cloudflare/Google) are commonly hijacked/redirected by Iranian ISPs —
+they answer example.com fast yet return filtered answers for Supercell,
+so the game never connects; (2) the tunnel probe only checked
+1.1.1.1, so a WARP egress that Supercell refuses still looked healthy.
+v21: new Iranian presets (Zeus 37.32.5.60, Shelter 94.103.125.157,
+Electro new set 78.157.108.21, Vanilla 10.139.177.21) join
+Shecan/Electro/Begzar/403/Radar/XoDNS in `DnsPresets.IRANIAN_IDS`;
+auto-best now prefers the fastest *answering* Iranian resolver (foreign
+only if none answer); the WARP traffic probe requires both 1.1.1.1:443
+and supercell.com:443 through the tunnel, else it falls back to
+direct+Iranian DNS. Note: 10.202.x/10.139.x resolvers only answer on
+Iranian ISP connections by design.

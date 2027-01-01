@@ -85,6 +85,42 @@ object DnsPresets {
             note = "نیاز به ثبت IP در پنل XoDNS"
         ),
         DnsPreset(
+            id = "zeus",
+            name = "زئوس Zeus",
+            ip = "37.32.5.60",
+            secondaryIp = "37.32.5.61",
+            dohUrl = null,
+            category = "بازی • ایران",
+            note = "تحریم‌شکن گیمینگ ایرانی"
+        ),
+        DnsPreset(
+            id = "shelter",
+            name = "شلتر Shelter",
+            ip = "94.103.125.157",
+            secondaryIp = "94.103.125.158",
+            dohUrl = null,
+            category = "بازی • ایران",
+            note = "روی بعضی ISPها جواب می‌دهد"
+        ),
+        DnsPreset(
+            id = "electro_new",
+            name = "الکترو جدید Electro",
+            ip = "78.157.108.21",
+            secondaryIp = "78.157.108.22",
+            dohUrl = null,
+            category = "بازی • ایران",
+            note = "مجموعهٔ جدید الکترو؛ پینگ پایدار"
+        ),
+        DnsPreset(
+            id = "vanilla",
+            name = "وانیلا Vanilla",
+            ip = "10.139.177.21",
+            secondaryIp = "10.139.177.22",
+            dohUrl = null,
+            category = "ایران • رفع تحریم",
+            note = "فقط داخل ایران"
+        ),
+        DnsPreset(
             id = "cloudflare",
             name = "Cloudflare",
             ip = "1.1.1.1",
@@ -124,6 +160,17 @@ object DnsPresets {
             category = "بلاک تبلیغات • DoH",
             note = "فیلتر تبلیغات در سطح DNS"
         )
+    )
+
+    /**
+     * v21: Iranian anti-sanction resolvers. Auto-best prefers the fastest
+     * answering resolver from this set, because foreign resolvers' answers
+     * inside Iran are often hijacked/filtered by ISPs and never open the
+     * game, while these return reachable routes for sanctioned services.
+     */
+    val IRANIAN_IDS: Set<String> = setOf(
+        "shecan", "electro", "electro_new", "begzar", "dns403",
+        "radar", "xodns", "zeus", "shelter", "vanilla"
     )
 
     fun byId(id: String?): DnsPreset? = ALL.firstOrNull { it.id == id }

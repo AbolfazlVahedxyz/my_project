@@ -450,23 +450,32 @@ class DnsVpnService : VpnService() {
         }
 
     /**
-     * v19: end-to-end tunnel check — a bare TCP connect through the WARP
-     * TUN to Cloudflare. Deliberately NOT protect()ed: in warp mode the WG
-     * TUN is the default route, so this really traverses the tunnel.
+     * v19/v21: end-to-end tunnel check — bare TCP connects through the WARP
+     * TUN to Cloudflare AND to a Supercell host. Deliberately NOT
+     * protect()ed: in warp mode the WG TUN is the default route, so these
+     * really traverse the tunnel. The Supercell target matters: 1.1.1.1
+     * alone can pass while the game itself is refused (geo/IP filtering
+     * of the WARP egress), which previously stranded users at login;
+     * failing here triggers the direct+Iranian-DNS fallback instead.
      */
     private fun warpProbeThroughTunnel(): Boolean {
-        val socket = Socket()
-        return try {
-            socket.connect(InetSocketAddress(InetAddress.getByName("1.1.1.1"), 443), 2_000)
-            true
-        } catch (_: Exception) {
-            false
-        } finally {
-            try {
-                socket.close()
+        val targets = listOf("1.1.1.1" to 443, "supercell.com" to 443)
+        for ((host, port) in targets) {
+            val socket = Socket()
+            val ok = try {
+                socket.connect(InetSocketAddress(InetAddress.getByName(host), port), 2_000)
+                true
             } catch (_: Exception) {
+                false
+            } finally {
+                try {
+                    socket.close()
+                } catch (_: Exception) {
+                }
             }
+            if (!ok) return false
         }
+        return true
     }
 
     /** One unprotected DNS packet: routes into the WARP TUN, forces a handshake. */
