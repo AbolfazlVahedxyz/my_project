@@ -421,9 +421,15 @@ class Dictionary:
             e = self.lookup_raw(base)
             if e is not None:
                 return e
-        raw = self.lookup_raw(w)
-        if raw is not None:
-            return raw
+        # Core (authored) exact entries win over everything.  Basic
+        # exact entries deliberately do NOT: the large basic
+        # lexicon contains inflected headwords (running, books)
+        # whose base form is the right teaching entry, so lemma /
+        # stem resolution runs first and basic-exact is the
+        # fallback (a basic entry like "species" still wins over
+        # a coincidental stem).
+        if w in self.core:
+            return self.lookup_raw(w)
         base = _IRREGULAR_LEMMAS.get(w)
         if base:
             e = self.lookup_raw(base)
@@ -434,6 +440,14 @@ class Dictionary:
             e = self.lookup_raw(lemma)
             if e is not None:
                 return e
+        for cand in _stem_candidates(w):
+            if cand in self.core:
+                e = self.lookup_raw(cand)
+                if e is not None:
+                    return e
+        raw = self.lookup_raw(w)
+        if raw is not None:
+            return raw
         for cand in _stem_candidates(w):
             e = self.lookup_raw(cand)
             if e is not None:

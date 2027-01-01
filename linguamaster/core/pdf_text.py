@@ -145,6 +145,12 @@ class PdfBook:
     def has_text_layer(self, page: int) -> bool:
         return bool(self._text_words(page))
 
+    def embedded_words(self, page: int) -> list[tuple]:
+        """Words from the embedded text layer only (never triggers
+        OCR).  Book-wide vocabulary enrichment scans these so a
+        scanned-image book costs nothing extra."""
+        return self._text_words(page)
+
     # -- OCR (scanned pages) ---------------------------------------------------
     def set_ocr_words(self, page: int, words) -> None:
         """Store recognised words (PDF points) for a scanned page."""

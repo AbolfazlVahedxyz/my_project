@@ -176,3 +176,13 @@ def test_word_lesson_shows_english_definition_when_no_persian():
     assert lesson.entry is not None and lesson.entry.source == "wiktionary"
     assert "تعریف انگلیسی" in lesson.body_fa
     assert "imaginary creature" in lesson.body_fa
+
+def test_common_english_words_covered_offline(dictionary):
+    """User requirement: no word in the book should be without a
+    meaning.  The built-in lexicon (curated core + the large
+    basic lexicon) must resolve essentially all of the most
+    frequent English words offline."""
+    wordfreq = pytest.importorskip("wordfreq")
+    top = wordfreq.top_n_list("en", 3000)
+    hits = sum(1 for w in top if dictionary.lookup(w) is not None)
+    assert hits >= int(len(top) * 0.90), hits

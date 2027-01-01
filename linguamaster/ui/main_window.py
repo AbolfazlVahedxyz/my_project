@@ -449,6 +449,7 @@ class MainWindow(QMainWindow):
         self.status_book.setText(f"{row.get('title') or path.name}")
         self._update_status_stats()
         self.refresh_panels()
+        self._start_book_enrichment(book)
         return True
 
     def _set_central(self, widget) -> None:
@@ -657,6 +658,89 @@ class MainWindow(QMainWindow):
                 self.dictionary.cache_entry(entry)
         self._online_word_ready.emit(token, word, context_sentence, entry)
 
+    # -- book vocabulary enrichment -------------------------------------
+    # User requirement: no word in the book should be without a
+    # known meaning.  On book open, a daemon thread scans the
+    # embedded text layer (OCR is never triggered, so scanned
+    # books cost nothing), collects the lemmas the dictionary
+    # does not know yet, and fetches their meanings online —
+    # cached in the DB, so they are known offline from then on.
+    # Bounded (600 words per book, throttled, aborts after 5
+    # consecutive network failures) and cancelled when another
+    # book opens.
+    def _start_book_enrichment(self, book) -> None:
+        self._enrich_generation = getattr(self, "_enrich_generation", 0) + 1
+        threading.Thread(
+            target=self._enrich_book_words,
+            args=(book, self._enrich_generation),
+            daemon=True, name="linguamaster-book-enrich").start()
+
+    def _collect_unknown_book_words(self, book, limit: int = 600) -> list[str]:
+        unknown: list[str] = []
+        seen: set[str] = set()
+        try:
+            page_count = int(book.page_count)
+        except Exception:
+            return unknown
+        for page in range(page_count):
+            if len(unknown) >= limit:
+                break
+            try:
+                if not book.has_text_layer(page):
+                    continue
+                words = book.embedded_words(page)
+            except Exception:
+                continue
+            for wt in words or []:
+                try:
+                    token = str(wt[4]).strip().lower()
+                except Exception:
+                    continue
+                if len(token) < 3 or not token.isalpha():
+                    continue
+                lemma = self.dictionary.lemma(token)
+                if len(lemma) < 3 or lemma in seen:
+                    continue
+                seen.add(lemma)
+                if self.dictionary.lookup(lemma) is None:
+                    unknown.append(lemma)
+                    if len(unknown) >= limit:
+                        break
+        return unknown
+
+    def _enrich_book_words(self, book, generation=None) -> None:
+        try:
+            unknown = self._collect_unknown_book_words(book)
+        except Exception:
+            return
+        failures = 0
+        for lemma in unknown:
+            if (generation is not None
+                    and generation != getattr(self, "_enrich_generation", generation)):
+                return
+            try:
+                entry = self.dictionary.define(lemma, use_online=True)
+            except Exception:
+                entry = None
+            if entry is None or entry.source == "none":
+                failures += 1
+                if failures >= 5:
+                    return
+                continue
+            failures = 0
+            if not entry.fa_def:
+                try:
+                    fa = (self.dictionary.translate_online(lemma) or "").strip()
+                    if not fa:
+                        fa = self.translator.translate_online_text(lemma).strip()
+                except Exception:
+                    fa = ""
+                if fa and fa.lower() != lemma.lower():
+                    from dataclasses import replace as _dc_replace
+
+                    self.dictionary.cache_entry(_dc_replace(entry, fa_def=fa))
+            time.sleep(0.1)
+
     def _apply_online_word(self, token, word, context_sentence, _entry) -> None:
         if token != self._lesson_token:
             return
@@ -692,7 +776,12 @@ class MainWindow(QMainWindow):
         if self.current_book is not None and page is not None:
             self.reader.set_overlays(page, self._sentence_rects(page, sentence))
         self._update_status_stats()
-        if self.translator.online:
+        # Same rule as word selection: fetch the fluent online
+        # translation when it is enabled OR when the offline gloss
+        # table has unknown words — a sentence must never stay
+        # half-unexplained while a background lookup could answer.
+        _has_unknown = any(not g.get("known") for g in lesson.glosses)
+        if self.translator.online or _has_unknown:
             threading.Thread(
                 target=self._fetch_online_translation, args=(token, sentence),
                 daemon=True, name="linguamaster-translate-online").start()

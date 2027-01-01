@@ -770,3 +770,79 @@ def test_vocab_and_dictionary_pages_are_visible_and_toggle_back(qapp, tmp_path):
         assert window._reading_page.isVisible()
     finally:
         window.close()
+
+def test_book_unknown_words_enriched_and_cached(qapp, tmp_path):
+    """User requirement: no word in the book should be without a
+    meaning.  Words missing from the dictionary are collected
+    from the book's text layer, fetched once in the background
+    and cached in the DB so they are known afterwards."""
+    import json as _json
+
+    sample = _make_sample_pdf(tmp_path / "enrich.pdf")
+    window = MainWindow(db_path=str(tmp_path / "enrich.db"), open_path=str(sample))
+    try:
+        calls = {"http": 0}
+
+        def fake_http(url):
+            calls["http"] += 1
+            return _json.dumps({"en": [{"partOfSpeech": "noun", "definitions": [
+                {"definition": "A small imaginary creature."}]}]})
+
+        window.dictionary.online = False
+        window.dictionary._http_get = fake_http
+        window.dictionary.translate_online = lambda w: "موجود خیالی"
+
+        class FakeBook:
+            page_count = 1
+
+            def has_text_layer(self, page):
+                return True
+
+            def embedded_words(self, page):
+                return [(0, 0, 1, 1, "flurbo", 0, 0, 0),
+                        (0, 0, 1, 1, "government", 0, 0, 1),
+                        (0, 0, 1, 1, "flurbos", 0, 0, 2)]
+
+        book = FakeBook()
+        unknown = window._collect_unknown_book_words(book)
+        assert "flurbo" in unknown
+        assert "government" not in unknown
+
+        window._enrich_generation = getattr(window, "_enrich_generation", 0) + 1
+        window._enrich_book_words(book, generation=window._enrich_generation)
+        entry = window.dictionary.define("flurbo", use_online=True)
+        assert entry.fa_def == "موجود خیالی"
+        http_after = calls["http"]
+        again = window.dictionary.define("flurbo", use_online=True)
+        assert again.fa_def == "موجود خیالی"
+        assert calls["http"] == http_after  # served from the DB cache
+    finally:
+        window.close()
+
+
+def test_sentence_with_unknown_words_fetches_online_translation(qapp, tmp_path, monkeypatch):
+    """A selected sentence whose offline gloss contains unknown
+    words triggers the background online translation even when
+    the online setting is off (word selection already did)."""
+    import linguamaster.ui.main_window as mw
+
+    spawned = []
+
+    class FakeThread:
+        def __init__(self, target=None, args=(), name=None, **kwargs):
+            spawned.append(name)
+
+        def start(self):
+            pass
+
+    monkeypatch.setattr(mw.threading, "Thread", FakeThread)
+    sample = _make_sample_pdf(tmp_path / "sent.pdf")
+    window = MainWindow(db_path=str(tmp_path / "sent.db"), open_path=str(sample))
+    try:
+        spawned.clear()  # ignore construction-time threads
+        window.dictionary.online = False
+        window.translator.online = False
+        window._show_sentence("The flurbo government fell yesterday.", 0, "flurbo")
+        assert "linguamaster-translate-online" in spawned
+    finally:
+        window.close()
