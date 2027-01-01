@@ -73,6 +73,12 @@ if exist "voices\en_US-hfc_female-medium.onnx" %PYEXE% -c "from linguamaster.cor
 if errorlevel 1 if exist "voices\en_US-amy-medium.onnx" %PYEXE% -c "from linguamaster.core.speech import _import_piper_voice_cls; _import_piper_voice_cls().load('voices/en_US-amy-medium.onnx'); print('Piper voice model OK (amy fallback)')"
 if errorlevel 1 echo WARNING: the voice model could not be loaded - delete the files in the voices folder and run install.bat again, then screenshot this window for the developer.
 echo.
+echo Downloading the optional KittenTTS voice (smallest highly-starred local TTS, best effort)...
+if not exist voices\kitten mkdir voices\kitten
+if not exist "voices\kitten\kitten_tts_nano_v0_1.onnx" curl -k -L --fail --retry 3 --retry-all-errors -o "voices\kitten\kitten_tts_nano_v0_1.onnx" "https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/kitten_tts_nano_v0_1.onnx"
+if not exist "voices\kitten\voices.npz" curl -k -L --fail --retry 3 --retry-all-errors -o "voices\kitten\voices.npz" "https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/voices.npz"
+echo KittenTTS voice ready if downloaded (choose it in Settings; default stays the measured-best Piper voice).
+echo.
 echo Installation DONE. Close this window and double-click run.bat to start.
 pause
 exit /b 0

@@ -583,3 +583,85 @@ def test_piper_prefers_hfc_female_over_amy(tmp_path, monkeypatch):
         (tmp_path / (name + ".json")).write_bytes(b"{}")
     assert speech_mod._piper_voice_path().endswith(
         "en_US-hfc_female-medium.onnx")
+
+def test_decide_backend_kitten_explicit():
+    """KittenTTS is explicit-choice only — auto never picks it
+    over the measured-best Piper voice."""
+    from linguamaster.core.speech import _decide_backend
+
+    assert _decide_backend("kitten:expr-voice-3-f", None, -10**9,
+                           False, kitten_ok=True) == "kitten"
+    assert _decide_backend("kitten:expr-voice-3-f", None, -10**9,
+                           False, kitten_ok=False) == "sapi"
+    assert _decide_backend("", None, -10**9, False,
+                           kitten_ok=True) == "qt"
+    assert _decide_backend("piper", None, -10**9, False,
+                           piper_ok=True, kitten_ok=True) == "piper"
+
+
+def test_kitten_voice_discovery(tmp_path, monkeypatch):
+    import linguamaster.core.speech as speech_mod
+
+    monkeypatch.setattr(speech_mod, "_piper_voice_dirs", lambda: [tmp_path])
+    monkeypatch.setattr(speech_mod, "_KITTEN_MIN_MODEL_BYTES", 0)
+    assert speech_mod._kitten_model_paths() is None
+    kdir = tmp_path / "kitten"
+    kdir.mkdir()
+    (kdir / "kitten_tts_nano_v0_1.onnx").write_bytes(b"x")
+    assert speech_mod._kitten_model_paths() is None  # voices.npz missing
+    (kdir / "voices.npz").write_bytes(b"x")
+    found = speech_mod._kitten_model_paths()
+    assert found and found[0].endswith("kitten_tts_nano_v0_1.onnx")
+    assert found[1].endswith("voices.npz")
+
+
+def test_agent_kitten_real_voice(tmp_path, monkeypatch):
+    """AGENT TEST for the KittenTTS backend with a REAL model:
+    LINGUAMASTER_TEST_KITTEN_DIR=<folder with .onnx + voices.npz>
+    LINGUAMASTER_TEST_VOICE_DIR=<folder with a Piper voice, used
+    for phonemization>.  Proves the app's _speak_kitten path
+    synthesizes complete voiced speech.  (Measured quality is
+    below hfc_female, hence explicit-choice only.)"""
+    import os
+    import wave
+
+    import pytest
+
+    np = pytest.importorskip("numpy")
+
+    kdir = os.environ.get("LINGUAMASTER_TEST_KITTEN_DIR")
+    pdir = os.environ.get("LINGUAMASTER_TEST_VOICE_DIR")
+    if not kdir or not pdir:
+        pytest.skip("set LINGUAMASTER_TEST_KITTEN_DIR and "
+                    "LINGUAMASTER_TEST_VOICE_DIR for the agent "
+                    "KittenTTS test")
+    monkeypatch.setenv("LINGUAMASTER_VOICE_DIR", pdir)
+    import linguamaster.core.speech as speech_mod
+    from linguamaster.core.speech import SpeechService
+
+    from pathlib import Path
+
+    models = sorted(Path(kdir).glob("*.onnx"))
+    voices = Path(kdir) / "voices.npz"
+    assert models and voices.exists(), "test kitten files missing"
+    monkeypatch.setattr(speech_mod, "_kitten_model_paths",
+                        lambda: (str(models[0]), str(voices)))
+
+    played = {}
+    svc = SpeechService(voice="kitten:expr-voice-3-f")
+    monkeypatch.setattr(
+        svc, "_play_wav_file",
+        lambda path: played.update(path=path) or True)
+    assert svc._speak_kitten(
+        "This is a natural local voice, reading slowly and clearly."
+    ) is True
+    assert svc.last_backend == "kitten"
+    with wave.open(played["path"]) as reader:
+        rate = reader.getframerate()
+        frames = reader.getnframes()
+        raw = reader.readframes(frames)
+    assert rate == 24000
+    assert frames / rate > 2.5
+    audio = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768
+    assert float((audio ** 2).mean() ** 0.5) > 0.02
+    assert float((abs(audio) > 0.01).mean()) > 0.4

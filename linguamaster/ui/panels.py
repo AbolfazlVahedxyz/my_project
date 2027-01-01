@@ -1539,6 +1539,16 @@ class SettingsPanel(QWidget):
                     self.voice_combo.addItem(f"{label} — آنلاین (نیتیو)", f"edge:{vid}")
         except Exception:
             pass
+        try:
+            from ..core.speech import _KITTEN_VOICES_FEMALE, _kitten_model_paths
+
+            if _kitten_model_paths():
+                for vn in _KITTEN_VOICES_FEMALE:
+                    self.voice_combo.addItem(
+                        f"KittenTTS {vn} — کوچک و سریع (اختیاری)",
+                        f"kitten:{vn}")
+        except Exception:
+            pass
         idx = self.voice_combo.findData(self._pending_voice or "")
         self.voice_combo.setCurrentIndex(idx if idx >= 0 else 0)
         self.voice_combo.blockSignals(False)

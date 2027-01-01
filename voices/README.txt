@@ -23,3 +23,9 @@ LinguaMaster — صدای نیچرال لوکال (Piper)
 از بهترین صدای موجود استفاده می‌کند — کاملاً آفلاین، بدون اینترنت.
 
 مسیر جایگزین: %LOCALAPPDATA%\LinguaMaster\voices
+
+صدای اختیاری KittenTTS (کوچک‌ترین موتور متن‌به‌گفتار لوکال، ستاره‌دارترین در گیت‌هاب):
+  پوشه‌ی voices\kitten — فایل‌های kitten_tts_nano_v0_1.onnx و voices.npz
+  https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/kitten_tts_nano_v0_1.onnx
+  https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/voices.npz
+(اختیاری است؛ صدای پیش‌فرض همان Piper بالاست.)

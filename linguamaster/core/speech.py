@@ -101,15 +101,20 @@ def _edge_importable() -> bool:
 
 def _decide_backend(preferred_voice: str, sapi_best: VoiceInfo | None,
                     sapi_best_score: int, edge_ok: bool,
-                    piper_ok: bool = False) -> str:
-    """Pick the speech backend: 'piper' | 'edge' | 'sapi' | 'qt'.
+                    piper_ok: bool = False, kitten_ok: bool = False) -> str:
+    """Pick the speech backend:
+    'piper' | 'kitten' | 'edge' | 'sapi' | 'qt'.
 
-    Explicit user choice wins ('edge:…' selects Edge neural voices,
-    'piper' selects the local Piper voice, any other explicit voice
-    selects SAPI).  Auto is LOCAL-only (user request — weak
-    internet must not block speaking): a downloaded Piper natural
-    voice first, then the best installed SAPI voice (female-first),
-    else Qt."""
+    Explicit user choice wins ('edge:…' selects Edge neural
+    voices, 'piper' the local Piper voice, 'kitten:…' the
+    KittenTTS voice, any other explicit voice selects SAPI).
+    Auto stays LOCAL and measured-best-first: Piper natural
+    voice, then the best installed SAPI voice (female-first),
+    else Qt.  KittenTTS is never auto-picked over Piper (agent
+    measurement: its vignette prosody scored worse), but is
+    honoured when the user explicitly selects it."""
+    if preferred_voice.startswith("kitten:"):
+        return "kitten" if kitten_ok else "sapi"
     if preferred_voice == "piper":
         return "piper" if piper_ok else "sapi"
     if preferred_voice.startswith("edge:"):
@@ -119,6 +124,7 @@ def _decide_backend(preferred_voice: str, sapi_best: VoiceInfo | None,
     if piper_ok:
         return "piper"
     return "sapi" if sapi_best is not None else "qt"
+
 
 # ---------------------------------------------------------------------------
 # Piper (tiny local neural TTS — genuinely natural, fully offline)
@@ -246,6 +252,47 @@ def piper_status() -> tuple[bool, str]:
     return True, f"ready: {Path(model).name}"
 
 
+# ---------------------------------------------------------------------------
+# KittenTTS (17k-star tiny TTS; explicit-choice backend)
+# ---------------------------------------------------------------------------
+# Measured against the Piper voices with real models: the
+# nano/mini-class Kitten voices scored worse (WER 0.46-0.67
+# vs hfc_female 0.10; question endings fall instead of rise),
+# so Kitten is NEVER auto-picked over Piper — but it is the
+# most-starred small local engine on GitHub, runs on plain
+# onnxruntime, and is honoured when explicitly selected.
+# Phonemization reuses the Piper voice's bundled espeak, so
+# no extra system/phonemizer dependency is needed.
+_KITTEN_VOICES_FEMALE = (
+    "expr-voice-3-f", "expr-voice-2-f", "expr-voice-5-f", "expr-voice-4-f")
+_KITTEN_MIN_MODEL_BYTES = 1_000_000
+_KITTEN_PHONEME_INDEX = {c: i for i, c in enumerate(list('$;:,.!?¡¿—…"«»"" ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzɑɐɒæɓʙβɔɕçɗɖðʤəɘɚɛɜɝɞɟʄɡɠɢʛɦɧħɥʜɨɪʝɭɬɫɮʟɱɯɰŋɳɲɴøɵɸθœɶʘɹɺɾɻʀʁɽʂʃʈʧʉʊʋⱱʌɣɤʍχʎʏʑʐʒʔʡʕʢǀǁǂǃˈˌːˑʼʴʰʱʲʷˠˤ˞↓↑→↗↘\'̩\'ᵻ'))}
+
+
+def _kitten_model_paths() -> tuple[str, str] | None:
+    """(onnx_model, voices.npz) under a voices/kitten folder,
+    or None when KittenTTS has not been downloaded."""
+    for directory in _piper_voice_dirs():
+        kdir = directory / "kitten"
+        try:
+            if not kdir.is_dir():
+                continue
+            voices = kdir / "voices.npz"
+            if not voices.exists():
+                continue
+            candidates = [kdir / "kitten_tts_nano_v0_1.onnx"]
+            candidates += sorted(kdir.glob("*.onnx"))
+            for model in candidates:
+                try:
+                    if model.stat().st_size >= _KITTEN_MIN_MODEL_BYTES:
+                        return str(model), str(voices)
+                except Exception:
+                    continue
+        except Exception:
+            continue
+    return None
+
+
 def _chunk_text(text: str, limit: int = 900) -> list[str]:
     """Split long text into <=limit-char chunks for synthesis.
 
@@ -348,6 +395,10 @@ class SpeechService:
         self.piper_error_hook = None
         self._piper_error_reported = False
         self._sound_effect = None
+        self._kitten_session = None
+        self._kitten_styles = None
+        self._kitten_phonemizer = None
+        self._kitten_file = ""
         try:
             from PySide6.QtTextToSpeech import QTextToSpeech
 
@@ -540,7 +591,7 @@ class SpeechService:
         raise last if last is not None else RuntimeError(
             "PiperVoice.load failed")
 
-    def _note_piper_error(self, detail: str) -> None:
+    def _note_piper_error(self, detail: str, tag: str = "piper") -> None:
         """Record why Piper failed: last_error + speech.log +
         a one-time UI hook (until the next Piper success), so a
         fallback to the Windows robot voice is never silent."""
@@ -554,7 +605,7 @@ class SpeechService:
             with open(log_path, "a", encoding="utf-8") as handle:
                 handle.write(
                     f"{datetime.now().isoformat(timespec='seconds')} "
-                    f"[piper] {detail}\n")
+                    f"[{tag}] {detail}\n")
         except Exception:
             pass
         if self.piper_error_hook is not None and not self._piper_error_reported:
@@ -652,6 +703,115 @@ class SpeechService:
                 except Exception:
                     pass
             self._note_piper_error(f"Piper speech failed: {exc!r}")
+            return False
+
+    # -- KittenTTS (explicit-choice small engine) ------------------------
+    def _kitten_phonemizer_voice(self):
+        """A loaded PiperVoice used purely for espeak phonemization
+        (bundled with piper-tts; no system espeak required)."""
+        if self._kitten_phonemizer is None:
+            if self._piper_voice is None:
+                model = _piper_voice_path()
+                if not model:
+                    raise RuntimeError(
+                        "no Piper voice available for phonemization")
+                self._piper_voice = self._load_piper_voice(model)
+            self._kitten_phonemizer = self._piper_voice
+        return self._kitten_phonemizer
+
+    def _kitten_input_ids(self, phonemizer_voice, text: str) -> list[int]:
+        groups = phonemizer_voice.phonemize(text)
+        chars: list[str] = []
+        if groups and isinstance(groups[0], str):
+            chars = list(groups)
+        else:
+            for group in groups or []:
+                chars.extend(group)
+        index = _KITTEN_PHONEME_INDEX
+        return [0] + [index[c] for c in chars if c in index] + [0]
+
+    def _speak_kitten(self, text: str) -> bool:
+        """Speak with KittenTTS when the user explicitly chose a
+        kitten: voice.  Failures are recorded like Piper's
+        (speech.log + one-time UI hook) before falling back."""
+        path = ""
+        try:
+            found = _kitten_model_paths()
+            if not found:
+                self._note_piper_error(
+                    "KittenTTS model not found in voices/kitten/ "
+                    "(run install.bat)", tag="kitten")
+                return False
+            import numpy as np
+            import onnxruntime as ort
+
+            if self._kitten_session is None:
+                model_path, voices_path = found
+                raw = np.load(voices_path)
+                self._kitten_styles = {
+                    k: raw[k].astype(np.float32) for k in raw.files}
+                self._kitten_session = ort.InferenceSession(
+                    model_path, providers=["CPUExecutionProvider"])
+            voice_name = (self._voice[7:]
+                          if self._voice.startswith("kitten:") else "")
+            if voice_name not in self._kitten_styles:
+                voice_name = next(
+                    (v for v in _KITTEN_VOICES_FEMALE
+                     if v in self._kitten_styles),
+                    sorted(self._kitten_styles)[0])
+            phonemizer_voice = self._kitten_phonemizer_voice()
+            # app rate -0.4 (slow) -> kitten speed 0.85
+            speed = float(min(1.3, max(0.6, 1.0 + self._rate_f * 0.375)))
+            style = self._kitten_styles[voice_name]
+            chunks_out = []
+            for chunk in _chunk_text(text, limit=250):
+                ids = self._kitten_input_ids(phonemizer_voice, chunk)
+                out = self._kitten_session.run(None, {
+                    "input_ids": np.array([ids], dtype=np.int64),
+                    "style": style,
+                    "speed": np.array([speed], dtype=np.float32),
+                })[0]
+                chunks_out.append(
+                    np.asarray(out, dtype=np.float32).reshape(-1))
+            audio = (np.concatenate(chunks_out) if chunks_out
+                     else np.zeros(0, dtype=np.float32))
+            if len(audio) == 0:
+                raise RuntimeError("synthesis produced no audio")
+            import tempfile
+            import wave
+
+            fd, path = tempfile.mkstemp(
+                prefix="linguamaster_kitten_", suffix=".wav")
+            os.close(fd)
+            pcm = (np.clip(audio, -1.0, 1.0) * 32767).astype("<i2")
+            with wave.open(path, "wb") as wav_file:
+                wav_file.setnchannels(1)
+                wav_file.setsampwidth(2)
+                wav_file.setframerate(24000)
+                wav_file.writeframes(pcm.tobytes())
+            if not self._play_wav_file(path):
+                self._note_piper_error(
+                    "audio playback failed (Qt player and system "
+                    "player unavailable)", tag="kitten")
+                return False
+            old, self._kitten_file = self._kitten_file, path
+            if old and old != path:
+                try:
+                    os.remove(old)
+                except Exception:
+                    pass
+            self.last_backend = "kitten"
+            self.last_error = ""
+            self._piper_error_reported = False
+            return True
+        except Exception as exc:
+            if path:
+                try:
+                    os.remove(path)
+                except Exception:
+                    pass
+            self._note_piper_error(
+                f"KittenTTS speech failed: {exc!r}", tag="kitten")
             return False
 
     def _speak_edge(self, text: str) -> bool:
@@ -774,15 +934,19 @@ class SpeechService:
         # else Qt.  The online Edge service is used only when the
         # user explicitly picked an Edge voice in Settings.
         piper_ok = _piper_importable() and _piper_voice_path() is not None
+        kitten_ok = (_kitten_model_paths() is not None
+                     and _piper_voice_path() is not None)
         if os.name == "nt":
             ranked = rank_voices(available_voices())
             best = ranked[0] if ranked else None
             score = _voice_score(best) if best is not None else -10**9
             backend = _decide_backend(
                 self._voice, best, score, _edge_importable(),
-                piper_ok=piper_ok)
+                piper_ok=piper_ok, kitten_ok=kitten_ok)
             if backend == "edge":
                 order = ("edge", "sapi")
+            elif backend == "kitten":
+                order = ("kitten", "sapi")
             elif backend == "piper":
                 order = ("piper", "sapi")
             else:
@@ -790,6 +954,8 @@ class SpeechService:
             for name in order:
                 if name == "edge":
                     ok = self._speak_edge(text)
+                elif name == "kitten":
+                    ok = self._speak_kitten(text)
                 elif name == "piper":
                     ok = self._speak_piper(text)
                 else:
@@ -797,6 +963,9 @@ class SpeechService:
                 if ok:
                     self.last_backend = name
                     return True
+        elif self._voice.startswith("kitten:") and kitten_ok:
+            if self._speak_kitten(text):
+                return True
         elif piper_ok:
             if self._speak_piper(text):
                 return True

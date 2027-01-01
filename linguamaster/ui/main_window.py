@@ -629,7 +629,7 @@ class MainWindow(QMainWindow):
         letting the user think nothing changed (details are in
         speech.log and in Settings > تست گفتار)."""
         self._toast(
-            "صدای نیچرال Piper کار نکرد و صدای ویندوز پخش شد؛ "
+            "صدای نیچرال (Piper/Kitten) کار نکرد و صدای ویندوز پخش شد؛ "
             "در تنظیمات دکمه‌ی «تست گفتار» علت را نشان می‌دهد.",
             "warn")
 
