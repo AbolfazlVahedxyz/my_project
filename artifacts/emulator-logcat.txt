@@ -1,200 +1,167 @@
-01-01 13:36:40.811   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{e2fda78 com.android.wallpaper.livepicker/10089} BLOCKED
-01-01 13:36:40.811   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{fc0c551 com.android.providers.telephony.auto_generated_rro_product__/10062} BLOCKED
-01-01 13:36:40.811   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{ed8e1b6 com.android.phone.auto_generated_rro_vendor__/10081} BLOCKED
-01-01 13:36:40.811   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{fe1beb7 com.google.mainline.adservices/10136} BLOCKED
-01-01 13:36:40.811   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{3c42624 com.android.imsserviceentitlement/10117} BLOCKED
-01-01 13:36:40.811   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{1fb658d com.google.android.healthconnect.controller/10171} BLOCKED
-01-01 13:36:40.811   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{9096342 com.android.internal.emulation.pixel_2_xl/10016} BLOCKED
-01-01 13:36:40.811   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{c498f53 com.android.internal.emulation.pixel_3_xl/10056} BLOCKED
-01-01 13:36:40.811   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{22f8090 com.android.internal.emulation.pixel_4_xl/10047} BLOCKED
-01-01 13:36:40.811   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{6c5cd89 com.android.internal.emulation.pixel_fold/10006} BLOCKED
-01-01 13:36:40.811   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{7ce718e com.android.bookmarkprovider/10114} BLOCKED
-01-01 13:36:40.811   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{b53cdaf com.google.android.overlay.pixelconfigcommon/10014} BLOCKED
-01-01 13:36:40.812   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{fb415bc com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10050} BLOCKED
-01-01 13:36:40.812   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{9b4b945 com.android.systemui.emulation.pixel_3a/10013} BLOCKED
-01-01 13:36:40.812   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{2c4189a com.android.systemui.emulation.pixel_4a/10000} BLOCKED
-01-01 13:36:40.812   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{e1995cb com.android.systemui.emulation.pixel_6a/10042} BLOCKED
-01-01 13:36:40.812   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{28ad1a8 com.android.systemui.emulation.pixel_7a/10017} BLOCKED
-01-01 13:36:40.812   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{eca4c1 com.google.android.settings.intelligence/10118} BLOCKED
-01-01 13:36:40.812   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{8032f41 com.google.android.projection.gearhead/10123} BLOCKED
-01-01 13:36:40.812   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{d3b2466 com.google.android.uwb.resources/10187} BLOCKED
-01-01 13:36:40.812   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{f071ce6 com.android.cts.ctsshim/10179} BLOCKED
-01-01 13:36:40.812   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{429c3a7 com.google.android.wifi.resources/10182} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{98f6054 com.google.android.wifi.dialog/10183} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{1cb7316 com.google.android.apps.wallpaper/10161} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{9b4e497 com.google.android.odad/10122} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{3758684 com.android.settings.auto_generated_rro_product__/10028} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{61eae6d com.android.internal.systemui.navbar.gestural/10051} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{983aaa2 com.google.android.apps.youtube.music/10156} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{6593333 com.android.bluetoothmidiservice/10107} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{e0686f0 com.android.storagemanager.auto_generated_rro_product__/10026} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{384c469 com.google.android.cellbroadcastreceiver/10173} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{595ceee com.android.phone.auto_generated_rro_product__/10061} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{fe9cf8f android.auto_generated_rro_product__/10069} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{b65221c com.android.internal.systemui.navbar.gestural_narrow_back/10052} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{81c3e25 com.google.android.inputmethod.latin/10140} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{493ebfa android.auto_generated_rro_vendor__/10075} BLOCKED
-01-01 13:36:40.821   520  2434 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{23dd5ab com.google.android.apps.restore/10119} BLOCKED
-01-01 13:36:40.916   834   834 D NavigationModeController:     /product/overlay/GoogleWebViewOverlay.apk
-01-01 13:36:40.966  2189  2560 I org.webrtc.Logging: CrashStartupListener: Checking conference crashes for 0 account(s).
-01-01 13:36:41.003  2618  2985 I cr_VariationsUtils: Failed reading seed file "/data/user/0/ir.widgetool.app/app_webview/variations_seed_new"
-01-01 13:36:41.003  2618  2985 I cr_VariationsUtils: Failed reading seed file "/data/user/0/ir.widgetool.app/app_webview/variations_seed"
-01-01 13:36:41.290   835   835 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: ir.widgetool.app, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
-01-01 13:36:41.989   520   551 I ActivityManager: Start proc 3090:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {ir.widgetool.app/org.chromium.content.app.SandboxedProcessService0:0}
-01-01 13:36:42.066  1118  1172 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{ir.widgetool.app/ir.widgetool.app.MainActivity}
-01-01 13:36:42.240  3008  3008 D nativeloader: Configuring clns-6 for other apk /data/app/~~o_zGGRVbXEsO4qDs5olybQ==/com.google.android.trichromelibrary_567263637-6awpK4g2hm_HWCcDJ49zUw==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/lib/x86_64:/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~o_zGGRVbXEsO4qDs5olybQ==/com.google.android.trichromelibrary_567263637-6awpK4g2hm_HWCcDJ49zUw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
-01-01 13:36:42.437  2618  2618 D Capacitor: Registering plugin instance: WebView
-01-01 13:36:42.653  3008  3008 D nativeloader: Configuring clns-7 for other apk /data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/lib/x86_64:/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~o_zGGRVbXEsO4qDs5olybQ==/com.google.android.trichromelibrary_567263637-6awpK4g2hm_HWCcDJ49zUw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
-01-01 13:36:42.694  3090  3090 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
-01-01 13:36:42.978  3008  3008 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:webview_service
-01-01 13:36:43.055   520  1901 D CoreBackPreview: Window{3e6bd8c u0 ir.widgetool.app/ir.widgetool.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6f48749, mPriority=0, mIsAnimationCallback=false}
-01-01 13:36:43.169  1787  2316 I WebViewFactory: Loading com.google.android.webview version 113.0.5672.136 (code 567263637)
-01-01 13:36:43.705   520   539 W ziparchive: Unable to open '/data/app/~~o-jTwJxlJAogFY8oi59vEg==/ir.widgetool.app-xkBrGpHTLaxAFxPF8TDwXA==/base.dm': No such file or directory
-01-01 13:36:43.705   520   539 I ActivityTaskManager: Displayed ir.widgetool.app/.MainActivity for user 0: +5s985ms
-01-01 13:36:43.780   520  1697 W InputManager-JNI: Input channel object '121ff08 Splash Screen ir.widgetool.app (client)' was disposed without first being removed with the input manager!
-01-01 13:36:43.781   520  2257 D CoreBackPreview: Window{121ff08 u0 Splash Screen ir.widgetool.app EXITING}: Setting back callback null
-01-01 13:36:43.922  1787  2316 D nativeloader: Configuring clns-8 for other apk /data/app/~~o_zGGRVbXEsO4qDs5olybQ==/com.google.android.trichromelibrary_567263637-6awpK4g2hm_HWCcDJ49zUw==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/lib/x86_64:/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~o_zGGRVbXEsO4qDs5olybQ==/com.google.android.trichromelibrary_567263637-6awpK4g2hm_HWCcDJ49zUw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
-01-01 13:36:43.962   834   834 D NavigationModeController:     /product/overlay/GoogleWebViewOverlay.apk
-01-01 13:36:44.027  1787  2316 D nativeloader: Configuring clns-9 for other apk /data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/lib/x86_64:/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~o_zGGRVbXEsO4qDs5olybQ==/com.google.android.trichromelibrary_567263637-6awpK4g2hm_HWCcDJ49zUw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
-01-01 13:36:44.106   520  2524 I ImeTracker: ir.widgetool.app:97680af2: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-01-01 13:36:44.106   520  2524 I ImeTracker: ir.widgetool.app:97680af2: onCancelled at PHASE_SERVER_SHOULD_HIDE
-01-01 13:36:44.126  1561  1561 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ir.widgetool.app fieldId=0 fieldName=null extras=null}, false)
-01-01 13:36:45.513  3268  3268 D nativeloader: Configuring clns-6 for other apk /data/app/~~o_zGGRVbXEsO4qDs5olybQ==/com.google.android.trichromelibrary_567263637-6awpK4g2hm_HWCcDJ49zUw==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/lib/x86_64:/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~o_zGGRVbXEsO4qDs5olybQ==/com.google.android.trichromelibrary_567263637-6awpK4g2hm_HWCcDJ49zUw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
-01-01 13:36:45.520  3268  3268 D nativeloader: Configuring clns-7 for other apk /data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/lib/x86_64:/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~o_zGGRVbXEsO4qDs5olybQ==/com.google.android.trichromelibrary_567263637-6awpK4g2hm_HWCcDJ49zUw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
-01-01 13:36:45.797   520   550 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.webkit.WebViewUpdateService
-01-01 13:36:45.797   520   550 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
-01-01 13:36:46.235  1692  1692 I AiAiEcho: AppFetcherImplV2 updateApps package:[ir.widgetool.app], userId:[0], reason:[package is added.].
-01-01 13:36:46.260  3268  3268 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:webview_apk
-01-01 13:36:46.976  3268  3480 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
-01-01 13:36:48.330   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{d2cc440 com.google.android.googlequicksearchbox/10132} BLOCKED
-01-01 13:36:48.330   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{914ac27 com.google.android.as/10125} BLOCKED
-01-01 13:36:48.330   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{95b3f79 com.google.android.gm/10143} BLOCKED
-01-01 13:36:48.331   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{9c714be com.google.android.dialer/10128} BLOCKED
-01-01 13:36:48.331   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{b09e91f com.google.android.contacts/10154} BLOCKED
-01-01 13:36:48.331   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{539e46c com.google.android.apps.youtube.music/10156} BLOCKED
-01-01 13:36:48.907  2618  3630 D ProfileInstaller: Installing profile for ir.widgetool.app
-01-01 13:36:50.917   520  3734 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.webkit.WebViewUpdateService
-01-01 13:36:50.917   520  3734 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
-01-01 13:36:52.276   520   596 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{7aa6d1 com.google.android.gm/10143} BLOCKED
-01-01 13:36:52.347   520   574 W ActivityManager: Scheduling restart of crashed service com.google.android.gm/com.android.email.job.MigrateDaJob$MigrateDaJobService in 1000ms for connection
-01-01 13:36:52.347   520   574 W ActivityManager: Scheduling restart of crashed service com.google.android.gm/com.android.email.job.BootCompletedJob$BootCompletedJobService in 11000ms for connection
-01-01 13:36:52.347   520   574 W ActivityManager: Scheduling restart of crashed service com.google.android.gm/com.android.email.job.UpgradeJob$UpgradeJobService in 20999ms for connection
-01-01 13:36:53.732  3876  3984 I org.webrtc.Logging: CrashStartupListener: Checking conference crashes for 0 account(s).
-01-01 13:36:55.791   520  1983 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{1b6413a com.google.android.settings.intelligence/10118} BLOCKED
-01-01 13:36:55.794   520  1001 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{f55a1eb com.google.android.settings.intelligence/10118} BLOCKED
-01-01 13:36:56.734  1474  3547 I BlockstoreStorage: Clearing Blockstore Data for package ir.widgetool.app [CONTEXT service_id=258 ]
-01-01 13:36:56.882  1417  4140 I FontLog : Package ir.widgetool.app has no metadata [CONTEXT service_id=132 ]
-01-01 13:36:58.619  1053  1071 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.legal.WebViewLicensePreferenceController
-01-01 13:36:58.919   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{6c7b2e5 com.google.android.googlequicksearchbox/10132} BLOCKED
-01-01 13:36:58.919   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{da721ba com.android.camera2/10146} BLOCKED
-01-01 13:36:58.919   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{c4c386b com.google.android.gm/10143} BLOCKED
-01-01 13:36:58.919   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{366cfc8 com.google.android.devicelockcontroller/10174} BLOCKED
-01-01 13:36:58.919   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{2c59861 com.google.android.rkpdapp/10189} BLOCKED
-01-01 13:36:58.920   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{bf243 com.google.android.projection.gearhead/10123} BLOCKED
-01-01 13:37:06.910  1561  1561 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0xc0a1(WebEditText) imeOptions=0x12000005 privateImeOptions=null actionName=NEXT actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=ir.widgetool.app fieldId=2131230911 fieldName=null extras=null}, true)
-01-01 13:37:06.921  2618  2618 I ImeTracker: ir.widgetool.app:9ac79d32: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
-01-01 13:37:06.923  2618  2618 D InputMethodManager: showSoftInput() view=com.getcapacitor.CapacitorWebView{5ba192c VFEDHVC.. .F...... 0,0-1080,2209 #7f0800bf app:id/webview aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-01-01 13:37:06.956  1561  1561 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0xc0a1(WebEditText) imeOptions=0x12000005 privateImeOptions=null actionName=NEXT actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=ir.widgetool.app fieldId=2131230911 fieldName=null extras=null}, false)
-01-01 13:37:07.079  1561  1561 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0xc0a1(WebEditText) imeOptions=0x12000005 privateImeOptions=null actionName=NEXT actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=ir.widgetool.app fieldId=2131230911 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
-01-01 13:37:07.845   520  1985 D CoreBackPreview: Window{3e6bd8c u0 ir.widgetool.app/ir.widgetool.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@850a2c7, mPriority=0, mIsAnimationCallback=false}
-01-01 13:37:11.054  2618  2618 I ImeTracker: ir.widgetool.app:9ac79d32: onShown
-01-01 13:37:11.791   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{84f788c com.google.android.apps.messaging/10130} BLOCKED
-01-01 13:37:11.791   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{8d92bd5 com.google.android.contacts/10154} BLOCKED
-01-01 13:37:12.326  2618  2618 I ImeTracker: ir.widgetool.app:cf835ecb: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
-01-01 13:37:12.507  1561  1561 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ir.widgetool.app fieldId=0 fieldName=null extras=null}, true)
-01-01 13:37:12.507   520  1980 D CoreBackPreview: Window{3e6bd8c u0 ir.widgetool.app/ir.widgetool.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@93b0903, mPriority=0, mIsAnimationCallback=false}
-01-01 13:37:12.789  2618  2618 I ImeTracker: ir.widgetool.app:f99da0a9: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
-01-01 13:37:12.839   520  1000 I ImeTracker: ir.widgetool.app:f99da0a9: onCancelled at PHASE_SERVER_SHOULD_HIDE
-01-01 13:37:12.843  2618  2618 I ImeTracker: ir.widgetool.app:cf835ecb: onHidden
-01-01 13:37:13.896  1692  3185 I AiAiEcho: Settings changed for uri: content://settings/secure/dropbox:data_app_crash
-01-01 13:37:19.965  1692  3233 I AiAiEcho: Settings changed for uri: content://settings/secure/dropbox:data_app_crash
-01-01 13:37:24.909   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{ecbfd62 com.google.android.youtube/10139} BLOCKED
-01-01 13:37:24.909   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{fdaeef3 com.google.android.apps.messaging/10130} BLOCKED
-01-01 13:37:24.909   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{7f7f7b0 com.google.android.as/10125} BLOCKED
-01-01 13:37:24.909   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{42c4629 com.google.android.gm/10143} BLOCKED
-01-01 13:37:24.910   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{2696237 com.google.android.apps.maps/10155} BLOCKED
-01-01 13:37:24.911   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{f08dae com.google.android.contacts/10154} BLOCKED
-01-01 13:37:24.988  2618  2618 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@ir.widgetool.app>
-01-01 13:37:25.753  1787  2635 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:26.938   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{f4f4678 com.google.android.googlequicksearchbox/10132} BLOCKED
-01-01 13:37:30.086  1787  2318 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:30.714  1787  2319 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:31.039  1787  2320 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:31.104   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{891b290 com.google.android.apps.messaging/10130} BLOCKED
-01-01 13:37:31.330  5025  5025 D nativeloader: Configuring clns-6 for other apk /data/app/~~o_zGGRVbXEsO4qDs5olybQ==/com.google.android.trichromelibrary_567263637-6awpK4g2hm_HWCcDJ49zUw==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/lib/x86_64:/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~o_zGGRVbXEsO4qDs5olybQ==/com.google.android.trichromelibrary_567263637-6awpK4g2hm_HWCcDJ49zUw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
-01-01 13:37:31.335  5025  5025 D nativeloader: Configuring clns-7 for other apk /data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/lib/x86_64:/data/app/~~MTBVH52JgEW1Eg1vRKa_PQ==/com.google.android.webview-wIkajOo60qBsGZXE70jNUw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~o_zGGRVbXEsO4qDs5olybQ==/com.google.android.trichromelibrary_567263637-6awpK4g2hm_HWCcDJ49zUw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
-01-01 13:37:31.391  5025  5025 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview
-01-01 13:37:31.964   520  1938 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{ee10ffd com.google.android.settings.intelligence/10118} BLOCKED
-01-01 13:37:32.038   520   574 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 1000ms for connection
-01-01 13:37:32.038   520   574 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 11000ms for connection
-01-01 13:37:32.038   520   574 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 20999ms for connection
-01-01 13:37:32.080  1787  2316 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:32.442  1787  2318 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:32.677  1053  4976 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.legal.WebViewLicensePreferenceController
-01-01 13:37:32.721   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{a150e51 com.google.android.as/10125} BLOCKED
-01-01 13:37:32.742  1787  2320 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:33.297  1787  2318 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:33.809  1787  2319 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:34.207  1787  2318 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:34.416  1787  2320 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:34.650  1787  2316 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:35.045  1787  2318 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:35.256  1787  2319 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:36.445  1787  2318 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:37.060  1787  2319 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:38.450  1787  2320 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:39.872  1787  2319 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:40.338  1787  2318 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:41.208  1787  2316 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:41.456  1787  2319 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:42.408  1787  2316 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:42.683  1787  2319 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-01-01 13:37:46.260   520   574 I AppsFilter: interaction: PackageSetting{72d53e4 ir.widgetool.app/10192} -> PackageSetting{4ec37b4 com.google.android.contacts/10154} BLOCKED
-01-01 13:37:46.511   520  1697 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 7598ms for start-requested
-01-01 13:37:46.511   520  1697 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 17598ms for connection
-01-01 13:37:46.511   520  1697 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.WakeUpService in 27598ms for connection
-01-01 13:37:46.511   520  1697 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.wallet.service.PaymentService in 37598ms for connection
-01-01 13:37:46.511   520  1697 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 47598ms for start-requested
-01-01 13:37:46.511   520  1697 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 57597ms for connection
-01-01 13:37:46.511   520  1697 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 67597ms for connection
-01-01 13:37:46.513   520  2257 I ActivityManager: Killing 2618:ir.widgetool.app/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 77594ms for start-requested
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 87594ms for start-requested
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 97594ms for connection
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 107594ms for start-requested
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 117594ms for start-requested
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 127594ms for start-requested
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 137594ms for connection
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 147594ms for start-requested
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 157594ms for start-requested
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 167593ms for start-requested
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 177593ms for start-requested
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 187593ms for start-requested
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 197593ms for start-requested
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.reporting.service.ReportingAndroidService in 207593ms for connection
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 217593ms for connection
-01-01 13:37:46.515   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 227593ms for connection
-01-01 13:37:46.516   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 237593ms for start-requested
-01-01 13:37:46.516   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 247593ms for connection
-01-01 13:37:46.516   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 257593ms for start-requested
-01-01 13:37:46.516   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 267592ms for connection
-01-01 13:37:46.516   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 277592ms for connection
-01-01 13:37:46.516   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureNotificationInternalService in 287592ms for start-requested
-01-01 13:37:46.516   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 297592ms for start-requested
-01-01 13:37:46.516   520  2257 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 307592ms for start-requested
-01-01 13:37:46.534   520  1000 I ImeTracker: ir.widgetool.app:ba72cb9a: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
-01-01 13:37:46.534   520  1000 I ImeTracker: ir.widgetool.app:ba72cb9a: onCancelled at PHASE_SERVER_SHOULD_HIDE
-01-01 13:37:46.535   520  1001 I WindowManager: WIN DEATH: Window{3e6bd8c u0 ir.widgetool.app/ir.widgetool.app.MainActivity}
-01-01 13:37:46.535   520  1001 W InputManager-JNI: Input channel object '3e6bd8c ir.widgetool.app/ir.widgetool.app.MainActivity (client)' was disposed without first being removed with the input manager!
-01-01 13:37:46.539   520  1984 W ActivityTaskManager: Force removing ActivityRecord{165a4af u0 ir.widgetool.app/.MainActivity t8}: app died, no saved state
-01-01 13:37:46.541   834   872 V WindowManagerShell: Transition requested: android.os.BinderProxy@117c377 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=ir.widgetool.app/.MainActivity } baseActivity=ComponentInfo{ir.widgetool.app/ir.widgetool.app.MainActivity} topActivity=ComponentInfo{ir.widgetool.app/ir.widgetool.app.MainActivity} origActivity=null realActivity=ComponentInfo{ir.widgetool.app/ir.widgetool.app.MainActivity} numActivities=1 lastActiveTime=44554 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@9b6abe4} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{17ed84d ir.widgetool.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-01-01 13:37:46.641   520   550 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 7468ms for other
-01-01 13:37:46.641   520   550 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 17468ms for other
-01-01 13:37:46.641   520   550 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.wallet.service.PaymentService in 27468ms for other
-01-01 13:37:46.641   520   550 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 37468ms for other
-01-01 13:37:46.641   520   550 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 47468ms for other
-01-01 13:37:46.641   520   550 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 57468ms for other
-01-01 13:37:47.229   520  1980 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 66881ms for start-requested
-01-01 13:37:47.640   520   539 V WindowManager: Sent Transition #8 createdAt=01-01 13:37:46.540 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=ir.widgetool.app/.MainActivity } baseActivity=ComponentInfo{ir.widgetool.app/ir.widgetool.app.MainActivity} topActivity=ComponentInfo{ir.widgetool.app/ir.widgetool.app.MainActivity} origActivity=null realActivity=ComponentInfo{ir.widgetool.app/ir.widgetool.app.MainActivity} numActivities=1 lastActiveTime=44554 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{75df083 Task{ecea0bc #8 type=standard A=10192:ir.widgetool.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{a998200 ir.widgetool.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-01-01 13:37:48.620   520   550 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 0ms for other
-01-01 13:37:49.997  5372  5499 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+01-01 13:40:23.027   839  3126 E BackupHelper: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:40:23.602   521   544 W ActivityManager: Slow operation: 195ms so far, now at startProcess: done creating new process record
+01-01 13:40:23.602   521   544 W ActivityManager: Slow operation: 195ms so far, now at startProcess: stepping in to startProcess
+01-01 13:40:23.603   521   544 W ActivityManager: Slow operation: 196ms so far, now at startProcess: done starting proc!
+01-01 13:40:23.645  1783  1783 W SnapshotHandler: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:40:23.662   521   552 W ActivityManager: Slow operation: 59ms so far, now at startProcess: returned from zygote!
+01-01 13:40:23.669   521   552 W ActivityManager: Slow operation: 67ms so far, now at startProcess: done updating battery stats
+01-01 13:40:23.669   521   552 W ActivityManager: Slow operation: 67ms so far, now at startProcess: building log message
+01-01 13:40:23.669   521   552 W ActivityManager: Slow operation: 67ms so far, now at startProcess: starting to update pids map
+01-01 13:40:23.669   521   552 W ActivityManager: Slow operation: 67ms so far, now at startProcess: done updating pids map
+01-01 13:40:23.993   521   551 W ActivityManager: Slow operation: 82ms so far, now at startProcess: done starting proc!
+01-01 13:40:23.993   521   552 W ActivityManager: Slow operation: 82ms so far, now at startProcess: asking zygote to start proc
+01-01 13:40:23.999   521   552 W ActivityManager: Slow operation: 89ms so far, now at startProcess: returned from zygote!
+01-01 13:40:24.011   521   552 W ActivityManager: Slow operation: 101ms so far, now at startProcess: done updating battery stats
+01-01 13:40:24.011   521   552 W ActivityManager: Slow operation: 101ms so far, now at startProcess: building log message
+01-01 13:40:24.011   521   552 W ActivityManager: Slow operation: 101ms so far, now at startProcess: starting to update pids map
+01-01 13:40:24.011   521   552 W ActivityManager: Slow operation: 101ms so far, now at startProcess: done updating pids map
+01-01 13:40:24.659   521   552 W ActivityManager: Slow operation: 60ms so far, now at startProcess: returned from zygote!
+01-01 13:40:24.659   521   552 W ActivityManager: Slow operation: 61ms so far, now at startProcess: done updating battery stats
+01-01 13:40:24.659   521   552 W ActivityManager: Slow operation: 61ms so far, now at startProcess: building log message
+01-01 13:40:24.662   521   552 W ActivityManager: Slow operation: 64ms so far, now at startProcess: starting to update pids map
+01-01 13:40:24.662   521   552 W ActivityManager: Slow operation: 64ms so far, now at startProcess: done updating pids map
+01-01 13:40:25.452   521   552 W ActivityManager: Slow operation: 487ms so far, now at startProcess: returned from zygote!
+01-01 13:40:25.452   521   552 W ActivityManager: Slow operation: 487ms so far, now at startProcess: done updating battery stats
+01-01 13:40:25.452   521   552 W ActivityManager: Slow operation: 487ms so far, now at startProcess: building log message
+01-01 13:40:25.452   521   552 W ActivityManager: Slow operation: 487ms so far, now at startProcess: starting to update pids map
+01-01 13:40:25.452   521   552 W ActivityManager: Slow operation: 487ms so far, now at startProcess: done updating pids map
+01-01 13:40:26.039  1783  1783 W A       : Caused by: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@61a4e44)
+01-01 13:40:26.426   521   552 W ActivityManager: Slow operation: 331ms so far, now at startProcess: returned from zygote!
+01-01 13:40:26.426   521   552 W ActivityManager: Slow operation: 332ms so far, now at startProcess: done updating battery stats
+01-01 13:40:26.426   521   552 W ActivityManager: Slow operation: 332ms so far, now at startProcess: building log message
+01-01 13:40:26.426   521   552 W ActivityManager: Slow operation: 332ms so far, now at startProcess: starting to update pids map
+01-01 13:40:26.426   521   552 W ActivityManager: Slow operation: 332ms so far, now at startProcess: done updating pids map
+01-01 13:40:26.834  1647  2227 W AiAiTextClassifier: Caused by: koy: HTTP_ERROR 404, url: https://gstatic.com/webref-ondevice/aiai/19071200_pir/2/en-us/superpacks_manifest.zip
+01-01 13:40:26.834  1647  2227 W AiAiTextClassifier: Caused by: koy: HTTP_ERROR 404, url: https://gstatic.com/webref-ondevice/aiai/19071200_pir/2/en-us/superpacks_manifest.zip
+01-01 13:40:27.516   521   552 W ActivityManager: Slow operation: 622ms so far, now at startProcess: returned from zygote!
+01-01 13:40:27.516   521   552 W ActivityManager: Slow operation: 622ms so far, now at startProcess: done updating battery stats
+01-01 13:40:27.516   521   552 W ActivityManager: Slow operation: 622ms so far, now at startProcess: building log message
+01-01 13:40:27.516   521   552 W ActivityManager: Slow operation: 622ms so far, now at startProcess: starting to update pids map
+01-01 13:40:27.516   521   552 W ActivityManager: Slow operation: 622ms so far, now at startProcess: done updating pids map
+01-01 13:40:28.306   521   552 W ActivityManager: Slow operation: 79ms so far, now at startProcess: returned from zygote!
+01-01 13:40:28.306   521   552 W ActivityManager: Slow operation: 79ms so far, now at startProcess: done updating battery stats
+01-01 13:40:28.306   521   552 W ActivityManager: Slow operation: 79ms so far, now at startProcess: building log message
+01-01 13:40:28.306   521   552 W ActivityManager: Slow operation: 79ms so far, now at startProcess: starting to update pids map
+01-01 13:40:28.306   521   552 W ActivityManager: Slow operation: 79ms so far, now at startProcess: done updating pids map
+01-01 13:40:28.306   521   552 W ActivityManager: Slow operation: 62ms so far, now at startProcess: asking zygote to start proc
+01-01 13:40:28.314   521   552 W ActivityManager: Slow operation: 70ms so far, now at startProcess: returned from zygote!
+01-01 13:40:28.314   521   552 W ActivityManager: Slow operation: 70ms so far, now at startProcess: done updating battery stats
+01-01 13:40:28.314   521   552 W ActivityManager: Slow operation: 70ms so far, now at startProcess: building log message
+01-01 13:40:28.314   521   552 W ActivityManager: Slow operation: 70ms so far, now at startProcess: starting to update pids map
+01-01 13:40:28.314   521   552 W ActivityManager: Slow operation: 70ms so far, now at startProcess: done updating pids map
+01-01 13:40:28.800   521  2833 I WindowManager: WIN DEATH: Window{b109f1f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+01-01 13:40:29.125   521   552 W ActivityManager: Slow operation: 172ms so far, now at startProcess: returned from zygote!
+01-01 13:40:29.197   521   552 W ActivityManager: Slow operation: 244ms so far, now at startProcess: done updating battery stats
+01-01 13:40:29.197   521   552 W ActivityManager: Slow operation: 244ms so far, now at startProcess: building log message
+01-01 13:40:29.198   521   552 W ActivityManager: Slow operation: 244ms so far, now at startProcess: starting to update pids map
+01-01 13:40:29.198   521   552 W ActivityManager: Slow operation: 244ms so far, now at startProcess: done updating pids map
+01-01 13:40:29.198   521   552 W ActivityManager: Slow operation: 230ms so far, now at startProcess: asking zygote to start proc
+01-01 13:40:29.276   521   552 W ActivityManager: Slow operation: 308ms so far, now at startProcess: returned from zygote!
+01-01 13:40:29.276   521   552 W ActivityManager: Slow operation: 309ms so far, now at startProcess: done updating battery stats
+01-01 13:40:29.276   521   552 W ActivityManager: Slow operation: 309ms so far, now at startProcess: building log message
+01-01 13:40:29.276   521   552 W ActivityManager: Slow operation: 309ms so far, now at startProcess: starting to update pids map
+01-01 13:40:29.276   521   552 W ActivityManager: Slow operation: 309ms so far, now at startProcess: done updating pids map
+01-01 13:40:30.270  1401  1401 E GmsCoreLogger: Caused by: java.util.concurrent.TimeoutException
+01-01 13:40:30.739   521   552 W ActivityManager: Slow operation: 80ms so far, now at startProcess: asking zygote to start proc
+01-01 13:40:30.744   521   551 W ActivityManager: Slow operation: 84ms so far, now at startProcess: done starting proc!
+01-01 13:40:30.773   521   552 W ActivityManager: Slow operation: 113ms so far, now at startProcess: returned from zygote!
+01-01 13:40:30.825   521   552 W ActivityManager: Slow operation: 166ms so far, now at startProcess: done updating battery stats
+01-01 13:40:30.825   521   552 W ActivityManager: Slow operation: 166ms so far, now at startProcess: building log message
+01-01 13:40:30.825   521   552 W ActivityManager: Slow operation: 166ms so far, now at startProcess: starting to update pids map
+01-01 13:40:30.826   521   552 W ActivityManager: Slow operation: 167ms so far, now at startProcess: done updating pids map
+01-01 13:40:31.244   521   552 W ActivityManager: Slow operation: 73ms so far, now at startProcess: returned from zygote!
+01-01 13:40:31.253   521   552 W ActivityManager: Slow operation: 81ms so far, now at startProcess: done updating battery stats
+01-01 13:40:31.253   521   552 W ActivityManager: Slow operation: 81ms so far, now at startProcess: building log message
+01-01 13:40:31.253   521   552 W ActivityManager: Slow operation: 81ms so far, now at startProcess: starting to update pids map
+01-01 13:40:31.384   521   552 W ActivityManager: Slow operation: 213ms so far, now at startProcess: done updating pids map
+01-01 13:40:33.824   521   552 W ActivityManager: Slow operation: 351ms so far, now at startProcess: asking zygote to start proc
+01-01 13:40:33.851   521   552 W ActivityManager: Slow operation: 379ms so far, now at startProcess: returned from zygote!
+01-01 13:40:33.851   521   552 W ActivityManager: Slow operation: 379ms so far, now at startProcess: done updating battery stats
+01-01 13:40:33.851   521   552 W ActivityManager: Slow operation: 379ms so far, now at startProcess: building log message
+01-01 13:40:33.852   521   552 W ActivityManager: Slow operation: 379ms so far, now at startProcess: starting to update pids map
+01-01 13:40:33.852   521   552 W ActivityManager: Slow operation: 379ms so far, now at startProcess: done updating pids map
+01-01 13:40:36.829  1783  1783 W SnapshotHandler: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:40:37.024  1783  2413 W SnapshotHandler: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:40:38.591  1783  1783 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+01-01 13:40:38.591  1783  1783 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+01-01 13:40:39.827   521   552 W ActivityManager: Slow operation: 239ms so far, now at startProcess: returned from zygote!
+01-01 13:40:39.828   521   552 W ActivityManager: Slow operation: 239ms so far, now at startProcess: done updating battery stats
+01-01 13:40:39.828   521   552 W ActivityManager: Slow operation: 240ms so far, now at startProcess: building log message
+01-01 13:40:39.828   521   552 W ActivityManager: Slow operation: 240ms so far, now at startProcess: starting to update pids map
+01-01 13:40:39.828   521   552 W ActivityManager: Slow operation: 240ms so far, now at startProcess: done updating pids map
+01-01 13:40:39.828   521   552 W ActivityManager: Slow operation: 181ms so far, now at startProcess: asking zygote to start proc
+01-01 13:40:39.966   521   552 W ActivityManager: Slow operation: 319ms so far, now at startProcess: returned from zygote!
+01-01 13:40:39.966   521   552 W ActivityManager: Slow operation: 319ms so far, now at startProcess: done updating battery stats
+01-01 13:40:39.966   521   552 W ActivityManager: Slow operation: 319ms so far, now at startProcess: building log message
+01-01 13:40:39.966   521   552 W ActivityManager: Slow operation: 319ms so far, now at startProcess: starting to update pids map
+01-01 13:40:39.967   521   552 W ActivityManager: Slow operation: 319ms so far, now at startProcess: done updating pids map
+01-01 13:40:39.967   521   552 W ActivityManager: Slow operation: 305ms so far, now at startProcess: asking zygote to start proc
+01-01 13:40:40.167   521   552 W ActivityManager: Slow operation: 506ms so far, now at startProcess: returned from zygote!
+01-01 13:40:40.168   521   552 W ActivityManager: Slow operation: 507ms so far, now at startProcess: done updating battery stats
+01-01 13:40:40.169   521   552 W ActivityManager: Slow operation: 507ms so far, now at startProcess: building log message
+01-01 13:40:40.169   521   552 W ActivityManager: Slow operation: 508ms so far, now at startProcess: starting to update pids map
+01-01 13:40:40.169   521   552 W ActivityManager: Slow operation: 508ms so far, now at startProcess: done updating pids map
+01-01 13:40:40.169   521   552 W ActivityManager: Slow operation: 445ms so far, now at startProcess: asking zygote to start proc
+01-01 13:40:40.314   521   552 W ActivityManager: Slow operation: 590ms so far, now at startProcess: returned from zygote!
+01-01 13:40:40.316   521   552 W ActivityManager: Slow operation: 591ms so far, now at startProcess: done updating battery stats
+01-01 13:40:40.317   521   552 W ActivityManager: Slow operation: 593ms so far, now at startProcess: building log message
+01-01 13:40:40.317   521   552 W ActivityManager: Slow operation: 593ms so far, now at startProcess: starting to update pids map
+01-01 13:40:40.318   521   552 W ActivityManager: Slow operation: 593ms so far, now at startProcess: done updating pids map
+01-01 13:40:45.997  1401  3401 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:40:46.055  1401  3401 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:40:46.505  1401  3401 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:40:46.630  1458  3022 I CheckinResponseProcess: From server: 1492 gservices [full] [CONTEXT service_id=130 ]
+01-01 13:40:47.782  1458  4657 W PeoplePU: Caused by: android.os.RemoteException: Remote stack trace:
+01-01 13:40:48.361   521  2038 E RecoverySnapshotStorage: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:40:48.757   521  1000 E RecoverySnapshotStorage: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:40:48.765   159   166 E keystore2: Caused by:
+01-01 13:40:48.769  1458  4654 W RecoverableKeyStoreGms: Caused by: android.os.ServiceSpecificException: Failed to import secret key. (code 22)
+01-01 13:40:48.945  1401  4345 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:40:49.012  1401  4345 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:40:51.862  1052  1086 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.telephony.CallsDefaultSubscriptionController.<init> [class android.content.Context, class java.lang.String]
+01-01 13:40:51.913  1052  1086 W SliceDataConverter: Caused by: java.lang.reflect.InvocationTargetException
+01-01 13:40:51.913  1052  1086 W SliceDataConverter: Caused by: java.lang.RuntimeException: Can't create handler inside thread Thread[binder:1052_4,5,main] that has not called Looper.prepare()
+01-01 13:40:51.939  1052  1086 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+01-01 13:40:51.939  1052  1086 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+01-01 13:40:51.960  1052  1086 W SliceDataConverter: Caused by: java.lang.reflect.InvocationTargetException
+01-01 13:40:51.960  1052  1086 W SliceDataConverter: Caused by: java.lang.RuntimeException: Can't create handler inside thread Thread[binder:1052_4,5,main] that has not called Looper.prepare()
+01-01 13:40:51.976  1052  1086 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.NetworkProviderSimsCategoryController.<init> [class android.content.Context, class java.lang.String]
+01-01 13:40:51.977  1052  1086 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+01-01 13:40:51.977  1052  1086 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+01-01 13:40:51.990  1052  1086 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.telephony.CallsDefaultSubscriptionController.<init> [class android.content.Context, class java.lang.String]
+01-01 13:40:51.992  1052  1086 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+01-01 13:40:51.992  1052  1086 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+01-01 13:40:52.296  1052  1086 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController.<init> [class android.content.Context, class java.lang.String]
+01-01 13:40:53.081  1458  3022 I CheckinResponseProcess: From server: 1493 gservices [full] [CONTEXT service_id=130 ]
+01-01 13:40:53.771  1783  1783 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+01-01 13:40:53.771  1783  1783 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+01-01 13:40:54.481   521  2038 E RecoverySnapshotStorage: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:40:54.484   159   159 E keystore2: Caused by:
+01-01 13:40:54.485  1458  3214 W RecoverableKeyStoreGms: Caused by: android.os.ServiceSpecificException: Failed to import secret key. (code 22)
+01-01 13:40:56.807  1738  2822 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-01 13:40:56.807  1738  2822 W YouTubeMusic: Caused by: efc
+01-01 13:40:58.830  1738  2822 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-01 13:40:58.830  1738  2822 W YouTubeMusic: Caused by: efc
+01-01 13:41:02.216  1738  2822 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-01 13:41:02.216  1738  2822 W YouTubeMusic: Caused by: efc
+01-01 13:41:08.826  1647  2179 E AmbientMusicServiceMana: Caused by: java.lang.reflect.InvocationTargetException
+01-01 13:41:08.826  1647  2179 E AmbientMusicServiceMana: Caused by: java.lang.IllegalStateException: No underlying SoundTriggerModule available
+01-01 13:41:09.255  1738  2822 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-01 13:41:09.255  1738  2822 W YouTubeMusic: Caused by: efc
+01-01 13:41:13.810  1458  5301 W PeoplePU: Caused by: android.os.RemoteException: Remote stack trace:
+01-01 13:41:15.521  1027  1286 D BtGatt.ScanManager: app died, unregister scanner - 2
+01-01 13:41:15.528  1027  1286 D BtGatt.ScanManager: app died, unregister scanner - 1
+01-01 13:41:17.106  5366  5439 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:41:17.277  5366  5412 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:41:18.667  5366  5420 W GLSUser : Caused by: avvw: Parse Proto Exception.
+01-01 13:41:18.667  5366  5420 W GLSUser : Caused by: dzfz: Protocol message contained an invalid tag (zero).
+01-01 13:41:22.380   521  2026 E RecoverySnapshotStorage: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:41:22.384   159   159 E keystore2: Caused by:
+01-01 13:41:22.387  5457  5558 W RecoverableKeyStoreGms: Caused by: android.os.ServiceSpecificException: Failed to import secret key. (code 22)
+01-01 13:41:22.557  1738  2822 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-01 13:41:22.557  1738  2822 W YouTubeMusic: Caused by: efc
+01-01 13:41:23.636  5366  5483 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:41:23.674  5366  5483 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-01 13:41:24.620  1783  1783 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+01-01 13:41:24.620  1783  1783 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+01-01 13:41:28.967  5457  5557 W PeoplePU: Caused by: android.os.RemoteException: Remote stack trace:

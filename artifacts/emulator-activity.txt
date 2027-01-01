@@ -1,0 +1,20 @@
+  * Task{3aeb058 #8 type=standard A=10192:ir.widgetool.app U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    topResumedActivity=ActivityRecord{bdc013b u0 ir.widgetool.app/.MainActivity t8}
+    * Hist  #0: ActivityRecord{bdc013b u0 ir.widgetool.app/.MainActivity t8}
+      packageName=ir.widgetool.app processName=ir.widgetool.app
+      app=ProcessRecord{57d3dc5 3227:ir.widgetool.app/u0a192}
+      Intent { flg=0x10000000 cmp=ir.widgetool.app/.MainActivity }
+      rootOfTask=true task=Task{3aeb058 #8 type=standard A=10192:ir.widgetool.app}
+      taskAffinity=10192:ir.widgetool.app
+      mActivityComponent=ir.widgetool.app/.MainActivity
+      baseDir=/data/app/~~NtVHVt2MpWJJX69Bv4p-dA==/ir.widgetool.app-eLfAm2hmwFTRqjQlkHIHVQ==/base.apk
+      dataDir=/data/user/0/ir.widgetool.app
+      windows=[Window{7002e60 u0 ir.widgetool.app/ir.widgetool.app.MainActivity}]
+    Resumed: ActivityRecord{bdc013b u0 ir.widgetool.app/.MainActivity t8}
+  ResumedActivity: ActivityRecord{bdc013b u0 ir.widgetool.app/.MainActivity t8}
+  topDisplayFocusedRootTask=Task{3aeb058 #8 type=standard A=10192:ir.widgetool.app}
+  deepestLastOrientationSource=ActivityRecord{bdc013b u0 ir.widgetool.app/.MainActivity t8}
+  mCurrentFocus=Window{7002e60 u0 ir.widgetool.app/ir.widgetool.app.MainActivity}
+  mFocusedApp=ActivityRecord{bdc013b u0 ir.widgetool.app/.MainActivity t8}
+  mObscuringWindow=Window{7002e60 u0 ir.widgetool.app/ir.widgetool.app.MainActivity}
+      mPreferredTopFocusableRootTask=Task{3aeb058 #8 type=standard A=10192:ir.widgetool.app}
