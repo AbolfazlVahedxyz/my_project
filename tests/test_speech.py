@@ -759,7 +759,11 @@ def test_installer_reuses_saved_voice_models():
     assert "LinguaMaster*" in bat
     assert ":HUNT_SKIP" in bat and ":KHUNT_SKIP" in bat
     assert "my_project*" in bat
-    assert "my_project*\\my_project*" in bat
+    assert "call :COPY_PIPER_FROM" in bat
+    assert "call :COPY_KITTEN_FROM" in bat
+    assert ":COPY_PIPER_FROM" in bat and ":COPY_KITTEN_FROM" in bat
+    assert '%%~D\\my_project*' in bat
+    assert '%%~D\\LinguaMaster*' in bat
 
 def test_model_taken_from_previous_install_folder(tmp_path, monkeypatch):
     """User request: take the downloads from the previous files.

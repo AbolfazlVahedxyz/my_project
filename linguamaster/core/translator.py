@@ -157,7 +157,7 @@ class Translator:
         if entry is None:
             want_online = self.online if use_online is None else use_online
             if want_online:
-                entry = self.dictionary.define(low)
+                entry = self.dictionary.define(low, use_online=True)
                 if entry.source == "none":
                     entry = None
         if entry is None:

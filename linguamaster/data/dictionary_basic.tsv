@@ -1609,3 +1609,367 @@ thirsty|adj|تشنه|A1
 healthy|adj|سالم|A1
 achieve|v|به دست آوردن؛ رسیدن به هدف|B1
 exam|n|امتحان؛ آزمون|A1
+civilian|n|غیرنظامی|
+however|adv|اما؛ با این حال|
+therefore|adv|بنابراین؛ پس|
+furthermore|adv|علاوه بر این؛ افزون بر آن|
+moreover|adv|افزون بر آن؛ به علاوه|
+nevertheless|adv|با این حال؛ علی‌رغم آن|
+nonetheless|adv|با این وجود؛ با این حال|
+meanwhile|adv|در همین حال؛ در این اثنا|
+otherwise|adv|در غیر این صورت؛ وگرنه|
+besides|adv|علاوه بر این؛ به‌جز|
+recently|adv|اخیراً؛ به‌تازگی|
+currently|adv|در حال حاضر؛ اکنون|
+generally|adv|به‌طور کلی؛ عموماً|
+particularly|adv|به‌ویژه؛ مخصوصاً|
+specifically|adv|به‌طور خاص؛ مشخصاً|
+approximately|adv|تقریباً؛ حدوداً|
+mainly|adv|عمدتاً؛ بیشتر|
+largely|adv|عمدتاً؛ تا حد زیادی|
+primarily|adv|عمدتاً؛ در درجه‌ی اول|
+effectively|adv|در عمل؛ عملاً|
+accordingly|adv|بر این اساس؛ بنابراین|
+consequently|adv|در نتیجه؛ بنابراین|
+conversely|adv|برعکس؛ به‌طور معکوس|
+similarly|adv|به‌همین ترتیب؛ به‌طور مشابه|
+likewise|adv|همچنین؛ به‌همین ترتیب|
+thereafter|adv|پس از آن؛ سپس|
+whereas|conj|در حالی که؛ اما|
+analysis|n|تحلیل؛ تجزیه و تحلیل|
+assess|v|ارزیابی کردن؛ سنجیدن|
+assume|v|فرض کردن؛ گمان کردن|
+authority|n|اختیار؛ مقام رسمی|
+concept|n|مفهوم؛ تصور|
+consist|v|تشکیل شدن از؛ شامل بودن|
+constitute|v|تشکیل دادن؛ عبارت بودن از|
+context|n|زمینه؛ شرایط|
+contract|n|قرارداد؛ پیمان|
+contribute|v|مشارکت کردن؛ کمک کردن|
+current|adj|فعلی؛ جاری؛ کنونی|
+data|n|داده‌ها؛ اطلاعات|
+debate|n|بحث؛ مناظره|
+define|v|تعریف کردن؛ مشخص کردن|
+determine|v|تعیین کردن؛ مشخص کردن|
+development|n|توسعه؛ رشد؛ پیشرفت|
+economic|adj|اقتصادی|
+efficient|adj|کارآمد؛ پربازده|
+election|n|انتخابات|
+element|n|عنصر؛ جزء اصلی|
+emission|n|انتشار؛ گسیل|
+employment|n|اشتغال؛ کار|
+enforce|v|اجرا کردن؛ به اجرا گذاشتن|
+engage|v|درگیر شدن؛ مشغول شدن|
+enhance|v|بهبود بخشیدن؛ تقویت کردن|
+ensure|v|اطمینان حاصل کردن؛ تضمین کردن|
+entry|n|ورود؛ مدخل|
+expand|v|گسترش یافتن؛ توسعه دادن|
+export|n|صادرات؛ کالای صادراتی|
+expose|v|آشکار کردن؛ در معرض قرار دادن|
+extend|v|گسترش دادن؛ ادامه دادن|
+factor|n|عامل؛ فاکتور|
+function|n|کارکرد؛ وظیفه|
+generate|v|تولید کردن؛ ایجاد کردن|
+government|n|دولت؛ حکومت|
+implement|v|اجرا کردن؛ پیاده‌سازی کردن|
+imply|v|دلالت داشتن؛ تلویحاً رساندن|
+impose|v|تحمیل کردن؛ اعمال کردن|
+income|n|درآمد|
+index|n|نمایه؛ فهرست|
+initial|adj|اولیه؛ نخستین|
+instance|n|مورد؛ نمونه|
+institute|n|مؤسسه؛ پژوهشگاه|
+internal|adj|داخلی|
+interpret|v|تفسیر کردن؛ تعبیر کردن|
+interrupt|v|حرف کسی را قطع کردن؛ میان حرف پریدن|
+invest|v|سرمایه‌گذاری کردن|
+investigate|v|تحقیق کردن؛ بررسی کردن|
+journal|n|روزنامه؛ مجله‌ی علمی|
+legislation|n|قانون‌گذاری؛ قوانین|
+maintain|v|حفظ کردن؛ نگهداری کردن|
+margin|n|حاشیه|
+medium|n|رسانه؛ وسیله|
+mental|adj|ذهنی؛ روانی|
+migrate|v|مهاجرت کردن؛ کوچ کردن|
+military|n|ارتش؛ نیروهای نظامی|
+minimal|adj|حداقلی؛ بسیار اندک|
+modify|v|تغییر دادن؛ اصلاح کردن|
+monitor|v|نظارت کردن؛ پایش کردن|
+motive|n|انگیزه|
+network|n|شبکه|
+nutrition|n|تغذیه|
+occupy|v|اشغال کردن؛ تصرف کردن|
+operate|v|کار کردن؛ به کار انداختن|
+opponent|n|رقیب؛ حریف|
+option|n|گزینه؛ انتخاب|
+organisation|n|سازمان|
+organization|n|سازمان|
+overall|adj|کلی؛ در مجموع|
+parallel|adj|موازی|
+parameter|n|پارامتر؛ عامل محدودکننده|
+parliament|n|پارلمان؛ مجلس|
+participant|n|شرکت‌کننده|
+percent|n|درصد|
+pollution|n|آلودگی|
+portion|n|بخش؛ سهم|
+potential|adj|بالقوه؛ ممکن|
+predict|v|پیش‌بینی کردن|
+pregnant|adj|باردار|
+premise|n|مبنای استدلال؛ فرض|
+presence|n|حضور؛ وجود|
+president|n|رئیس‌جمهور؛ رئیس|
+pretend|v|تظاهر کردن؛ وانمود کردن|
+primary|adj|اصلی؛ اولیه|
+prime|adj|اصلی؛ درجه‌یک|
+prince|n|شاهزاده|
+princess|n|شاهدخت؛ پرنسس|
+principal|adj|اصلی؛ عمده|
+principle|n|اصل؛ قاعده|
+priority|n|اولویت؛ تقدم|
+procedure|n|روند؛ روش انجام کار|
+proceed|v|ادامه دادن؛ پیش رفتن|
+professor|n|استاد دانشگاه|
+profile|n|مشخصات؛ شرح‌حال|
+proportion|n|نسبت؛ تناسب|
+propose|v|پیشنهاد دادن؛ مطرح کردن|
+prospect|n|چشم‌انداز؛ امکان|
+psychology|n|روان‌شناسی|
+qualify|v|صلاحیت پیدا کردن؛ واجد شرایط شدن|
+quarter|n|ربع؛ یک‌چهارم|
+realm|n|قلمرو؛ حوزه|
+recall|v|به یاد آوردن؛ فراخواندن|
+recipe|n|دستور پخت؛ دستور غذا|
+recognize|v|شناختن؛ به رسمیت شناختن|
+recommend|v|توصیه کردن؛ پیشنهاد کردن|
+recover|v|بهبود یافتن؛ بازیابی کردن|
+recycle|v|بازیافت کردن|
+reform|n|اصلاح؛ بهبود|
+refrigerator|n|یخچال|
+register|v|ثبت کردن؛ نام‌نویسی کردن|
+regulate|v|تنظیم کردن؛ کنترل کردن|
+reinforce|v|تقویت کردن؛ تحکیم کردن|
+reject|v|رد کردن؛ نپذیرفتن|
+rely|v|تکیه کردن؛ اتکا کردن|
+remote|adj|دور؛ دورافتاده|
+render|v|باعث شدن؛ ارائه دادن|
+renewable|adj|تجدیدپذیر|
+rent|n|اجاره؛ کرایه|
+repair|v|تعمیر کردن؛ ترمیم کردن|
+resident|n|ساکن؛ مقیم|
+resolution|n|قطعنامه؛ تصمیم|
+resort|n|تفریحگاه؛ استراحتگاه|
+responsibility|n|مسئولیت|
+restaurant|n|رستوران|
+restore|v|بازگرداندن؛ احیا کردن|
+restrict|v|محدود کردن|
+resume|v|از سر گرفتن؛ ادامه دادن|
+retain|v|حفظ کردن؛ نگه داشتن|
+revenue|n|درآمد؛ عواید|
+ridiculous|adj|خنده‌دار؛ مضحک|
+rigid|adj|سخت؛ انعطاف‌ناپذیر|
+routine|n|روال؛ برنامه‌ی معمول|
+rural|adj|روستایی|
+safety|n|ایمنی؛ امنیت|
+salary|n|حقوق؛ دستمزد|
+sample|n|نمونه|
+sanction|n|تحریم؛ مجازات رسمی|
+scenario|n|سناریو؛ وضعیت فرضی|
+scheme|n|طرح؛ نقشه|
+scholar|n|دانشمند؛ پژوهشگر|
+scope|n|دامنه؛ گستره|
+secretary|n|منشی؛ دبیر|
+sector|n|بخش؛ حوزه|
+segment|n|بخش؛ قطعه|
+seize|v|گرفتن؛ ضبط کردن|
+seminar|n|سمینار؛ جلسه‌ی آموزشی|
+senior|adj|ارشد؛ بزرگ‌تر|
+sequence|n|توالی؛ ترتیب|
+session|n|جلسه؛ نشست|
+shadow|n|سایه|
+shallow|adj|کم‌عمق؛ سطحی|
+sheep|n|گوسفند|
+shell|n|پوسته؛ صدف|
+shift|n|شیفت؛ نوبت کاری|
+shower|n|دوش؛ رگبار|
+sigh|v|آه کشیدن|
+significance|n|اهمیت؛ معنادار بودن|
+significant|adj|قابل توجه؛ مهم؛ معنادار|
+silence|n|سکوت|
+silk|n|ابریشم|
+silly|adj|احمقانه؛ ابلهانه|
+slave|n|برده|
+slice|n|برش؛ ورقه|
+slight|adj|جزئی؛ اندک|
+smooth|adj|صاف؛ هموار|
+snake|n|مار|
+snap|v|شکستن با صدا؛ چفت شدن|
+soccer|n|فوتبال|
+society|n|جامعه|
+software|n|نرم‌افزار|
+solar|adj|خورشیدی|
+solution|n|راه‌حل؛ محلول|
+sophisticated|adj|پیچیده؛ پیشرفته|
+soul|n|روح|
+species|n|گونه|
+speculate|v|حدس زدن؛ گمانه‌زنی کردن|
+speech|n|سخنرانی؛ گفتار|
+sphere|n|گوی؛ کره|
+spill|v|ریختن؛ سرازیر شدن|
+sponsor|n|حامی مالی؛ اسپانسر|
+squeeze|v|فشردن؛ چلاندن|
+stability|n|ثبات؛ پایداری|
+stable|adj|پایدار؛ ثابت|
+stain|n|لکه|
+stake|n|سهم؛ سهام|
+stare|v|خیره شدن؛ زل زدن|
+statement|n|بیانیه؛ اظهارنظر|
+steady|adj|ثابت؛ محکم|
+steep|adj|تند؛ پرشیب|
+stove|n|اجاق|
+strain|n|فشار؛ کشش|
+strategy|n|استراتژی؛ راهبرد|
+stream|n|نهر؛ جریان|
+string|n|نخ؛ ریسمان|
+strip|v|برداشتن؛ جدا کردن|
+stroke|n|ضربه؛ سکته|
+studio|n|استودیو؛ کارگاه|
+submit|v|ارائه دادن؛ تسلیم کردن|
+subsequent|adj|بعدی؛ متعاقب|
+substance|n|ماده؛ جوهر|
+substitute|n|جایگزین|
+sufficient|adj|کافی|
+suite|n|سوئیت؛ مجموعه|
+summit|n|قله؛ اجلاس سران|
+supreme|adj|عالی؛ برتر|
+surgery|n|جراحی|
+survey|n|نظرسنجی؛ بررسی|
+sustain|v|تداوم بخشیدن؛ حمایت کردن|
+swallow|v|بلعیدن؛ قورت دادن|
+sweat|n|عرق|
+swing|v|تاب خوردن؛ چرخیدن|
+switch|n|کلید؛ سوییچ|
+symptom|n|علائم؛ نشانه|
+tackle|v|مقابله کردن؛ دست و پنجه نرم کردن|
+tail|n|دم|
+tale|n|داستان؛ قصه|
+talent|n|استعداد|
+tank|n|مخزن؛ تانک|
+tap|n|شیر آب|
+target|n|هدف؛ نشانه|
+teacher|n|معلم؛ آموزگار|
+technical|adj|فنی؛ تخصصی|
+technique|n|تکنیک؛ فن|
+teen|adj|نوجوان|
+telescope|n|تلسکوپ|
+temple|n|معبد|
+temporary|adj|موقت|
+tend|v|تمایل داشتن؛ گرایش داشتن|
+tension|n|تنش؛ اضطراب|
+tent|n|چادر|
+theatre|n|تئاتر؛ تماشاخانه|
+theme|n|موضوع اصلی؛ درونمایه|
+theory|n|نظریه|
+therapy|n|درمان|
+thesis|n|پایان‌نامه|
+thorough|adj|کامل؛ جامع|
+throat|n|گلو؛ حلق|
+tide|n|جزر و مد|
+tile|n|کاشی|
+timber|n|چوب ساختمانی؛ الوار|
+tissue|n|بافت؛ دستمال کاغذی|
+tobacco|n|تنباکو؛ دخانیات|
+toe|n|انگشت پا|
+toilet|n|توالت؛ دستشویی|
+tomato|n|گوجه‌فرنگی|
+tongue|n|زبان|
+topic|n|موضوع|
+toss|v|پرتاب کردن|
+tough|adj|سخت؛ محکم|
+tourism|n|گردشگری؛ جهانگردی|
+toxic|adj|سمی|
+trace|n|رد؛ مقدار اندک|
+trail|n|مسیر؛ راه|
+training|n|آموزش؛ تمرین|
+transform|v|دگرگون کردن؛ تبدیل کردن|
+transmit|v|ارسال کردن؛ فرستادن|
+trap|n|تله؛ دام|
+tray|n|سینی|
+treasure|n|گنج؛ خزانه|
+treaty|n|معاهده؛ پیمان|
+tribe|n|قبیله|
+trick|n|حیله؛ ترفند|
+trigger|v|موجب شدن؛ تحریک کردن|
+trim|v|کوتاه کردن؛ مرتب کردن|
+truly|adv|واقعاً؛ به‌راستی|
+trunk|n|تنه‌ی درخت|
+tube|n|لوله|
+tuition|n|شهریه؛ آموزش|
+tumble|v|سقوط کردن؛ غلتیدن|
+tunnel|n|تونل؛ گذرگاه زیرزمینی|
+turkey|n|بوقلمون؛ ترکیه|
+tutor|n|مدرس خصوصی؛ معلم خصوصی|
+twice|adv|دو بار|
+twin|n|دوقلو|
+twist|v|پیچیدن؛ چرخاندن|
+typical|adj|معمول؛ نمونه|
+ultimate|adj|نهایی؛ غایی|
+uncertain|adj|نامشخص؛ نامطمئن|
+undertake|v|عهده‌دار شدن؛ تقبل کردن|
+unemployment|n|بیکاری|
+unique|adj|منحصربه‌فرد؛ یکتا|
+universal|adj|جهانی؛ عمومی|
+unknown|adj|ناشناخته؛ نامعلوم|
+unlike|prep|برخلاف؛ متفاوت از|
+unlikely|adj|بعید؛ نامحتمل|
+upon|prep|روی؛ بر|
+upper|adj|بالایی؛ فوقانی|
+urban|adj|شهری|
+urge|v|تشویق کردن؛ ترغیب کردن|
+utility|n|خدمات عمومی؛ سودمندی|
+variable|adj|متغیر|
+variation|n|تغییر؛ تفاوت؛ گونه|
+vast|adj|وسیع؛ پهناور|
+venture|n|کسب‌وکار پرخطر؛ ماجراجویی|
+versus|prep|در برابر؛ در مقابل|
+vessel|n|کشتی؛ ظرف|
+veteran|n|کهنه‌سرباز؛ فرد باتجربه|
+via|prep|از طریق؛ از راهِ|
+violate|v|نقض کردن؛ زیر پا گذاشتن|
+violet|n|بنفشه؛ بنفش|
+virtual|adj|مجازی|
+virus|n|ویروس|
+visible|adj|قابل مشاهده؛ آشکار|
+visual|adj|دیداری؛ بصری|
+vital|adj|حیاتی؛ بسیار مهم|
+vitamin|n|ویتامین|
+voter|n|رأی‌دهنده|
+vulnerable|adj|آسیب‌پذیر|
+waist|n|کمر|
+wander|v|سرگردان بودن؛ پرسه زدن|
+warming|n|گرم شدن؛ گرمایش|
+wedding|n|عروسی؛ جشن عروسی|
+weird|adj|عجیب؛ غریب|
+welfare|n|رفاه؛ بهزیستی|
+whale|n|نهنگ|
+whatever|pron|هر چه؛ هر چیزی که|
+wheel|n|چرخ|
+whip|n|شلاق؛ تازیانه|
+whisper|v|زمزمه کردن؛ پچ‌پچ کردن|
+widow|n|بیوه|
+width|n|عرض؛ پهنا|
+winner|n|برنده|
+wipe|v|پاک کردن؛ دست کشیدن|
+wire|n|سیم|
+wisdom|n|خرد؛ حکمت|
+withdraw|v|عقب‌نشینی کردن؛ پس گرفتن|
+witness|n|شاهد|
+wolf|n|گرگ|
+wooden|adj|چوبی|
+worker|n|کارگر؛ کارمند|
+workshop|n|کارگاه|
+worship|v|پرستش کردن؛ نیایش کردن|
+wrap|v|پیچیدن؛ بسته‌بندی کردن|
+wrist|n|مچ|
+yell|v|فریاد زدن|
+yield|v|محصول دادن؛ به بار آوردن|
+yoga|n|یوگا|

@@ -92,11 +92,13 @@ def test_online_redirect_resolves_to_base():
 
 
 def test_online_entry_enriched():
+    # civilian now has a rich authored offline entry (syn/ant/example);
+    # define() is offline-first, so those fields come from there.
     d = Dictionary()
     d.online = True
     d._http_get = _fake_wiktionary
     e = d.define("civilian")
-    assert e.pos == "noun"
+    assert e.pos in ("noun", "n")
     assert "noncombatant" in e.syn
     assert "soldier" in e.ant
     assert "evacuated" in e.en_ex
@@ -108,3 +110,69 @@ def test_define_close_spelling_fallback():
     e = d.define("enviroment")
     assert e.word == "environment"
     assert "احتمالاً" in e.note
+
+def test_went_means_go_not_wet(dictionary):
+    """Selecting "went" in a text must gloss the verb go to move
+    away, never the archaic adjective went = wet (the old
+    spelling-rescue fallback produced exactly that)."""
+    e = dictionary.lookup("went")
+    assert e is not None and e.word == "go"
+    assert dictionary.define("went").word == "go"
+
+
+def test_inflected_forms_resolve_without_lemminflect(dictionary):
+    """Regular + irregular inflections resolve to their base entry
+    even when the lemminflect package is unavailable."""
+    for form, base in [("countries", "country"), ("running", "run"),
+                       ("stopped", "stop"), ("bigger", "big"),
+                       ("studies", "study"), ("making", "make"),
+                       ("children", "child")]:
+        e = dictionary.lookup(form)
+        assert e is not None and e.word == base, form
+
+
+def test_academic_words_present_offline(dictionary):
+    """High-value academic/general words that used to be missing
+    from the built-in dictionary (selection showed "not recorded")
+    are present offline now."""
+    for w in ["government", "development", "significant", "society",
+              "however", "tourism", "unemployment", "welfare",
+              "analysis", "pollution", "evidence"]:
+        e = dictionary.lookup(w)
+        assert e is not None and e.fa_def, w
+
+
+def _fake_wiktionary_word(url):
+    import json as _json
+
+    return _json.dumps({"en": [{"partOfSpeech": "noun", "definitions": [
+        {"definition": "A small imaginary creature used in tests."}]}]})
+
+
+def test_define_use_online_forces_online_lookup():
+    """Online-on-miss: define(use_online=True) consults the online
+    source even when the global online setting is off (background
+    thread use), without flipping the shared flag."""
+    d = Dictionary()
+    d.online = False
+    d._http_get = _fake_wiktionary_word
+    e = d.define("flurbo", use_online=True)
+    assert e.source == "wiktionary"
+    assert "imaginary creature" in e.en_def
+    assert d.online is False
+    e2 = d.define("flurbo")
+    assert e2.source == "none"
+
+
+def test_word_lesson_shows_english_definition_when_no_persian():
+    """A word with an English definition but no Persian gloss yet
+    shows that definition instead of a bare dead end."""
+    from linguamaster.core.lesson import LessonEngine
+
+    d = Dictionary()
+    d.online = False
+    d._http_get = _fake_wiktionary_word
+    lesson = LessonEngine(d).word_lesson("flurbo", "", allow_online=True)
+    assert lesson.entry is not None and lesson.entry.source == "wiktionary"
+    assert "تعریف انگلیسی" in lesson.body_fa
+    assert "imaginary creature" in lesson.body_fa

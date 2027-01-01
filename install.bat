@@ -59,13 +59,13 @@ if not exist "voices\en_US-amy-medium.onnx.json" if exist "%STORE%\en_US-amy-med
 if defined REUSED echo Found the voice model already saved on this PC - reusing it, no download needed.
 if exist "voices\en_US-hfc_female-medium.onnx" goto HUNT_SKIP
 echo Looking for the voice model in previous installs on this PC...
-for %%D in ("%~dp0..\LinguaMaster*" "%~dp0..\my_project*" "%USERPROFILE%\Desktop" "%USERPROFILE%\Downloads" "%USERPROFILE%\Documents" "%USERPROFILE%\Desktop\LinguaMaster*" "%USERPROFILE%\Desktop\my_project*" "%USERPROFILE%\Downloads\LinguaMaster*" "%USERPROFILE%\Downloads\my_project*" "%USERPROFILE%\Documents\LinguaMaster*" "%USERPROFILE%\Documents\my_project*" "%USERPROFILE%\Desktop\my_project*\my_project*" "%USERPROFILE%\Downloads\my_project*\my_project*" "%USERPROFILE%\Documents\my_project*\my_project*" "%USERPROFILE%\Desktop\LinguaMaster*\LinguaMaster*" "%USERPROFILE%\Downloads\LinguaMaster*\LinguaMaster*" "%USERPROFILE%\Documents\LinguaMaster*\LinguaMaster*") do (
-  if not exist "voices\en_US-hfc_female-medium.onnx" if exist "%%~D\voices\en_US-hfc_female-medium.onnx" for %%F in ("%%~D\voices\en_US-hfc_female-medium.onnx") do if %%~zF GEQ 60000000 copy /y "%%~D\voices\en_US-hfc_female-medium.onnx" "voices\en_US-hfc_female-medium.onnx" >nul && echo Reusing voice model found in previous install: %%~D\voices
-  if exist "%%~D\voices\en_US-hfc_female-medium.onnx.json" if not exist "voices\en_US-hfc_female-medium.onnx.json" copy /y "%%~D\voices\en_US-hfc_female-medium.onnx.json" "voices\en_US-hfc_female-medium.onnx.json" >nul
-  if not exist "voices\en_US-amy-medium.onnx" if exist "%%~D\voices\en_US-amy-medium.onnx" for %%F in ("%%~D\voices\en_US-amy-medium.onnx") do if %%~zF GEQ 60000000 copy /y "%%~D\voices\en_US-amy-medium.onnx" "voices\en_US-amy-medium.onnx" >nul && echo Reusing fallback voice model found in previous install: %%~D\voices
-  if exist "%%~D\voices\en_US-amy-medium.onnx.json" if not exist "voices\en_US-amy-medium.onnx.json" copy /y "%%~D\voices\en_US-amy-medium.onnx.json" "voices\en_US-amy-medium.onnx.json" >nul
-)
+rem Nested loops on purpose: cmd FOR cannot expand a wildcard in the
+rem middle of a path (my_project*\my_project* never matched anything -
+rem that is why it downloaded again). One level at a time instead.
+for %%D in ("%~dp0..\LinguaMaster*" "%~dp0..\my_project*" "%USERPROFILE%\Desktop\LinguaMaster*" "%USERPROFILE%\Desktop\my_project*" "%USERPROFILE%\Downloads\LinguaMaster*" "%USERPROFILE%\Downloads\my_project*" "%USERPROFILE%\Documents\LinguaMaster*" "%USERPROFILE%\Documents\my_project*") do call :COPY_PIPER_FROM "%%~D"
+for %%D in ("%~dp0..\LinguaMaster*" "%~dp0..\my_project*" "%USERPROFILE%\Desktop\LinguaMaster*" "%USERPROFILE%\Desktop\my_project*" "%USERPROFILE%\Downloads\LinguaMaster*" "%USERPROFILE%\Downloads\my_project*" "%USERPROFILE%\Documents\LinguaMaster*" "%USERPROFILE%\Documents\my_project*") do for %%E in ("%%~D\LinguaMaster*" "%%~D\my_project*") do call :COPY_PIPER_FROM "%%~E"
 :HUNT_SKIP
+
 if not exist "voices\en_US-hfc_female-medium.onnx" (
   curl -k -L --fail --retry 3 --retry-all-errors --progress-bar -o "voices\en_US-hfc_female-medium.onnx" "%HFC_URL%/en_US-hfc_female-medium.onnx" || powershell -NoProfile -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri $env:HFC_URL/en_US-hfc_female-medium.onnx -OutFile voices\en_US-hfc_female-medium.onnx"
 )
@@ -108,11 +108,10 @@ if not exist "voices\kitten\kitten_tts_nano_v0_1.onnx" if exist "%KSTORE%\kitten
 if not exist "voices\kitten\voices.npz" if exist "%KSTORE%\voices.npz" copy /y "%KSTORE%\voices.npz" "voices\kitten\voices.npz" >nul
 if exist "voices\kitten\kitten_tts_nano_v0_1.onnx" goto KHUNT_SKIP
 echo Looking for the KittenTTS model in previous installs on this PC...
-for %%D in ("%~dp0..\LinguaMaster*" "%~dp0..\my_project*" "%USERPROFILE%\Desktop" "%USERPROFILE%\Downloads" "%USERPROFILE%\Documents" "%USERPROFILE%\Desktop\LinguaMaster*" "%USERPROFILE%\Desktop\my_project*" "%USERPROFILE%\Downloads\LinguaMaster*" "%USERPROFILE%\Downloads\my_project*" "%USERPROFILE%\Documents\LinguaMaster*" "%USERPROFILE%\Documents\my_project*" "%USERPROFILE%\Desktop\my_project*\my_project*" "%USERPROFILE%\Downloads\my_project*\my_project*" "%USERPROFILE%\Documents\my_project*\my_project*" "%USERPROFILE%\Desktop\LinguaMaster*\LinguaMaster*" "%USERPROFILE%\Downloads\LinguaMaster*\LinguaMaster*" "%USERPROFILE%\Documents\LinguaMaster*\LinguaMaster*") do (
-  if not exist "voices\kitten\kitten_tts_nano_v0_1.onnx" if exist "%%~D\voices\kitten\kitten_tts_nano_v0_1.onnx" for %%F in ("%%~D\voices\kitten\kitten_tts_nano_v0_1.onnx") do if %%~zF GEQ 10000000 copy /y "%%~D\voices\kitten\kitten_tts_nano_v0_1.onnx" "voices\kitten\kitten_tts_nano_v0_1.onnx" >nul && echo Reusing KittenTTS model found in previous install: %%~D\voices\kitten
-  if exist "%%~D\voices\kitten\voices.npz" if not exist "voices\kitten\voices.npz" copy /y "%%~D\voices\kitten\voices.npz" "voices\kitten\voices.npz" >nul
-)
+for %%D in ("%~dp0..\LinguaMaster*" "%~dp0..\my_project*" "%USERPROFILE%\Desktop\LinguaMaster*" "%USERPROFILE%\Desktop\my_project*" "%USERPROFILE%\Downloads\LinguaMaster*" "%USERPROFILE%\Downloads\my_project*" "%USERPROFILE%\Documents\LinguaMaster*" "%USERPROFILE%\Documents\my_project*") do call :COPY_KITTEN_FROM "%%~D"
+for %%D in ("%~dp0..\LinguaMaster*" "%~dp0..\my_project*" "%USERPROFILE%\Desktop\LinguaMaster*" "%USERPROFILE%\Desktop\my_project*" "%USERPROFILE%\Downloads\LinguaMaster*" "%USERPROFILE%\Downloads\my_project*" "%USERPROFILE%\Documents\LinguaMaster*" "%USERPROFILE%\Documents\my_project*") do for %%E in ("%%~D\LinguaMaster*" "%%~D\my_project*") do call :COPY_KITTEN_FROM "%%~E"
 :KHUNT_SKIP
+
 if not exist "voices\kitten\kitten_tts_nano_v0_1.onnx" curl -k -L --fail --retry 3 --retry-all-errors -o "voices\kitten\kitten_tts_nano_v0_1.onnx" "https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/kitten_tts_nano_v0_1.onnx"
 if not exist "voices\kitten\voices.npz" curl -k -L --fail --retry 3 --retry-all-errors -o "voices\kitten\voices.npz" "https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/voices.npz"
 if not exist "%KSTORE%" mkdir "%KSTORE%"
@@ -149,3 +148,24 @@ echo If the network timed out, just run install.bat again;
 echo pip resumes from its cache.
 pause
 exit /b 1
+
+rem --- Previous-install hunt subroutines (called only via CALL above) ---
+:COPY_PIPER_FROM
+if exist "voices\en_US-hfc_female-medium.onnx" exit /b 0
+if not exist "%~1\voices\en_US-hfc_female-medium.onnx" exit /b 0
+for %%F in ("%~1\voices\en_US-hfc_female-medium.onnx") do if %%~zF GEQ 60000000 copy /y "%~1\voices\en_US-hfc_female-medium.onnx" "voices\en_US-hfc_female-medium.onnx" >nul
+if exist "voices\en_US-hfc_female-medium.onnx" echo Reusing voice model found in previous install: %~1\voices
+if not exist "voices\en_US-hfc_female-medium.onnx.json" if exist "%~1\voices\en_US-hfc_female-medium.onnx.json" copy /y "%~1\voices\en_US-hfc_female-medium.onnx.json" "voices\en_US-hfc_female-medium.onnx.json" >nul
+if exist "voices\en_US-amy-medium.onnx" exit /b 0
+if not exist "%~1\voices\en_US-amy-medium.onnx" exit /b 0
+for %%F in ("%~1\voices\en_US-amy-medium.onnx") do if %%~zF GEQ 60000000 copy /y "%~1\voices\en_US-amy-medium.onnx" "voices\en_US-amy-medium.onnx" >nul
+if exist "voices\en_US-amy-medium.onnx" echo Reusing fallback voice model found in previous install: %~1\voices
+if not exist "voices\en_US-amy-medium.onnx.json" if exist "%~1\voices\en_US-amy-medium.onnx.json" copy /y "%~1\voices\en_US-amy-medium.onnx.json" "voices\en_US-amy-medium.onnx.json" >nul
+exit /b 0
+:COPY_KITTEN_FROM
+if exist "voices\kitten\kitten_tts_nano_v0_1.onnx" exit /b 0
+if not exist "%~1\voices\kitten\kitten_tts_nano_v0_1.onnx" exit /b 0
+for %%F in ("%~1\voices\kitten\kitten_tts_nano_v0_1.onnx") do if %%~zF GEQ 10000000 copy /y "%~1\voices\kitten\kitten_tts_nano_v0_1.onnx" "voices\kitten\kitten_tts_nano_v0_1.onnx" >nul
+if exist "voices\kitten\kitten_tts_nano_v0_1.onnx" echo Reusing KittenTTS model found in previous install: %~1\voices\kitten
+if not exist "voices\kitten\voices.npz" if exist "%~1\voices\kitten\voices.npz" copy /y "%~1\voices\kitten\voices.npz" "voices\kitten\voices.npz" >nul
+exit /b 0

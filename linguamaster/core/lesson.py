@@ -77,7 +77,7 @@ class LessonEngine:
         # UI shows it instantly; the caller may refresh it with the
         # online entry afterwards (see MainWindow._show_word).
         if allow_online:
-            entry = self.dictionary.define(strip_punct(word))
+            entry = self.dictionary.define(strip_punct(word), use_online=True)
         else:
             was_online = self.dictionary.online
             self.dictionary.online = False
@@ -103,6 +103,13 @@ class LessonEngine:
                 gloss.known = True
                 gloss.lemma = equivalents[0]
                 lines_fa.append(f"معادل انگلیسی: {', '.join(equivalents)}")
+            elif entry.en_def:
+                # No Persian gloss anywhere yet, but an English
+                # definition exists (online entry): showing it beats
+                # a bare "not recorded" — the user explicitly asked
+                # for real English explanations, not dead ends.
+                first_sense_en = entry.en_def.split(";")[0].strip()
+                lines_fa.append(f"تعریف انگلیسی: {first_sense_en}")
             else:
                 lines_fa.append("معنی فارسی برای این کلمه در دیکشنری آفلاین ثبت نشده است.")
         ipa_disp = entry.ipa.strip("/") if entry.ipa else ""

@@ -1609,3 +1609,367 @@ thirsty|adj|A1|needing a drink|تشنه|He is thirsty.|او تشنه است.| | 
 healthy|adj|A1|well; good for your body|سالم|Stay healthy.|سالم بمان.|fit|ill|health n.|
 achieve|v|B1|to succeed in reaching a goal|به دست آوردن؛ رسیدن به هدف|You can achieve your goal.|می‌توانی به هدفت برسی.|attain, reach|fail|achievement n.|
 exam|n|A1|a test in school|امتحان؛ آزمون|Pass the exam.|در امتحان قبول شو.|test| |examination n.|
+civilian|n||A person who is not a member of the military|غیرنظامی|The civilians were evacuated.|غیرنظامی‌ها تخلیه شدند.|noncombatant|soldier||
+however|adv||but in spite of what was said|اما؛ با این حال||||||
+therefore|adv||for that reason|بنابراین؛ پس||||||
+furthermore|adv||in addition to what has been said|علاوه بر این؛ افزون بر آن||||||
+moreover|adv||in addition|افزون بر آن؛ به علاوه||||||
+nevertheless|adv||in spite of that|با این حال؛ علی‌رغم آن||||||
+nonetheless|adv||in spite of that|با این وجود؛ با این حال||||||
+meanwhile|adv||at the same time|در همین حال؛ در این اثنا||||||
+otherwise|adv||in other circumstances|در غیر این صورت؛ وگرنه||||||
+besides|adv||in addition|علاوه بر این؛ به‌جز||||||
+recently|adv||not long ago|اخیراً؛ به‌تازگی||||||
+currently|adv||at the present time|در حال حاضر؛ اکنون||||||
+generally|adv||in most cases|به‌طور کلی؛ عموماً||||||
+particularly|adv||especially|به‌ویژه؛ مخصوصاً||||||
+specifically|adv||in a particular and exact way|به‌طور خاص؛ مشخصاً||||||
+approximately|adv||almost exactly|تقریباً؛ حدوداً||||||
+mainly|adv||chiefly|عمدتاً؛ بیشتر||||||
+largely|adv||mostly|عمدتاً؛ تا حد زیادی||||||
+primarily|adv||mainly|عمدتاً؛ در درجه‌ی اول||||||
+effectively|adv||in fact|در عمل؛ عملاً||||||
+accordingly|adv||as a consequence|بر این اساس؛ بنابراین||||||
+consequently|adv||as a result|در نتیجه؛ بنابراین||||||
+conversely|adv||on the other hand in reverse|برعکس؛ به‌طور معکوس||||||
+similarly|adv||in a similar way|به‌همین ترتیب؛ به‌طور مشابه||||||
+likewise|adv||in the same way|همچنین؛ به‌همین ترتیب||||||
+thereafter|adv||after that time|پس از آن؛ سپس||||||
+whereas|conj||while in contrast|در حالی که؛ اما||||||
+analysis|n||a detailed examination|تحلیل؛ تجزیه و تحلیل||||||
+assess|v||to judge the value or quality of something|ارزیابی کردن؛ سنجیدن||||||
+assume|v||to suppose something without proof|فرض کردن؛ گمان کردن||||||
+authority|n||the power to give orders and make decisions|اختیار؛ مقام رسمی||||||
+concept|n||an abstract idea or principle|مفهوم؛ تصور||||||
+consist|v||to be made up of parts|تشکیل شدن از؛ شامل بودن||||||
+constitute|v||to form or make up something|تشکیل دادن؛ عبارت بودن از||||||
+context|n||the situation in which something happens|زمینه؛ شرایط||||||
+contract|n||a formal written agreement|قرارداد؛ پیمان||||||
+contribute|v||to give something to help a result|مشارکت کردن؛ کمک کردن||||||
+current|adj||happening or existing now|فعلی؛ جاری؛ کنونی||||||
+data|n||facts and information collected for study|داده‌ها؛ اطلاعات||||||
+debate|n||a formal discussion of an issue|بحث؛ مناظره||||||
+define|v||to explain the meaning of something|تعریف کردن؛ مشخص کردن||||||
+determine|v||to decide or establish something|تعیین کردن؛ مشخص کردن||||||
+development|n||the process of growing or improving|توسعه؛ رشد؛ پیشرفت||||||
+economic|adj||relating to money and trade in a country|اقتصادی||||||
+efficient|adj||working well without wasting time or resources|کارآمد؛ پربازده||||||
+election|n||a vote to choose a leader or government|انتخابات||||||
+element|n||a basic part of something|عنصر؛ جزء اصلی||||||
+emission|n||the act of releasing something such as gas|انتشار؛ گسیل||||||
+employment|n||paid work|اشتغال؛ کار||||||
+enforce|v||to make people obey a law or rule|اجرا کردن؛ به اجرا گذاشتن||||||
+engage|v||to take part in an activity|درگیر شدن؛ مشغول شدن||||||
+enhance|v||to improve the quality of something|بهبود بخشیدن؛ تقویت کردن||||||
+ensure|v||to make certain that something happens|اطمینان حاصل کردن؛ تضمین کردن||||||
+entry|n||the act of entering a place or list|ورود؛ مدخل||||||
+expand|v||to become larger in size or scope|گسترش یافتن؛ توسعه دادن||||||
+export|n||goods sent to another country to be sold|صادرات؛ کالای صادراتی||||||
+expose|v||to make something visible or known|آشکار کردن؛ در معرض قرار دادن||||||
+extend|v||to make something longer or larger|گسترش دادن؛ ادامه دادن||||||
+factor|n||something that influences a result|عامل؛ فاکتور||||||
+function|n||the purpose or role of something|کارکرد؛ وظیفه||||||
+generate|v||to produce or create something|تولید کردن؛ ایجاد کردن||||||
+government|n||the group that rules a country|دولت؛ حکومت||||||
+implement|v||to put a plan into action|اجرا کردن؛ پیاده‌سازی کردن||||||
+imply|v||to suggest something without stating it directly|دلالت داشتن؛ تلویحاً رساندن||||||
+impose|v||to force something on others|تحمیل کردن؛ اعمال کردن||||||
+income|n||money earned regularly|درآمد||||||
+index|n||an alphabetical list at the back of a book|نمایه؛ فهرست||||||
+initial|adj||at the beginning|اولیه؛ نخستین||||||
+instance|n||a single example of something|مورد؛ نمونه||||||
+institute|n||an organization for research or education|مؤسسه؛ پژوهشگاه||||||
+internal|adj||inside something|داخلی||||||
+interpret|v||to explain the meaning of something|تفسیر کردن؛ تعبیر کردن||||||
+interrupt|v||to stop someone while they are speaking|حرف کسی را قطع کردن؛ میان حرف پریدن||||||
+invest|v||to put money into something for profit|سرمایه‌گذاری کردن||||||
+investigate|v||to examine carefully to find facts|تحقیق کردن؛ بررسی کردن||||||
+journal|n||a magazine or newspaper|روزنامه؛ مجله‌ی علمی||||||
+legislation|n||laws considered together|قانون‌گذاری؛ قوانین||||||
+maintain|v||to keep something in good condition|حفظ کردن؛ نگهداری کردن||||||
+margin|n||the blank edge of a page|حاشیه||||||
+medium|n||a means of communication|رسانه؛ وسیله||||||
+mental|adj||relating to the mind|ذهنی؛ روانی||||||
+migrate|v||to move from one place to another|مهاجرت کردن؛ کوچ کردن||||||
+military|n||the armed forces of a country|ارتش؛ نیروهای نظامی||||||
+minimal|adj||very small in amount|حداقلی؛ بسیار اندک||||||
+modify|v||to change something slightly|تغییر دادن؛ اصلاح کردن||||||
+monitor|v||to watch and check something regularly|نظارت کردن؛ پایش کردن||||||
+motive|n||a reason for doing something|انگیزه||||||
+network|n||a group of connected people or systems|شبکه||||||
+nutrition|n||food and the way it affects health|تغذیه||||||
+occupy|v||to fill or take up a place or time|اشغال کردن؛ تصرف کردن||||||
+operate|v||to work or make a machine work|کار کردن؛ به کار انداختن||||||
+opponent|n||a person who competes against another|رقیب؛ حریف||||||
+option|n||a choice|گزینه؛ انتخاب||||||
+organisation|n||a group of people working together|سازمان||||||
+organization|n||a group of people working together|سازمان||||||
+overall|adj||in general|کلی؛ در مجموع||||||
+parallel|adj||similar at the same time|موازی||||||
+parameter|n||a factor that limits a system|پارامتر؛ عامل محدودکننده||||||
+parliament|n||the group that makes laws in a country|پارلمان؛ مجلس||||||
+participant|n||a person who takes part|شرکت‌کننده||||||
+percent|n||one part in a hundred|درصد||||||
+pollution|n||harmful substances in the environment|آلودگی||||||
+portion|n||a part of a whole|بخش؛ سهم||||||
+potential|adj||possible in the future|بالقوه؛ ممکن||||||
+predict|v||to say what will happen in the future|پیش‌بینی کردن||||||
+pregnant|adj||having a baby developing inside the body|باردار||||||
+premise|n||an assumption on which an argument is based|مبنای استدلال؛ فرض||||||
+presence|n||the fact of being in a place|حضور؛ وجود||||||
+president|n||the leader of a country or organization|رئیس‌جمهور؛ رئیس||||||
+pretend|v||to behave as if something is true when it is not|تظاهر کردن؛ وانمود کردن||||||
+primary|adj||main or most important|اصلی؛ اولیه||||||
+prime|adj||main or of the highest quality|اصلی؛ درجه‌یک||||||
+prince|n||the son of a king or queen|شاهزاده||||||
+princess|n||the daughter of a king or queen|شاهدخت؛ پرنسس||||||
+principal|adj||main or most important|اصلی؛ عمده||||||
+principle|n||a basic truth or rule|اصل؛ قاعده||||||
+priority|n||something that must be dealt with first|اولویت؛ تقدم||||||
+procedure|n||a set of steps to do something|روند؛ روش انجام کار||||||
+proceed|v||to continue after stopping|ادامه دادن؛ پیش رفتن||||||
+professor|n||a senior teacher at a university|استاد دانشگاه||||||
+profile|n||a short description of a person|مشخصات؛ شرح‌حال||||||
+proportion|n||a part compared with the whole|نسبت؛ تناسب||||||
+propose|v||to suggest a plan or idea|پیشنهاد دادن؛ مطرح کردن||||||
+prospect|n||the chance that something will happen|چشم‌انداز؛ امکان||||||
+psychology|n||the study of the mind and behaviour|روان‌شناسی||||||
+qualify|v||to become able to do a job by training|صلاحیت پیدا کردن؛ واجد شرایط شدن||||||
+quarter|n||one of four equal parts|ربع؛ یک‌چهارم||||||
+realm|n||a kingdom or field of activity|قلمرو؛ حوزه||||||
+recall|v||to remember something|به یاد آوردن؛ فراخواندن||||||
+recipe|n||instructions for cooking a dish|دستور پخت؛ دستور غذا||||||
+recognize|v||to know someone or something on sight|شناختن؛ به رسمیت شناختن||||||
+recommend|v||to suggest something is good|توصیه کردن؛ پیشنهاد کردن||||||
+recover|v||to become healthy again|بهبود یافتن؛ بازیابی کردن||||||
+recycle|v||to process used materials for reuse|بازیافت کردن||||||
+reform|n||a change to improve a system|اصلاح؛ بهبود||||||
+refrigerator|n||a machine that keeps food cold|یخچال||||||
+register|v||to record something officially|ثبت کردن؛ نام‌نویسی کردن||||||
+regulate|v||to control something by rules|تنظیم کردن؛ کنترل کردن||||||
+reinforce|v||to make something stronger|تقویت کردن؛ تحکیم کردن||||||
+reject|v||to refuse to accept something|رد کردن؛ نپذیرفتن||||||
+rely|v||to depend on someone or something|تکیه کردن؛ اتکا کردن||||||
+remote|adj||far away|دور؛ دورافتاده||||||
+render|v||to cause something to become a state|باعث شدن؛ ارائه دادن||||||
+renewable|adj||that will not run out|تجدیدپذیر||||||
+rent|n||money paid to live in a house or use something|اجاره؛ کرایه||||||
+repair|v||to fix something broken|تعمیر کردن؛ ترمیم کردن||||||
+resident|n||a person who lives in a place|ساکن؛ مقیم||||||
+resolution|n||a formal decision by a group|قطعنامه؛ تصمیم||||||
+resort|n||a place people go for holidays|تفریحگاه؛ استراحتگاه||||||
+responsibility|n||a duty to look after something|مسئولیت||||||
+restaurant|n||a place where meals are served|رستوران||||||
+restore|v||to return something to its earlier state|بازگرداندن؛ احیا کردن||||||
+restrict|v||to limit something|محدود کردن||||||
+resume|v||to start again after stopping|از سر گرفتن؛ ادامه دادن||||||
+retain|v||to keep something|حفظ کردن؛ نگه داشتن||||||
+revenue|n||income from business or taxes|درآمد؛ عواید||||||
+ridiculous|adj||deserving mockery or very silly|خنده‌دار؛ مضحک||||||
+rigid|adj||stiff and not bending or changing|سخت؛ انعطاف‌ناپذیر||||||
+routine|n||the usual way of doing things|روال؛ برنامه‌ی معمول||||||
+rural|adj||in the countryside|روستایی||||||
+safety|n||the state of being safe|ایمنی؛ امنیت||||||
+salary|n||money paid regularly for work|حقوق؛ دستمزد||||||
+sample|n||a small part that shows what the whole is like|نمونه||||||
+sanction|n||official permission or punishment|تحریم؛ مجازات رسمی||||||
+scenario|n||a description of a possible future situation|سناریو؛ وضعیت فرضی||||||
+scheme|n||a plan or system|طرح؛ نقشه||||||
+scholar|n||a person who studies at a high level|دانشمند؛ پژوهشگر||||||
+scope|n||the extent of the area covered|دامنه؛ گستره||||||
+secretary|n||a person who works in an office helping others|منشی؛ دبیر||||||
+sector|n||a part of an economy or society|بخش؛ حوزه||||||
+segment|n||a separate part of something|بخش؛ قطعه||||||
+seize|v||to take hold of something suddenly|گرفتن؛ ضبط کردن||||||
+seminar|n||a class for discussion of a subject|سمینار؛ جلسه‌ی آموزشی||||||
+senior|adj||higher in rank or older|ارشد؛ بزرگ‌تر||||||
+sequence|n||a set of things in a particular order|توالی؛ ترتیب||||||
+session|n||a period of time for an activity|جلسه؛ نشست||||||
+shadow|n||a dark shape made by blocking light|سایه||||||
+shallow|adj||not deep|کم‌عمق؛ سطحی||||||
+sheep|n||a farm animal kept for wool and meat|گوسفند||||||
+shell|n||the hard outer covering of something|پوسته؛ صدف||||||
+shift|n||a period of work|شیفت؛ نوبت کاری||||||
+shower|n||a short fall of rain or a wash under spraying water|دوش؛ رگبار||||||
+sigh|v||to take a deep breath out because of tiredness or sadness|آه کشیدن||||||
+significance|n||importance or meaning|اهمیت؛ معنادار بودن||||||
+significant|adj||important or notable|قابل توجه؛ مهم؛ معنادار||||||
+silence|n||complete absence of sound|سکوت||||||
+silk|n||a soft shiny cloth from silkworms|ابریشم||||||
+silly|adj||foolish or not sensible|احمقانه؛ ابلهانه||||||
+slave|n||a person owned by another and forced to work|برده||||||
+slice|n||a thin flat piece cut from something|برش؛ ورقه||||||
+slight|adj||small in amount or degree|جزئی؛ اندک||||||
+smooth|adj||having a flat even surface|صاف؛ هموار||||||
+snake|n||a long limbless reptile|مار||||||
+snap|v||to break with a short sharp sound|شکستن با صدا؛ چفت شدن||||||
+soccer|n||a game played with a round ball kicked into goals|فوتبال||||||
+society|n||people living together in an organized community|جامعه||||||
+software|n||programs for a computer|نرم‌افزار||||||
+solar|adj||relating to the sun|خورشیدی||||||
+solution|n||an answer to a problem|راه‌حل؛ محلول||||||
+sophisticated|adj||complex and advanced|پیچیده؛ پیشرفته||||||
+soul|n||the spiritual part of a person|روح||||||
+species|n||a group of similar living things|گونه||||||
+speculate|v||to form a theory without firm evidence|حدس زدن؛ گمانه‌زنی کردن||||||
+speech|n||a talk given to a group of people|سخنرانی؛ گفتار||||||
+sphere|n||a round object like a ball|گوی؛ کره||||||
+spill|v||to cause liquid to fall out of a container|ریختن؛ سرازیر شدن||||||
+sponsor|n||a person or company that pays for an event|حامی مالی؛ اسپانسر||||||
+squeeze|v||to press something firmly|فشردن؛ چلاندن||||||
+stability|n||the quality of being stable|ثبات؛ پایداری||||||
+stable|adj||firm and not likely to change|پایدار؛ ثابت||||||
+stain|n||a dirty mark on something|لکه||||||
+stake|n||money risked on a result or a share in a business|سهم؛ سهام||||||
+stare|v||to look at something for a long time|خیره شدن؛ زل زدن||||||
+statement|n||something that is said or written officially|بیانیه؛ اظهارنظر||||||
+steady|adj||firmly fixed and not shaking|ثابت؛ محکم||||||
+steep|adj||rising or falling very sharply|تند؛ پرشیب||||||
+stove|n||a cooker for heating and cooking food|اجاق||||||
+strain|n||mental or physical tension|فشار؛ کشش||||||
+strategy|n||a plan to achieve a goal|استراتژی؛ راهبرد||||||
+stream|n||a small river|نهر؛ جریان||||||
+string|n||thin rope made of twisted thread|نخ؛ ریسمان||||||
+strip|v||to remove something|برداشتن؛ جدا کردن||||||
+stroke|n||an act of hitting a ball|ضربه؛ سکته||||||
+studio|n||a room where art or recordings are made|استودیو؛ کارگاه||||||
+submit|v||to present something for consideration|ارائه دادن؛ تسلیم کردن||||||
+subsequent|adj||happening after something else|بعدی؛ متعاقب||||||
+substance|n||a material with particular qualities|ماده؛ جوهر||||||
+substitute|n||a person or thing that takes the place of another|جایگزین||||||
+sufficient|adj||enough|کافی||||||
+suite|n||a set of rooms or matching furniture|سوئیت؛ مجموعه||||||
+summit|n||the top of a mountain or a high-level meeting|قله؛ اجلاس سران||||||
+supreme|adj||highest in rank or authority|عالی؛ برتر||||||
+surgery|n||medical treatment by cutting the body|جراحی||||||
+survey|n||a study collecting information from people|نظرسنجی؛ بررسی||||||
+sustain|v||to support or keep something going|تداوم بخشیدن؛ حمایت کردن||||||
+swallow|v||to make food go down the throat|بلعیدن؛ قورت دادن||||||
+sweat|n||drops of liquid on the skin from heat or effort|عرق||||||
+swing|v||to move back and forth through the air|تاب خوردن؛ چرخیدن||||||
+switch|n||a device for turning something on or off|کلید؛ سوییچ||||||
+symptom|n||a sign of a disease or problem|علائم؛ نشانه||||||
+tackle|v||to deal with a difficult problem|مقابله کردن؛ دست و پنجه نرم کردن||||||
+tail|n||the movable part at the back of an animal|دم||||||
+tale|n||a story|داستان؛ قصه||||||
+talent|n||a natural skill or ability|استعداد||||||
+tank|n||a large container for liquid|مخزن؛ تانک||||||
+tap|n||a device controlling water flow|شیر آب||||||
+target|n||something aimed at|هدف؛ نشانه||||||
+teacher|n||a person who teaches|معلم؛ آموزگار||||||
+technical|adj||relating to a particular subject or practical skill|فنی؛ تخصصی||||||
+technique|n||a particular way of doing something|تکنیک؛ فن||||||
+teen|adj||aged between thirteen and nineteen|نوجوان||||||
+telescope|n||a device for viewing distant objects|تلسکوپ||||||
+temple|n||a building for religious worship|معبد||||||
+temporary|adj||lasting for a limited time|موقت||||||
+tend|v||to be likely to behave in a particular way|تمایل داشتن؛ گرایش داشتن||||||
+tension|n||a worried or nervous feeling|تنش؛ اضطراب||||||
+tent|n||a shelter made of cloth on poles|چادر||||||
+theatre|n||a building where plays are performed|تئاتر؛ تماشاخانه||||||
+theme|n||the subject of a talk or book|موضوع اصلی؛ درونمایه||||||
+theory|n||an idea explaining facts or events|نظریه||||||
+therapy|n||treatment for illness or problem|درمان||||||
+thesis|n||a long piece of writing based on research|پایان‌نامه||||||
+thorough|adj||complete and careful in every detail|کامل؛ جامع||||||
+throat|n||the front part of the neck|گلو؛ حلق||||||
+tide|n||the regular rise and fall of the sea|جزر و مد||||||
+tile|n||a thin slab for covering floors or walls|کاشی||||||
+timber|n||wood for building|چوب ساختمانی؛ الوار||||||
+tissue|n||soft material in living things or paper for wiping|بافت؛ دستمال کاغذی||||||
+tobacco|n||a substance smoked in cigarettes|تنباکو؛ دخانیات||||||
+toe|n||one of the parts at the end of the foot|انگشت پا||||||
+toilet|n||a fixture for urinating or passing waste|توالت؛ دستشویی||||||
+tomato|n||a round red fruit used as vegetable|گوجه‌فرنگی||||||
+tongue|n||the movable organ in the mouth|زبان||||||
+topic|n||a subject that is talked about|موضوع||||||
+toss|v||to throw something lightly|پرتاب کردن||||||
+tough|adj||strong and not easily broken|سخت؛ محکم||||||
+tourism|n||travel for pleasure|گردشگری؛ جهانگردی||||||
+toxic|adj||poisonous|سمی||||||
+trace|n||a very small amount or sign of something|رد؛ مقدار اندک||||||
+trail|n||a path across country|مسیر؛ راه||||||
+training|n||the act of teaching a skill|آموزش؛ تمرین||||||
+transform|v||to change completely|دگرگون کردن؛ تبدیل کردن||||||
+transmit|v||to send something by radio or wire|ارسال کردن؛ فرستادن||||||
+trap|n||a device for catching animals|تله؛ دام||||||
+tray|n||a flat container for carrying things|سینی||||||
+treasure|n||valuable things such as gold and jewels|گنج؛ خزانه||||||
+treaty|n||a formal agreement between countries|معاهده؛ پیمان||||||
+tribe|n||a group of people with shared language and customs|قبیله||||||
+trick|n||a clever act meant to deceive|حیله؛ ترفند||||||
+trigger|v||to cause something to start|موجب شدن؛ تحریک کردن||||||
+trim|v||to cut something slightly to make it neat|کوتاه کردن؛ مرتب کردن||||||
+truly|adv||in a truthful way|واقعاً؛ به‌راستی||||||
+trunk|n||the main stem of a tree|تنه‌ی درخت||||||
+tube|n||a long hollow pipe or cylinder|لوله||||||
+tuition|n||teaching and learning at a school or college|شهریه؛ آموزش||||||
+tumble|v||to fall quickly and suddenly|سقوط کردن؛ غلتیدن||||||
+tunnel|n||a passage dug under the ground|تونل؛ گذرگاه زیرزمینی||||||
+turkey|n||a large bird kept for its meat|بوقلمون؛ ترکیه||||||
+tutor|n||a teacher who gives private lessons|مدرس خصوصی؛ معلم خصوصی||||||
+twice|adv||two times|دو بار||||||
+twin|n||one of two babies born at the same time|دوقلو||||||
+twist|v||to turn something round and round|پیچیدن؛ چرخاندن||||||
+typical|adj||having the usual features of a kind|معمول؛ نمونه||||||
+ultimate|adj||final or greatest|نهایی؛ غایی||||||
+uncertain|adj||not known or certain|نامشخص؛ نامطمئن||||||
+undertake|v||to agree to do a difficult task|عهده‌دار شدن؛ تقبل کردن||||||
+unemployment|n||the number of people without jobs|بیکاری||||||
+unique|adj||being the only one of its kind|منحصربه‌فرد؛ یکتا||||||
+universal|adj||relating to all people or things|جهانی؛ عمومی||||||
+unknown|adj||not known|ناشناخته؛ نامعلوم||||||
+unlike|prep||different from|برخلاف؛ متفاوت از||||||
+unlikely|adj||not probable|بعید؛ نامحتمل||||||
+upon|prep||formal word for on|روی؛ بر||||||
+upper|adj||near the top|بالایی؛ فوقانی||||||
+urban|adj||relating to a town or city|شهری||||||
+urge|v||to try hard to persuade someone to do something|تشویق کردن؛ ترغیب کردن||||||
+utility|n||a service such as water or electricity supplied to homes|خدمات عمومی؛ سودمندی||||||
+variable|adj||changing frequently|متغیر||||||
+variation|n||a change or difference in amount or level|تغییر؛ تفاوت؛ گونه||||||
+vast|adj||very large in size|وسیع؛ پهناور||||||
+venture|n||a new business activity involving risk|کسب‌وکار پرخطر؛ ماجراجویی||||||
+versus|prep||against|در برابر؛ در مقابل||||||
+vessel|n||a ship or a container for liquid|کشتی؛ ظرف||||||
+veteran|n||a person with long experience|کهنه‌سرباز؛ فرد باتجربه||||||
+via|prep||through a place on the way to somewhere else|از طریق؛ از راهِ||||||
+violate|v||to break a law or rule|نقض کردن؛ زیر پا گذاشتن||||||
+violet|n||a purple flower or colour|بنفشه؛ بنفش||||||
+virtual|adj||made by computer software and not real|مجازی||||||
+virus|n||a tiny organism causing disease|ویروس||||||
+visible|adj||able to be seen|قابل مشاهده؛ آشکار||||||
+visual|adj||relating to seeing|دیداری؛ بصری||||||
+vital|adj||extremely important|حیاتی؛ بسیار مهم||||||
+vitamin|n||a substance in food needed for health|ویتامین||||||
+voter|n||a person who votes in an election|رأی‌دهنده||||||
+vulnerable|adj||easily hurt or harmed|آسیب‌پذیر||||||
+waist|n||the narrow part between chest and hips|کمر||||||
+wander|v||to walk slowly without a fixed direction|سرگردان بودن؛ پرسه زدن||||||
+warming|n||the process of becoming warmer|گرم شدن؛ گرمایش||||||
+wedding|n||a marriage ceremony|عروسی؛ جشن عروسی||||||
+weird|adj||very strange|عجیب؛ غریب||||||
+welfare|n||health and happiness of people|رفاه؛ بهزیستی||||||
+whale|n||a very large sea animal|نهنگ||||||
+whatever|pron||anything or everything that|هر چه؛ هر چیزی که||||||
+wheel|n||a round object that turns on an axle|چرخ||||||
+whip|n||a flexible strip used for hitting|شلاق؛ تازیانه||||||
+whisper|v||to speak very quietly|زمزمه کردن؛ پچ‌پچ کردن||||||
+widow|n||a woman whose husband has died|بیوه||||||
+width|n||how wide something is|عرض؛ پهنا||||||
+winner|n||a person who wins a competition|برنده||||||
+wipe|v||to clean something by rubbing|پاک کردن؛ دست کشیدن||||||
+wire|n||thin metal thread or cable|سیم||||||
+wisdom|n||good judgement from experience|خرد؛ حکمت||||||
+withdraw|v||to take back or leave a place|عقب‌نشینی کردن؛ پس گرفتن||||||
+witness|n||a person who sees an event|شاهد||||||
+wolf|n||a wild animal like a large dog|گرگ||||||
+wooden|adj||made of wood|چوبی||||||
+worker|n||a person who works in a company or factory|کارگر؛ کارمند||||||
+workshop|n||a room or building for making things|کارگاه||||||
+worship|v||to show respect to a god in prayer|پرستش کردن؛ نیایش کردن||||||
+wrap|v||to cover something by folding paper around it|پیچیدن؛ بسته‌بندی کردن||||||
+wrist|n||the joint between hand and arm|مچ||||||
+yell|v||to shout loudly|فریاد زدن||||||
+yield|v||to produce a crop or result|محصول دادن؛ به بار آوردن||||||
+yoga|n||a system of exercises for body and mind|یوگا||||||

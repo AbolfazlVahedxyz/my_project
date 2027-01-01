@@ -200,6 +200,86 @@ _REDIRECT_RE = re.compile(
 )
 
 
+# Irregular inflections whose base differs enough that suffix rules
+# (and even lemminflect preference order) miss them.  "went" must map
+# to "go": lemminflect also knows the archaic adjective "went" (wet),
+# and the spelling-rescue fallback used to gloss "went" as wet — the
+# exact "dictionary is broken" complaint when selecting words.
+_PREFERRED_IRREGULAR = {
+    "went": "go", "gone": "go",
+}
+_IRREGULAR_LEMMAS = {
+    "children": "child", "men": "man", "women": "woman",
+    "feet": "foot", "teeth": "tooth", "mice": "mouse",
+    "geese": "goose", "oxen": "ox",
+    "ate": "eat", "eaten": "eat", "drank": "drink", "drunk": "drink",
+    "sang": "sing", "sung": "sing", "swam": "swim", "swum": "swim",
+    "wrote": "write", "written": "write", "spoke": "speak",
+    "spoken": "speak", "broke": "break", "broken": "break",
+    "chose": "choose", "chosen": "choose", "drove": "drive",
+    "driven": "drive", "flew": "fly", "flown": "fly",
+    "grew": "grow", "grown": "grow", "knew": "know", "known": "know",
+    "threw": "throw", "thrown": "throw", "wore": "wear", "worn": "wear",
+    "tore": "tear", "torn": "tear", "began": "begin", "begun": "begin",
+    "ran": "run", "won": "win", "lost": "lose", "took": "take",
+    "taken": "take", "gave": "give", "given": "give", "saw": "see",
+    "seen": "see", "did": "do", "done": "do", "made": "make",
+    "said": "say", "told": "tell", "found": "find",
+    "thought": "think", "bought": "buy", "brought": "bring",
+    "caught": "catch", "taught": "teach", "fought": "fight",
+    "sold": "sell", "paid": "pay", "met": "meet", "led": "lead",
+    "understood": "understand", "meant": "mean", "sent": "send",
+    "built": "build", "spent": "spend", "kept": "keep",
+    "left": "leave", "felt": "feel", "slept": "sleep",
+    "stood": "stand", "sat": "sit", "shot": "shoot",
+    "better": "good", "worse": "bad",
+}
+
+
+def _stem_candidates(w: str) -> list[str]:
+    """Ordered base-form guesses for regular inflections (used when
+    lemminflect is unavailable or has no entry): countries->country,
+    running->run, making->make, stopped->stop, bigger->big."""
+    out: list[str] = []
+    def add(cand: str) -> None:
+        if cand and len(cand) >= 2 and cand != w and cand not in out:
+            out.append(cand)
+    def undoubled(base: str) -> str:
+        if len(base) >= 3 and base[-1] == base[-2] and base[-1] not in "aeioulesf":
+            return base[:-1]
+        return base
+    if w.endswith("ies") and len(w) > 4:
+        add(w[:-3] + "y")
+    if w.endswith("ves") and len(w) > 4:
+        add(w[:-3] + "fe")
+        add(w[:-3] + "ve")
+    if w.endswith("ing") and len(w) > 5:
+        add(w[:-3]); add(w[:-3] + "e"); add(undoubled(w[:-3]))
+    if w.endswith("ed") and len(w) > 4:
+        add(w[:-2]); add(w[:-2] + "e"); add(undoubled(w[:-2]))
+    if w.endswith(("ches", "shes", "sses", "xes", "zes")) and len(w) > 4:
+        add(w[:-2])
+    if w.endswith("es") and len(w) > 3:
+        add(w[:-2])
+    if w.endswith("s") and not w.endswith(("ss", "us", "is")) and len(w) > 3:
+        add(w[:-1])
+    if w.endswith("ily") and len(w) > 4:
+        add(w[:-3] + "y")
+    if w.endswith("ly") and len(w) > 4:
+        add(w[:-2])
+    if w.endswith("ier") and len(w) > 4:
+        add(w[:-3] + "y")
+    if w.endswith("iest") and len(w) > 5:
+        add(w[:-4] + "y")
+    if w.endswith("er") and len(w) > 4:
+        add(w[:-2]); add(w[:-2] + "e"); add(undoubled(w[:-2]))
+    if w.endswith("est") and len(w) > 5:
+        add(w[:-3]); add(w[:-3] + "e"); add(undoubled(w[:-3]))
+    if w.endswith("ness") and len(w) > 6:
+        add(w[:-4]); add(w[:-4] + "y")
+    return out
+
+
 def _split_list(value: str) -> list[str]:
     value = (value or "").strip()
     if not value:
@@ -332,23 +412,32 @@ class Dictionary:
 
     def lookup(self, word: str) -> Entry | None:
         """Lookup a word, trying inflections and simple morphology."""
-        raw = self.lookup_raw(word)
-        if raw is not None:
-            return raw
         w = normalize_text(word).strip().lower()
+        w = re.sub(r"^[^\w]+|[^\w]+$", "", w)
         if not w:
             return None
+        base = _PREFERRED_IRREGULAR.get(w)
+        if base:
+            e = self.lookup_raw(base)
+            if e is not None:
+                return e
+        raw = self.lookup_raw(w)
+        if raw is not None:
+            return raw
+        base = _IRREGULAR_LEMMAS.get(w)
+        if base:
+            e = self.lookup_raw(base)
+            if e is not None:
+                return e
         lemma = self.lemma(w)
         if lemma and lemma != w:
             e = self.lookup_raw(lemma)
             if e is not None:
                 return e
-        # strip a trailing 's / 's' / 'es'
-        for suf in ("'s", "s'", "es", "s", "ed", "ing", "ly", "er", "est"):
-            if w.endswith(suf) and len(w) > len(suf) + 2:
-                e = self.lookup_raw(w[: -len(suf)])
-                if e is not None:
-                    return e
+        for cand in _stem_candidates(w):
+            e = self.lookup_raw(cand)
+            if e is not None:
+                return e
         return None
 
     def phonetics(self, word: str) -> str:
@@ -410,18 +499,20 @@ class Dictionary:
             bases.add(m.group(1).lower())
         return bases.pop() if len(bases) == 1 else None
 
-    def _resolve_redirect(self, entry: Entry) -> Entry | None:
+    def _resolve_redirect(self, entry: Entry,
+                          use_online: bool | None = None) -> Entry | None:
         base = self._redirect_base_of(entry)
         if not base or base == entry.word:
             return None
         be = self.lookup(base)
-        if be is None and self.online:
+        online = self.online if use_online is None else use_online
+        if be is None and online:
             be = self._online_entry(base)
         if be is None or self._redirect_base_of(be) is not None:
             return None
         return be
 
-    def define(self, word: str) -> Entry:
+    def define(self, word: str, use_online: bool | None = None) -> Entry:
         """Return an Entry, synthesising a structural fallback when unknown.
 
         Redirect definitions are resolved to the base entry, and a
@@ -429,11 +520,12 @@ class Dictionary:
         fallback (with a visible note) — the learner should see what
         the word means, not "plural of the X"."""
         w = normalize_text(word).strip().lower()
+        online = self.online if use_online is None else use_online
         e = self.lookup(word)
-        if e is None and self.online and w:
+        if e is None and online and w:
             e = self._online_entry(w)
         if e is not None:
-            resolved = self._resolve_redirect(e)
+            resolved = self._resolve_redirect(e, use_online=online)
             return resolved if resolved is not None else e
         if w:
             sugg = self.suggest(w, 1)
@@ -441,7 +533,7 @@ class Dictionary:
                 import difflib
                 from dataclasses import replace as _dc_replace
 
-                if difflib.SequenceMatcher(None, w, sugg[0]).ratio() >= 0.85:
+                if len(w) >= 5 and difflib.SequenceMatcher(None, w, sugg[0]).ratio() >= 0.85:
                     cand = self.lookup(sugg[0])
                     if cand is not None:
                         note = (cand.note + " " if cand.note else "") + \
@@ -485,6 +577,18 @@ class Dictionary:
             return
         try:
             self.cache.set_lookup(key, value)
+        except Exception:
+            pass
+
+    def cache_entry(self, entry: Entry, word: str | None = None) -> None:
+        """Persist an enriched entry (e.g. with a fetched Persian
+        gloss) under the wikt: cache key so later lookups find it
+        offline."""
+        try:
+            from dataclasses import asdict
+
+            self._cache_set("wikt:" + (word or entry.word),
+                            json.dumps(asdict(entry), ensure_ascii=False))
         except Exception:
             pass
 

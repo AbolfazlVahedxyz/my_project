@@ -1834,7 +1834,7 @@ class SettingsPanel(QWidget):
         }
 
     def set_values(self, values: dict) -> None:
-        self.online_box.setChecked(bool(values.get("online", False)))
+        self.online_box.setChecked(bool(values.get("online", True)))
         self.tts_box.setChecked(bool(values.get("tts", True)))
         self.rate_slider.setValue(int(float(values.get("tts_rate", -0.4)) * 10))
         self._pending_voice = str(values.get("tts_voice", "") or "")

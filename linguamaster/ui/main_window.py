@@ -157,7 +157,7 @@ class MainWindow(QMainWindow):
             self.db.set_setting("tts_rate", "-0.4")
             self.db.set_setting("tts_slow_v1", "1")
         self.settings = {
-            "online": self.db.get_setting("online", "0") == "1",
+            "online": self.db.get_setting("online", "1") == "1",
             "tts": self.db.get_setting("tts", "1") == "1",
             "tts_rate": self._float_setting("tts_rate", -0.4),
             "tts_voice": self.db.get_setting("tts_voice", "") or "",
@@ -606,18 +606,42 @@ class MainWindow(QMainWindow):
             self.focus_page = page
         self.lesson_panel.show_lesson(lesson)
         self._update_status_stats()
-        if self.dictionary.online:
+        # Fetch online enrichment when it is enabled OR when the
+        # offline dictionary has nothing useful for this word —
+        # selecting a word must never end at "not recorded" while
+        # a one-word network lookup could answer it (the result is
+        # cached in the DB, so it is offline from then on).
+        _e = lesson.entry
+        _useless = _e is None or (not _e.fa_def and not _e.en_def)
+        if self.dictionary.online or _useless:
             threading.Thread(
                 target=self._fetch_online_word, args=(token, word, context_sentence),
                 daemon=True, name="linguamaster-word-online").start()
 
     def _fetch_online_word(self, token: int, word: str, context_sentence: str) -> None:
         try:
-            entry = self.dictionary.define(word)
+            entry = self.dictionary.define(word, use_online=True)
         except Exception:
             entry = None
-        if entry is not None and entry.source != "none":
-            self._online_word_ready.emit(token, word, context_sentence, entry)
+        if entry is None or entry.source == "none":
+            return
+        if not entry.fa_def:
+            # Wiktionary gives the English explanation; fetch the
+            # Persian equivalent too (one word, background thread)
+            # and cache the enriched entry so the word works
+            # offline from now on.
+            try:
+                fa = (self.dictionary.translate_online(entry.word) or "").strip()
+                if not fa:
+                    fa = self.translator.translate_online_text(entry.word).strip()
+            except Exception:
+                fa = ""
+            if fa and fa.lower() != entry.word.lower():
+                from dataclasses import replace as _dc_replace
+
+                entry = _dc_replace(entry, fa_def=fa)
+                self.dictionary.cache_entry(entry)
+        self._online_word_ready.emit(token, word, context_sentence, entry)
 
     def _apply_online_word(self, token, word, context_sentence, _entry) -> None:
         if token != self._lesson_token:
