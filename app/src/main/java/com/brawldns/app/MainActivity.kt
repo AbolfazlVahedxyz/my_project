@@ -194,6 +194,7 @@ class MainActivity : AppCompatActivity() {
             benchmarkPool.execute {
                 val ms = try {
                     DnsBenchmark.pingBestOf(preset.ip, preset.secondaryIp, timeoutMs = 2000)
+                        ?: preset.dohUrl?.let { DnsBenchmark.dohPing(it, 2000) }
                 } catch (_: Exception) {
                     null
                 }

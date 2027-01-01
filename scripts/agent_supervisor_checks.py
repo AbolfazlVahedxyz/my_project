@@ -71,8 +71,8 @@ for needle, label in [
     ("compileSdk 34", "compileSdk 34"),
     ("targetSdk 34", "targetSdk 34 (Android 14)"),
     ("minSdk 24", "minSdk 24 (WireGuard tunnel lib requirement)"),
-    ("versionCode 24", "versionCode 24"),
-    ('versionName "24.0"', 'versionName "24.0"'),
+    ("versionCode 25", "versionCode 25"),
+    ('versionName "25.0"', 'versionName "25.0"'),
     ("signingConfigs", "signing config present (A2)"),
     ("KEYSTORE_FILE", "release signing from CI secrets/env (A2)"),
     ("minifyEnabled true", "release minification on"),
@@ -312,6 +312,10 @@ check("C4 Warp v24", "connecting state + fast warp fail + button-ON regression",
     "app/src/main/java/com/brawldns/app/WarpClient.kt", "connectTimeout = 4_000") and has(
     "scripts/emulator_test.sh", "BUTTON_ON_OK") and has(
     ".github/workflows/build-apk.yml", "v24.*"))
+check("C4 Warp v25", "usable-response racing + doh benchmark (udp53 hijack fix)", has(
+    "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "isUsableResponse") and has(
+    "app/src/main/java/com/brawldns/app/DnsBenchmark.kt", "dohPing") and has(
+    ".github/workflows/build-apk.yml", "v25.*"))
 check("C4 Runtime v15", "droidloom/redroid game-test workflow present", has(
     ".github/workflows/droidloom-game-test.yml", "droidloom_game_test.sh") and has(
     "scripts/droidloom_game_test.sh", "DROIDLOOM_RESULT"))

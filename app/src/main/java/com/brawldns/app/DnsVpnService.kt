@@ -1121,15 +1121,33 @@ class DnsVpnService : VpnService() {
                 tcp(cfg.dns)
             }
         }
-        if (legs.size == 1) return legs[0]()
+        // v25 (from a field DNS log screenshot): on hijacked/throttled
+        // Iranian networks UDP/TCP port 53 yields only 3.7s timeouts or
+        // instant SERVFAIL answers, so Supercell hosts never resolve and
+        // the game cannot open. Always race the encrypted transports too
+        // when the preset offers them; port 443/853 legs bypass the
+        // port-53 interception.
+        if (cfg.mode != DnsMode.DOH) doh()
+        if (cfg.mode != DnsMode.DOT) dot()
+        if (legs.size == 1) {
+            val only = legs[0]()
+            return if (isUsableResponse(only, payload)) only else null
+        }
         val winner = java.util.concurrent.atomic.AtomicReference<ByteArray?>()
         val done = java.util.concurrent.CountDownLatch(1)
+        val remainingLegs = java.util.concurrent.atomic.AtomicInteger(legs.size)
         for (leg in legs) {
             Thread {
                 try {
                     val r = leg()
-                    if (r != null && winner.compareAndSet(null, r)) done.countDown()
+                    if (isUsableResponse(r, payload) && winner.compareAndSet(null, r)) {
+                        done.countDown()
+                    }
                 } catch (_: Exception) {
+                } finally {
+                    // v25: every leg finished without a usable answer ->
+                    // stop waiting instead of burning the full timeout.
+                    if (remainingLegs.decrementAndGet() == 0) done.countDown()
                 }
             }.apply { isDaemon = true }.start()
         }
@@ -1139,6 +1157,16 @@ class DnsVpnService : VpnService() {
             Thread.currentThread().interrupt()
         }
         return winner.get()
+    }
+
+    /** v25: a leg only wins with a well-formed NOERROR/NXDOMAIN answer for our query ID. */
+    private fun isUsableResponse(resp: ByteArray?, payload: ByteArray): Boolean {
+        if (resp == null || resp.size < 12) return false
+        if ((resp[2].toInt() and 0x80) == 0) return false // QR bit must be set
+        val payloadId = DnsPacket.messageId(payload) ?: return false
+        if (DnsPacket.messageId(resp) != payloadId) return false
+        val rcode = resp[3].toInt() and 0x0F
+        return rcode == 0 || rcode == 3
     }
 
     private fun queryUdp(payload: ByteArray, ip: String, timeoutMs: Int): ByteArray? {

@@ -176,3 +176,22 @@ timeouts tightened (4s connect / 6s read) and the startup probe reduced
 to 2 tries x 1.5s so blocked networks fall back to direct+Iranian DNS
 in seconds; proceedOnce ignores destroyed activities. The emulator
 suite now asserts the button actually reaches ON (BUTTON_ON_OK).
+
+## v25 addendum — UDP/53 hijack (from user DNS-log screenshot)
+
+The user emailed a screenshot of LogsActivity (2027-01-01 16:23): almost
+every query FAILed — mostly at the full 3700ms upstream timeout
+(3000ms + 700ms grace), some fast at 600-2500ms, one OK at 138ms. All
+Supercell hosts (game.brawlstarsgame.com, collector.snowplow.supercell.com,
+cdn.id.supercell.com, ...) failed, so the game could not resolve its
+servers. Diagnosis: on this network port 53 is intercepted — the ISP
+resolver either never answers (timeout) or answers fast with
+SERVFAIL-class errors; since v13 racing already forwarded the first
+non-null packet, error answers also short-circuited. v25 fixes the
+upstream path: DoH and DoT legs now always race (any mode) when the
+preset offers them, only well-formed NOERROR/NXDOMAIN answers matching
+the query ID can win (isUsableResponse), the latch completes as soon as
+every leg finished so dead networks fail fast, pingUdp rejects non-zero
+rcodes, and auto-best benchmarking falls back to per-preset DoH probing
+(dohPing) so presets with working HTTPS transports win even when
+UDP/53 is dead.

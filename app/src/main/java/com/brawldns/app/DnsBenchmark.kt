@@ -27,12 +27,30 @@ object DnsBenchmark {
             socket.receive(resp)
             val elapsedMs = (System.nanoTime() - start) / 1_000_000
             val data = buf.copyOf(resp.length)
-            if (resp.length < 12 || DnsPacket.messageId(data) != id) null else elapsedMs
+            if (resp.length < 12 || DnsPacket.messageId(data) != id) null
+            // v25: an ISP-hijacked resolver can answer instantly with
+            // SERVFAIL — that does not count as a live resolver.
+            else if ((data[3].toInt() and 0x0F) != 0) null else elapsedMs
         } catch (e: Exception) {
             null
         } finally {
             socket.close()
         }
+    }
+
+    /**
+     * v25: DoH latency probe (same example.com question over HTTPS). Used
+     * when UDP/53 yields nothing — e.g. networks where port 53 is
+     * hijacked but 443 to the preset's DoH endpoint still answers.
+     */
+    fun dohPing(dohUrl: String, timeoutMs: Int = 2000): Long? {
+        val id = Random().nextInt(65536)
+        val query = DnsPacket.buildQuery("example.com", DnsPacket.TYPE_A, id)
+        val start = System.nanoTime()
+        val resp = DohClient.query(dohUrl, query, timeoutMs) ?: return null
+        if (resp.size < 12 || DnsPacket.messageId(resp) != id) return null
+        if ((resp[3].toInt() and 0x0F) != 0) return null
+        return (System.nanoTime() - start) / 1_000_000
     }
 
     /**
