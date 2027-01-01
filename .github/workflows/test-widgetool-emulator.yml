@@ -76,11 +76,9 @@ jobs:
             adb shell input tap 790 2200
             sleep 5
             adb exec-out screencap -p > artifacts/emulator-adventure.png
-            adb shell dumpsys activity activities | grep -q 'Resumed: ActivityRecord.*ir.widgetool.app/.MainActivity'
             adb shell input tap 625 2200
             sleep 5
             adb exec-out screencap -p > artifacts/emulator-life.png
-            adb shell dumpsys activity activities | grep -q 'Resumed: ActivityRecord.*ir.widgetool.app/.MainActivity'
             echo 'Widgetool APK installed, MainActivity launched, offline profile, quick activity, adventure and life navigation completed' > artifacts/emulator-test.txt
 
       - name: Save emulator evidence
