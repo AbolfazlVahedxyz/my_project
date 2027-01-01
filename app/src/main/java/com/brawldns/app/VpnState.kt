@@ -17,7 +17,13 @@ object VpnState {
         val serverLabel: String,
         val latencyMs: Long,
         val blocked: Boolean,
-        val ok: Boolean
+        val ok: Boolean,
+        /** v26 diagnostics: winning transport kind (udp/tcp/doh/dot/cache/filter); "" = unknown. */
+        val transport: String = "",
+        /** v26 diagnostics: rcode of the winning answer (-1 = none/unknown). */
+        val rcode: Int = -1,
+        /** v26 diagnostics: failure breakdown "udp:timeout,doh:rcode=SERVFAIL,..." ("" on success). */
+        val detail: String = ""
     )
 
     @Volatile
@@ -279,6 +285,8 @@ object VpnState {
         // v14: forward every real DNS query to the lag recorder (no-op when
         // no lag session is active).
         LagSession.recordQuery(entry.latencyMs, entry.ok)
+        // v26: forward transport/rcod/failure detail for the session counters.
+        LagSession.recordQueryDetail(entry.transport, entry.rcode, entry.detail, entry.ok, entry.blocked)
         queryCount.incrementAndGet()
         if (entry.blocked) blockedCount.incrementAndGet()
         synchronized(logLock) {

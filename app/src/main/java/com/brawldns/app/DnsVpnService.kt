@@ -194,6 +194,7 @@ class DnsVpnService : VpnService() {
                 ?: Prefs.isWarpEnabled(this)
         )
 
+        DiagLog.e("VPN", "start requested label=${cfg.label} dns=${cfg.dns} mode=${cfg.mode} boost=${cfg.boostEnabled} warp=${cfg.warpEnabled}")
         if (running) stopVpn()
         startVpn(cfg)
         return START_STICKY
@@ -294,6 +295,7 @@ class DnsVpnService : VpnService() {
         vpnInterface = builder.establish()
         if (vpnInterface == null) {
             Log.e(TAG, "VPN establish() returned null - VPN permission missing?")
+            DiagLog.e("ERR", "VPN establish() returned null (permission/another VPN?)")
             VpnState.onStopped()
             VpnState.setLastError("روشن نشد: VPN دیگری فعال است یا مجوز VPN داده نشده")
             stopSelf()
@@ -312,6 +314,7 @@ class DnsVpnService : VpnService() {
         routeOptimizer.clear()
         pool = Executors.newFixedThreadPool(16)
         Log.i(TAG, "VPN up dns=${cfg.dns} mode=${cfg.mode} filter=${cfg.filterEnabled} gen=$gen routes=${routeIps.size}")
+        DiagLog.e("VPN", "up label=${cfg.label} mode=${cfg.mode} dns=${cfg.dns} secondary=${cfg.secondaryDns.ifEmpty { "-" }} doh=${if (cfg.dohUrl != null) "yes" else "no"} dot=${if (cfg.dotHost != null) "yes" else "no"} boost=${cfg.boostEnabled} warp=${cfg.warpEnabled}")
         val tunOut = FileOutputStream(vpnInterface!!.fileDescriptor)
         worker = Thread(VpnWorker(vpnInterface!!.fileDescriptor, cfg, tunOut)).also { it.start() }
         if (cfg.prefetchEnabled) startPrefetch(cfg, gen)
@@ -357,6 +360,7 @@ class DnsVpnService : VpnService() {
                     "WarpTunnel config ready endpoint=$endpointLabel " +
                         "addrs=${resolved.config.v4}/${resolved.config.v6}"
                 )
+                DiagLog.e("WARP", "config ready endpoint=$endpointLabel")
                 val profileText = WarpClient.buildProfileText(resolved.privateKeyB64, resolved.config)
                 val wgConfig = Config.parse(BufferedReader(StringReader(profileText)))
                 backend = GoBackend(applicationContext)
@@ -382,6 +386,7 @@ class DnsVpnService : VpnService() {
                 if (generation.get() != gen) return@Thread
                 if (handshakeMs <= 0) {
                     runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) }
+                    DiagLog.e("WARP", "no handshake within ${WARP_HANDSHAKE_TIMEOUT_MS}ms -> direct fallback")
                     warpFallback(cfg, gen, "no-handshake-${WARP_HANDSHAKE_TIMEOUT_MS}ms")
                     return@Thread
                 }
@@ -399,6 +404,7 @@ class DnsVpnService : VpnService() {
                 if (generation.get() != gen) return@Thread
                 if (!probeOk) {
                     runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) }
+                    DiagLog.e("WARP", "traffic probe failed (1.1.1.1+supercell via tunnel) -> direct fallback")
                     warpFallback(cfg, gen, "traffic-probe-failed")
                     return@Thread
                 }
@@ -407,11 +413,13 @@ class DnsVpnService : VpnService() {
                 LagSession.start(this, cfg.label, cfg.boostGameId)
                 LagSession.recordWarp("up_endpoint=${endpointLabel}_probe=ok")
                 Log.i(TAG, "WarpTunnel UP endpoint=$endpointLabel handshake=ok")
+                DiagLog.e("WARP", "up endpoint=$endpointLabel probe=ok")
                 startWarpStatsLoop(cfg, gen, backend, tunnel, endpointLabel, resolved.config.peerPublicKey)
                 startEgressFetch(gen)
                 startLagSampler(cfg, gen)
             } catch (e: Exception) {
                 Log.w(TAG, "WarpTunnel failed (${e.message}), falling back to direct")
+                DiagLog.e("WARP", "startup failed: ${e.message} -> direct fallback")
                 if (backend != null && tunnel != null) {
                     runCatching { backend.setState(tunnel, Tunnel.State.DOWN, null) }
                 }
@@ -432,6 +440,7 @@ class DnsVpnService : VpnService() {
         VpnState.recordWarp(false, -1L, 0L, 0L, "", fallback = true)
         LagSession.recordWarp("fallback_$why")
         Log.w(TAG, "WarpTunnel FALLBACK direct: $why")
+        DiagLog.e("WARP", "fallback to direct: $why")
         val routeIps = if (cfg.relayEnabled && cfg.boostEnabled) {
             runCatching { harvestRouteIps(cfg) }.getOrDefault(emptyList())
         } else {
@@ -474,6 +483,7 @@ class DnsVpnService : VpnService() {
                 } catch (_: Exception) {
                 }
             }
+            DiagLog.e("WARP", "probe $host:$port ok=$ok")
             if (!ok) return false
         }
         return true
@@ -890,10 +900,12 @@ class DnsVpnService : VpnService() {
                     VpnState.lastProbeMs = -1L
                     VpnState.lastProbeOk = false
                     Log.w(TAG, "upstream probe failed ($failures/$PROBE_FAILURE_LIMIT) for ${cfg.dns}")
+                    DiagLog.e("PROBE", "upstream probe failed ($failures/$PROBE_FAILURE_LIMIT) dns=${cfg.dns}")
                 }
                 if (failures >= PROBE_FAILURE_LIMIT) {
                     val target = nextFallback(cfg) ?: break
                     Log.w(TAG, "auto-failover ${cfg.dns} -> ${target.ip} (${target.id})")
+                    DiagLog.e("PROBE", "auto-failover ${cfg.dns} -> ${target.ip} (${target.id})")
                     Prefs.setPresetId(this, target.id)
                     Prefs.setCustomIp(this, "")
                     try {
@@ -1097,6 +1109,14 @@ class DnsVpnService : VpnService() {
         return (System.nanoTime() - start) / 1_000_000
     }
 
+    /** v26 diagnostics carrier: winning answer + winning leg + every leg's outcome. */
+    private data class UpstreamResult(
+        val resp: ByteArray?,
+        val winner: String = "",
+        val rcode: Int = -1,
+        val outcomes: List<Pair<String, String>> = emptyList()
+    )
+
     /**
      * Upstream resolution — v13 RACING (Intra/Nebulo technique): every leg
      * fires at once and the first valid answer wins, replacing the old
@@ -1105,13 +1125,19 @@ class DnsVpnService : VpnService() {
      * to each lookup; racing secondary-IP and TCP legs answers within
      * ~1 RTT whenever UDP is dead. Losing legs are daemon threads that
      * expire at their own socket timeout and simply discard results.
+     *
+     * v25: always race the encrypted DoH/DoT legs too (port 443/853 bypass
+     * port-53 interception); only well-formed NOERROR/NXDOMAIN answers win.
+     * v26: legs are labelled and every leg's outcome is classified
+     * (ok/nxdomain/timeout/conn-fail/rcodename/...) so the query log shows
+     * exactly WHERE resolution breaks on hostile networks.
      */
-    private fun upstreamQuery(payload: ByteArray, cfg: Cfg, timeoutMs: Int = 3000): ByteArray? {
-        val legs = ArrayList<() -> ByteArray?>()
-        fun udp(ip: String) { legs.add { queryUdp(payload, ip, timeoutMs) } }
-        fun tcp(ip: String) { legs.add { TcpDns.queryTcp(ip, payload, timeoutMs) { s -> protectSocket(s) } } }
-        fun doh() { legs.add { cfg.dohUrl?.let { DohClient.query(it, payload, timeoutMs) } } }
-        fun dot() { legs.add { cfg.dotHost?.let { TcpDns.queryDot(it, payload, timeoutMs) { s -> protectSocket(s) } } } }
+    private fun upstreamQuery(payload: ByteArray, cfg: Cfg, timeoutMs: Int = 3000): UpstreamResult {
+        val legs = ArrayList<Pair<String, () -> ByteArray?>>()
+        fun udp(ip: String) { legs.add("udp:$ip" to { queryUdp(payload, ip, timeoutMs) }) }
+        fun tcp(ip: String) { legs.add("tcp:$ip" to { TcpDns.queryTcp(ip, payload, timeoutMs) { s -> protectSocket(s) } }) }
+        fun doh() { legs.add("doh" to { cfg.dohUrl?.let { DohClient.query(it, payload, timeoutMs) } }) }
+        fun dot() { legs.add("dot" to { cfg.dotHost?.let { TcpDns.queryDot(it, payload, timeoutMs) { s -> protectSocket(s) } } }) }
         when (cfg.mode) {
             DnsMode.DOH -> { doh(); udp(cfg.dns) }
             DnsMode.DOT -> { dot(); udp(cfg.dns) }
@@ -1130,17 +1156,18 @@ class DnsVpnService : VpnService() {
         if (cfg.mode != DnsMode.DOH) doh()
         if (cfg.mode != DnsMode.DOT) dot()
         if (legs.size == 1) {
-            val only = legs[0]()
-            return if (isUsableResponse(only, payload)) only else null
+            val (label, leg) = legs[0]
+            return runLeg(label, leg, payload, timeoutMs)
         }
-        val winner = java.util.concurrent.atomic.AtomicReference<ByteArray?>()
+        val winner = java.util.concurrent.atomic.AtomicReference<UpstreamResult?>()
         val done = java.util.concurrent.CountDownLatch(1)
         val remainingLegs = java.util.concurrent.atomic.AtomicInteger(legs.size)
-        for (leg in legs) {
+        val outcomes = java.util.Collections.synchronizedList(ArrayList<Pair<String, String>>())
+        for ((label, leg) in legs) {
             Thread {
                 try {
-                    val r = leg()
-                    if (isUsableResponse(r, payload) && winner.compareAndSet(null, r)) {
+                    val r = runLeg(label, leg, payload, timeoutMs, outcomes)
+                    if (r.resp != null && winner.compareAndSet(null, r)) {
                         done.countDown()
                     }
                 } catch (_: Exception) {
@@ -1156,7 +1183,64 @@ class DnsVpnService : VpnService() {
         } catch (_: InterruptedException) {
             Thread.currentThread().interrupt()
         }
-        return winner.get()
+        val snap = synchronized(outcomes) { outcomes.toList() }
+        val w = winner.get()
+        if (w != null) return w.copy(outcomes = snap)
+        // failure: legs still running at latch timeout are marked pending.
+        val seen = snap.map { it.first }.toSet()
+        val full = snap + legs.map { it.first }.filter { it !in seen }.map { it to "pending" }
+        return UpstreamResult(null, "", -1, full)
+    }
+
+    private fun runLeg(
+        label: String,
+        leg: () -> ByteArray?,
+        payload: ByteArray,
+        timeoutMs: Int,
+        outcomes: MutableList<Pair<String, String>>? = null
+    ): UpstreamResult {
+        val t0 = System.nanoTime()
+        var resp: ByteArray? = null
+        var threw = false
+        try {
+            resp = leg()
+        } catch (_: Exception) {
+            threw = true
+        }
+        val elapsedMs = (System.nanoTime() - t0) / 1_000_000
+        val outcome = classifyLeg(resp, payload, elapsedMs, timeoutMs, threw)
+        outcomes?.add(label to outcome)
+        val usable = outcome == "ok" || outcome == "nxdomain"
+        return if (usable && resp != null) {
+            UpstreamResult(resp, label, if (outcome == "ok") 0 else 3, listOf(label to outcome))
+        } else {
+            UpstreamResult(null, "", -1, listOf(label to outcome))
+        }
+    }
+
+    /** v26: why a leg produced no usable answer (or which rcode it returned). */
+    private fun classifyLeg(
+        resp: ByteArray?,
+        payload: ByteArray,
+        elapsedMs: Long,
+        timeoutMs: Int,
+        threw: Boolean
+    ): String {
+        if (threw) return "error"
+        if (resp == null) return if (elapsedMs >= timeoutMs * 0.9) "timeout" else "conn-fail"
+        if (resp.size < 12) return "garbage"
+        if ((resp[2].toInt() and 0x80) == 0) return "not-response"
+        val payloadId = DnsPacket.messageId(payload) ?: return "garbage"
+        if (DnsPacket.messageId(resp) != payloadId) return "wrong-id"
+        return when (val rc = resp[3].toInt() and 0x0F) {
+            0 -> "ok"
+            3 -> "nxdomain"
+            1 -> "rcode=FORMERR"
+            2 -> "rcode=SERVFAIL"
+            4 -> "rcode=NOTIMP"
+            5 -> "rcode=REFUSED"
+            else -> "rcode=$rc"
+        }
     }
 
     /** v25: a leg only wins with a well-formed NOERROR/NXDOMAIN answer for our query ID. */
@@ -1196,6 +1280,7 @@ class DnsVpnService : VpnService() {
 
     override fun onRevoke() {
         Log.i(TAG, "VPN revoked by system/user")
+        DiagLog.e("VPN", "revoked by system/user")
         stopVpn()
         VpnState.onStopped()
         stopSelf()
@@ -1334,7 +1419,7 @@ class DnsVpnService : VpnService() {
                 val blocked = DnsPacket.buildBlockedResponse(payload)
                 if (blocked != null) {
                     respond(blocked)
-                    record(domain, qtype, true, true, startNs)
+                    record(domain, qtype, true, true, startNs, transport = "filter")
                     return
                 }
             }
@@ -1353,13 +1438,17 @@ class DnsVpnService : VpnService() {
                 val hit = cache.get(domain, qtype, qclass, DnsPacket.messageId(payload) ?: 0)
                 if (hit != null) {
                     respond(hit)
-                    record(domain, qtype, false, true, startNs)
+                    record(
+                        domain, qtype, false, true, startNs, transport = "cache",
+                        rcode = if (hit.size >= 12) hit[3].toInt() and 0x0F else -1
+                    )
                     return
                 }
             }
 
             // 3) Upstream with fallbacks (+ v12 steering for game hosts).
-            val resp0 = upstreamQuery(payload, cfg)
+            val up = upstreamQuery(payload, cfg)
+            val resp0 = up.resp
             val resp = if (resp0 != null && steer) steerWithOptimizer(resp0, domain) ?: resp0 else resp0
             val ms = (System.nanoTime() - startNs) / 1_000_000
             if (resp != null) {
@@ -1370,23 +1459,33 @@ class DnsVpnService : VpnService() {
                 respond(resp)
                 VpnState.record(
                     VpnState.QueryLogEntry(
-                        System.currentTimeMillis(), domain, qtype, cfg.label, ms, false, true
+                        System.currentTimeMillis(), domain, qtype, cfg.label, ms, false, true,
+                        transport = up.winner.substringBefore(':'), rcode = up.rcode
                     )
                 )
             } else {
+                // v26: record WHY every leg failed (timeout/SERVFAIL/...).
+                val detail = up.outcomes.joinToString(",") {
+                    "${it.first.substringBefore(':')}:${it.second}"
+                }
                 VpnState.record(
                     VpnState.QueryLogEntry(
-                        System.currentTimeMillis(), domain, qtype, cfg.label, ms, false, false
+                        System.currentTimeMillis(), domain, qtype, cfg.label, ms, false, false,
+                        detail = detail
                     )
                 )
             }
         }
 
-        private fun record(domain: String, qtype: Int, blocked: Boolean, ok: Boolean, startNs: Long) {
+        private fun record(
+            domain: String, qtype: Int, blocked: Boolean, ok: Boolean, startNs: Long,
+            transport: String = "", rcode: Int = -1, detail: String = ""
+        ) {
             val ms = (System.nanoTime() - startNs) / 1_000_000
             VpnState.record(
                 VpnState.QueryLogEntry(
-                    System.currentTimeMillis(), domain, qtype, cfg.label, ms, blocked, ok
+                    System.currentTimeMillis(), domain, qtype, cfg.label, ms, blocked, ok,
+                    transport = transport, rcode = rcode, detail = detail
                 )
             )
         }

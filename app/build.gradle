@@ -27,8 +27,8 @@ android {
         // the foreground-service type for the VPN service is declared in the
         // manifest (specialUse) to satisfy Android 14 rules.
         targetSdk 34
-        versionCode 25
-        versionName "25.0"
+        versionCode 26
+        versionName "26.0"
     }
 
     signingConfigs {

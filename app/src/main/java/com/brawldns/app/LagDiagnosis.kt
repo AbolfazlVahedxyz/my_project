@@ -21,6 +21,8 @@ object LagDiagnosis {
         INSUFFICIENT_DATA,
         DNS_FAILING,
         DNS_SLOW,
+        PORT53_BLOCKED,
+        NO_DNS_PATH,
         ROUTE_FAR,
         LINK_UNSTABLE,
         ROUTE_CONGESTED,
@@ -50,7 +52,11 @@ object LagDiagnosis {
         queryCount: Long,
         queryFail: Long,
         avgQueryMs: Long,
-        egressColo: String?
+        egressColo: String?,
+        // v26 transport counters (-1 = unknown, keeps old callers/tests valid).
+        udpWins: Long = -1,
+        encryptedWins: Long = -1,
+        servfailAnswers: Long = 0
     ): Diagnosis {
         val enoughProbes = stats.count >= MIN_PROBES
         val enoughQueries = queryCount >= MIN_QUERIES
@@ -59,6 +65,29 @@ object LagDiagnosis {
                 Verdict.INSUFFICIENT_DATA,
                 "not enough samples yet",
                 "Keep DNS/boost on and play for a few seconds, then read the verdict."
+            )
+        }
+
+        // v26: name the exact transport problem before the generic verdicts.
+        if (queryCount >= MIN_QUERIES && udpWins == 0L && encryptedWins == 0L &&
+            queryFail >= MIN_QUERIES
+        ) {
+            return Diagnosis(
+                Verdict.NO_DNS_PATH,
+                "no DNS transport answers on this network (plain and encrypted DNS both failing)",
+                "BrawlDNS cannot resolve anything here: test the internet WITHOUT the app; if the browser also fails, the network/ISP is down for DNS — try mobile data or another network."
+            )
+        }
+        if (queryCount >= MIN_QUERIES && udpWins == 0L && encryptedWins > 0) {
+            val hijacked = servfailAnswers >= 3
+            return Diagnosis(
+                Verdict.PORT53_BLOCKED,
+                if (hijacked) {
+                    "plain DNS (port 53) is hijacked on this network ($servfailAnswers SERVFAIL answers) but encrypted DNS works"
+                } else {
+                    "plain DNS (port 53) is blocked on this network but encrypted DNS (DoH/DoT) works"
+                },
+                "Keep BrawlDNS ON: resolution uses encrypted DoH/DoT which bypasses the port-53 block. If the game still will not open, the block is deeper than DNS — try WARP/boost or another network."
             )
         }
 

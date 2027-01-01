@@ -59,6 +59,13 @@
     <string name="lag_share_button">اشتراک گزارش لگ</string>
     <string name="lag_share_title">گزارش لگ BrawlDNS</string>
     <string name="lag_no_data">هنوز دادهٔ لگی ثبت نشده؛ اول بوست/DNS را روشن کن و چند ثانیه بازی کن</string>
+    <string name="share_diag">اشتراک گزارش عیب‌یابی</string>
+    <string name="diag_h_none">هنوز کوئری کافی ثبت نشده؛ DNS را روشن کن و چند ثانیه صبر کن</string>
+    <string name="diag_h_healthy">وضعیت DNS سالم است</string>
+    <string name="diag_h_port53">مشکل مشخص شد: پورت ۵۳ روی این شبکه کار نمی‌کند؛ پاسخ‌ها از DoH/DoT می‌آیند</string>
+    <string name="diag_h_hijack">مشکل مشخص شد: اپراتور پاسخ جعلی SERVFAIL می‌فرستد؛ مسیر امن لازم است</string>
+    <string name="diag_h_alldead">مشکل مشخص شد: هیچ مسیری DNS جواب نمی‌دهد — اینترنت را بدون برنامه تست کن</string>
+    <string name="diag_h_partial">بعضی کوئری‌ها خطا می‌خورند؛ علت هر خطا کنارش نوشته شده است</string>
     <string name="lag_live_empty">ثبت لگ: هنوز نمونه‌ای نیست؛ بوست/DNS را روشن کن و چند ثانیه بازی کن.</string>
     <string name="lag_live_saved">ثبت لگ: گزارش ذخیره‌شده از اجرای قبلی موجود است؛ برای ارسال، دکمهٔ زیر را بزن.</string>
     <string name="lag_live_lost">ثبت لگ • %1$d نمونه • همه از دست رفته‌اند (%2$d)</string>

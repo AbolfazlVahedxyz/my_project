@@ -175,6 +175,21 @@ echo "big-button reached ON: $BUTTON_ON"
 [ "$BUTTON_ON" = "1" ] || fail "big button never reached ON after VPN approval"
 echo "BUTTON_ON_OK"
 
+# v26: the diagnostics log screen must render (summary header + share button).
+tap_by rid "buttonLogs" logs_btn || true
+sleep 2
+DIAG_OK=0
+for _try in 1 2 3; do
+  dump_ui "$ART/ui_diag.xml"
+  if grep -q 'textDiagSummary' "$ART/ui_diag.xml" 2>/dev/null && grep -q 'buttonShareDiag' "$ART/ui_diag.xml" 2>/dev/null; then DIAG_OK=1; break; fi
+  sleep 2
+done
+echo "diag log screen rendered: $DIAG_OK"
+[ "$DIAG_OK" = "1" ] || fail "diagnostics log screen did not render (textDiagSummary/buttonShareDiag missing)"
+echo "DIAG_LOGS_OK"
+adb shell input keyevent 4
+sleep 1
+
 # ---- assertions ----------------------------------------------------------------
 PID=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)
 [ -n "$PID" ] || fail "app process died after VPN approval"

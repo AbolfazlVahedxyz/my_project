@@ -195,3 +195,27 @@ every leg finished so dead networks fail fast, pingUdp rejects non-zero
 rcodes, and auto-best benchmarking falls back to per-preset DoH probing
 (dohPing) so presets with working HTTPS transports win even when
 UDP/53 is dead.
+
+## v26 diagnostics — logs that say WHERE the problem is (2027-01-01)
+Motivated by the same field screenshot as v25: the old log line
+"[FAIL 3700ms]" carried no cause, so a user screenshot could not localize
+the fault without guessing. v26 instruments every layer:
+- DNS legs are labelled (udp:<ip>/tcp:<ip>/doh/dot) and each leg's outcome
+  is classified (ok, nxdomain, timeout, conn-fail, rcode=SERVFAIL/REFUSED/
+  FORMERR/NOTIMP, garbage, wrong-id, not-response, error, pending).
+  Winning answers record transport + rcode in the query log; total
+  failures record the full per-leg breakdown ("udp:timeout,doh:timeout,
+  dot:conn-fail"). Cache/filter answers are labelled too.
+- Logs screen: headline verdict (DiagAnalyzer) in Persian naming the
+  fault — port-53 blocked but DoH/DoT answering, ISP SERVFAIL hijack,
+  no DNS path at all, healthy, partial — plus OK/FAIL/blocked counts,
+  per-transport wins and the top failure cause. Auto-refreshes every 2.5s.
+- DiagLog events: VPN start/establish/up, WARP config/handshake/traffic
+  probe per target (1.1.1.1 vs supercell separately)/fallback reason,
+  watchdog probe failures + auto-failover, benchmark per-preset UDP/DoH
+  results and the chosen preset.
+- Lag report gains transports summary (wins per transport, rcodes,
+  failure causes) + diag event tail; LagDiagnosis gains PORT53_BLOCKED
+  and NO_DNS_PATH verdicts (only when transport counters are supplied).
+- One-tap share on the Logs screen sends the complete text report
+  (paste into chat/e-mail instead of screenshots).

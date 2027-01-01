@@ -219,6 +219,7 @@ class MainActivity : AppCompatActivity() {
                 val ms = listOfNotNull(udpMs.get(), dohMs.get()).minOrNull()
                 runOnUiThread {
                     latencyById[preset.id] = ms
+                    DiagLog.e("BENCH", "${preset.id} udp=${udpMs.get() ?: -1} doh=${dohMs.get() ?: -1}")
                     if (remaining.decrementAndGet() == 0) {
                         if (onDone != null) {
                             onDone()
@@ -241,6 +242,7 @@ class MainActivity : AppCompatActivity() {
         val iranian = answered.filter { it.key in DnsPresets.IRANIAN_IDS }
         val best = (iranian.ifEmpty { answered })
             .minByOrNull { it.value!! } ?: return false
+        DiagLog.e("BENCH", "chosen=${best.key} ms=${best.value} iranian=${best.key in DnsPresets.IRANIAN_IDS}")
         Prefs.setPresetId(this, best.key)
         // A benchmark win clears any custom override so the choice is obvious.
         Prefs.setCustomIp(this, "")

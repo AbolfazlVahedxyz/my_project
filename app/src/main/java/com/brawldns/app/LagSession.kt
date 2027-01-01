@@ -90,6 +90,11 @@ object LagSession {
     private val queryLatencyTotalMs = AtomicLong(0)
     private val queryLatencySamples = AtomicLong(0)
 
+    // v26 diagnostics: transport wins, winning rcodes, per-leg failure causes.
+    private val transportWins = java.util.concurrent.ConcurrentHashMap<String, AtomicLong>()
+    private val rcodeCounts = java.util.concurrent.ConcurrentHashMap<Int, AtomicLong>()
+    private val failOutcomes = java.util.concurrent.ConcurrentHashMap<String, AtomicLong>()
+
     fun start(ctx: Context, label: String, boostGame: String) {
         synchronized(lock) {
             probes.clear()
@@ -107,6 +112,9 @@ object LagSession {
             queryFailCount.set(0)
             queryLatencyTotalMs.set(0)
             queryLatencySamples.set(0)
+            transportWins.clear()
+            rcodeCounts.clear()
+            failOutcomes.clear()
             active = true
             logFile = runCatching { File(ctx.applicationContext.filesDir, FILE_NAME) }.getOrNull()
             logFile?.let { f ->
@@ -141,6 +149,56 @@ object LagSession {
         queryLatencyTotalMs.addAndGet(ms)
         queryLatencySamples.incrementAndGet()
         if (!ok) queryFailCount.incrementAndGet()
+    }
+
+    /** v26: per-query transport detail forwarded from VpnState.record. */
+    fun recordQueryDetail(transport: String, rcode: Int, detail: String, ok: Boolean, blocked: Boolean) {
+        if (!active) return
+        if (ok && !blocked && transport.isNotEmpty()) bump(transportWins, transport)
+        if (rcode >= 0) bump(rcodeCounts, rcode)
+        if (!ok && detail.isNotEmpty()) {
+            for (token in detail.split(",")) {
+                val t = token.trim()
+                if (t.contains(':')) bump(failOutcomes, t)
+            }
+        }
+    }
+
+    private fun <K> bump(map: java.util.concurrent.ConcurrentHashMap<K, AtomicLong>, key: K) {
+        map.computeIfAbsent(key) { AtomicLong(0) }.incrementAndGet()
+    }
+
+    fun udpWins(): Long = transportWins["udp"]?.get() ?: 0L
+
+    fun encryptedWins(): Long =
+        (transportWins["doh"]?.get() ?: 0L) + (transportWins["dot"]?.get() ?: 0L)
+
+    fun servfailAnswers(): Long =
+        failOutcomes.entries.filter { it.key.endsWith("rcode=SERVFAIL") }.sumOf { it.value.get() }
+
+    /** v26: compact transports summary for reports ("" when nothing recorded). */
+    fun transportSummaryText(): String {
+        if (transportWins.isEmpty() && failOutcomes.isEmpty()) return ""
+        val sb = StringBuilder()
+        if (transportWins.isNotEmpty()) {
+            sb.append("answered via: ").append(
+                transportWins.entries.sortedByDescending { it.value.get() }
+                    .joinToString(" ") { "${it.key}=${it.value.get()}" }
+            ).append("\n")
+        }
+        if (rcodeCounts.isNotEmpty()) {
+            sb.append("response rcodes: ").append(
+                rcodeCounts.entries.sortedBy { it.key }
+                    .joinToString(" ") { "${it.key}=${it.value.get()}" }
+            ).append("\n")
+        }
+        if (failOutcomes.isNotEmpty()) {
+            sb.append("failure causes: ").append(
+                failOutcomes.entries.sortedByDescending { it.value.get() }
+                    .joinToString(" ") { "${it.key}=${it.value.get()}" }
+            ).append("\n")
+        }
+        return sb.toString().trimEnd('\n')
     }
 
     fun recordBoostEndpoint(ip: String, ms: Long) {
@@ -259,7 +317,8 @@ object LagSession {
                 egress = parsed.egress,
                 egressColo = parsed.egressColo,
                 relay = parsed.relay,
-                warp = parsed.warp
+                warp = parsed.warp,
+                diagEvents = DiagLog.tailText(40)
             )
         }
         return renderReport(
@@ -278,7 +337,12 @@ object LagSession {
             egress = synchronized(lock) { egressDesc },
             egressColo = synchronized(lock) { egressColo },
             relay = synchronized(lock) { relayDesc },
-            warp = synchronized(lock) { warpDesc }
+            warp = synchronized(lock) { warpDesc },
+            transportSummary = transportSummaryText(),
+            diagEvents = DiagLog.tailText(40),
+            udpWins = udpWins(),
+            encryptedWins = encryptedWins(),
+            servfailAnswers = servfailAnswers()
         )
     }
 
@@ -368,7 +432,12 @@ object LagSession {
         egress: String = "",
         egressColo: String = "",
         relay: String = "",
-        warp: String = ""
+        warp: String = "",
+        transportSummary: String = "",
+        diagEvents: String = "",
+        udpWins: Long = -1,
+        encryptedWins: Long = -1,
+        servfailAnswers: Long = 0
     ): String {
         val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
         val sb = StringBuilder()
@@ -414,15 +483,22 @@ object LagSession {
         if (warp.isNotEmpty()) {
             sb.append("warp tunnel: ").append(warp).append("\n")
         }
+        if (transportSummary.isNotEmpty()) {
+            sb.append("transports:\n").append(transportSummary).append("\n")
+        }
         // v15 lag doctor verdict, computed from the same numbers above.
         val dx = LagDiagnosis.diagnose(
             stats, queryCount, queryFail, avgQueryMs,
-            egressColo.ifEmpty { null }
+            egressColo.ifEmpty { null },
+            udpWins, encryptedWins, servfailAnswers
         )
         sb.append("diagnosis: ").append(dx.verdict.name)
             .append(" — ").append(dx.headline).append("\n")
         sb.append("advice: ").append(dx.advice).append("\n")
         if (fromFile) sb.append("source: saved session file (app was closed)\n")
+        if (diagEvents.isNotEmpty()) {
+            sb.append("diagnostic events:\n").append(diagEvents).append("\n")
+        }
         val tail = if (samples.size > MAX_REPORT_SAMPLES) {
             samples.takeLast(MAX_REPORT_SAMPLES)
         } else {
