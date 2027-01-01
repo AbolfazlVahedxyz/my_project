@@ -36,28 +36,42 @@ echo Verifying the Piper natural voice engine...
 %PYEXE% -c "import importlib.util as u; assert u.find_spec('piper_tts') or u.find_spec('piper'), 'piper-tts missing'; print('Piper voice engine OK')"
 if errorlevel 1 goto FAIL
 echo.
-echo Downloading the natural local voice (Piper en_US-amy-medium, one time, ~63 MB)...
-set "VOICE_URL=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium"
+echo Downloading the natural local voice (Piper en_US-hfc_female, one time, ~63 MB)...
+set "VOICE_URL=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US"
+set "HFC_URL=%VOICE_URL%/hfc_female/medium"
+set "AMY_URL=%VOICE_URL%/amy/medium"
 if not exist voices mkdir voices
 rem A truncated download must never block re-download: drop undersized files first.
+if exist "voices\en_US-hfc_female-medium.onnx" for %%F in ("voices\en_US-hfc_female-medium.onnx") do if %%~zF LSS 60000000 del "voices\en_US-hfc_female-medium.onnx"
+if exist "voices\en_US-hfc_female-medium.onnx.json" for %%F in ("voices\en_US-hfc_female-medium.onnx.json") do if %%~zF LSS 1000 del "voices\en_US-hfc_female-medium.onnx.json"
 if exist "voices\en_US-amy-medium.onnx" for %%F in ("voices\en_US-amy-medium.onnx") do if %%~zF LSS 60000000 del "voices\en_US-amy-medium.onnx"
 if exist "voices\en_US-amy-medium.onnx.json" for %%F in ("voices\en_US-amy-medium.onnx.json") do if %%~zF LSS 1000 del "voices\en_US-amy-medium.onnx.json"
+if not exist "voices\en_US-hfc_female-medium.onnx" (
+  curl -k -L --fail --retry 3 --retry-all-errors --progress-bar -o "voices\en_US-hfc_female-medium.onnx" "%HFC_URL%/en_US-hfc_female-medium.onnx" || powershell -NoProfile -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri $env:HFC_URL/en_US-hfc_female-medium.onnx -OutFile voices\en_US-hfc_female-medium.onnx"
+)
+if not exist "voices\en_US-hfc_female-medium.onnx.json" (
+  curl -k -L --fail --retry 3 --retry-all-errors --progress-bar -o "voices\en_US-hfc_female-medium.onnx.json" "%HFC_URL%/en_US-hfc_female-medium.onnx.json" || powershell -NoProfile -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri $env:HFC_URL/en_US-hfc_female-medium.onnx.json -OutFile voices\en_US-hfc_female-medium.onnx.json"
+)
+rem Fallback voice: downloaded only when the primary voice is unavailable.
+if exist "voices\en_US-hfc_female-medium.onnx" if exist "voices\en_US-hfc_female-medium.onnx.json" goto VOICE_OK
+echo Primary voice download incomplete - downloading the fallback voice (amy-medium)...
 if not exist "voices\en_US-amy-medium.onnx" (
-  curl -k -L --fail --retry 3 --retry-all-errors --progress-bar -o "voices\en_US-amy-medium.onnx" "%VOICE_URL%/en_US-amy-medium.onnx" || powershell -NoProfile -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri $env:VOICE_URL/en_US-amy-medium.onnx -OutFile voices\en_US-amy-medium.onnx"
+  curl -k -L --fail --retry 3 --retry-all-errors --progress-bar -o "voices\en_US-amy-medium.onnx" "%AMY_URL%/en_US-amy-medium.onnx" || powershell -NoProfile -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri $env:AMY_URL/en_US-amy-medium.onnx -OutFile voices\en_US-amy-medium.onnx"
 )
 if not exist "voices\en_US-amy-medium.onnx.json" (
-  curl -k -L --fail --retry 3 --retry-all-errors --progress-bar -o "voices\en_US-amy-medium.onnx.json" "%VOICE_URL%/en_US-amy-medium.onnx.json" || powershell -NoProfile -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri $env:VOICE_URL/en_US-amy-medium.onnx.json -OutFile voices\en_US-amy-medium.onnx.json"
+  curl -k -L --fail --retry 3 --retry-all-errors --progress-bar -o "voices\en_US-amy-medium.onnx.json" "%AMY_URL%/en_US-amy-medium.onnx.json" || powershell -NoProfile -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri $env:AMY_URL/en_US-amy-medium.onnx.json -OutFile voices\en_US-amy-medium.onnx.json"
 )
 if exist "voices\en_US-amy-medium.onnx" if exist "voices\en_US-amy-medium.onnx.json" goto VOICE_OK
 echo WARNING: voice download failed (check the internet connection and run install.bat again).
-echo Manual alternative: the two files and links are in voices\README.txt
+echo Manual alternative: the files and links are in voices\README.txt
 goto VOICE_DONE
 :VOICE_OK
 echo Natural local voice downloaded into voices\ (fully offline from now on).
 :VOICE_DONE
 echo Verifying the voice model can actually load...
-if exist "voices\en_US-amy-medium.onnx" %PYEXE% -c "from linguamaster.core.speech import _import_piper_voice_cls; _import_piper_voice_cls().load('voices/en_US-amy-medium.onnx'); print('Piper voice model OK')"
-if errorlevel 1 echo WARNING: the voice model could not be loaded - delete the two files in the voices folder and run install.bat again, then screenshot this window for the developer.
+if exist "voices\en_US-hfc_female-medium.onnx" %PYEXE% -c "from linguamaster.core.speech import _import_piper_voice_cls; _import_piper_voice_cls().load('voices/en_US-hfc_female-medium.onnx'); print('Piper voice model OK (hfc_female)')"
+if errorlevel 1 if exist "voices\en_US-amy-medium.onnx" %PYEXE% -c "from linguamaster.core.speech import _import_piper_voice_cls; _import_piper_voice_cls().load('voices/en_US-amy-medium.onnx'); print('Piper voice model OK (amy fallback)')"
+if errorlevel 1 echo WARNING: the voice model could not be loaded - delete the files in the voices folder and run install.bat again, then screenshot this window for the developer.
 echo.
 echo Installation DONE. Close this window and double-click run.bat to start.
 pause

@@ -129,8 +129,11 @@ def _decide_backend(preferred_voice: str, sapi_best: VoiceInfo | None,
 # ./voices (next to run.bat), the app-data dir, then next to the
 # source tree.  Preferred voices are English females, best first.
 _PIPER_PREFERRED = (
-    "en_US-amy-medium.onnx",
+    # Measured most human-like US female voice (agent-verified:
+    # best intelligibility + natural question intonation rise,
+    # where amy reads questions flat/downhill — the robot tell).
     "en_US-hfc_female-medium.onnx",
+    "en_US-amy-medium.onnx",
     "en_US-amy-low.onnx",
     "en_US-kathleen-low.onnx",
     "en_GB-jenny_dioco-medium.onnx",

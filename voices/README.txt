@@ -7,19 +7,19 @@ LinguaMaster — صدای نیچرال لوکال (Piper)
 لینک‌های زیر فقط برای دانلود دستی‌اند (اگر دانلود خودکار
 ناموفق بود، هر دو فایل را بگیرید و توی همین پوشه بگذارید):
 
-پیشنهاد اصلی — کیفیت خوب، حدود ۶۳ مگابایت:
+پیشنهاد اصلی — طبیعی‌ترین صدای زن آمریکایی، حدود ۶۳ مگابایت:
+  en_US-hfc_female-medium.onnx
+  https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx
+  en_US-hfc_female-medium.onnx.json
+  https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx.json
+
+گزینه‌ی جایگزین — حدود ۶۳ مگابایت:
   en_US-amy-medium.onnx
   https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium/en_US-amy-medium.onnx
   en_US-amy-medium.onnx.json
   https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium/en_US-amy-medium.onnx.json
 
-کوچک‌ترین گزینه — حدود ۲۰ مگابایت:
-  en_US-amy-low.onnx
-  https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/low/en_US-amy-low.onnx
-  en_US-amy-low.onnx.json
-  https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/low/en_US-amy-low.onnx.json
-
 بعد از گذاشتن فایل‌ها در این پوشه، برنامه خودش به‌صورت خودکار
-از این صدا استفاده می‌کند — کاملاً آفلاین، بدون اینترنت.
+از بهترین صدای موجود استفاده می‌کند — کاملاً آفلاین، بدون اینترنت.
 
 مسیر جایگزین: %LOCALAPPDATA%\LinguaMaster\voices

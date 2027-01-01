@@ -521,3 +521,65 @@ def test_agent_real_voice_end_to_end(tmp_path, monkeypatch):
     audio = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
     assert float((audio ** 2).mean() ** 0.5) > 0.03      # real loudness
     assert float((abs(audio) > 0.01).mean()) > 0.4       # mostly voiced
+
+    # Human-likeness gate (the user's "not a robot" rule): a
+    # real expressive voice RISES at the end of a question;
+    # flat/falling question endings are the robot tell.
+    # Measured on real models: hfc_female +2.8 st, amy-medium
+    # -0.4 st.  Asserted only for expressive voices; the amy
+    # fallback keeps the completeness asserts above.
+    if "hfc" in model or "libritts" in model:
+        qpath = str(tmp_path / "agent_question.wav")
+        svc._piper_synthesize_to_wav(
+            voice, "Are you ready to practice your English today?",
+            qpath)
+
+        def _question_rise_st(path):
+            with wave.open(path) as reader:
+                sr = reader.getframerate()
+                x = np.frombuffer(reader.readframes(reader.getnframes()),
+                                  dtype="<i2").astype(np.float64) / 32768
+            frame, hop = int(sr * 0.025), int(sr * 0.010)
+            win = np.hanning(frame)
+            ts, fs = [], []
+            for s0 in range(0, max(0, len(x) - frame), hop):
+                seg = x[s0:s0 + frame] * win
+                seg = seg - seg.mean()
+                if (seg ** 2).mean() < 1e-5:
+                    continue
+                ac = np.correlate(seg, seg, mode="full")[frame - 1:]
+                if ac[0] <= 0:
+                    continue
+                acn = ac / ac[0]
+                lo, hi = int(sr / 400), int(sr / 55)
+                k = int(np.argmax(acn[lo:hi])) + lo
+                if acn[k] > 0.5:
+                    fs.append(sr / k)
+                    ts.append((s0 + frame / 2) / sr)
+            ts, fs = np.array(ts), np.array(fs)
+            if len(fs) < 20:
+                return 0.0
+            med = np.median(fs)
+            keep = np.abs(fs / med - 1) < 0.45
+            ts, fs = ts[keep], fs[keep]
+            end = fs[ts > ts[-1] - 0.35]
+            mid = fs[(ts > ts[-1] * 0.4) & (ts < ts[-1] * 0.7)]
+            if len(end) < 3 or len(mid) < 3:
+                return 0.0
+            return float(12 * np.log2(np.mean(end) / np.mean(mid)))
+
+        assert _question_rise_st(qpath) > 0.8
+
+
+def test_piper_prefers_hfc_female_over_amy(tmp_path, monkeypatch):
+    """Measured most-human US female voice wins the auto pick
+    when both models are present."""
+    import linguamaster.core.speech as speech_mod
+
+    monkeypatch.setattr(speech_mod, "_piper_voice_dirs", lambda: [tmp_path])
+    monkeypatch.setattr(speech_mod, "_PIPER_MIN_MODEL_BYTES", 0)
+    for name in ("en_US-amy-medium.onnx", "en_US-hfc_female-medium.onnx"):
+        (tmp_path / name).write_bytes(b"x")
+        (tmp_path / (name + ".json")).write_bytes(b"{}")
+    assert speech_mod._piper_voice_path().endswith(
+        "en_US-hfc_female-medium.onnx")
