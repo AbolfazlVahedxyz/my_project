@@ -248,3 +248,30 @@ h1,h2,h3{font-weight:900}
 .heatmap-legend{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);margin-top:8px}
 .heatmap-legend i{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid #fff}
 .heatmap-legend i.hm0{background:#ffe0ee}.heatmap-legend i.hm1{background:#ffc2da}.heatmap-legend i.hm2{background:#ff8fbc}.heatmap-legend i.hm3{background:#fb5fa2}.heatmap-legend i.hm4{background:#e93a8b}
+
+/* ===== لایه‌ی گوگولی ۲: دکمه‌های پافی، اعداد بزرگ، فوکوس صورتی ===== */
+.btn{box-shadow:0 6px 0 rgba(36,29,58,.16),0 14px 26px rgba(90,60,180,.16)}
+.btn:active{transform:translateY(4px) scale(.97);box-shadow:0 2px 0 rgba(36,29,58,.16),0 6px 14px rgba(90,60,180,.16)}
+.chip{box-shadow:0 4px 0 rgba(36,29,58,.10),0 8px 18px rgba(90,60,180,.12)}
+.chip:active{transform:translateY(2px)}
+.w-icon{transform:rotate(-5deg);box-shadow:0 4px 0 rgba(36,29,58,.12);border:3px solid #fff}
+.vs-numbers b{font-size:52px;color:var(--ink);text-shadow:0 4px 0 #ffd9ec}
+.vs-numbers small{font-size:14px}
+#poopTotal,#fartTotal{word-break:break-word;line-height:1.5}
+.brand h1{background:linear-gradient(90deg,var(--primary),var(--primary2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.log-btn img{animation:bob 2.6s ease-in-out infinite}
+.log-btn:nth-child(2) img{animation-delay:.4s}
+.log-btn:nth-child(3) img{animation-delay:.8s}
+.mascot-row .mascot{animation:bob 2.8s ease-in-out infinite}
+.mascot-row .mascot:nth-child(2){animation-delay:.3s}
+.mascot-row .mascot:nth-child(3){animation-delay:.6s}
+.mascot-row .mascot:nth-child(4){animation-delay:.9s}
+.card,.widget{border:3px solid #fff}
+.bottom-nav button.active{box-shadow:0 6px 0 rgba(124,92,255,.35)}
+input:focus,textarea:focus,select:focus{border-color:var(--primary2)!important;box-shadow:0 0 0 4px #ffd9ec}
+::selection{background:#ffb3d1}
+.heatmap{grid-template-rows:repeat(7,13px)}
+.heatmap i{width:13px;height:13px}
+.heatmap i.today{outline:3px solid var(--primary)}
+
+.heatmap-wrap{direction:ltr}

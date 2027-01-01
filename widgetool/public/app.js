@@ -149,6 +149,7 @@ function refreshServerSettingsUI() {
   const inp = $("#serverUrlInput"); const st = $("#serverStatus");
   const base = getApiBase();
   if (inp) inp.value = base;
+  const ob = $("#onboardServerInput"); if (ob && document.activeElement !== ob) ob.value = base;
   if (st) st.textContent = base ? `سرور فعلی: ${base}` : "سرور فعلی: همین اپ (وب)";
 }
 async function api(path, opts = {}) {
@@ -243,6 +244,8 @@ function enterOffline(name, avatar) {
 }
 async function startWith(codeRaw) {
   const name = ($("#nameInput").value || "").trim() || "ابوالفضل";
+  const srv = ($("#onboardServerInput")?.value || "").trim().replace(/\/+$/, "");
+  if (srv && srv !== getApiBase()) { try { localStorage.setItem(LS_SERVER, srv); } catch {} refreshServerSettingsUI(); }
   const code = (codeRaw ?? $("#codeInput").value ?? "").trim().toUpperCase();
   const err = $("#startError"); err.classList.add("hidden");
   try {
@@ -462,6 +465,8 @@ function renderHeatmap() {
     html += `<i class="hm${lvlOf(d)}${i === 181 ? " today" : ""}" title="${tip}"></i>`;
   }
   box.innerHTML = html;
+  const wrap = box.parentElement;
+  if (wrap) { try { wrap.scrollLeft = wrap.scrollWidth; } catch {} }
 }
 function logLabel(l) {
   if (l.type === "water") return (l.amount || 1) >= 6 ? "🥛 ۱ لیوان آب" : "💧 ۱ جرعه آب";
