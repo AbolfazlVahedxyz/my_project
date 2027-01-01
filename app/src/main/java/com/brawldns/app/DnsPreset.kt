@@ -121,6 +121,42 @@ object DnsPresets {
             note = "فقط داخل ایران"
         ),
         DnsPreset(
+            id = "lagzero",
+            name = "لگ‌زیرو LagZero",
+            ip = "95.38.132.152",
+            secondaryIp = "95.38.132.153",
+            dohUrl = null,
+            category = "بازی • ایران",
+            note = "DNS گیمینگ لگ‌زیرو"
+        ),
+        DnsPreset(
+            id = "shelter1",
+            name = "شلتر ۱ Shelter",
+            ip = "91.92.249.227",
+            secondaryIp = "94.156.71.115",
+            dohUrl = null,
+            category = "بازی • ایران",
+            note = "ست اول شلتر (گیم‌رنتر)"
+        ),
+        DnsPreset(
+            id = "shelter2",
+            name = "شلتر ۲ Shelter",
+            ip = "91.92.245.189",
+            secondaryIp = "91.92.255.40",
+            dohUrl = null,
+            category = "بازی • ایران",
+            note = "ست دوم شلتر (گیم‌رنتر)"
+        ),
+        DnsPreset(
+            id = "shelter3",
+            name = "شلتر ۳ Shelter",
+            ip = "94.156.66.16",
+            secondaryIp = "94.156.66.26",
+            dohUrl = null,
+            category = "بازی • ایران",
+            note = "ست سوم شلتر (گیم‌رنتر)"
+        ),
+        DnsPreset(
             id = "cloudflare",
             name = "Cloudflare",
             ip = "1.1.1.1",
@@ -170,7 +206,8 @@ object DnsPresets {
      */
     val IRANIAN_IDS: Set<String> = setOf(
         "shecan", "electro", "electro_new", "begzar", "dns403",
-        "radar", "xodns", "zeus", "shelter", "vanilla"
+        "radar", "xodns", "zeus", "shelter", "vanilla",
+        "lagzero", "shelter1", "shelter2", "shelter3"
     )
 
     fun byId(id: String?): DnsPreset? = ALL.firstOrNull { it.id == id }

@@ -71,8 +71,8 @@ for needle, label in [
     ("compileSdk 34", "compileSdk 34"),
     ("targetSdk 34", "targetSdk 34 (Android 14)"),
     ("minSdk 24", "minSdk 24 (WireGuard tunnel lib requirement)"),
-    ("versionCode 21", "versionCode 21"),
-    ('versionName "21.0"', 'versionName "21.0"'),
+    ("versionCode 22", "versionCode 22"),
+    ('versionName "22.0"', 'versionName "22.0"'),
     ("signingConfigs", "signing config present (A2)"),
     ("KEYSTORE_FILE", "release signing from CI secrets/env (A2)"),
     ("minifyEnabled true", "release minification on"),
@@ -298,6 +298,10 @@ check("C4 Warp v21", "iran dns autopick + dual warp probe", has(
     "app/src/main/java/com/brawldns/app/DnsPreset.kt", "37.32.5.60") and has(
     "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "supercell.com") and has(
     ".github/workflows/build-apk.yml", "v21.*"))
+check("C4 Warp v22", "lagzero+shelter dns presets from reverse engineering", has(
+    "app/src/main/java/com/brawldns/app/DnsPreset.kt", "95.38.132.152") and has(
+    "app/src/main/java/com/brawldns/app/DnsPreset.kt", "91.92.249.227") and has(
+    ".github/workflows/build-apk.yml", "v22.*"))
 check("C4 Runtime v15", "droidloom/redroid game-test workflow present", has(
     ".github/workflows/droidloom-game-test.yml", "droidloom_game_test.sh") and has(
     "scripts/droidloom_game_test.sh", "DROIDLOOM_RESULT"))
