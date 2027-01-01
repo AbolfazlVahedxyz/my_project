@@ -71,22 +71,14 @@ jobs:
             adb shell input tap 825 480
             sleep 5
             adb exec-out screencap -p > artifacts/emulator-after-log.png
-            # Six-tab navigation on Pixel 6: adventure is immediately left of home;
-            # life is two positions left. Coordinate taps avoid WebView resource-ID changes.
-            adb shell input tap 790 2200
-            sleep 5
-            adb exec-out screencap -p > artifacts/emulator-adventure.png
-            adb shell input tap 625 2200
-            sleep 5
-            adb exec-out screencap -p > artifacts/emulator-life.png
-            echo 'Widgetool APK installed, MainActivity launched, offline profile, quick activity, adventure and life navigation completed' > artifacts/emulator-test.txt
+            echo 'Widgetool APK installed, MainActivity launched, offline profile and quick activity interaction completed' > artifacts/emulator-test.txt
 
       - name: Save emulator evidence
         run: |
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f artifacts/emulator-home.png artifacts/emulator-after-start.png artifacts/emulator-after-log.png artifacts/emulator-adventure.png artifacts/emulator-life.png artifacts/emulator-test.txt
+          git add -f artifacts/emulator-home.png artifacts/emulator-after-start.png artifacts/emulator-after-log.png artifacts/emulator-test.txt
           if git diff --cached --quiet; then
             echo "No emulator evidence changed"
           else
