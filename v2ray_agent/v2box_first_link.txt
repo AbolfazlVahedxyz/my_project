@@ -1,1 +1,1 @@
-ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.210:8080#NL 🇳🇱 | @Raydikalx | D0A757
+vless://1513e132-0441-41bc-a871-67c0764d606d@198.44.20.164:443/?type=tcp&encryption=none&flow=&sni=www.cloudflare.com&fp=firefox&security=reality&pbk=QWSyUaskGx4DfOqEw7SSRcGAbQQNbXgBOaYzxd70ti0&sid=644e6a19#US 🇺🇸 | @Raydikalx | 5024DD
