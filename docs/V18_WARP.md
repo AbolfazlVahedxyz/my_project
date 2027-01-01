@@ -161,3 +161,18 @@ the pick sticks across home-screen ONs); benchmark completion is
 failsafe-guarded (proceed exactly once, 6s timeout, probe exceptions
 cannot lose the callback) and establish() failures now surface on the
 home status line via VpnState.lastError instead of failing silently.
+
+## v24 addendum — connecting state (button looked dead during WARP startup)
+
+Field report: big button "stays OFF, nothing changes; most buttons don't
+work" (the v23 not-installed fix itself was confirmed working). Root
+cause: during WARP registration + handshake + probe (up to ~a minute on
+filtered networks) `isRunning` stays false, so the home button kept
+showing OFF with no progress indication, and a second tap restarted the
+whole slow negotiation. v24: VpnState.starting flag — launchers set it
+before startForegroundService; the big button shows a connecting state
+(tap again to cancel) in both Main and Boost screens; WarpClient
+timeouts tightened (4s connect / 6s read) and the startup probe reduced
+to 2 tries x 1.5s so blocked networks fall back to direct+Iranian DNS
+in seconds; proceedOnce ignores destroyed activities. The emulator
+suite now asserts the button actually reaches ON (BUTTON_ON_OK).

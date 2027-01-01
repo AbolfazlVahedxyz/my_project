@@ -173,6 +173,15 @@ object VpnState {
         lastError = msg
     }
 
+    /** v24: a start was requested but onStarted/onStopped has not fired yet. */
+    @Volatile
+    var starting: Boolean = false
+        private set
+
+    fun setStarting(v: Boolean) {
+        starting = v
+    }
+
     fun onWarpSession(serverLabel: String, boost: Boolean, boostGame: String, endpoint: String) {
         onStarted(serverLabel, boost, boostGame)
         warpMode = true
@@ -216,6 +225,7 @@ object VpnState {
         isRunning = true
         startedAtMs = System.currentTimeMillis()
         lastError = ""
+        starting = false
         activeServerLabel = serverLabel
         lastProbeMs = -1L
         lastProbeOk = false
@@ -258,6 +268,7 @@ object VpnState {
         warpHealthy = false
         warpHandshakeAgeSec = -1L
         warpFallback = false
+        starting = false
         lastError = ""
     }
 

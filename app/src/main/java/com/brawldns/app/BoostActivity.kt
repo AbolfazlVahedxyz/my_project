@@ -191,6 +191,14 @@ class BoostActivity : AppCompatActivity() {
     }
 
     private fun toggleBoost() {
+        if (VpnState.starting && !VpnState.isRunning) {
+            startService(Intent(this, DnsVpnService::class.java).apply {
+                action = DnsVpnService.ACTION_STOP
+            })
+            VpnState.onStopped()
+            refreshAll()
+            return
+        }
         if (VpnState.isRunning) {
             Prefs.setBoostEnabled(this, false)
             startService(Intent(this, DnsVpnService::class.java).apply {
@@ -222,9 +230,11 @@ class BoostActivity : AppCompatActivity() {
             putExtra(DnsVpnService.EXTRA_BOOST_GAME, Prefs.getBoostGameId(this@BoostActivity))
             putExtra(DnsVpnService.EXTRA_WARP, Prefs.isWarpEnabled(this@BoostActivity))
         }
+        VpnState.setStarting(true)
         try {
             ContextCompat.startForegroundService(this, intent)
         } catch (e: Exception) {
+            VpnState.onStopped()
             Toast.makeText(this, "Boost: ${e.message}", Toast.LENGTH_LONG).show()
             return
         }
@@ -266,8 +276,15 @@ class BoostActivity : AppCompatActivity() {
 
     private fun refreshStatus() {
         val on = VpnState.isRunning
-        binding.buttonBoost.text = getString(if (on) R.string.boost_button_stop else R.string.boost_button)
-        binding.textBoostStatus.text = if (on) {
+        val connecting = !on && VpnState.starting
+        binding.buttonBoost.text = when {
+            on -> getString(R.string.boost_button_stop)
+            connecting -> getString(R.string.connecting)
+            else -> getString(R.string.boost_button)
+        }
+        binding.textBoostStatus.text = if (connecting) {
+            getString(R.string.status_connecting)
+        } else if (on) {
             val ip = VpnState.boostEndpointIp
             val ms = VpnState.boostEndpointMs
             if (ip.isNotEmpty() && ms >= 0) {

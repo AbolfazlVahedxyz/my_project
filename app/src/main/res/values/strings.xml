@@ -108,4 +108,8 @@
     <string name="dns_auto_label">انتخاب سریع‌ترین DNS (خودکار)</string>
     <string name="dns_manual_mode">حالت دستی: DNS انتخاب‌شده ثابت می‌ماند</string>
     <string name="dns_auto_mode">حالت خودکار: سریع‌ترین DNS جواب‌دهنده انتخاب می‌شود</string>
+    <!-- v24 connecting state (WARP startup can take seconds on filtered networks) -->
+    <string name="connecting">در حال اتصال…</string>
+    <string name="status_connecting">● در حال اتصال…</string>
+    <string name="main_hint_connecting">در حال اتصال — برای لغو، دکمه را لمس کنید</string>
 </resources>

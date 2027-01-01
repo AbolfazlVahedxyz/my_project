@@ -391,7 +391,7 @@ class DnsVpnService : VpnService() {
                 // and the game cannot even log in. Require real traffic.
                 var probeOk = false
                 var probeTries = 0
-                while (!probeOk && probeTries < 3 && generation.get() == gen) {
+                while (!probeOk && probeTries < 2 && generation.get() == gen) {
                     probeOk = warpProbeThroughTunnel()
                     probeTries++
                     if (!probeOk) Thread.sleep(700)
@@ -464,7 +464,7 @@ class DnsVpnService : VpnService() {
         for ((host, port) in targets) {
             val socket = Socket()
             val ok = try {
-                socket.connect(InetSocketAddress(InetAddress.getByName(host), port), 2_000)
+                socket.connect(InetSocketAddress(InetAddress.getByName(host), port), 1_500)
                 true
             } catch (_: Exception) {
                 false

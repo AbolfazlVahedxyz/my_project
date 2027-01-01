@@ -163,6 +163,18 @@ tap_by text "OK" vpn_ok
 sleep 4
 screenshot "04_vpn_on.png"
 
+# v24 regression (user field bug: big button stayed OFF): the button must
+# actually flip to ON once the service reports running.
+BUTTON_ON=0
+for _try in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  dump_ui "$ART/ui_button_on.xml"
+  if grep -q 'text="ON"' "$ART/ui_button_on.xml" 2>/dev/null; then BUTTON_ON=1; break; fi
+  sleep 3
+done
+echo "big-button reached ON: $BUTTON_ON"
+[ "$BUTTON_ON" = "1" ] || fail "big button never reached ON after VPN approval"
+echo "BUTTON_ON_OK"
+
 # ---- assertions ----------------------------------------------------------------
 PID=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)
 [ -n "$PID" ] || fail "app process died after VPN approval"

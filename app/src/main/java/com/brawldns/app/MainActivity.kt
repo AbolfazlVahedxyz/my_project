@@ -92,6 +92,17 @@ class MainActivity : AppCompatActivity() {
     // ---------------------------------------------------------------- toggle
 
     private fun toggle() {
+        if (VpnState.starting && !VpnState.isRunning) {
+            // v24: tap again while connecting cancels the pending start
+            // (WARP registration can take seconds on filtered networks).
+            startService(Intent(this, DnsVpnService::class.java).apply {
+                action = DnsVpnService.ACTION_STOP
+            })
+            VpnState.onStopped()
+            refreshToggleUi()
+            refreshStats()
+            return
+        }
         if (VpnState.isRunning) {
             startService(Intent(this, DnsVpnService::class.java).apply {
                 action = DnsVpnService.ACTION_STOP
@@ -116,6 +127,7 @@ class MainActivity : AppCompatActivity() {
             // never stay stuck disabled.
             val proceeded = java.util.concurrent.atomic.AtomicBoolean(false)
             fun proceedOnce() {
+                if (isDestroyed || isFinishing) return
                 if (proceeded.compareAndSet(false, true)) {
                     binding.buttonToggle.isEnabled = true
                     pickFastestInternal()
@@ -152,10 +164,13 @@ class MainActivity : AppCompatActivity() {
             putExtra(DnsVpnService.EXTRA_BOOST_GAME, Prefs.getBoostGameId(this@MainActivity))
             putExtra(DnsVpnService.EXTRA_WARP, Prefs.isWarpEnabled(this@MainActivity))
         }
+        VpnState.setStarting(true)
         try {
             ContextCompat.startForegroundService(this, intent)
         } catch (e: Exception) {
             Toast.makeText(this, "خطا در روشن کردن: ${e.message}", Toast.LENGTH_LONG).show()
+            VpnState.onStopped()
+            VpnState.setLastError("خطا در روشن کردن: ${e.message}")
             return
         }
         refreshToggleUi()
@@ -222,34 +237,66 @@ class MainActivity : AppCompatActivity() {
     private fun refreshToggleUi() {
         binding.buttonToggle.isEnabled = true
         val on = VpnState.isRunning
-        binding.buttonToggle.text = getString(if (on) R.string.big_on else R.string.big_off)
+        val connecting = !on && VpnState.starting
+        binding.buttonToggle.text = when {
+            on -> getString(R.string.big_on)
+            connecting -> getString(R.string.connecting)
+            else -> getString(R.string.big_off)
+        }
         binding.buttonToggle.backgroundTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(this, if (on) R.color.bd_cyan else R.color.bd_card_dark)
+            ContextCompat.getColor(
+                this,
+                when {
+                    on -> R.color.bd_cyan
+                    connecting -> R.color.bd_cyan_dark
+                    else -> R.color.bd_card_dark
+                }
+            )
         )
         binding.buttonToggle.setTextColor(
-            ContextCompat.getColor(this, if (on) R.color.bd_navy else R.color.bd_cyan)
+            ContextCompat.getColor(
+                this,
+                when {
+                    on -> R.color.bd_navy
+                    connecting -> R.color.bd_text_on_dark
+                    else -> R.color.bd_cyan
+                }
+            )
         )
-        binding.textToggleHint.text =
-            getString(if (on) R.string.main_hint_on else R.string.main_hint_off)
-        binding.textStatus.text = if (on) {
-            "${getString(R.string.status_on)} • ${VpnState.activeServerLabel}"
-        } else {
-            getString(R.string.status_off)
+        binding.textToggleHint.text = getString(
+            when {
+                on -> R.string.main_hint_on
+                connecting -> R.string.main_hint_connecting
+                else -> R.string.main_hint_off
+            }
+        )
+        binding.textStatus.text = when {
+            on -> "${getString(R.string.status_on)} • ${VpnState.activeServerLabel}"
+            connecting -> getString(R.string.status_connecting)
+            else -> getString(R.string.status_off)
         }
         binding.textStatus.setTextColor(
-            ContextCompat.getColor(this, if (on) R.color.bd_green else R.color.bd_red)
+            ContextCompat.getColor(
+                this,
+                when {
+                    on -> R.color.bd_green
+                    connecting -> R.color.bd_cyan
+                    else -> R.color.bd_red
+                }
+            )
         )
     }
 
     private fun refreshStats() {
         binding.textDiag.text = diagText()
-        if (VpnState.isRunning) refreshToggleUi()
+        if (VpnState.isRunning || VpnState.starting) refreshToggleUi()
     }
 
     /** One-line background status: WARP verified / WARP fallback / direct DNS. */
     private fun diagText(): String {
         if (!VpnState.isRunning) {
             if (VpnState.lastError.isNotBlank()) return VpnState.lastError
+            if (VpnState.starting) return getString(R.string.status_connecting)
             if (!Prefs.isAutoBestEnabled(this)) {
                 return "DNS دستی: ${Prefs.effectivePreset(this)?.label ?: "-"}"
             }

@@ -200,8 +200,8 @@ object WarpClient {
         if (!token.isNullOrEmpty()) {
             conn.setRequestProperty("Authorization", "Bearer $token")
         }
-        conn.connectTimeout = 10_000
-        conn.readTimeout = 15_000
+        conn.connectTimeout = 4_000
+        conn.readTimeout = 6_000
     }
 
     private fun readBody(conn: HttpURLConnection): String {
