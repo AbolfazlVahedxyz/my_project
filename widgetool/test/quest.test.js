@@ -33,10 +33,14 @@ test("shared quest engine calculates progress and rotates three daily quests", (
   assert.equal(QuestEngine.questProgress(QuestEngine.QUESTS.find(q => q.id === "move2"), context), 2);
   assert.equal(QuestEngine.questProgress(QuestEngine.QUESTS.find(q => q.id === "mood"), context), 1);
   assert.equal(QuestEngine.questProgress(QuestEngine.QUESTS.find(q => q.id === "sleep"), context), 1);
-  const socialContext = { ...context, posts: [{ memberId: "m", day: today, ts: Date.now() }], pins: [{ fromId: "m", day: today, ts: Date.now() }], pets: [{ createdBy: "m" }], plant: { createdBy: "m" } };
+  const createdAt = new Date(`${today}T12:00:00Z`).getTime();
+  const socialContext = { ...context, posts: [{ memberId: "m", day: today, ts: Date.now() }], pins: [{ fromId: "m", day: today, ts: Date.now() }], pets: [{ createdBy: "m", createdAt }], plant: { createdBy: "m", createdAt } };
   assert.equal(QuestEngine.questProgress(QuestEngine.QUESTS.find(q => q.id === "social"), socialContext), 2);
   assert.equal(QuestEngine.questProgress(QuestEngine.QUESTS.find(q => q.id === "pet"), socialContext), 1);
   assert.equal(QuestEngine.questProgress(QuestEngine.QUESTS.find(q => q.id === "plant"), socialContext), 1);
+  const oldContext = { ...socialContext, pets: [{ createdBy: "m", createdAt: createdAt - 86400000 }], plant: { createdBy: "m", createdAt: createdAt - 86400000 } };
+  assert.equal(QuestEngine.questProgress(QuestEngine.QUESTS.find(q => q.id === "pet"), oldContext), 0, "an old pet must not complete a new daily quest");
+  assert.equal(QuestEngine.questProgress(QuestEngine.QUESTS.find(q => q.id === "plant"), oldContext), 0, "an old plant must not complete a new daily quest");
 });
 
 test("daily quest claim validates progress, rewards once, and syncs XP/coins", async () => {

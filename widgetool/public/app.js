@@ -262,6 +262,7 @@ function localAction(path, body = {}, msg = "") {
     state.posts = state.posts.filter(p => !(p.id === body.postId && p.memberId === me.id));
   } else if (path === "/api/quest/claim") {
     const day = String(body.day || todayKey());
+    if (day !== todayKey()) { toast("فقط می‌توانی چالش امروز را جایزه بگیری."); return null; }
     const quest = QuestEngine.questsForDay(day).find(item => item.id === body.questId);
     const already = state.questClaims.some(claim => claim.memberId === me.id && claim.questId === body.questId && claim.day === day);
     const progress = quest ? QuestEngine.questProgress(quest, questContext(me.id, day)) : 0;

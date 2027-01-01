@@ -25,7 +25,7 @@
   function inDay(item, day, context) {
     if (!item) return false;
     if (item.day) return item.day === day;
-    return timestampDay(item.ts, context) === day;
+    return timestampDay(item.ts ?? item.createdAt, context) === day;
   }
 
   function questProgress(quest, context = {}) {
@@ -50,8 +50,8 @@
       const pins = (context.pins || []).filter(pin => pin && pin.fromId === memberId && inDay(pin, day, context)).length;
       return missYou + posts + pins;
     }
-    if (quest.kind === "pet") return (context.pets || []).filter(pet => pet && pet.createdBy === memberId).length;
-    if (quest.kind === "plant") return context.plant?.createdBy === memberId ? 1 : 0;
+    if (quest.kind === "pet") return (context.pets || []).filter(pet => pet && pet.createdBy === memberId && inDay(pet, day, context)).length;
+    if (quest.kind === "plant") return context.plant?.createdBy === memberId && inDay(context.plant, day, context) ? 1 : 0;
     return 0;
   }
 
