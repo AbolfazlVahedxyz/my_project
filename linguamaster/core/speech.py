@@ -1074,12 +1074,21 @@ class SpeechService:
             backend = _decide_backend(
                 self._voice, best, score, _edge_importable(),
                 piper_ok=piper_ok, kitten_ok=kitten_ok)
+            # Neural engines before the robotic SAPI voice: if the
+            # intended engine fails (model/network hiccup), fall
+            # back to the next NATURAL voice, never straight to
+            # SAPI.  An explicitly chosen named SAPI voice is the
+            # only case respected on its own.
             if backend == "edge":
-                order = ("edge", "sapi")
+                order = ("edge", "piper", "sapi")
             elif backend == "kitten":
-                order = ("kitten", "sapi")
+                order = ("kitten", "piper", "edge", "sapi")
             elif backend == "piper":
-                order = ("piper", "sapi")
+                order = ("piper", "edge", "sapi")
+            elif backend == "sapi" and piper_ok and (
+                    self._voice.startswith("kitten:")
+                    or self._voice == "piper"):
+                order = ("piper", "edge", "sapi")
             else:
                 order = ("sapi",)
             for name in order:

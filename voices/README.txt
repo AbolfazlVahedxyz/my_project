@@ -28,7 +28,7 @@ LinguaMaster — صدای نیچرال لوکال (Piper)
   پوشه‌ی voices\kitten — فایل‌های kitten_tts_nano_v0_1.onnx و voices.npz
   https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/kitten_tts_nano_v0_1.onnx
   https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/voices.npz
-(اختیاری است؛ صدای پیش‌فرض همان Piper بالاست.)
+(اختیاری است و install.bat دیگر آن را دانلود نمی‌کند؛ فقط اگر از قبل روی کامپیوترتان باشد استفاده می‌شود. صدای پیش‌فرض همان Piper بالاست.)
 
 ذخیره‌ی دائمی مدل‌ها (بدون دانلود تکراری):
   install.bat مدل‌های دانلودشده را در پوشه‌ی ثابت

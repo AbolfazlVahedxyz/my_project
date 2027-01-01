@@ -760,6 +760,11 @@ def test_installer_reuses_saved_voice_models():
     assert ":HUNT_SKIP" in bat and ":KHUNT_SKIP" in bat
     assert "my_project*" in bat
     assert "call :COPY_PIPER_FROM" in bat
+    # Kitten must NOT be auto-downloaded anymore (user request:
+    # it kept downloading again and sounded robotic) — only
+    # reused when already present on this PC.
+    assert "huggingface.co/KittenML" not in bat
+    assert "not downloaded automatically anymore" in bat
     assert "call :COPY_KITTEN_FROM" in bat
     assert ":COPY_PIPER_FROM" in bat and ":COPY_KITTEN_FROM" in bat
     assert '%%~D\\my_project*' in bat
@@ -833,3 +838,26 @@ def test_model_taken_from_github_extracted_nested_folder(tmp_path, monkeypatch):
     assert found == str(model)
     speech_mod._persist_voice_copy(found)
     assert (lm_paths.app_data_dir() / "voices" / model.name).exists()
+
+def test_piper_failure_falls_back_to_edge_before_sapi(monkeypatch):
+    """Robotic-voice regression: when the intended natural engine
+    fails, the next NATURAL voice (Edge) is tried before the
+    robotic SAPI voice, never straight to SAPI."""
+    import linguamaster.core.speech as sm
+
+    calls = []
+    monkeypatch.setattr(sm.os, "name", "nt")
+    monkeypatch.setattr(sm, "_piper_importable", lambda: True)
+    monkeypatch.setattr(sm, "_piper_voice_path", lambda: "model.onnx")
+    monkeypatch.setattr(sm, "_kitten_model_paths", lambda: None)
+    monkeypatch.setattr(sm, "available_voices", lambda: [])
+    monkeypatch.setattr(sm, "rank_voices", lambda v: [])
+
+    svc = sm.SpeechService(voice="")
+    svc._speak_piper = lambda t: calls.append("piper") or False
+    svc._speak_edge = lambda t: calls.append("edge") or True
+    svc._speak_sapi = lambda t: calls.append("sapi") or True
+
+    assert svc.speak("hello there") is True
+    assert calls == ["piper", "edge"]
+    assert svc.last_backend == "edge"

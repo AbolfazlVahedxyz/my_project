@@ -112,12 +112,17 @@ for %%D in ("%~dp0..\LinguaMaster*" "%~dp0..\my_project*" "%USERPROFILE%\Desktop
 for %%D in ("%~dp0..\LinguaMaster*" "%~dp0..\my_project*" "%USERPROFILE%\Desktop\LinguaMaster*" "%USERPROFILE%\Desktop\my_project*" "%USERPROFILE%\Downloads\LinguaMaster*" "%USERPROFILE%\Downloads\my_project*" "%USERPROFILE%\Documents\LinguaMaster*" "%USERPROFILE%\Documents\my_project*") do for %%E in ("%%~D\LinguaMaster*" "%%~D\my_project*") do call :COPY_KITTEN_FROM "%%~E"
 :KHUNT_SKIP
 
-if not exist "voices\kitten\kitten_tts_nano_v0_1.onnx" curl -k -L --fail --retry 3 --retry-all-errors -o "voices\kitten\kitten_tts_nano_v0_1.onnx" "https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/kitten_tts_nano_v0_1.onnx"
-if not exist "voices\kitten\voices.npz" curl -k -L --fail --retry 3 --retry-all-errors -o "voices\kitten\voices.npz" "https://huggingface.co/KittenML/kitten-tts-nano-0.1/resolve/main/voices.npz"
+rem KittenTTS is OPTIONAL and is NOT downloaded automatically anymore
+rem (user request: it kept downloading again and sounded robotic).
+rem If it is already on this PC (permanent store / previous install,
+rem copied above) it stays available in Settings; otherwise the
+rem default natural Piper voice is used. Manual download links
+rem (only if really wanted) are in voices\README.txt.
+echo KittenTTS is optional and is not downloaded automatically anymore - the default natural Piper voice is used.
 if not exist "%KSTORE%" mkdir "%KSTORE%"
 if exist "voices\kitten\kitten_tts_nano_v0_1.onnx" for %%F in ("voices\kitten\kitten_tts_nano_v0_1.onnx") do if %%~zF GEQ 10000000 copy /y "voices\kitten\kitten_tts_nano_v0_1.onnx" "%KSTORE%\kitten_tts_nano_v0_1.onnx" >nul
 if exist "voices\kitten\voices.npz" for %%F in ("voices\kitten\voices.npz") do if %%~zF GEQ 1000 copy /y "voices\kitten\voices.npz" "%KSTORE%\voices.npz" >nul
-echo KittenTTS voice ready if downloaded (choose it in Settings; default stays the measured-best Piper voice; saved for future installs like the Piper voice).
+echo KittenTTS: reused from this PC if already downloaded; not downloaded automatically (manual links in voices\README.txt).
 echo.
 echo Installation DONE. Close this window and double-click run.bat to start.
 pause

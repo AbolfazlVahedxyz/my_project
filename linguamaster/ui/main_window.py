@@ -156,6 +156,16 @@ class MainWindow(QMainWindow):
         if self.db.get_setting("tts_slow_v1", "") != "1":
             self.db.set_setting("tts_rate", "-0.4")
             self.db.set_setting("tts_slow_v1", "1")
+        # KittenTTS sounded robotic to the user and kept being
+        # downloaded: reset a previously saved Kitten choice back
+        # to the measured-best Piper auto voice (one-time; Kitten
+        # stays manually selectable in Settings when its model is
+        # already on disk, it is just no longer downloaded or
+        # the default).
+        if self.db.get_setting("voice_piper_v1", "") != "1":
+            if (self.db.get_setting("tts_voice", "") or "").startswith("kitten"):
+                self.db.set_setting("tts_voice", "")
+            self.db.set_setting("voice_piper_v1", "1")
         self.settings = {
             "online": self.db.get_setting("online", "1") == "1",
             "tts": self.db.get_setting("tts", "1") == "1",

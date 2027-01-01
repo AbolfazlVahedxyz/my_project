@@ -846,3 +846,24 @@ def test_sentence_with_unknown_words_fetches_online_translation(qapp, tmp_path, 
         assert "linguamaster-translate-online" in spawned
     finally:
         window.close()
+
+def test_saved_kitten_voice_choice_reset_to_piper(qapp, tmp_path):
+    """User: Kitten sounded robotic and kept downloading.  A
+    previously saved Kitten voice choice is reset once to the
+    automatic (Piper HFC) voice."""
+    from linguamaster.core.database import Database
+
+    sample = _make_sample_pdf(tmp_path / "voice.pdf")
+    db_path = str(tmp_path / "voice.db")
+    db = Database(db_path)
+    db.set_setting("tts_voice", "kitten:expr-voice-3-f")
+    db.close()
+    window = MainWindow(db_path=db_path, open_path=str(sample))
+    try:
+        assert window.settings["tts_voice"] == ""
+        assert window.db.get_setting("tts_voice", "") == ""
+        assert window._speech is None or True  # constructed lazily
+        svc_voice = window.speech._voice
+        assert not svc_voice.startswith("kitten")
+    finally:
+        window.close()
