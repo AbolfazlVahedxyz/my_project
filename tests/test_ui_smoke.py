@@ -867,3 +867,52 @@ def test_saved_kitten_voice_choice_reset_to_piper(qapp, tmp_path):
         assert not svc_voice.startswith("kitten")
     finally:
         window.close()
+
+def test_study_pages_have_visible_back_button_to_book(qapp, tmp_path):
+    """User: «دکمه بک نداره از دیکشنری و واژگان به خود پی‌دی‌اف
+    کتاب» — the study pages need an explicit, visible way back
+    to the PDF.  Each panel's own «بازگشت به کتاب» button must
+    be visible while the panel is showing and must return to
+    the reading page (the header toggle alone was not
+    discoverable as a back button)."""
+    from PySide6.QtWidgets import QToolBar
+
+    sample = _make_sample_pdf(tmp_path / "back.pdf")
+    window = MainWindow(db_path=str(tmp_path / "back.db"),
+                        open_path=str(sample))
+    try:
+        window.resize(1000, 700)
+        window.show()
+        qapp.processEvents()
+        toolbar = window.findChildren(QToolBar)[0]
+        vocab_action = next(a for a in toolbar.actions()
+                            if a.text() == "واژگان")
+        dict_action = next(a for a in toolbar.actions()
+                           if a.text() == "دیکشنری")
+
+        for action, panel in ((vocab_action, window.vocab_panel),
+                              (dict_action, window.dict_panel)):
+            action.trigger()
+            qapp.processEvents()
+            assert window.centralWidget() is panel
+            btn = panel._back_btn
+            assert "بازگشت" in btn.text()
+            assert btn.isVisible()
+            btn.click()
+            qapp.processEvents()
+            assert window.centralWidget() is window._reading_page
+            assert window._reading_page.isVisible()
+
+        # مرور (review) gets the same way back.
+        from linguamaster.core.database import Database as _DB
+
+        window._review_rows([{"word": "factory", "fa": "کارخانه"}])
+        qapp.processEvents()
+        assert window.centralWidget() is window.review_panel
+        assert window.review_panel._back_btn.isVisible()
+        window.review_panel._back_btn.click()
+        qapp.processEvents()
+        assert window.centralWidget() is window._reading_page
+        assert window._reading_page.isVisible()
+    finally:
+        window.close()

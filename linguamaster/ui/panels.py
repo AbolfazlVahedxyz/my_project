@@ -287,6 +287,7 @@ class LessonPanel(QWidget):
 class VocabPanel(QWidget):
     wordActivated = Signal(str)
     reviewSelected = Signal(list)
+    backRequested = Signal()
 
     STATUS_FA = {"": "همه", "new": "جدید", "learning": "در حال یادگیری", "known": "معروف"}
     STATUS_ORDER = ["", "new", "learning", "known"]
@@ -296,6 +297,12 @@ class VocabPanel(QWidget):
         self.db = db
         self.rows: list[dict] = []
         layout = QVBoxLayout(self)
+        back_row = QHBoxLayout()
+        self._back_btn = _btn("بازگشت به کتاب")
+        self._back_btn.clicked.connect(self.backRequested.emit)
+        back_row.addWidget(self._back_btn)
+        back_row.addStretch(1)
+        layout.addLayout(back_row)
         row = QHBoxLayout()
         self.search = QLineEdit()
         self.search.setPlaceholderText("جست‌وجو در واژگان…")
@@ -438,6 +445,7 @@ class DictionaryPanel(QWidget):
 
     speakRequested = Signal(str)
     saveWordRequested = Signal(str)
+    backRequested = Signal()
 
     POS_FA = {
         "v": "فعل", "verb": "فعل", "n": "اسم", "noun": "اسم",
@@ -458,6 +466,12 @@ class DictionaryPanel(QWidget):
         self._card_layout = None
 
         layout = QVBoxLayout(self)
+        back_row = QHBoxLayout()
+        self._back_btn = _btn("بازگشت به کتاب")
+        self._back_btn.clicked.connect(self.backRequested.emit)
+        back_row.addWidget(self._back_btn)
+        back_row.addStretch(1)
+        layout.addLayout(back_row)
         row = QHBoxLayout()
         self.search = QLineEdit()
         self.search.setPlaceholderText("کلمه‌ی انگلیسی را بنویسید… مثلاً achieve")
@@ -693,6 +707,7 @@ class DictionaryPanel(QWidget):
 
 class ReviewPanel(QWidget):
     reviewed = Signal()
+    backRequested = Signal()
 
     def __init__(self, db, dictionary, parent=None):
         super().__init__(parent)
@@ -704,6 +719,12 @@ class ReviewPanel(QWidget):
         self.quiz_correct_first_try = True
 
         layout = QVBoxLayout(self)
+        back_row = QHBoxLayout()
+        self._back_btn = _btn("بازگشت به کتاب")
+        self._back_btn.clicked.connect(self.backRequested.emit)
+        back_row.addWidget(self._back_btn)
+        back_row.addStretch(1)
+        layout.addLayout(back_row)
         top = QHBoxLayout()
         self.mode_combo = _combo()
         self.mode_combo.addItems(["فلش‌کارت", "آزمون چهارگزینه‌ای", "جای خالی"])

@@ -396,6 +396,9 @@ class MainWindow(QMainWindow):
         self.vocab_panel.reviewSelected.connect(self._review_rows)
         self.dict_panel.speakRequested.connect(self._speak)
         self.dict_panel.saveWordRequested.connect(self._save_dictionary_word)
+        self.vocab_panel.backRequested.connect(self._go_to_book)
+        self.dict_panel.backRequested.connect(self._go_to_book)
+        self.review_panel.backRequested.connect(self._go_to_book)
         self.review_panel.reviewed.connect(self.refresh_panels)
         self.settings_panel.applyRequested.connect(self._apply_settings)
         self.settings_panel.testVoiceRequested.connect(self._test_voice)
@@ -475,6 +478,13 @@ class MainWindow(QMainWindow):
         """
         self.setCentralWidget(widget)
         widget.show()
+
+    def _go_to_book(self) -> None:
+        """Return from a study panel (واژگان/دیکشنری/مرور) to the
+        PDF reading page — the panels' «بازگشت به کتاب» button
+        (user: «دکمه بک نداره از دیکشنری و واژگان به خود پی‌دی‌اف
+        کتاب»)."""
+        self._set_central(self._reading_page)
 
     def _toggle_central(self, panel, refresh=None) -> None:
         """Show `panel` as the central page, or return to the book
