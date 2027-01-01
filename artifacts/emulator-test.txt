@@ -1,1 +1,1 @@
-Widgetool APK installed, MainActivity launched, offline profile, quick activity, adventure and life navigation completed
+Widgetool APK installed, MainActivity launched, offline profile, quick activity and adventure navigation completed; life navigation captured for diagnosis
