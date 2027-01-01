@@ -870,7 +870,7 @@ class DnsVpnService : VpnService() {
                 if (!running || generation.get() != gen) return@Thread
                 try {
                     val payload = DnsPacket.buildQuery(domain, DnsPacket.TYPE_A, Random().nextInt(65536))
-                    val resp = upstreamQuery(payload, cfg) ?: return@Thread
+                    val resp = upstreamQuery(payload, cfg).resp ?: return@Thread
                     cache.put(domain, DnsPacket.TYPE_A, DnsPacket.CLASS_IN, resp)
                 } catch (_: Exception) {
                 }
@@ -1059,7 +1059,7 @@ class DnsVpnService : VpnService() {
         val answers = ArrayList<List<String>>()
         var baseline: String? = null
         val payload = DnsPacket.buildQuery(host, DnsPacket.TYPE_A, Random().nextInt(65536))
-        val resp = upstreamQuery(payload, cfg, OPT_HARVEST_TIMEOUT_MS)
+        val resp = upstreamQuery(payload, cfg, OPT_HARVEST_TIMEOUT_MS).resp
         if (resp != null) {
             val ips = DnsPacket.parseAnswerIpsA(resp).map { ipToString(it) }
             if (ips.isNotEmpty()) baseline = ips.first()
@@ -1091,7 +1091,7 @@ class DnsVpnService : VpnService() {
 
     private fun refreshSteeredCache(cfg: Cfg, host: String, bestIp: String) {
         val payload = DnsPacket.buildQuery(host, DnsPacket.TYPE_A, Random().nextInt(65536))
-        val resp = upstreamQuery(payload, cfg, OPT_HARVEST_TIMEOUT_MS) ?: return
+        val resp = upstreamQuery(payload, cfg, OPT_HARVEST_TIMEOUT_MS).resp ?: return
         val bestBytes = runCatching { bestIp.split('.').map { it.toInt().toByte() }.toByteArray() }
             .getOrNull() ?: return
         if (bestBytes.size != 4) return
@@ -1104,7 +1104,7 @@ class DnsVpnService : VpnService() {
         val id = Random().nextInt(65536)
         val payload = DnsPacket.buildQuery("example.com", DnsPacket.TYPE_A, id)
         val start = System.nanoTime()
-        val resp = upstreamQuery(payload, cfg, timeoutMs = timeoutMs) ?: return null
+        val resp = upstreamQuery(payload, cfg, timeoutMs = timeoutMs).resp ?: return null
         if (DnsPacket.messageId(resp) != id) return null
         return (System.nanoTime() - start) / 1_000_000
     }

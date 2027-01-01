@@ -321,6 +321,7 @@ check("C4 Diag v26", "diagnostic logs (per-leg outcomes, events, headline verdic
     "app/src/main/java/com/brawldns/app/DnsVpnService.kt", "classifyLeg") and has(
     "app/src/main/java/com/brawldns/app/DiagAnalyzer.kt", "PORT53_BLOCKED") and has(
     "app/src/main/res/layout/activity_logs.xml", "textDiagSummary") and has(
+    "app/src/main/java/com/brawldns/app/BoostActivity.kt", "PORT53_BLOCKED") and has(
     ".github/workflows/build-apk.yml", "v26.*"))
 check("C4 Runtime v15", "droidloom/redroid game-test workflow present", has(
     ".github/workflows/droidloom-game-test.yml", "droidloom_game_test.sh") and has(

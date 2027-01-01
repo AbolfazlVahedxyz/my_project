@@ -420,11 +420,16 @@ class BoostActivity : AppCompatActivity() {
         dnsAvg: Long
     ) {
         val colo = VpnState.egressColo.ifEmpty { null }
-        val dx = LagDiagnosis.diagnose(stats, queryCount, queryFail, dnsAvg, colo)
+        val dx = LagDiagnosis.diagnose(
+            stats, queryCount, queryFail, dnsAvg, colo,
+            LagSession.udpWins(), LagSession.encryptedWins(), LagSession.servfailAnswers()
+        )
         binding.textLagVerdict.text = when (dx.verdict) {
             LagDiagnosis.Verdict.INSUFFICIENT_DATA -> getString(R.string.lag_dx_insufficient)
             LagDiagnosis.Verdict.DNS_FAILING -> getString(R.string.lag_dx_dns_failing)
             LagDiagnosis.Verdict.DNS_SLOW -> getString(R.string.lag_dx_dns_slow, dnsAvg)
+            LagDiagnosis.Verdict.PORT53_BLOCKED -> getString(R.string.lag_dx_port53)
+            LagDiagnosis.Verdict.NO_DNS_PATH -> getString(R.string.lag_dx_nodns)
             LagDiagnosis.Verdict.ROUTE_FAR -> getString(
                 R.string.lag_dx_route_far,
                 colo ?: "?",

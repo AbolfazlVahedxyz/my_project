@@ -164,7 +164,7 @@ object LagSession {
         }
     }
 
-    private fun <K> bump(map: java.util.concurrent.ConcurrentHashMap<K, AtomicLong>, key: K) {
+    private fun <K : Any> bump(map: java.util.concurrent.ConcurrentHashMap<K, AtomicLong>, key: K) {
         map.computeIfAbsent(key) { AtomicLong(0) }.incrementAndGet()
     }
 
