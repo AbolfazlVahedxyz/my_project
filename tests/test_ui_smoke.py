@@ -271,6 +271,65 @@ def test_dictionary_section_fastdic_lookup(qapp, tmp_path):
     finally:
         window.close()
 
+def test_reader_pen_pointer_and_live_drag(qapp, tmp_path):
+    """Drawing tools + reading pointer (user request): the drag
+    rectangle is visible DURING the drag, the pointer band follows
+    the cursor, and a pen stroke persists as an annotation that the
+    eraser can remove."""
+    from PySide6.QtCore import QEvent, QPointF, Qt
+    from PySide6.QtGui import QMouseEvent
+
+    def ev(kind, x, y, buttons, button=Qt.MouseButton.NoButton):
+        return QMouseEvent(kind, QPointF(x, y), button, buttons,
+                           Qt.KeyboardModifier.NoModifier)
+
+    sample = _make_sample_pdf(tmp_path / "draw.pdf")
+    window = MainWindow(db_path=str(tmp_path / "draw.db"), open_path=str(sample))
+    try:
+        window.show()
+        qapp.processEvents()
+        reader = window.reader
+        assert reader._pages, "no materialised page view"
+        view = next(iter(reader._pages.values()))
+        assert view.tool_mode == "select"
+
+        # live drag rectangle BEFORE release
+        view._press = QPointF(20, 20)
+        view.mouseMoveEvent(ev(QEvent.Type.MouseMove, 120, 80,
+                               Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton))
+        assert view._drag_rect_pt is not None
+        view._press = None
+        view._drag_rect_pt = None
+
+        # reading pointer follows the cursor line
+        reader._set_pointer(True)
+        view.mouseMoveEvent(ev(QEvent.Type.MouseMove, 60, 90,
+                               Qt.MouseButton.NoButton))
+        assert view._pointer_y is not None and view._pointer_y > 0
+        reader._set_pointer(False)
+        assert view._pointer_y is None
+
+        # pen stroke persists
+        reader._set_tool("pen")
+        assert view.tool_mode == "pen"
+        view.mousePressEvent(ev(QEvent.Type.MouseButtonPress, 30, 30,
+                                Qt.MouseButton.NoButton, Qt.MouseButton.LeftButton))
+        view.mouseMoveEvent(ev(QEvent.Type.MouseMove, 90, 60,
+                               Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton))
+        view.mouseReleaseEvent(ev(QEvent.Type.MouseButtonRelease, 90, 60,
+                                  Qt.MouseButton.NoButton, Qt.MouseButton.LeftButton))
+        anns = window.db.list_annotations(str(reader.book.path), view.page)
+        assert len(anns) == 1 and anns[0]["kind"] == "stroke"
+        assert len(anns[0]["points"]) >= 2
+        assert any(a.get("id") == anns[0]["id"] for a in view.annotations)
+
+        # eraser removes the stroke under the cursor
+        view._erase_at(view.to_pdf(QPointF(60, 45)))
+        assert window.db.list_annotations(str(reader.book.path), view.page) == []
+        reader._set_tool("select")
+    finally:
+        window.close()
+
 def test_library_dialog_offers_open_new_pdf(qapp, tmp_path, monkeypatch):
     """With the header's open button gone, the library dialog is the
     way to open a new book — its button must exist and route to the

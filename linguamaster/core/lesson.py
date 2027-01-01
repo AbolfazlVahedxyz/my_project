@@ -71,10 +71,22 @@ class LessonEngine:
         self.grammar = grammar or GrammarAnalyzer(dictionary)
 
     # -- word lesson -------------------------------------------------------
-    def word_lesson(self, word: str, context_sentence: str = "") -> Lesson:
-        entry = self.dictionary.define(strip_punct(word))
+    def word_lesson(self, word: str, context_sentence: str = "",
+                    allow_online: bool = True) -> Lesson:
+        # allow_online=False builds the lesson purely offline, so the
+        # UI shows it instantly; the caller may refresh it with the
+        # online entry afterwards (see MainWindow._show_word).
+        if allow_online:
+            entry = self.dictionary.define(strip_punct(word))
+        else:
+            was_online = self.dictionary.online
+            self.dictionary.online = False
+            try:
+                entry = self.dictionary.define(strip_punct(word))
+            finally:
+                self.dictionary.online = was_online
         sentence = context_sentence.strip()
-        gloss = self.translator.gloss_word(entry.word)
+        gloss = self.translator.gloss_word(entry.word, use_online=False)
         # Translation only (user request): synonyms/antonyms/family,
         # examples, tips and other lesson material are gone from the
         # word lesson — the panel header already shows IPA/POS/level.
@@ -104,7 +116,8 @@ class LessonEngine:
         )
 
     # -- sentence lesson -----------------------------------------------------
-    def sentence_lesson(self, sentence: str, focus_word: str = "") -> Lesson:
+    def sentence_lesson(self, sentence: str, focus_word: str = "",
+                        allow_online: bool = True) -> Lesson:
         sentence = normalize_text(sentence).strip()
         full_text = sentence  # uncapped original, for speech + translation
         # A "sentence" arriving from OCR flow text is often a whole
@@ -126,7 +139,7 @@ class LessonEngine:
         # and, when online mode is on, the whole text is translated.
         # The body is the translation only — grammar hints, building
         # blocks and unknown-word lists were removed (user request).
-        tr = self.translator.translate_sentence(full_text)
+        tr = self.translator.translate_sentence(full_text, use_online=allow_online)
         fa_explain = tr.persian if tr.source == "online" else ""
         if tr.source == "online":
             lines_fa = [f"ترجمه: {tr.persian}"]

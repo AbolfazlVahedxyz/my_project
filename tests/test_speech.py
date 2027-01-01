@@ -78,7 +78,14 @@ def test_speak_empty_text_returns_false():
     assert SpeechService().speak("   ") is False
 
 
-def test_speak_without_qt_engine_never_raises():
+def test_speak_without_qt_engine_never_raises(tmp_path, monkeypatch):
+    # Isolate from this machine's state: a previously downloaded
+    # voice model in the app-data store (kept permanently, by
+    # design) must not change what "no engine available" means.
+    import linguamaster.core.speech as _sm
+
+    monkeypatch.setattr(_sm, "_piper_voice_dirs", lambda: [tmp_path])
+    monkeypatch.setattr(_sm, "_kitten_model_paths", lambda: None)
     svc = SpeechService()
     svc._tts = None
     svc._sapi_proc = None
@@ -706,3 +713,44 @@ def test_kitten_model_reused_from_persistent_store(tmp_path, monkeypatch):
     found = speech_mod._kitten_model_paths()
     assert found is not None
     assert found[0] == str(model)
+
+def test_local_model_copied_to_persistent_store(tmp_path, monkeypatch):
+    """Models must survive reinstalling into a new folder: a model
+    discovered in a local voices/ folder is copied into the permanent
+    app-data store, and is then found from there even with no local
+    folder at all (user: no re-downloading after re-extracting)."""
+    import linguamaster.core.speech as speech_mod
+    from linguamaster.core import paths as lm_paths
+
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "localappdata"))
+    monkeypatch.delenv("LINGUAMASTER_VOICE_DIR", raising=False)
+    local = tmp_path / "voices"
+    local.mkdir()
+    model = local / "en_US-hfc_female-medium.onnx"
+    with open(model, "wb") as fh:
+        fh.truncate(2_000_000)
+    (local / "en_US-hfc_female-medium.onnx.json").write_text("{}", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    found = speech_mod._piper_voice_path()
+    assert found == str(model)
+    speech_mod._persist_voice_copy(found)
+    store_model = lm_paths.app_data_dir() / "voices" / model.name
+    assert store_model.exists() and store_model.stat().st_size == 2_000_000
+    assert (lm_paths.app_data_dir() / "voices" / (model.name + ".json")).exists()
+    # with the local folder gone, discovery falls back to the store
+    local.rename(tmp_path / "voices_gone")
+    assert speech_mod._piper_voice_path() == str(store_model)
+
+
+def test_installer_reuses_saved_voice_models():
+    """install.bat must keep the permanent store behaviour (regression
+    guard for the no-re-download promise)."""
+    from pathlib import Path as _P
+
+    bat = (_P(__file__).resolve().parent.parent / "install.bat").read_text(
+        encoding="utf-8")
+    assert 'set "STORE=%LOCALAPPDATA%\\LinguaMaster\\voices"' in bat
+    assert 'set "KSTORE=%LOCALAPPDATA%\\LinguaMaster\\voices\\kitten"' in bat
+    assert "already saved on this PC" in bat
+    assert "future installs will reuse it" in bat

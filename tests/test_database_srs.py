@@ -82,3 +82,15 @@ def test_ocr_page_cache_roundtrip(db):
     # A replaced file (different mtime/size) must not reuse stale OCR.
     assert db.get_ocr_words("/books/x.pdf", 3, 1000, 666) is None
     assert db.get_ocr_words("/books/x.pdf", 4, 1000, 555) is None
+
+def test_annotations_roundtrip(db):
+    aid = db.add_annotation("/books/a.pdf", 3,
+                            {"kind": "stroke", "points": [[1, 2], [3, 4]]})
+    assert aid > 0
+    rows = db.list_annotations("/books/a.pdf", 3)
+    assert len(rows) == 1 and rows[0]["id"] == aid
+    assert rows[0]["kind"] == "stroke" and rows[0]["points"] == [[1, 2], [3, 4]]
+    assert db.list_annotations("/books/a.pdf", 4) == []
+    assert db.list_annotations_for_book("/books/a.pdf")[0]["page"] == 3
+    assert db.delete_annotation(aid) is True
+    assert db.list_annotations("/books/a.pdf", 3) == []

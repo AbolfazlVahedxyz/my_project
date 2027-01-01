@@ -23,7 +23,9 @@ from __future__ import annotations
 import importlib.util
 import os
 import re
+import shutil
 import subprocess
+import threading
 from pathlib import Path
 from dataclasses import dataclass
 
@@ -191,10 +193,12 @@ def _piper_voice_path() -> str | None:
         for name in _PIPER_PREFERRED:
             model = directory / name
             if _usable(model):
+                _schedule_persist(str(model))
                 return str(model)
         try:
             for model in sorted(directory.glob("*.onnx")):
                 if _usable(model):
+                    _schedule_persist(str(model))
                     return str(model)
         except Exception:
             continue
@@ -285,12 +289,84 @@ def _kitten_model_paths() -> tuple[str, str] | None:
             for model in candidates:
                 try:
                     if model.stat().st_size >= _KITTEN_MIN_MODEL_BYTES:
+                        _schedule_persist(str(model))
                         return str(model), str(voices)
                 except Exception:
                     continue
         except Exception:
             continue
     return None
+
+
+_PERSIST_SEEN: set[str] = set()
+
+
+def _persist_voice_copy(model_path: str) -> None:
+    """Copy a discovered local voice model into the permanent
+    app-data voices store (%LOCALAPPDATA%\\LinguaMaster\\voices on
+    Windows), so extracting a fresh copy of the app anywhere reuses
+    the already-downloaded model instead of downloading it again.
+    install.bat does the same at install time; this covers models
+    that were already sitting in a local voices/ folder.  Best
+    effort and silent — persistence must never break speech."""
+    try:
+        from . import paths as _paths
+
+        src = Path(model_path)
+        store = _paths.app_data_dir() / "voices"
+        if src.parent.name == "kitten" or src.name.startswith("kitten"):
+            dest_dir = store / "kitten"
+            files = [src, src.parent / "voices.npz"]
+        else:
+            dest_dir = store
+            files = [src, Path(str(src) + ".json")]
+        try:
+            if src.resolve().parent == dest_dir.resolve():
+                return  # already in the permanent store
+        except Exception:
+            pass
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        for f in files:
+            try:
+                if not f.exists():
+                    continue
+                dest = dest_dir / f.name
+                if dest.exists() and dest.stat().st_size == f.stat().st_size:
+                    continue
+                shutil.copy2(f, dest)
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+
+def _schedule_persist(model_path: str) -> None:
+    """Remember a discovered model in the permanent store, once per
+    process per model, on a daemon thread (a 63MB copy must never
+    block the first spoken word)."""
+    if model_path in _PERSIST_SEEN:
+        return
+    _PERSIST_SEEN.add(model_path)
+    try:
+        # Already in the permanent store (the steady state after the
+        # first copy)?  A cheap stat beats spawning a thread per call.
+        from . import paths as _paths
+
+        _src = Path(model_path)
+        _store = _paths.app_data_dir() / "voices"
+        _dest_dir = _store / "kitten" if (_src.parent.name == "kitten"
+                                         or _src.name.startswith("kitten")) else _store
+        _dest = _dest_dir / _src.name
+        if _dest.exists() and _dest.stat().st_size == _src.stat().st_size:
+            return
+    except Exception:
+        pass
+    try:
+        threading.Thread(
+            target=_persist_voice_copy, args=(model_path,),
+            daemon=True, name="linguamaster-voice-store").start()
+    except Exception:
+        pass
 
 
 def _chunk_text(text: str, limit: int = 900) -> list[str]:

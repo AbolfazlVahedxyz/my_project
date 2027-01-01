@@ -65,3 +65,56 @@ def test_words_in_rect_and_render(sample_pdf):
         assert (width, height) == (round(page_w), round(page_h))
         assert channels == 3
         assert len(data) == stride * height
+
+def test_page_caches_bounded(tmp_path):
+    """Long-session growth fix: per-book page caches are bounded LRU,
+    so reading a whole book cannot accumulate every page forever.
+    Evicted pages are re-extracted correctly on the next visit."""
+    path = tmp_path / "many.pdf"
+    doc = fitzz.open()
+    for i in range(60):
+        pg = doc.new_page(width=595, height=842)
+        pg.insert_text((40, 60), f"page {i} achieve goal reading english", fontsize=12)
+    doc.save(str(path))
+    doc.close()
+    book = PdfBook(path)
+    try:
+        for pno in range(60):
+            assert book.page_words(pno)
+            book.page_text(pno)
+            book._flow_text(pno)
+        assert len(book._words_cache) <= 32
+        assert len(book._text_cache) <= 32
+        assert len(book._flow_cache) <= 32
+        hit = book.word_at(59, (45, 55))
+        assert hit is not None and hit.word.lower().startswith("page")
+        hit0 = book.word_at(0, (45, 55))  # evicted earlier, re-extracted
+        assert hit0 is not None and hit0.word.lower().startswith("page")
+    finally:
+        book.close()
+
+
+def test_export_annotated_copy_burns_strokes(tmp_path):
+    from linguamaster.core.pdf_text import export_annotated_copy
+
+    src = tmp_path / "in.pdf"
+    doc = fitzz.open()
+    pg = doc.new_page(width=595, height=842)
+    pg.insert_text((40, 60), "Hello annotated world", fontsize=12)
+    doc.save(str(src))
+    doc.close()
+    out = tmp_path / "out.pdf"
+    grouped = {0: [
+        {"kind": "stroke", "points": [[40, 80], [120, 95], [220, 80]],
+         "color": "#2563eb", "width": 2.2},
+        {"kind": "text", "x": 40, "y": 140, "text": "یادداشت مهم",
+         "color": "#b91c1c"},
+    ]}
+    export_annotated_copy(str(src), grouped, str(out))
+    assert out.exists() and out.stat().st_size > 0
+    check = fitzz.open(str(out))
+    try:
+        assert check.page_count == 1
+        assert check[0].get_drawings(), "stroke should be burned in as vector art"
+    finally:
+        check.close()

@@ -1,6 +1,8 @@
 """PDF access through PyMuPDF: text, word geometry and page rendering."""
 from __future__ import annotations
 
+import bisect
+from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -12,6 +14,14 @@ except ImportError:  # pragma: no cover
 from .text_utils import normalize_text, sentence_around, split_sentences
 
 Rect = tuple[float, float, float, float]
+
+# Per-book in-memory caches are bounded LRU: reading a whole 400-page
+# book used to accumulate every visited page's words/text/flow data
+# forever, which is exactly the "gets slower the longer I use it"
+# growth users notice.  Evicted pages are simply re-extracted (or
+# re-loaded from the persistent OCR store) on the next visit.
+_CACHE_MAX_PAGES = 32
+_OCR_CACHE_MAX_PAGES = 64
 
 
 @dataclass
@@ -42,11 +52,12 @@ class PdfBook:
             raise
         except Exception:
             pass
-        self._text_cache: dict[int, str] = {}
-        self._words_cache: dict[int, list[tuple]] = {}
-        self._flow_cache: dict[int, tuple[str, list[int]]] = {}
+        self._text_cache: OrderedDict[int, str] = OrderedDict()
+        self._words_cache: OrderedDict[int, list[tuple]] = OrderedDict()
+        self._flow_cache: OrderedDict[int, tuple[str, list[int]]] = OrderedDict()
+        self._row_cache: OrderedDict[int, tuple] = OrderedDict()
         # OCR word boxes (PDF points) for image-only scanned pages.
-        self._ocr_cache: dict[int, list[tuple]] = {}
+        self._ocr_cache: OrderedDict[int, list[tuple]] = OrderedDict()
 
     def close(self) -> None:
         try:
@@ -88,20 +99,29 @@ class PdfBook:
         rect = self.doc[page].rect
         return float(rect.width), float(rect.height)
 
+    @staticmethod
+    def _bounded_put(cache, key, value, cap: int) -> None:
+        cache[key] = value
+        cache.move_to_end(key)
+        while len(cache) > cap:
+            cache.popitem(last=False)
+
     def page_text(self, page: int) -> str:
         if page in self._text_cache:
+            self._text_cache.move_to_end(page)
             return self._text_cache[page]
         if not (0 <= page < self.page_count):
             return ""
         text = normalize_text(self.doc[page].get_text("text") or "")
         if not text.strip() and page in self._ocr_cache:
             text = normalize_text(" ".join(str(w[4]) for w in self._ocr_cache[page]))
-        self._text_cache[page] = text
+        self._bounded_put(self._text_cache, page, text, _CACHE_MAX_PAGES)
         return text
 
     def _text_words(self, page: int) -> list[tuple]:
         """Words from the embedded text layer only (empty for scans)."""
         if page in self._words_cache:
+            self._words_cache.move_to_end(page)
             return self._words_cache[page]
         if not (0 <= page < self.page_count):
             return []
@@ -109,7 +129,9 @@ class PdfBook:
             words = list(self.doc[page].get_text("words") or [])
         except Exception:
             words = []
-        self._words_cache[page] = words
+        self._bounded_put(self._words_cache, page, words, _CACHE_MAX_PAGES)
+        for stale in [pg for pg in self._row_cache if pg not in self._words_cache]:
+            self._row_cache.pop(stale, None)
         return words
 
     def page_words(self, page: int) -> list[tuple]:
@@ -130,10 +152,11 @@ class PdfBook:
         for i, w in enumerate(words or []):
             stored.append((float(w[0]), float(w[1]), float(w[2]), float(w[3]),
                            str(w[4]), 0, 0, i))
-        self._ocr_cache[page] = stored
+        self._bounded_put(self._ocr_cache, page, stored, _OCR_CACHE_MAX_PAGES)
         # Invalidate derived caches so text/sentence lookups see OCR words.
         self._text_cache.pop(page, None)
         self._flow_cache.pop(page, None)
+        self._row_cache.pop(page, None)
 
     def ocr_words(self, page: int) -> list[tuple] | None:
         words = self._ocr_cache.get(page)
@@ -205,6 +228,7 @@ class PdfBook:
         not the first sentence on the page that mentions them.
         """
         if page in self._flow_cache:
+            self._flow_cache.move_to_end(page)
             return self._flow_cache[page]
         parts: list[str] = []
         offsets: list[int] = []
@@ -223,23 +247,53 @@ class PdfBook:
             parts.append(" ")
             pos += 1
         result = ("".join(parts), offsets)
-        self._flow_cache[page] = result
+        self._bounded_put(self._flow_cache, page, result, _CACHE_MAX_PAGES)
         return result
+
+    def _row_index(self, page: int):
+        """Words grouped into text rows with y-extent arrays, for
+        bisect-based hit testing (selection stays instant even on
+        dense pages; previously every hover/drag scanned all words)."""
+        idx = self._row_cache.get(page)
+        if idx is not None:
+            self._row_cache.move_to_end(page)
+            return idx
+        words = self.page_words(page)
+        rows_map: dict[int, list[int]] = {}
+        for i, w in enumerate(words):
+            rows_map.setdefault(round(float(w[1]) / 4), []).append(i)
+        rows = []
+        for key in sorted(rows_map):
+            inds = rows_map[key]
+            y0 = min(float(words[i][1]) for i in inds)
+            y1 = max(float(words[i][3]) for i in inds)
+            rows.append((y0, y1, inds))
+        idx = (rows, [r[0] for r in rows], [r[1] for r in rows])
+        self._bounded_put(self._row_cache, page, idx, _CACHE_MAX_PAGES)
+        return idx
 
     def word_at(self, page: int, point_pt: tuple[float, float]) -> WordHit | None:
         x, y = point_pt
         words = self.page_words(page)
+        if not words:
+            return None
+        rows, y0s, y1s = self._row_index(page)
+        # Only rows within the nearest-word acceptance band can matter.
+        lo = bisect.bisect_left(y1s, y - 70)
+        hi = bisect.bisect_right(y0s, y + 70)
         best_index: int | None = None
         best_dist = 1e18
-        for index, w in enumerate(words):
-            x0, y0, x1, y1 = w[0], w[1], w[2], w[3]
-            if x0 - 2 <= x <= x1 + 2 and y0 - 2 <= y <= y1 + 2:
-                return self._hit_for_word(page, w, index)
-            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-            dist = (x - cx) ** 2 + (y - cy) ** 2
-            if dist < best_dist:
-                best_dist = dist
-                best_index = index
+        for r in range(lo, hi):
+            for index in rows[r][2]:
+                w = words[index]
+                x0, y0, x1, y1 = w[0], w[1], w[2], w[3]
+                if x0 - 2 <= x <= x1 + 2 and y0 - 2 <= y <= y1 + 2:
+                    return self._hit_for_word(page, w, index)
+                cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+                dist = (x - cx) ** 2 + (y - cy) ** 2
+                if dist < best_dist:
+                    best_dist = dist
+                    best_index = index
         # accept nearest word only if reasonably close (e.g. in the margin)
         if best_index is not None and best_dist <= 60 ** 2:
             return self._hit_for_word(page, words[best_index], best_index)
@@ -274,8 +328,16 @@ class PdfBook:
         if ry1 < ry0:
             ry0, ry1 = ry1, ry0
         words = self.page_words(page)
+        if not words:
+            return "", []
+        # Only rows overlapping the rect can contain hits (centre or
+        # overlap fallback alike) — bisect instead of scanning the page.
+        rows, y0s, y1s = self._row_index(page)
+        lo = bisect.bisect_left(y1s, ry0)
+        hi = bisect.bisect_right(y0s, ry1)
+        cand = [words[i] for r in range(lo, hi) for i in rows[r][2]]
         hits: list[tuple] = []
-        for w in words:
+        for w in cand:
             cx, cy = (w[0] + w[2]) / 2, (w[1] + w[3]) / 2
             if rx0 <= cx <= rx1 and ry0 <= cy <= ry1:
                 hits.append(w)
@@ -285,7 +347,7 @@ class PdfBook:
             # drag rect even though the box covers it.  Fall back to
             # box/rect overlap so such regions still answer instead
             # of silently selecting nothing.
-            for w in words:
+            for w in cand:
                 if w[0] <= rx1 and w[2] >= rx0 and w[1] <= ry1 and w[3] >= ry0:
                     hits.append(w)
         hits.sort(key=lambda w: (round(w[1] / 4), w[0]))
@@ -321,6 +383,73 @@ class PdfBook:
         matrix = fitz.Matrix(zoom, zoom)
         pix = self.doc[page].get_pixmap(matrix=matrix, alpha=False)
         return pix.tobytes("png")
+
+
+def _annotation_fontfile() -> str | None:
+    import os as _os
+
+    candidates = [
+        _os.path.join(_os.environ.get("WINDIR", r"C:\Windows"), "Fonts", "arial.ttf"),
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/dejavu/DejaVuSans.ttf",
+    ]
+    for cand in candidates:
+        try:
+            if cand and Path(cand).exists():
+                return cand
+        except Exception:
+            continue
+    return None
+
+
+def _hex_to_rgb(value: str) -> tuple[float, float, float]:
+    text = str(value or "#2563eb").lstrip("#")
+    try:
+        return tuple(int(text[i:i + 2], 16) / 255.0 for i in (0, 2, 4))  # type: ignore[return-value]
+    except Exception:
+        return (0.15, 0.39, 0.92)
+
+
+def export_annotated_copy(src_path, annotations_by_page: dict, out_path) -> str:
+    """Write a copy of the PDF with pen strokes / text notes burned in.
+    The original file is never modified."""
+    doc = fitz.open(str(src_path))
+    try:
+        for page_no, anns in (annotations_by_page or {}).items():
+            page_no = int(page_no)
+            if not (0 <= page_no < doc.page_count):
+                continue
+            page = doc[page_no]
+            for a in anns or []:
+                kind = a.get("kind")
+                if kind == "stroke":
+                    pts = [fitz.Point(float(p[0]), float(p[1])) for p in a.get("points", [])]
+                    if len(pts) < 2:
+                        continue
+                    shape = page.new_shape()
+                    shape.draw_polyline(pts)
+                    shape.finish(color=_hex_to_rgb(a.get("color", "#2563eb")),
+                                 width=float(a.get("width", 2.2)))
+                    shape.commit()
+                elif kind == "text":
+                    text = str(a.get("text", "")).strip()
+                    if not text:
+                        continue
+                    x = float(a.get("x", 0)); y = float(a.get("y", 0))
+                    rect = fitz.Rect(x, y - 14, x + 240, y + 46)
+                    kwargs = {"fontsize": 11,
+                              "color": _hex_to_rgb(a.get("color", "#b91c1c"))}
+                    fontfile = _annotation_fontfile()
+                    if fontfile:
+                        # Base-14 fonts have no Arabic glyphs; a TTF with
+                        # Arabic coverage keeps Persian notes legible in
+                        # the exported copy.
+                        kwargs.update(fontname="annot", fontfile=fontfile)
+                    page.insert_textbox(rect, text, **kwargs)
+        doc.save(str(out_path), deflate=True)
+    finally:
+        doc.close()
+    return str(out_path)
 
 
 def extract_book_text(path: str | Path, max_pages: int | None = None) -> str:

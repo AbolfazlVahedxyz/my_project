@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import re
+import threading
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QSize, QTimer
+from PySide6.QtCore import QSize, QTimer, Signal
 from PySide6.QtGui import QAction, QColor
 from PySide6.QtWidgets import (
     QApplication,
@@ -128,6 +129,11 @@ class _InfoBar(QFrame):
 
 
 class MainWindow(QMainWindow):
+    # Online lesson enrichment arrives from worker threads (a weak
+    # connection must never freeze selection): token identifies the
+    # lesson the result belongs to, stale results are dropped.
+    _online_ready = Signal(int, str)
+    _online_word_ready = Signal(int, str, str, object)
     def __init__(self, db_path=None, open_path: str | None = None, parent=None):
         super().__init__(parent)
         self.setWindowTitle("LinguaMaster — معلم زبان از روی کتاب شما")
@@ -355,7 +361,11 @@ class MainWindow(QMainWindow):
 
     # -- wiring ---------------------------------------------------------------------
     def _connect(self) -> None:
+        self._lesson_token = 0
+        self._online_ready.connect(self._apply_online_translation)
+        self._online_word_ready.connect(self._apply_online_word)
         self.reader.ocr_store = self.db  # persistent OCR cache across sessions
+        self.reader.annotation_store = self.db  # pen/text annotations on pages
         self.reader.hover_provider = self._hover_text_for
         self.reader.wordSelected.connect(self._on_word_hit)
         self.reader.sentenceSelected.connect(self._on_sentence_hit)
@@ -579,8 +589,13 @@ class MainWindow(QMainWindow):
         return rects([texts.index(tokens[0])]) if tokens[0] in texts else []
 
     def _show_word(self, word: str, context_sentence: str = "", page: int | None = None) -> None:
+        # Offline lesson first (instant); when online mode is on, the
+        # online definition is fetched in a thread and applied on
+        # arrival — selection must never wait on the network.
+        self._lesson_token += 1
+        token = self._lesson_token
         try:
-            lesson = self.lessons.word_lesson(word, context_sentence)
+            lesson = self.lessons.word_lesson(word, context_sentence, allow_online=False)
         except Exception as exc:  # never fail silently (invisible on Windows)
             self.statusBar().showMessage(f"ساخت درس کلمه ناموفق بود: {exc}", 6000)
             return
@@ -591,13 +606,41 @@ class MainWindow(QMainWindow):
             self.focus_page = page
         self.lesson_panel.show_lesson(lesson)
         self._update_status_stats()
+        if self.dictionary.online:
+            threading.Thread(
+                target=self._fetch_online_word, args=(token, word, context_sentence),
+                daemon=True, name="linguamaster-word-online").start()
+
+    def _fetch_online_word(self, token: int, word: str, context_sentence: str) -> None:
+        try:
+            entry = self.dictionary.define(word)
+        except Exception:
+            entry = None
+        if entry is not None and entry.source != "none":
+            self._online_word_ready.emit(token, word, context_sentence, entry)
+
+    def _apply_online_word(self, token, word, context_sentence, _entry) -> None:
+        if token != self._lesson_token:
+            return
+        try:
+            lesson = self.lessons.word_lesson(word, context_sentence, allow_online=True)
+        except Exception:
+            return
+        if lesson.entry is None or lesson.entry.source == "none":
+            return
+        self.current_lesson = lesson
+        self.focus_word = lesson.entry.word
+        self.lesson_panel.show_lesson(lesson)
 
     def _show_sentence(self, sentence: str, page: int | None = None, focus_word: str = "") -> None:
         sentence = normalize_text(sentence).strip()
         if not sentence:
             return
+        self._lesson_token += 1
+        token = self._lesson_token
         try:
-            lesson = self.lessons.sentence_lesson(sentence, focus_word or self.focus_word)
+            lesson = self.lessons.sentence_lesson(
+                sentence, focus_word or self.focus_word, allow_online=False)
         except Exception as exc:
             self.statusBar().showMessage(f"ساخت درس جمله ناموفق بود: {exc}", 6000)
             return
@@ -611,6 +654,27 @@ class MainWindow(QMainWindow):
         if self.current_book is not None and page is not None:
             self.reader.set_overlays(page, self._sentence_rects(page, sentence))
         self._update_status_stats()
+        if self.translator.online:
+            threading.Thread(
+                target=self._fetch_online_translation, args=(token, sentence),
+                daemon=True, name="linguamaster-translate-online").start()
+
+    def _fetch_online_translation(self, token: int, text: str) -> None:
+        try:
+            fa = self.translator.translate_online_text(text)
+        except Exception:
+            fa = ""
+        self._online_ready.emit(token, fa or "")
+
+    def _apply_online_translation(self, token: int, fa: str) -> None:
+        if token != self._lesson_token or not fa:
+            return
+        lesson = self.current_lesson
+        if lesson is None or lesson.kind != "sentence":
+            return
+        lesson.body_fa = f"ترجمه: {fa}"
+        lesson.sentence_fa = fa
+        self.lesson_panel.show_lesson(lesson)
 
     def _on_word_hit(self, hit) -> None:
         self.focus_page = hit.page

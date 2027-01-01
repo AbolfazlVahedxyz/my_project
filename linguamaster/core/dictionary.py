@@ -13,6 +13,7 @@ Data sources, in priority order:
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 import urllib.parse
@@ -186,6 +187,17 @@ class Entry:
             "ant": self.ant, "family": self.family, "note": self.note,
             "source": self.source, "freq": round(self.freq, 2),
         }
+
+
+# Wiktionary-style morphological redirects: the whole "definition" is
+# just "plural of civilian" — useless to a learner on its own.  Such
+# entries are resolved to the base word's real entry instead.
+_REDIRECT_RE = re.compile(
+    r"^(?:plural|third-person singular|past tense|past participle|"
+    r"present participle|comparative|superlative|gerund|simple present) "
+    r"of (?:the )?([a-z][a-z\-']+)\.?$",
+    re.IGNORECASE,
+)
 
 
 def _split_list(value: str) -> list[str]:
@@ -380,16 +392,61 @@ class Dictionary:
                     break
         return out[:limit]
 
+    def _redirect_base_of(self, entry: Entry | None) -> str | None:
+        """Base word when the entry's English senses are ALL pure
+        morphological redirects ("plural of civilian"); None otherwise.
+        Entries that already carry a Persian gloss are left alone —
+        their offline explanation is already useful."""
+        if entry is None or entry.fa_def:
+            return None
+        senses = [x.strip() for x in (entry.en_def or "").split(";") if x.strip()]
+        if not senses:
+            return None
+        bases = set()
+        for sense in senses:
+            m = _REDIRECT_RE.match(sense)
+            if not m:
+                return None
+            bases.add(m.group(1).lower())
+        return bases.pop() if len(bases) == 1 else None
+
+    def _resolve_redirect(self, entry: Entry) -> Entry | None:
+        base = self._redirect_base_of(entry)
+        if not base or base == entry.word:
+            return None
+        be = self.lookup(base)
+        if be is None and self.online:
+            be = self._online_entry(base)
+        if be is None or self._redirect_base_of(be) is not None:
+            return None
+        return be
+
     def define(self, word: str) -> Entry:
-        """Return an Entry, synthesising a structural fallback when unknown."""
-        e = self.lookup(word)
-        if e is not None:
-            return e
+        """Return an Entry, synthesising a structural fallback when unknown.
+
+        Redirect definitions are resolved to the base entry, and a
+        very close spelling suggestion is preferred over the empty
+        fallback (with a visible note) — the learner should see what
+        the word means, not "plural of the X"."""
         w = normalize_text(word).strip().lower()
-        if self.online:
-            online = self._online_entry(w)
-            if online is not None:
-                return online
+        e = self.lookup(word)
+        if e is None and self.online and w:
+            e = self._online_entry(w)
+        if e is not None:
+            resolved = self._resolve_redirect(e)
+            return resolved if resolved is not None else e
+        if w:
+            sugg = self.suggest(w, 1)
+            if sugg:
+                import difflib
+                from dataclasses import replace as _dc_replace
+
+                if difflib.SequenceMatcher(None, w, sugg[0]).ratio() >= 0.85:
+                    cand = self.lookup(sugg[0])
+                    if cand is not None:
+                        note = (cand.note + " " if cand.note else "") + \
+                            f"احتمالاً منظورتان «{sugg[0]}» بود."
+                        return _dc_replace(cand, note=note)
         return Entry(
             word=w, pos=self._guess_pos(w),
             ipa=cmu_ipa(w), cefr=cefr_from_zipf(frequency(w)),
@@ -431,7 +488,11 @@ class Dictionary:
         except Exception:
             pass
 
-    def _online_entry(self, word: str) -> Entry | None:
+    def _online_entry(self, word: str, _depth: int = 0) -> Entry | None:
+        """Wiktionary enrichment: definitions of the dominant part of
+        speech, first example sentence, synonyms/antonyms.  Pure
+        morphological redirects ("plural of civilian") recurse once
+        into the base word so learners see a real explanation."""
         cached = self._cache_get("wikt:" + word)
         if cached is not None:
             try:
@@ -448,16 +509,54 @@ class Dictionary:
         en = data.get("en") or []
         if not en:
             return None
-        senses: list[str] = []
+
+        def clean(txt: str) -> str:
+            txt = re.sub(r"<[^>]+>", " ", txt or "")
+            return re.sub(r"\s+", " ", html.unescape(txt)).strip()
+
+        blocks: list[tuple[str, list[dict]]] = []
         for block in en:
-            for d in block.get("definitions", []):
-                txt = (d.get("definition") or "").strip()
-                txt = re.sub(r"<[^>]+>", "", txt)
-                if txt and txt not in senses:
-                    senses.append(txt)
-        if not senses:
+            senses = [d for d in block.get("definitions", []) if clean(d.get("definition"))]
+            if senses:
+                blocks.append(((block.get("partOfSpeech") or "").strip(), senses))
+        if not blocks:
             return None
-        e = Entry(word=word, en_def="; ".join(senses[:3]), source="wiktionary",
+        # Redirect check across every collected sense.
+        bases = set()
+        redirect_all = True
+        for _pos, senses in blocks:
+            for d in senses:
+                m = _REDIRECT_RE.match(clean(d.get("definition")))
+                if not m:
+                    redirect_all = False
+                    break
+                bases.add(m.group(1).lower())
+            if not redirect_all:
+                break
+        if redirect_all and len(bases) == 1 and _depth == 0:
+            base = bases.pop()
+            if base != word:
+                return self._online_entry(base, _depth=1)
+        pos, senses = max(blocks, key=lambda b: len(b[1]))
+        def_texts = [clean(d.get("definition")) for d in senses]
+        example = ""
+        syn: list[str] = []
+        ant: list[str] = []
+        for d in senses:
+            if not example:
+                for ex in d.get("examples", []) or []:
+                    ex = clean(ex)
+                    if ex:
+                        example = ex
+                        break
+            for bucket, target in ((d.get("synonyms"), syn), (d.get("antonyms"), ant)):
+                for item in bucket or []:
+                    item = clean(item)
+                    if item and item not in target:
+                        target.append(item)
+        e = Entry(word=word, pos=pos.lower() or self._guess_pos(word),
+                  en_def="; ".join(def_texts[:3]), en_ex=example,
+                  syn=syn[:6], ant=ant[:6], source="wiktionary",
                   ipa=cmu_ipa(word), cefr=cefr_from_zipf(frequency(word)),
                   freq=frequency(word))
         self._cache_set("wikt:" + word, json.dumps(e.to_dict(), ensure_ascii=False))

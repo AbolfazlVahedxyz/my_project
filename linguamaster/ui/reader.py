@@ -24,10 +24,12 @@ from collections import OrderedDict
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QRunnable, QThreadPool, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
+from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
+    QButtonGroup,
     QFrame,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QPushButton,
@@ -173,6 +175,14 @@ def _tiny_png() -> bytes:
             + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
 
 
+def _point_segment_dist(px, py, ax, ay, bx, by) -> float:
+    dx, dy = bx - ax, by - ay
+    if dx == 0 and dy == 0:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
 class _WarmRunnable(QRunnable):
     """Create the OCR engine in the background (model-load latency hidden
     behind page rendering instead of blocking the first click) and run
@@ -194,6 +204,8 @@ class PdfPageView(QWidget):
     clickMissed = Signal(int, float, float)  # page + PDF point with no word (scanned page?)
     regionMissed = Signal(int, tuple)        # page + PDF rect dragged over a scanned page
     zoomRequested = Signal(float)            # Ctrl+wheel over the page: zoom factor
+    annotationAdded = Signal(dict)           # pen stroke / text note drawn on the page
+    annotationRemoved = Signal(int)          # annotation id erased
 
     def __init__(self, book: PdfBook, page: int, zoom: float = 1.2, parent=None):
         super().__init__(parent)
@@ -205,6 +217,15 @@ class PdfPageView(QWidget):
         self.overlays: list[tuple] = []
         self.selection_rect_pt: tuple | None = None
         self._press: QPointF | None = None
+        # Drawing tools + reading pointer (user request): pen/text
+        # annotations render over the page in PDF-point coordinates,
+        # so they stay glued to the page at any zoom.
+        self.tool_mode = "select"  # select | pen | text | eraser
+        self.pointer_enabled = False
+        self._pointer_y: float | None = None
+        self._drag_rect_pt: tuple | None = None
+        self._live_stroke: list | None = None
+        self.annotations: list[dict] = []
         self.hover_provider = None  # callable(word) -> tooltip text | ""
         self._hover_word = ""
         self._hover_rect_pt = None  # rect of _hover_word (skip re-lookup inside it)
@@ -252,6 +273,19 @@ class PdfPageView(QWidget):
         self.selection_rect_pt = rect_pt
         self.update()
 
+    def set_annotations(self, annotations) -> None:
+        self.annotations = list(annotations or [])
+        self.update()
+
+    def set_tool_mode(self, mode: str) -> None:
+        self.tool_mode = mode or "select"
+        self.setCursor(Qt.CursorShape.ArrowCursor if self.tool_mode == "select"
+                       else Qt.CursorShape.CrossCursor)
+        if self.tool_mode != "select":
+            self._drag_rect_pt = None
+            self._pointer_y = None
+        self.update()
+
     # -- painting -------------------------------------------------------------
     def paintEvent(self, event) -> None:  # noqa: N802 (Qt naming)
         painter = QPainter(self)
@@ -280,9 +314,30 @@ class PdfPageView(QWidget):
         for rect in self._merged_overlay_rects():
             painter.drawRect(self._to_display(rect))
         if self.selection_rect_pt is not None:
-            painter.setBrush(QColor(45, 212, 191, 70))
+            painter.setBrush(QColor(45, 212, 191, 95))
             painter.setPen(QPen(QColor("#0f766e"), 1.5))
             painter.drawRect(self._to_display(self.selection_rect_pt))
+        # Reading pointer: a soft band centred on the cursor line so
+        # the eye never loses its place while reading.
+        if self.pointer_enabled and self._pointer_y is not None:
+            sy = self.height() / max(1.0, self.page_h)
+            y0 = (self._pointer_y - 9) * sy
+            y1 = (self._pointer_y + 9) * sy
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(245, 158, 11, 42))
+            painter.drawRect(0, y0, self.width(), max(1.0, y1 - y0))
+            painter.setPen(QPen(QColor(217, 119, 6, 170), 1))
+            painter.drawLine(0, y0, self.width(), y0)
+            painter.drawLine(0, y1, self.width(), y1)
+        # Pen strokes / text notes on the page (+ the live stroke).
+        self._draw_annotations(painter)
+        # Live drag-selection rectangle: visible feedback WHILE
+        # dragging (previously nothing was drawn until release, so
+        # users could not see what they were selecting).
+        if self._drag_rect_pt is not None:
+            painter.setBrush(QColor(45, 212, 191, 110))
+            painter.setPen(QPen(QColor("#0f766e"), 1.5))
+            painter.drawRect(self._to_display(self._drag_rect_pt))
         painter.end()
 
     def _merged_overlay_rects(self) -> list[tuple]:
@@ -314,6 +369,68 @@ class PdfPageView(QWidget):
         # slight padding so the band hugs the glyphs
         return [(x0 - 2, y0 - 1.5, x1 + 2, y1 + 1.5) for (x0, y0, x1, y1) in out]
 
+    # -- annotations (pen / text drawn on the page) ---------------------------
+    def _draw_annotations(self, painter) -> None:
+        sx = self.width() / max(1.0, self.page_w)
+        sy = self.height() / max(1.0, self.page_h)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        items = list(self.annotations)
+        if self._live_stroke:
+            items = [*items, {"kind": "stroke", "points": self._live_stroke,
+                              "color": "#2563eb", "width": 2.2}]
+        for a in items:
+            try:
+                if a.get("kind") == "stroke":
+                    pts = a.get("points") or []
+                    if len(pts) < 2:
+                        continue
+                    path = QPainterPath()
+                    path.moveTo(float(pts[0][0]) * sx, float(pts[0][1]) * sy)
+                    for px, py in pts[1:]:
+                        path.lineTo(float(px) * sx, float(py) * sy)
+                    painter.setPen(QPen(QColor(str(a.get("color", "#2563eb"))),
+                                        max(1.0, float(a.get("width", 2.2)) * sx)))
+                    painter.drawPath(path)
+                elif a.get("kind") == "text":
+                    text = str(a.get("text", ""))
+                    if not text:
+                        continue
+                    font = QFont()
+                    font.setPixelSize(max(8, int(round(12 * sy))))
+                    painter.setFont(font)
+                    painter.setPen(QColor(str(a.get("color", "#b91c1c"))))
+                    rect = QRectF(float(a.get("x", 0)) * sx,
+                                  float(a.get("y", 0)) * sy - 14 * sy,
+                                  240 * sx, 60 * sy)
+                    painter.drawText(rect, Qt.TextFlag.TextWordWrap, text)
+            except Exception:
+                continue
+
+    def _erase_at(self, pt) -> None:
+        x, y = float(pt[0]), float(pt[1])
+        for a in reversed(self.annotations):
+            aid = a.get("id")
+            if aid is None:
+                continue
+            hit = False
+            try:
+                if a.get("kind") == "stroke":
+                    pts = a.get("points") or []
+                    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                        if _point_segment_dist(x, y, float(ax), float(ay),
+                                               float(bx), float(by)) < 7.0:
+                            hit = True
+                            break
+                elif a.get("kind") == "text":
+                    ax = float(a.get("x", 0)); ay = float(a.get("y", 0))
+                    w = max(30.0, len(str(a.get("text", ""))) * 6.0)
+                    hit = (ax - 3 <= x <= ax + w) and (ay - 14 <= y <= ay + 5)
+            except Exception:
+                hit = False
+            if hit:
+                self.annotationRemoved.emit(int(aid))
+                return
+
     # -- mouse ------------------------------------------------------------------
     def wheelEvent(self, event):  # noqa: N802 (Qt naming)
         # Ctrl+wheel zooms (the toolbar +/- alone was undiscoverable:
@@ -328,25 +445,71 @@ class PdfPageView(QWidget):
         super().wheelEvent(event)
 
     def mousePressEvent(self, event):  # noqa: N802
-        if event.button() == Qt.MouseButton.LeftButton:
-            self._press = event.position()
-            self.setFocus()
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        self.setFocus()
+        if self.tool_mode == "text":
+            pt = self.to_pdf(event.position())
+            text, ok = QInputDialog.getText(
+                self, "متن روی PDF", "متن خود را بنویسید:")
+            if ok and text.strip():
+                self.annotationAdded.emit({
+                    "kind": "text", "page": self.page,
+                    "x": round(pt[0], 2), "y": round(pt[1], 2),
+                    "text": text.strip(), "color": "#b91c1c",
+                })
+            return
+        self._press = event.position()
+        if self.tool_mode == "pen":
+            self._live_stroke = [self.to_pdf(event.position())]
+        elif self.tool_mode == "eraser":
+            self._erase_at(self.to_pdf(event.position()))
 
     def mouseMoveEvent(self, event):  # noqa: N802
-        """Hover preview: show the word's meaning next to the cursor
-        (throttled; instant feedback without a click).
+        """Reading-pointer tracking, live drag feedback and the hover
+        preview.
 
-        Cheap path first: while the cursor stays inside the word we
-        already identified, skip word_at/provider/tooltip work entirely
-        (the OS delivers mouse-move events in a firehose, and during
-        scrolling every processed event used to cost a full lookup)."""
-        if self.hover_provider is None or event.buttons() != Qt.MouseButton.NoButton:
+        * Pointer band follows the cursor line (select mode only).
+        * While the left button is held, the selection rectangle is
+          drawn LIVE (pen strokes / eraser act immediately too) —
+          previously nothing was visible until release, so users
+          could not see what they were selecting.
+        * With no button held, the throttled hover tooltip shows the
+          word's meaning (cheap path first: inside the already
+          identified word, skip all lookup work)."""
+        pos = event.position()
+        if self.pointer_enabled and self.tool_mode == "select" \
+                and event.buttons() == Qt.MouseButton.NoButton:
+            y = self.to_pdf(pos)[1]
+            if self._pointer_y is None or abs(y - self._pointer_y) > 0.6:
+                self._pointer_y = y
+                self.update()
+        if self._press is not None and event.buttons() & Qt.MouseButton.LeftButton:
+            pt = self.to_pdf(pos)
+            if self.tool_mode == "pen":
+                if self._live_stroke is None:
+                    self._live_stroke = [self.to_pdf(self._press)]
+                if self._live_stroke:
+                    lx, ly = self._live_stroke[-1]
+                    if math.hypot(pt[0] - lx, pt[1] - ly) >= 1.2:
+                        self._live_stroke.append(pt)
+                self.update()
+            elif self.tool_mode == "eraser":
+                self._erase_at(pt)
+            elif self.tool_mode == "select":
+                p0 = self.to_pdf(self._press)
+                self._drag_rect_pt = (min(p0[0], pt[0]), min(p0[1], pt[1]),
+                                      max(p0[0], pt[0]), max(p0[1], pt[1]))
+                self.update()
+            return
+        if self.tool_mode != "select" or self.hover_provider is None \
+                or event.buttons() != Qt.MouseButton.NoButton:
             return
         now = time.monotonic()
         if now - self._last_hover < 0.08:
             return
         self._last_hover = now
-        pt = self.to_pdf(event.position())
+        pt = self.to_pdf(pos)
         rect = self._hover_rect_pt
         if rect is not None and rect[0] <= pt[0] <= rect[2] and rect[1] <= pt[1] <= rect[3]:
             word = self._hover_word
@@ -373,10 +536,29 @@ class PdfPageView(QWidget):
         QToolTip.hideText()
 
     def mouseReleaseEvent(self, event):  # noqa: N802
+        if event.button() == Qt.MouseButton.LeftButton and self.tool_mode == "pen":
+            self._press = None
+            stroke, self._live_stroke = self._live_stroke, None
+            if stroke and len(stroke) >= 2:
+                self.annotationAdded.emit({
+                    "kind": "stroke", "page": self.page,
+                    "points": [[round(float(x), 2), round(float(y), 2)] for x, y in stroke],
+                    "color": "#2563eb", "width": 2.2,
+                })
+            else:
+                self.update()
+            return
+        if event.button() == Qt.MouseButton.LeftButton \
+                and self.tool_mode in ("eraser", "text"):
+            self._press = None
+            self._drag_rect_pt = None
+            self.update()
+            return
         if event.button() != Qt.MouseButton.LeftButton or self._press is None:
             return
         start, end = self._press, event.position()
         self._press = None
+        self._drag_rect_pt = None
         dist = math.hypot(end.x() - start.x(), end.y() - start.y())
         end_pt = self.to_pdf(end)
         try:
@@ -403,6 +585,8 @@ class PdfPageView(QWidget):
             self.clickMissed.emit(self.page, end_pt[0], end_pt[1])
 
     def mouseDoubleClickEvent(self, event):  # noqa: N802
+        if self.tool_mode != "select":
+            return
         try:
             hit = self.book.word_at(self.page, self.to_pdf(event.position()))
         except Exception:
@@ -420,6 +604,12 @@ class PdfPageView(QWidget):
         self.selection_rect_pt = hit.rect
         self.update()
         self.sentenceClicked.emit(hit)
+
+    def leaveEvent(self, event):  # noqa: N802
+        if self._pointer_y is not None:
+            self._pointer_y = None
+            self.update()
+        super().leaveEvent(event)
 
     # -- drag & drop ---------------------------------------------------------------
     def dragEnterEvent(self, event):  # noqa: N802
@@ -466,6 +656,9 @@ class ReaderWidget(QWidget):
         self._total_height = 0
         self._pending_overlays: dict[int, list[tuple]] = {}
         self._pixmap_cache: "OrderedDict[tuple[int, int, int], QPixmap]" = OrderedDict()
+        self.annotation_store = None  # DB with annotations (set by MainWindow)
+        self.tool_mode = "select"
+        self.pointer_enabled = False
         self._current_page = 0
         self.zoom = 1.15
         # Incremental search state.
@@ -575,9 +768,43 @@ class ReaderWidget(QWidget):
         row2.addWidget(self._find_edit, 1)
         row2.addWidget(self._find_prev)
         row2.addWidget(self._find_next)
+        row3 = QHBoxLayout()
+        row3.setSpacing(8)
+        _tools_lbl = QLabel("نقاشی:")
+        _tools_lbl.setProperty("class", "fieldLabel")
+        row3.addWidget(_tools_lbl)
+        self._tool_group = QButtonGroup(self)
+        self._tool_group.setExclusive(True)
+        self._tool_sel_btn = QPushButton("سلکت")
+        self._tool_pen_btn = QPushButton("قلم")
+        self._tool_text_btn = QPushButton("متن")
+        self._tool_erase_btn = QPushButton("پاک‌کن")
+        for _b, _mode in ((self._tool_sel_btn, "select"), (self._tool_pen_btn, "pen"),
+                          (self._tool_text_btn, "text"), (self._tool_erase_btn, "eraser")):
+            _b.setCheckable(True)
+            _b.setObjectName("secondary")
+            _b.setProperty("class", "secondary")
+            _b.clicked.connect(lambda _c=False, m=_mode: self._set_tool(m))
+            self._tool_group.addButton(_b)
+            row3.addWidget(_b)
+        self._tool_sel_btn.setChecked(True)
+        self._pointer_btn = QPushButton("پوینتر خواندن")
+        self._pointer_btn.setCheckable(True)
+        self._pointer_btn.setObjectName("secondary")
+        self._pointer_btn.setProperty("class", "secondary")
+        self._pointer_btn.toggled.connect(self._set_pointer)
+        row3.addWidget(self._pointer_btn)
+        row3.addSpacing(8)
+        self._export_btn = QPushButton("ذخیره در PDF")
+        self._export_btn.setObjectName("secondary")
+        self._export_btn.setProperty("class", "secondary")
+        self._export_btn.clicked.connect(self._export_annotated_pdf)
+        row3.addWidget(self._export_btn)
+        row3.addStretch(1)
         header = QVBoxLayout()
         header.addLayout(row1)
         header.addLayout(row2)
+        header.addLayout(row3)
         header.setContentsMargins(12, 8, 12, 8)
         header.setSpacing(8)
         # The whole control row lives on one floating card (``barCard``
@@ -736,6 +963,73 @@ class ReaderWidget(QWidget):
         hi = max(lo, min(hi, n - 1))
         return (lo, hi)
 
+    # -- drawing tools, reading pointer, annotations --------------------------
+    def _set_tool(self, mode: str) -> None:
+        self.tool_mode = mode or "select"
+        for view in self._pages.values():
+            view.set_tool_mode(self.tool_mode)
+
+    def _set_pointer(self, on: bool) -> None:
+        self.pointer_enabled = bool(on)
+        for view in self._pages.values():
+            view.pointer_enabled = self.pointer_enabled
+            if not self.pointer_enabled:
+                view._pointer_y = None
+            view.update()
+
+    def _book_key(self) -> str:
+        return str(self.book.path) if self.book is not None else ""
+
+    def _on_annotation_added(self, data: dict) -> None:
+        page = int(data.get("page", 0))
+        stored = dict(data)
+        if self.annotation_store is not None and self.book is not None:
+            try:
+                stored["id"] = self.annotation_store.add_annotation(
+                    self._book_key(), page, data)
+            except Exception:
+                pass
+        view = self._pages.get(page)
+        if view is not None:
+            view.annotations = [*view.annotations, stored]
+            view.update()
+
+    def _on_annotation_removed(self, annotation_id: int) -> None:
+        if self.annotation_store is not None:
+            try:
+                self.annotation_store.delete_annotation(annotation_id)
+            except Exception:
+                pass
+        for view in self._pages.values():
+            if any(a.get("id") == annotation_id for a in view.annotations):
+                view.annotations = [a for a in view.annotations
+                                    if a.get("id") != annotation_id]
+                view.update()
+
+    def _export_annotated_pdf(self) -> None:
+        if self.book is None:
+            self.notice.emit("کتابی باز نیست.")
+            return
+        if self.annotation_store is None:
+            self.notice.emit("مخزن نقاشی‌ها در دسترس نیست.")
+            return
+        try:
+            anns = self.annotation_store.list_annotations_for_book(self._book_key())
+            grouped: dict[int, list[dict]] = {}
+            for a in anns:
+                grouped.setdefault(int(a.get("page", 0)), []).append(a)
+            if not grouped:
+                self.notice.emit("هنوز چیزی روی PDF نقاشی نکرده‌اید.")
+                return
+            from ..core.pdf_text import export_annotated_copy
+
+            src = self.book.path
+            out = src.with_name(src.stem + "_annotated.pdf")
+            export_annotated_copy(str(src), grouped, str(out))
+            self.notice.emit(f"نسخه‌ی نقاشی‌شده ذخیره شد: {out.name}")
+        except Exception as exc:
+            self.notice.emit(f"ذخیره در PDF ناموفق بود: {exc}")
+
     def _make_view(self, page: int) -> PdfPageView:
         view = PdfPageView(self.book, page, self.zoom, self._content)
         view.wordClicked.connect(self.wordSelected.emit)
@@ -746,6 +1040,16 @@ class ReaderWidget(QWidget):
         view.regionMissed.connect(self._on_region_missed)
         view.zoomRequested.connect(lambda f: self.set_zoom(self.zoom * f))
         view.hover_provider = self.hover_provider
+        view.set_tool_mode(self.tool_mode)
+        view.pointer_enabled = self.pointer_enabled
+        view.annotationAdded.connect(self._on_annotation_added)
+        view.annotationRemoved.connect(self._on_annotation_removed)
+        if self.annotation_store is not None and self.book is not None:
+            try:
+                view.set_annotations(
+                    self.annotation_store.list_annotations(self._book_key(), page))
+            except Exception:
+                view.set_annotations([])
         pending = self._pending_overlays.get(page)
         if pending:
             view.overlays = list(pending)

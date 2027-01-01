@@ -448,6 +448,7 @@ class DictionaryPanel(QWidget):
         self._entry = None
         self._history: list[str] = []
         self._save_btn = None
+        self._card_layout = None
 
         layout = QVBoxLayout(self)
         row = QHBoxLayout()
@@ -570,7 +571,7 @@ class DictionaryPanel(QWidget):
                 self._add_label(entry.fa_ex)
             ex_btn = _btn("گفتن مثال", "secondary")
             ex_btn.clicked.connect(lambda: self.speakRequested.emit(entry.en_ex))
-            self._results_layout.addWidget(ex_btn)
+            self._target().addWidget(ex_btn)
 
         if entry.syn:
             self._add_heading("مترادف‌ها")
@@ -629,7 +630,7 @@ class DictionaryPanel(QWidget):
         self._add_label(text)
         btn = _btn("مشاهده", "secondary")
         btn.clicked.connect(lambda: self._goto(wotd))
-        self._results_layout.addWidget(btn)
+        self._target().addWidget(btn)
         self._results_layout.addStretch(1)
 
     def _clear_results(self) -> None:
@@ -638,19 +639,38 @@ class DictionaryPanel(QWidget):
             wdg = item.widget()
             if wdg is not None:
                 wdg.deleteLater()
+        self._card_layout = None
+
+    def _target(self):
+        """Current section card layout (or the results column before
+        the first heading)."""
+        return self._card_layout if self._card_layout is not None else self._results_layout
 
     def _add_label(self, text: str) -> None:
         lb = QLabel(text)
         lb.setWordWrap(True)
-        self._results_layout.addWidget(lb)
+        self._target().addWidget(lb)
 
     def _add_heading(self, text: str) -> None:
+        # Each results section lives in its own card (dictCard in
+        # styles.py) — the FastDic results-page look, and a much
+        # cleaner scan than a flat label stream.
+        card = QFrame()
+        card.setProperty("class", "dictCard")
+        card.setObjectName("dictCard")
+        inner = QVBoxLayout(card)
+        inner.setContentsMargins(12, 10, 12, 10)
+        inner.setSpacing(6)
         lb = QLabel(text)
         font = QFont()
         font.setBold(True)
         font.setPointSize(12)
         lb.setFont(font)
-        self._results_layout.addWidget(lb)
+        lb.setProperty("class", "dictHeading")
+        lb.setObjectName("dictHeading")
+        inner.addWidget(lb)
+        self._results_layout.addWidget(card)
+        self._card_layout = inner
 
     def _add_chip_row(self, words) -> None:
         row = QWidget()
@@ -661,7 +681,7 @@ class DictionaryPanel(QWidget):
             b.clicked.connect(lambda _c=False, w=w: self._goto(w))
             lay.addWidget(b)
         lay.addStretch(1)
-        self._results_layout.addWidget(row)
+        self._target().addWidget(row)
 
 
 class ReviewPanel(QWidget):

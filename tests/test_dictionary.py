@@ -64,3 +64,47 @@ def test_suggest_prefix_matches(dictionary):
 def test_suggest_spelling_close_match(dictionary):
     # A misspelling still finds the intended entry.
     assert "environment" in dictionary.suggest("enviroment")
+
+def _fake_wiktionary(url):
+    import json as _json
+
+    if "/civilians" in url:
+        payload = {"en": [{"partOfSpeech": "noun", "definitions": [
+            {"definition": "plural of civilian"}]}]}
+    else:
+        payload = {"en": [{"partOfSpeech": "noun", "definitions": [
+            {"definition": "A person who is not a member of the military.",
+             "examples": ["The civilians were evacuated."],
+             "synonyms": ["noncombatant"], "antonyms": ["soldier"]}]}]}
+    return _json.dumps(payload)
+
+
+def test_online_redirect_resolves_to_base():
+    """The user's complaint: "civilians" explained only as "plural of
+    civilian" teaches nothing.  Redirect definitions must resolve to
+    the base entry's real explanation."""
+    d = Dictionary()
+    d.online = True
+    d._http_get = _fake_wiktionary
+    e = d.define("civilians")
+    assert e.word == "civilian"
+    assert "not a member of the military" in e.en_def
+
+
+def test_online_entry_enriched():
+    d = Dictionary()
+    d.online = True
+    d._http_get = _fake_wiktionary
+    e = d.define("civilian")
+    assert e.pos == "noun"
+    assert "noncombatant" in e.syn
+    assert "soldier" in e.ant
+    assert "evacuated" in e.en_ex
+
+
+def test_define_close_spelling_fallback():
+    d = Dictionary()
+    d.online = False
+    e = d.define("enviroment")
+    assert e.word == "environment"
+    assert "احتمالاً" in e.note

@@ -47,6 +47,15 @@ CREATE TABLE IF NOT EXISTS highlights (
     color TEXT DEFAULT '#ffd54f',
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS annotations (
+    id INTEGER PRIMARY KEY,
+    book_key TEXT NOT NULL,
+    page INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    data TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_annotations_book_page ON annotations(book_key, page);
 CREATE TABLE IF NOT EXISTS vocab (
     id INTEGER PRIMARY KEY,
     word TEXT NOT NULL COLLATE NOCASE UNIQUE,
@@ -294,6 +303,50 @@ class Database:
             rows = self.conn.execute(
                 "SELECT * FROM highlights WHERE book_id=? ORDER BY page, id", (book_id,)).fetchall()
         return [dict(r) for r in rows]
+
+    # -- annotations (pen strokes / text notes drawn on a book) -------------
+    def add_annotation(self, book_key: str, page: int, data: dict) -> int:
+        cur = self.conn.execute(
+            "INSERT INTO annotations(book_key,page,kind,data,created_at)"
+            " VALUES(?,?,?,?,?)",
+            (str(book_key), int(page), str(data.get("kind", "")),
+             json.dumps(data, ensure_ascii=False), srs.iso(srs.utcnow())))
+        self.conn.commit()
+        return int(cur.lastrowid)
+
+    @staticmethod
+    def _annotation_row(row) -> dict:
+        try:
+            data = json.loads(row["data"]) or {}
+        except Exception:
+            data = {}
+        if not isinstance(data, dict):
+            data = {}
+        data["id"] = int(row["id"])
+        return data
+
+    def list_annotations(self, book_key: str, page: int) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT * FROM annotations WHERE book_key=? AND page=? ORDER BY id",
+            (str(book_key), int(page))).fetchall()
+        return [self._annotation_row(r) for r in rows]
+
+    def list_annotations_for_book(self, book_key: str) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT * FROM annotations WHERE book_key=? ORDER BY page, id",
+            (str(book_key),)).fetchall()
+        out = []
+        for r in rows:
+            d = self._annotation_row(r)
+            d.setdefault("page", int(r["page"]))
+            out.append(d)
+        return out
+
+    def delete_annotation(self, annotation_id: int) -> bool:
+        cur = self.conn.execute(
+            "DELETE FROM annotations WHERE id=?", (int(annotation_id),))
+        self.conn.commit()
+        return cur.rowcount > 0
 
     def delete_highlight(self, highlight_id: int) -> bool:
         cur = self.conn.execute("DELETE FROM highlights WHERE id=?", (highlight_id,))

@@ -317,5 +317,11 @@ class Translator:
             out.append(piece.strip())
         return " ".join(out)
 
+    def translate_online_text(self, text: str) -> str:
+        """Full online translation with no length cap (chunked).
+        Runs network calls synchronously — call from a worker
+        thread, never the UI thread."""
+        return self._translate_online_chunked(normalize_text(text))
+
     def translate_text(self, text: str, use_online: bool | None = None) -> str:
         return self.translate_sentence(text, use_online=use_online).persian
