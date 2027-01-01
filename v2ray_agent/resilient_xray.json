@@ -23,7 +23,75 @@
   ],
   "outbounds": [
     {
-      "tag": "vless-gdd-uk.ok-habits.xyz-443-0",
+      "tag": "vless-100.62.176.71-443-0",
+      "protocol": "vless",
+      "settings": {
+        "address": "100.62.176.71",
+        "port": 443,
+        "id": "61d7b154-0477-475c-9a3c-bb5947ffad55",
+        "encryption": "none",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "aws26-31bb.ir-learn.com",
+          "fingerprint": "chrome",
+          "alpn": [
+            "http/1.1"
+          ],
+          "allowInsecure": false
+        },
+        "wsSettings": {
+          "path": "/Cpanel/Api/Logs/key=liodfjh5z6sct8q5vtfstmyphcbpugn4luykgiyf4c9sah378e4egolt19xu3o5g"
+        }
+      }
+    },
+    {
+      "tag": "ss-82.38.31.187-8080-1",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "82.38.31.187",
+        "port": 8080,
+        "method": "chacha20-ietf-poly1305",
+        "password": "k1dBOmOB4oqi7Ump37a1bQ"
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "vless-51.158.203.6-9149-2",
+      "protocol": "vless",
+      "settings": {
+        "address": "51.158.203.6",
+        "port": 9149,
+        "id": "859b7d71-a9fc-4234-8e03-42eb876a170a",
+        "encryption": "none",
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "publicKey": "jGmjU0vrRXCnIwn0rVatYKf5ihWZhMvqidp2ceY1QAM",
+          "fingerprint": "chrome",
+          "shortId": "8c01e365",
+          "serverName": "estwl.nl"
+        }
+      }
+    },
+    {
+      "tag": "vless-gdd-uk.ok-habits.xyz-443-3",
       "protocol": "vless",
       "settings": {
         "address": "gdd-uk.ok-habits.xyz",
@@ -47,57 +115,7 @@
       }
     },
     {
-      "tag": "vless-51.158.206.26-23576-1",
-      "protocol": "vless",
-      "settings": {
-        "address": "51.158.206.26",
-        "port": 23576,
-        "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
-        "encryption": "none",
-        "flow": "xtls-rprx-vision",
-        "multiplex": {
-          "enabled": true,
-          "concurrency": 8
-        }
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
-          "fingerprint": "chrome",
-          "shortId": "01",
-          "serverName": "fuck.rkn"
-        }
-      }
-    },
-    {
-      "tag": "vless-185.95.231.156-443-2",
-      "protocol": "vless",
-      "settings": {
-        "address": "185.95.231.156",
-        "port": 443,
-        "id": "1f8cf47a-b66a-4916-979f-26edfcf44eea",
-        "encryption": "none",
-        "flow": "xtls-rprx-vision",
-        "multiplex": {
-          "enabled": true,
-          "concurrency": 8
-        }
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "publicKey": "8eXftARun6KH38UZhuqIfPR1VF2DLS9RMBZEnF5k6To",
-          "fingerprint": "random",
-          "shortId": "a3a578ab",
-          "serverName": "www.apple.com"
-        }
-      }
-    },
-    {
-      "tag": "vmess-107.175.76.215-1288-3",
+      "tag": "vmess-107.175.76.215-1288-4",
       "protocol": "vmess",
       "settings": {
         "address": "107.175.76.215",
@@ -133,79 +151,12 @@
       }
     },
     {
-      "tag": "vless-d-df.ok-habits.xyz-443-4",
+      "tag": "vless-51.158.206.26-23576-5",
       "protocol": "vless",
       "settings": {
-        "address": "d-df.ok-habits.xyz",
-        "port": 443,
-        "id": "f1dbff03-6b63-47aa-b7e9-9722beb5d9c6",
-        "encryption": "none",
-        "multiplex": {
-          "enabled": true,
-          "concurrency": 8
-        }
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "publicKey": "fNfokzklCF4l_c8k8PciOCjm5ecNoF_sNLjEtaO-xzI",
-          "fingerprint": "chrome",
-          "shortId": "db04ce8bdb8900f1",
-          "serverName": "nvidia.com"
-        }
-      }
-    },
-    {
-      "tag": "vless-100.62.176.71-443-5",
-      "protocol": "vless",
-      "settings": {
-        "address": "100.62.176.71",
-        "port": 443,
-        "id": "61d7b154-0477-475c-9a3c-bb5947ffad55",
-        "encryption": "none",
-        "multiplex": {
-          "enabled": true,
-          "concurrency": 8
-        }
-      },
-      "streamSettings": {
-        "network": "ws",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "aws26-31bb.ir-learn.com",
-          "fingerprint": "chrome",
-          "alpn": [
-            "http/1.1"
-          ],
-          "allowInsecure": false
-        },
-        "wsSettings": {
-          "path": "/Cpanel/Api/Logs/key=liodfjh5z6sct8q5vtfstmyphcbpugn4luykgiyf4c9sah378e4egolt19xu3o5g"
-        }
-      }
-    },
-    {
-      "tag": "ss-173.208.189.234-19999-6",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "173.208.189.234",
-        "port": 19999,
-        "method": "aes-256-gcm",
-        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "vless-51.158.203.6-9149-7",
-      "protocol": "vless",
-      "settings": {
-        "address": "51.158.203.6",
-        "port": 9149,
-        "id": "859b7d71-a9fc-4234-8e03-42eb876a170a",
+        "address": "51.158.206.26",
+        "port": 23576,
+        "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
         "encryption": "none",
         "flow": "xtls-rprx-vision",
         "multiplex": {
@@ -217,15 +168,39 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "publicKey": "jGmjU0vrRXCnIwn0rVatYKf5ihWZhMvqidp2ceY1QAM",
+          "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
           "fingerprint": "chrome",
-          "shortId": "8c01e365",
-          "serverName": "estwl.nl"
+          "shortId": "01",
+          "serverName": "fuck.rkn"
         }
       }
     },
     {
-      "tag": "vless-5.149.254.13-443-8",
+      "tag": "vless-82.41.188.158-443-6",
+      "protocol": "vless",
+      "settings": {
+        "address": "82.41.188.158",
+        "port": 443,
+        "id": "0381455c-bfd2-44f0-8537-127e168a04a1",
+        "encryption": "none",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "publicKey": "lneTk9CP66okHF_VgXVaSj_QNpRzEmvrAmRxmux5JVU",
+          "fingerprint": "firefox",
+          "shortId": "08485ad122fafbd5",
+          "serverName": "f3b21at.de23.hopnode.icu"
+        }
+      }
+    },
+    {
+      "tag": "vless-5.149.254.13-443-7",
       "protocol": "vless",
       "settings": {
         "address": "5.149.254.13",
@@ -250,12 +225,12 @@
       }
     },
     {
-      "tag": "vless-82.41.188.158-443-9",
+      "tag": "vless-d-df.ok-habits.xyz-443-8",
       "protocol": "vless",
       "settings": {
-        "address": "82.41.188.158",
+        "address": "d-df.ok-habits.xyz",
         "port": 443,
-        "id": "0381455c-bfd2-44f0-8537-127e168a04a1",
+        "id": "f1dbff03-6b63-47aa-b7e9-9722beb5d9c6",
         "encryption": "none",
         "multiplex": {
           "enabled": true,
@@ -266,15 +241,15 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "publicKey": "lneTk9CP66okHF_VgXVaSj_QNpRzEmvrAmRxmux5JVU",
-          "fingerprint": "firefox",
-          "shortId": "08485ad122fafbd5",
-          "serverName": "f3b21at.de23.hopnode.icu"
+          "publicKey": "fNfokzklCF4l_c8k8PciOCjm5ecNoF_sNLjEtaO-xzI",
+          "fingerprint": "chrome",
+          "shortId": "db04ce8bdb8900f1",
+          "serverName": "nvidia.com"
         }
       }
     },
     {
-      "tag": "vless-5da348t.fi21.h1clayd.shop-443-10",
+      "tag": "vless-5da348t.fi21.h1clayd.shop-443-9",
       "protocol": "vless",
       "settings": {
         "address": "5da348t.fi21.h1clayd.shop",
@@ -299,40 +274,12 @@
       }
     },
     {
-      "tag": "ss-173.244.56.6-443-11",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "173.244.56.6",
-        "port": 443,
-        "method": "aes-128-gcm",
-        "password": "shadowsocks"
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "ss-173.244.56.9-443-12",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "173.244.56.9",
-        "port": 443,
-        "method": "aes-128-gcm",
-        "password": "shadowsocks"
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "vless-openai.com-2083-13",
+      "tag": "vless-0592efg.us8.h1clayd.click-443-10",
       "protocol": "vless",
       "settings": {
-        "address": "openai.com",
-        "port": 2083,
-        "id": "2ca3acb7-7528-45ab-b1f6-ecf27a3f5ed5",
+        "address": "0592efg.us8.h1clayd.click",
+        "port": 443,
+        "id": "cda0862a-0f87-4be9-8ed8-1d0c9e382839",
         "encryption": "none",
         "multiplex": {
           "enabled": true,
@@ -340,62 +287,21 @@
         }
       },
       "streamSettings": {
-        "network": "ws",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "mizan.testupload.ir",
-          "fingerprint": "unsafe",
-          "allowInsecure": false
-        },
-        "wsSettings": {
-          "path": "/ghortangooleh",
-          "headers": {
-            "Host": "mizan.testupload.ir"
-          }
-        }
-      }
-    },
-    {
-      "tag": "vless-82.22.40.107-443-14",
-      "protocol": "vless",
-      "settings": {
-        "address": "82.22.40.107",
-        "port": 443,
-        "id": "06285b43-b428-4512-9e49-715154406d4a",
-        "encryption": "none",
-        "flow": "xtls-rprx-vision",
-        "multiplex": {
-          "enabled": true,
-          "concurrency": 8
-        }
-      },
-      "streamSettings": {
-        "network": "tcp",
+        "network": "grpc",
         "security": "reality",
         "realitySettings": {
-          "publicKey": "HceWPISvmIXkrF7LdkHgBvnTP2wScV7veWbEpODRTQM",
-          "fingerprint": "firefox",
-          "shortId": "db6c5ea1b87e1f59",
-          "serverName": "usher.ttvnw.net"
+          "publicKey": "cO3wYHISTeorXcM8ffaDCDdqZ-olBQL-GyZqb-W7rTk",
+          "fingerprint": "edge",
+          "shortId": "bd8f712209a9c283",
+          "serverName": "0592efg.us8.h1clayd.click"
+        },
+        "grpcSettings": {
+          "serviceName": "99f2107b03f8"
         }
       }
     },
     {
-      "tag": "ss-67.219.151.70-19999-15",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "67.219.151.70",
-        "port": 19999,
-        "method": "aes-256-gcm",
-        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "vless-104.168.13.51-443-16",
+      "tag": "vless-104.168.13.51-443-11",
       "protocol": "vless",
       "settings": {
         "address": "104.168.13.51",
@@ -420,107 +326,7 @@
       }
     },
     {
-      "tag": "vless-38.189.61.61-443-17",
-      "protocol": "vless",
-      "settings": {
-        "address": "38.189.61.61",
-        "port": 443,
-        "id": "08dc4761-7bd7-4cd1-9b60-e7180ee456d4",
-        "encryption": "none",
-        "flow": "xtls-rprx-vision",
-        "multiplex": {
-          "enabled": true,
-          "concurrency": 8
-        }
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "publicKey": "2TPulWUJ_1qe2N7nA99jX3_d6fnaLatW8L1SlowuyEg",
-          "fingerprint": "firefox",
-          "shortId": "ab1d67d464eea6bd",
-          "serverName": "www.microsoft.com"
-        }
-      }
-    },
-    {
-      "tag": "vless-166.88.33.87-443-18",
-      "protocol": "vless",
-      "settings": {
-        "address": "166.88.33.87",
-        "port": 443,
-        "id": "67dbe120-bfd4-40bc-9504-0f5f5dd2cd81",
-        "encryption": "none",
-        "flow": "xtls-rprx-vision",
-        "multiplex": {
-          "enabled": true,
-          "concurrency": 8
-        }
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "publicKey": "vya7OaWTyHkxehr3TRKEB7lmOLkd-c7ROrK1ZLXr4HE",
-          "fingerprint": "firefox",
-          "shortId": "eab10c60ac53977a",
-          "serverName": "www.apple.com"
-        }
-      }
-    },
-    {
-      "tag": "vless-82.41.162.192-443-19",
-      "protocol": "vless",
-      "settings": {
-        "address": "82.41.162.192",
-        "port": 443,
-        "id": "2fdf0aa3-2133-471b-a20e-c1abcf3fee74",
-        "encryption": "none",
-        "flow": "xtls-rprx-vision",
-        "multiplex": {
-          "enabled": true,
-          "concurrency": 8
-        }
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "publicKey": "9sETnOcz2p5pbH57mEmUWYbW6iKx9efc9ScWZjhBLgM",
-          "fingerprint": "firefox",
-          "shortId": "72970fffa25bc747",
-          "serverName": "ad3b88t.se5.h1clayd.shop"
-        }
-      }
-    },
-    {
-      "tag": "vless-38.189.62.62-443-20",
-      "protocol": "vless",
-      "settings": {
-        "address": "38.189.62.62",
-        "port": 443,
-        "id": "129d2744-ba0e-4d71-89bf-fd25bdbe1abb",
-        "encryption": "none",
-        "flow": "xtls-rprx-vision",
-        "multiplex": {
-          "enabled": true,
-          "concurrency": 8
-        }
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "publicKey": "6BhtqrguCQnV4QSM176rTDAqcqgboIngiwhHY0YArmg",
-          "fingerprint": "firefox",
-          "shortId": "ce8ab04b",
-          "serverName": "www.nvidia.com"
-        }
-      }
-    },
-    {
-      "tag": "vless-198.84.90.186-443-21",
+      "tag": "vless-198.84.90.186-443-12",
       "protocol": "vless",
       "settings": {
         "address": "198.84.90.186",
@@ -545,7 +351,158 @@
       }
     },
     {
-      "tag": "vless-198.44.32.35-443-22",
+      "tag": "ss-67.219.151.70-19999-13",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "67.219.151.70",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-82.38.31.210-8080-14",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "82.38.31.210",
+        "port": 8080,
+        "method": "chacha20-ietf-poly1305",
+        "password": "k1dBOmOB4oqi7Ump37a1bQ"
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "vless-23.27.245.207-443-15",
+      "protocol": "vless",
+      "settings": {
+        "address": "23.27.245.207",
+        "port": 443,
+        "id": "82f959c3-f99f-4357-ab2b-f779e14e6676",
+        "encryption": "none",
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "23.27.245.207.sslip.io",
+          "fingerprint": "firefox",
+          "allowInsecure": false
+        }
+      }
+    },
+    {
+      "tag": "vless-166.88.33.87-443-16",
+      "protocol": "vless",
+      "settings": {
+        "address": "166.88.33.87",
+        "port": 443,
+        "id": "67dbe120-bfd4-40bc-9504-0f5f5dd2cd81",
+        "encryption": "none",
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "publicKey": "vya7OaWTyHkxehr3TRKEB7lmOLkd-c7ROrK1ZLXr4HE",
+          "fingerprint": "firefox",
+          "shortId": "eab10c60ac53977a",
+          "serverName": "www.apple.com"
+        }
+      }
+    },
+    {
+      "tag": "vless-104.223.52.48-443-17",
+      "protocol": "vless",
+      "settings": {
+        "address": "104.223.52.48",
+        "port": 443,
+        "id": "609ee193-b8ad-42d8-8bb3-e011ccbcc0e8",
+        "encryption": "none",
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "publicKey": "QOUPmCWkpORoQ6WGK2m5XLlRbhmKGuCNS2TIv6N-Z0E",
+          "fingerprint": "firefox",
+          "shortId": "fcc9b3b6e6b37ae2",
+          "serverName": "www.microsoft.com"
+        }
+      }
+    },
+    {
+      "tag": "vless-23.238.36.72-443-18",
+      "protocol": "vless",
+      "settings": {
+        "address": "23.238.36.72",
+        "port": 443,
+        "id": "05618594-885a-4c9d-91f2-39e3c59a597d",
+        "encryption": "none",
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "publicKey": "bOtgtp93iOasGrybAzLs50xivbZWbmReT2zD7k7-G10",
+          "fingerprint": "firefox",
+          "shortId": "6b15fd7d569bef61",
+          "serverName": "www.microsoft.com"
+        }
+      }
+    },
+    {
+      "tag": "vless-62.210.91.2-23576-19",
+      "protocol": "vless",
+      "settings": {
+        "address": "62.210.91.2",
+        "port": 23576,
+        "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+        "encryption": "none",
+        "flow": "xtls-rprx-vision",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
+          "fingerprint": "chrome",
+          "serverName": "fuck.rkn"
+        }
+      }
+    },
+    {
+      "tag": "vless-198.44.32.35-443-20",
       "protocol": "vless",
       "settings": {
         "address": "198.44.32.35",
@@ -570,12 +527,64 @@
       }
     },
     {
-      "tag": "vless-193.111.204.15-443-23",
+      "tag": "vless-137.175.71.203-443-21",
       "protocol": "vless",
       "settings": {
-        "address": "193.111.204.15",
+        "address": "137.175.71.203",
         "port": 443,
-        "id": "68e18236-7c1d-4649-b7a1-34a530e50b16",
+        "id": "52305933-9911-4b54-b5bc-68042c265511",
+        "encryption": "none",
+        "multiplex": {
+          "enabled": true,
+          "concurrency": 8
+        }
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "publicKey": "q2BQAa6US5kGdb5JaBykwaAzUWtQJLvO2N-WE7HH0gM",
+          "fingerprint": "firefox",
+          "shortId": "459f241e0a16f50e",
+          "serverName": "gateway.icloud.com"
+        }
+      }
+    },
+    {
+      "tag": "ss-173.244.56.6-443-22",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "173.244.56.6",
+        "port": 443,
+        "method": "aes-128-gcm",
+        "password": "shadowsocks"
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-173.244.56.9-443-23",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "173.244.56.9",
+        "port": 443,
+        "method": "aes-128-gcm",
+        "password": "shadowsocks"
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "vless-89.208.255.196-10443-24",
+      "protocol": "vless",
+      "settings": {
+        "address": "89.208.255.196",
+        "port": 10443,
+        "id": "95d05447-6be9-4aa0-80ce-9fcdd01fbd8f",
         "encryption": "none",
         "flow": "xtls-rprx-vision",
         "multiplex": {
@@ -587,34 +596,9 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "publicKey": "uXCJpaM8kiQqEk2iUmkjUX7zr9MH6LfZbhIIm4r-MEQ",
+          "publicKey": "GVygZHGegRCVYmBXbLhcfmWIAaX7prBktsAdelXJ_UU",
           "fingerprint": "firefox",
-          "shortId": "b356976679db14e3",
-          "serverName": "ru-370-ebky.tunel-to-russia.site"
-        }
-      }
-    },
-    {
-      "tag": "vless-23.27.245.207-443-24",
-      "protocol": "vless",
-      "settings": {
-        "address": "23.27.245.207",
-        "port": 443,
-        "id": "82f959c3-f99f-4357-ab2b-f779e14e6676",
-        "encryption": "none",
-        "flow": "xtls-rprx-vision",
-        "multiplex": {
-          "enabled": true,
-          "concurrency": 8
-        }
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "23.27.245.207.sslip.io",
-          "fingerprint": "firefox",
-          "allowInsecure": false
+          "serverName": "yahoo.com"
         }
       }
     },
@@ -952,14 +936,13 @@
       }
     },
     {
-      "tag": "vless-62.210.91.2-23576-39",
+      "tag": "vless-82.41.188.67-443-39",
       "protocol": "vless",
       "settings": {
-        "address": "62.210.91.2",
-        "port": 23576,
-        "id": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+        "address": "82.41.188.67",
+        "port": 443,
+        "id": "97095dcd-28c1-40c6-be6f-aa1679119586",
         "encryption": "none",
-        "flow": "xtls-rprx-vision",
         "multiplex": {
           "enabled": true,
           "concurrency": 8
@@ -969,10 +952,10 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "publicKey": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
-          "fingerprint": "chrome",
-          "shortId": "01",
-          "serverName": "fuck.rkn"
+          "publicKey": "N4reaIrvthnhHKlvFBOOzwmGl9nUVG-TKbaINVlKWXc",
+          "fingerprint": "firefox",
+          "shortId": "a617e095283c19d1",
+          "serverName": "9adc8ft.pl14.hopnode.icu"
         }
       }
     },
@@ -983,31 +966,31 @@
   ],
   "observatory": {
     "subjectSelector": [
-      "vless-gdd-uk.ok-habits.xyz-443-0",
-      "vless-51.158.206.26-23576-1",
-      "vless-185.95.231.156-443-2",
-      "vmess-107.175.76.215-1288-3",
-      "vless-d-df.ok-habits.xyz-443-4",
-      "vless-100.62.176.71-443-5",
-      "ss-173.208.189.234-19999-6",
-      "vless-51.158.203.6-9149-7",
-      "vless-5.149.254.13-443-8",
-      "vless-82.41.188.158-443-9",
-      "vless-5da348t.fi21.h1clayd.shop-443-10",
-      "ss-173.244.56.6-443-11",
-      "ss-173.244.56.9-443-12",
-      "vless-openai.com-2083-13",
-      "vless-82.22.40.107-443-14",
-      "ss-67.219.151.70-19999-15",
-      "vless-104.168.13.51-443-16",
-      "vless-38.189.61.61-443-17",
-      "vless-166.88.33.87-443-18",
-      "vless-82.41.162.192-443-19",
-      "vless-38.189.62.62-443-20",
-      "vless-198.84.90.186-443-21",
-      "vless-198.44.32.35-443-22",
-      "vless-193.111.204.15-443-23",
-      "vless-23.27.245.207-443-24",
+      "vless-100.62.176.71-443-0",
+      "ss-82.38.31.187-8080-1",
+      "vless-51.158.203.6-9149-2",
+      "vless-gdd-uk.ok-habits.xyz-443-3",
+      "vmess-107.175.76.215-1288-4",
+      "vless-51.158.206.26-23576-5",
+      "vless-82.41.188.158-443-6",
+      "vless-5.149.254.13-443-7",
+      "vless-d-df.ok-habits.xyz-443-8",
+      "vless-5da348t.fi21.h1clayd.shop-443-9",
+      "vless-0592efg.us8.h1clayd.click-443-10",
+      "vless-104.168.13.51-443-11",
+      "vless-198.84.90.186-443-12",
+      "ss-67.219.151.70-19999-13",
+      "ss-82.38.31.210-8080-14",
+      "vless-23.27.245.207-443-15",
+      "vless-166.88.33.87-443-16",
+      "vless-104.223.52.48-443-17",
+      "vless-23.238.36.72-443-18",
+      "vless-62.210.91.2-23576-19",
+      "vless-198.44.32.35-443-20",
+      "vless-137.175.71.203-443-21",
+      "ss-173.244.56.6-443-22",
+      "ss-173.244.56.9-443-23",
+      "vless-89.208.255.196-10443-24",
       "vless-45.137.201.245-443-25",
       "vless-45.137.201.93-443-26",
       "vless-81.180.93.162-858-27",
@@ -1022,7 +1005,7 @@
       "ss-52.215.207.87-443-36",
       "vless-57.128.159.177-443-37",
       "vless-45.90.59.15-443-38",
-      "vless-62.210.91.2-23576-39"
+      "vless-82.41.188.67-443-39"
     ],
     "probeUrl": "https://www.gstatic.com/generate_204",
     "probeInterval": "60s",
@@ -1034,31 +1017,31 @@
       {
         "tag": "balancer",
         "selector": [
-          "vless-gdd-uk.ok-habits.xyz-443-0",
-          "vless-51.158.206.26-23576-1",
-          "vless-185.95.231.156-443-2",
-          "vmess-107.175.76.215-1288-3",
-          "vless-d-df.ok-habits.xyz-443-4",
-          "vless-100.62.176.71-443-5",
-          "ss-173.208.189.234-19999-6",
-          "vless-51.158.203.6-9149-7",
-          "vless-5.149.254.13-443-8",
-          "vless-82.41.188.158-443-9",
-          "vless-5da348t.fi21.h1clayd.shop-443-10",
-          "ss-173.244.56.6-443-11",
-          "ss-173.244.56.9-443-12",
-          "vless-openai.com-2083-13",
-          "vless-82.22.40.107-443-14",
-          "ss-67.219.151.70-19999-15",
-          "vless-104.168.13.51-443-16",
-          "vless-38.189.61.61-443-17",
-          "vless-166.88.33.87-443-18",
-          "vless-82.41.162.192-443-19",
-          "vless-38.189.62.62-443-20",
-          "vless-198.84.90.186-443-21",
-          "vless-198.44.32.35-443-22",
-          "vless-193.111.204.15-443-23",
-          "vless-23.27.245.207-443-24",
+          "vless-100.62.176.71-443-0",
+          "ss-82.38.31.187-8080-1",
+          "vless-51.158.203.6-9149-2",
+          "vless-gdd-uk.ok-habits.xyz-443-3",
+          "vmess-107.175.76.215-1288-4",
+          "vless-51.158.206.26-23576-5",
+          "vless-82.41.188.158-443-6",
+          "vless-5.149.254.13-443-7",
+          "vless-d-df.ok-habits.xyz-443-8",
+          "vless-5da348t.fi21.h1clayd.shop-443-9",
+          "vless-0592efg.us8.h1clayd.click-443-10",
+          "vless-104.168.13.51-443-11",
+          "vless-198.84.90.186-443-12",
+          "ss-67.219.151.70-19999-13",
+          "ss-82.38.31.210-8080-14",
+          "vless-23.27.245.207-443-15",
+          "vless-166.88.33.87-443-16",
+          "vless-104.223.52.48-443-17",
+          "vless-23.238.36.72-443-18",
+          "vless-62.210.91.2-23576-19",
+          "vless-198.44.32.35-443-20",
+          "vless-137.175.71.203-443-21",
+          "ss-173.244.56.6-443-22",
+          "ss-173.244.56.9-443-23",
+          "vless-89.208.255.196-10443-24",
           "vless-45.137.201.245-443-25",
           "vless-45.137.201.93-443-26",
           "vless-81.180.93.162-858-27",
@@ -1073,7 +1056,7 @@
           "ss-52.215.207.87-443-36",
           "vless-57.128.159.177-443-37",
           "vless-45.90.59.15-443-38",
-          "vless-62.210.91.2-23576-39"
+          "vless-82.41.188.67-443-39"
         ],
         "strategy": {
           "type": "leastPing"
