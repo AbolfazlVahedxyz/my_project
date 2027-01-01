@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7567e8">
+<meta name="description" content="ویجتول — نسخه‌ی ایرانیِ کامل Widgetable: ریدن، گوزیدن، آب خوردن، حیون مشترک، باغ، خواب، مود، فاصله، پین و لحظه‌ها با رفیقت آنلاین">
+<title>ویجتول | یه فضا برای تو و رفیقت</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ویجتول">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body data-theme="primary">
+<div class="phone-bg" id="phoneBg" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo"><img class="logo-img" src="/assets/mascot.svg" alt="ویجتول"></div>
+      <div><h1>ویجتول</h1><p>یه فضا برای تو و رفیقت</p></div>
+    </div>
+    <div class="top-actions">
+      <span id="streakChip" class="chip streak" title="استریک روزانه">🔥 ۰ روز</span>
+      <button id="installBtn" class="chip install hidden" type="button">⬇ نصب اپ</button>
+      <span id="onlineChip" class="chip net">🟢 آنلاین</span>
+    </div>
+  </header>
+
+  <!-- شروع -->
+  <section id="onboarding" class="card onboarding hidden">
+    <div class="mascot-row"><img class="mascot hero-mascot" src="/assets/mascot.svg" alt="ماسکات ویجتول"><img class="mascot" src="/assets/pet.svg" alt="حیون ویجتول"><img class="mascot" src="/assets/water.svg" alt="آب خوردن"></div>
+    <h2>سلام! به ویجتول خوش اومدی 👋</h2>
+    <p class="muted">نسخه‌ی ایرانیِ کاملِ Widgetable — ریدن، گوزیدن، آب خوردن، حیون مشترک، باغ، خواب و لحظه‌هات رو با رفیقت آنلاین به اشتراک بذار.</p>
+    <label class="field"><span>اسمت چیه؟</span><input id="nameInput" type="text" maxlength="30" placeholder="مثلاً ابوالفضل" autocomplete="nickname"></label>
+    <div class="field"><span>آواتارت رو انتخاب کن</span><div id="avatarPicker" class="avatar-picker"></div></div>
+    <label class="field"><span>کد اتاق دوستت <small class="muted">(اگه داری؛ اگه نداری خالی بذار)</small></span><input id="codeInput" type="text" maxlength="12" placeholder="ABC123" dir="ltr" autocomplete="off"></label>
+    <button id="startBtn" class="btn primary big" type="button">شروع کن 🚀</button>
+    <p id="startError" class="error hidden"></p>
+  </section>
+
+  <main id="mainApp" class="hidden">
+    <!-- ثبت سریع -->
+    <section class="quick">
+      <button class="quick-btn poop" data-log="poop" data-amount="1" type="button"><img class="mascot" src="/assets/poop.svg" alt="💩"><strong>ریدم!</strong><small>+۱ ثبت</small></button>
+      <button class="quick-btn fart" data-log="fart" data-amount="1" type="button"><img class="mascot" src="/assets/fart.svg" alt="💨"><strong>گوزیدم!</strong><small>+۱ ثبت</small></button>
+      <button class="quick-btn water" data-log="water" data-amount="1" type="button"><img class="mascot" src="/assets/water.svg" alt="💧"><strong>آب خوردم</strong><small>+۱ جرعه</small></button>
+    </section>
+    <button class="glass-btn" data-log="water" data-amount="6" type="button">🥛 +۱ لیوان کامل آب <small>(۶ جرعه)</small></button>
+
+    <!-- ============ خانه: همه ویجت‌ها ============ -->
+    <section class="tab-page" data-page="home">
+      <div class="home-intro">
+        <div><span class="eyebrow">YOUR LITTLE WORLD</span><h2>سلام <span id="welcomeName">رفیق</span> 👋</h2><p>این فضا مال تو و رفیقت‌هاست؛ یه لحظه‌ی قشنگ بساز.</p></div>
+        <div class="intro-pet"><img src="/assets/pet.svg" alt="حیون ویجتول"></div>
+      </div>
+      <div class="widget w-group">
+        <div class="w-head"><span class="w-icon">👯</span><div><h3>ما همین الان</h3><p class="muted">وضعیت گروهی رفیق‌ها</p></div><button class="chip go-life" data-goto="friends" type="button">تغییر وضعیت ✏️</button></div>
+        <div id="groupStatus" class="group-grid"></div>
+      </div>
+
+      <div class="widget w-poop">
+        <div class="w-head"><span class="w-icon">💩</span><div><h3>شمارش ریدن</h3><p class="muted">poop counter</p></div><span class="w-badge">امروز</span></div>
+        <div class="vs-numbers"><div><b id="myPoopToday">۰</b><small id="myName1">من</small></div><div class="vs-word">VS</div><div><b id="friendPoopToday">۰</b><small id="friendName1">رفیقم</small></div></div>
+        <div class="bar"><i id="poopBarMe"></i><i id="poopBarFr" class="fr"></i></div>
+        <p class="muted small" id="poopTotal">کل: ۰</p>
+        <button class="btn w-btn poop-bg" data-log="poop" data-amount="1" type="button">💩 +۱ ریدم</button>
+      </div>
+
+      <div class="widget w-fart">
+        <div class="w-head"><span class="w-icon">💨</span><div><h3>شمارش گوز</h3><p class="muted">fart tracker</p></div><span class="w-badge">امروز</span></div>
+        <div class="vs-numbers"><div><b id="myFartToday">۰</b><small id="myName2">من</small></div><div class="vs-word">VS</div><div><b id="friendFartToday">۰</b><small id="friendName2">رفیقم</small></div></div>
+        <div class="bar"><i id="fartBarMe"></i><i id="fartBarFr" class="fr"></i></div>
+        <p class="muted small" id="fartTotal">کل: ۰</p>
+        <button class="btn w-btn fart-bg" data-log="fart" data-amount="1" type="button">💨 +۱ گوزیدم</button>
+      </div>
+
+      <div class="widget w-water">
+        <div class="w-head"><span class="w-icon">💧</span><div><h3>آب خوردن</h3><p class="muted">sips • هدف روزانه ۸ لیوان</p></div><span class="w-badge" id="waterGlassBadge">۰/۸ لیوان</span></div>
+        <div class="water-visual"><div class="glass"><div id="waterFill"></div><span id="waterPct">۰٪</span></div>
+          <div class="water-nums"><b id="waterGlasses">۰</b><small>لیوان امروز</small><span class="muted small" id="waterSips">۰ جرعه</span></div></div>
+        <div class="bar"><i id="waterBarMe"></i></div>
+        <div class="row-btns">
+          <button class="btn w-btn water-bg" data-log="water" data-amount="1" type="button">💧 +۱ جرعه</button>
+          <button class="btn w-btn water2-bg" data-log="water" data-amount="6" type="button">🥛 +۱ لیوان</button>
+        </div>
+      </div>
+
+      <div class="widget-grid-2 home-miss">
+        <div class="widget mini w-miss">
+          <div class="w-head"><span class="w-icon">💌</span><div><h3>دلتنگتم!</h3><p class="muted small">miss you</p></div></div>
+          <div class="mini-nums"><div><b id="myMissToday">۰</b><small>من امروز</small></div><div><b id="friendMissToday">۰</b><small>رفیقم امروز</small></div></div>
+          <button class="btn w-btn miss-bg" data-log="missyou" data-amount="1" type="button">❤️ دلم برات تنگ شد!</button>
+        </div>
+        <div class="widget mini w-moodb">
+          <div class="w-head"><span class="w-icon" id="moodBubbleEmoji">🙂</span><div><h3>حباب حال من</h3><p class="muted small" id="moodBubbleLabel">هنوز مودی انتخاب نکردی</p></div></div>
+          <p class="muted small" id="friendMoodText" style="margin:4px 0 10px">رفیقت هنوز مودش رو نگفته</p>
+          <div id="moodQuick" class="mood-quick"></div>
+        </div>
+      </div>
+
+      <div class="widget-grid-2 home-sleep">
+        <div class="widget mini w-sleep">
+          <div class="w-head"><span class="w-icon">😴</span><div><h3>خواب دیشب</h3><p class="muted small">sleep widget</p></div></div>
+          <div class="mini-nums"><div><b id="mySleep">—</b><small>من</small></div><div><b id="friendSleep">—</b><small>رفیقم</small></div></div>
+          <button class="btn w-btn sleep-bg" data-goto="life" type="button">🌙 ثبت خواب من</button>
+        </div>
+        <div class="widget mini w-distance">
+          <div class="w-head"><span class="w-icon">📍</span><div><h3>فاصله‌ی ما</h3><p class="muted small">distance</p></div></div>
+          <div class="distance-big" id="distanceText">— کیلومتر</div>
+          <p class="muted small" id="distanceHint">موقعیتت رو به اشتراک بذار تا فاصله‌تون معلوم بشه</p>
+          <button class="btn w-btn dist-bg" id="shareLocationBtn" type="button">📍 موقعیت من رو بفرست</button>
+          <button class="btn ghost small hidden" id="clearLocationBtn" type="button" style="width:100%;margin-top:6px">حذف موقعیت من</button>
+        </div>
+      </div>
+
+      <div class="widget w-petmini">
+        <div class="w-head"><span class="w-icon" id="petMiniEmoji">🦦</span><div><h3 id="petMiniName">حیون ما</h3><p class="muted small" id="petMiniText">هنوز حیونی ندارید — از تب «حیون و باغ» یه حیون بسازید!</p></div><button class="chip" data-goto="life" type="button">🦦 حیون</button></div>
+      </div>
+
+      <div class="widget w-plantmini">
+        <div class="w-head"><span class="w-icon" id="plantMiniEmoji">🌱</span><div><h3 id="plantMiniName">باغ ما</h3><p class="muted small" id="plantMiniText">هنوز گیاهی نکاشتید — یه بذر انتخاب کنید و باغ رو شروع کنید!</p></div><button class="chip" data-goto="life" type="button">🌿 باغ</button></div>
+      </div>
+    </section>
+
+    <!-- ============ حیون و باغ و خواب و مود ============ -->
+    <section class="tab-page hidden" data-page="life">
+      <div class="card">
+        <h3>🦦 حیون مشترک ما</h3>
+        <p class="muted small">با هم یه حیون مجازی بزرگ کنید: غذا بدید 🍗، بازی کنید 🎾، تمیزش کنید 🛁، بخوابونیدش 🌙. هر کی ازتون یه کاری بکنه، حیون خوشحال‌تر می‌شه.</p>
+        <div id="petsList"></div>
+        <div class="divider"></div>
+        <h4 style="margin:8px 0">➕ ساخت حیون جدید</h4>
+        <div class="field"><span>گونه‌ی حیون</span><div id="speciesPicker" class="avatar-picker"></div></div>
+        <label class="field"><span>اسم حیون</span><input id="petNameInput" type="text" maxlength="24" placeholder="مثلاً برفی"></label>
+        <button id="createPetBtn" class="btn primary" type="button" style="width:100%">🦦 بسازش!</button>
+      </div>
+
+      <div class="card">
+        <h3>🌿 باغ ما</h3>
+        <p class="muted small">یه دونه بکارید، آبش بدید 💧، بذاریدش زیر آفتاب ☀️ — کم‌کم جوونه می‌زنه و گل می‌ده.</p>
+        <div id="plantArea"></div>
+      </div>
+
+      <div class="card">
+        <h3>😴 خواب من</h3>
+        <p class="muted small">خواب دیشبت چند ساعت بود؟</p>
+        <div id="sleepQuick" class="mood-quick big-chips"></div>
+        <div class="field"><span>کیفیتش چطور بود؟</span><div id="sleepQuality" class="avatar-picker"></div></div>
+        <p class="muted small" id="sleepSummary">هنوز خوابت رو ثبت نکردی.</p>
+      </div>
+
+      <div class="card">
+        <h3>🫙 شیشه‌ی حال (mood jar)</h3>
+        <p class="muted small">هر بار مودت رو عوض می‌کنی، یه تیکه می‌افته توی شیشه‌تون. آخر ماه می‌بینید بیشتر چه حالی داشتید!</p>
+        <div id="moodJar" class="mood-jar"></div>
+      </div>
+    </section>
+
+    <!-- ============ تاریخچه ============ -->
+    <section class="tab-page hidden" data-page="history">
+      <div class="card">
+        <h3>📅 هفته‌ی تو</h3>
+        <div id="weekChart" class="week-chart"></div>
+        <p class="muted small">هر ستون = مجموع ثبت‌های اون روز (💩+💨+💧+💌)</p>
+      </div>
+      <div class="card">
+        <div class="row-head"><h3>🕐 آخرین ثبت‌ها</h3><button id="undoBtn" class="btn small ghost" type="button">↩ آخرین ثبت منو پاک کن</button></div>
+        <div id="timeline" class="timeline"><p class="muted">هنوز چیزی ثبت نکردی. یه دکمه‌ی بالا رو بزن! 😄</p></div>
+      </div>
+    </section>
+
+    <!-- ============ رفیق و لحظه‌ها ============ -->
+    <section class="tab-page hidden" data-page="friends">
+      <div class="card friend-card">
+        <h3>👯 رفیق آنلاین — سینک زنده</h3>
+        <p class="muted">کد اتاق شماست. بفرستش برای رفیقت تا وصل بشه و همه‌ی اینا (شمارش‌ها، حیون، باغ، پین، لحظه‌ها) بین‌تون سینک بشه.</p>
+        <div class="room-code"><span id="roomCodeText" dir="ltr">------</span><button id="copyCodeBtn" class="btn small primary" type="button">📋 کپی کد</button></div>
+        <button id="copyInviteBtn" class="btn ghost" type="button">✉️ کپی متن دعوت برای رفیقم</button>
+        <div class="divider"></div>
+        <label class="field"><span>پیوستن به اتاق رفیقت</span>
+          <div class="inline-input"><input id="joinCodeInput" type="text" maxlength="12" placeholder="ABC123" dir="ltr"><button id="joinBtn" class="btn primary" type="button">پیوستن</button></div>
+        </label>
+        <p id="joinError" class="error hidden"></p>
+        <div class="divider"></div>
+        <h4 style="margin:6px 0">اعضای اتاق</h4>
+        <div id="membersList" class="members"></div>
+      </div>
+
+      <div class="card">
+        <h3>🟢 من الان…</h3>
+        <p class="muted small">وضعیتت رو انتخاب کن؛ روی ویجت گروهی رفیقت می‌بینه.</p>
+        <div id="statusPicker" class="status-picker"></div>
+        <label class="field"><span>یادداشت وضعیت <small class="muted">(اختیاری)</small></span><input id="statusNote" type="text" maxlength="80" placeholder="مثلاً دارم میرم باشگاه"></label>
+        <button id="setStatusBtn" class="btn primary" type="button" style="width:100%">ثبت وضعیت</button>
+      </div>
+
+      <div class="card">
+        <h3>📌 پین کن روی صفحه‌ی رفیقت! (Pin It)</h3>
+        <p class="muted small">یه استیکر، یه متن خوشگل یا حتی یه نقاشی دستی بکش و پینش کن رو صفحه‌ی رفیقت.</p>
+        <div class="field"><span>ایموجی پین</span><div id="pinEmojiPicker" class="avatar-picker"></div></div>
+        <label class="field"><span>متن پین</span><input id="pinText" type="text" maxlength="160" placeholder="مثلاً: یادت نره آب بخوری! 💧"></label>
+        <div class="field"><span>رنگ پس‌زمینه</span><div id="pinColorPicker" class="color-swatches"></div></div>
+        <div class="field"><span>✏️ نقاشی دستی (اختیاری)</span>
+          <canvas id="doodleCanvas" width="520" height="220"></canvas>
+          <button id="clearDoodleBtn" class="btn small ghost" type="button" style="margin-top:6px">🧹 پاک‌کردن نقاشی</button>
+        </div>
+        <button id="sendPinBtn" class="btn primary big" type="button">📌 پینش کن!</button>
+        <div class="divider"></div>
+        <h4 style="margin:6px 0">پین‌های روی صفحه‌ها</h4>
+        <div id="pinsList" class="pins-list"><p class="muted small">هنوز پینی نیست. اولین پین رو تو بزن! 📌</p></div>
+      </div>
+
+      <div class="card">
+        <h3>📸 لحظه‌های ما (فید)</h3>
+        <p class="muted small">لحظه‌های کوچیک روزت رو پست کن؛ رفیقت لایک و کامنت می‌ذاره.</p>
+        <div class="field"><span>ایموجی لحظه</span><div id="postEmojiPicker" class="avatar-picker"></div></div>
+        <label class="field"><span>چیزی که می‌خوای به اشتراک بذاری</span><input id="postText" type="text" maxlength="280" placeholder="مثلاً: اولین قهوه‌ی امروز ☕"></label>
+        <button id="createPostBtn" class="btn primary" type="button" style="width:100%">📸 پستش کن</button>
+        <div class="divider"></div>
+        <div id="feedList" class="feed-list"><p class="muted small">هنوز لحظه‌ای پست نشده.</p></div>
+      </div>
+
+      <div class="card tip">
+        <h3>💡 مثل اپ واقعی نصبش کن</h3>
+        <p class="muted">دکمه‌ی «نصب اپ» بالای صفحه (اندروید) یا از منوی مرورگر «Add to Home Screen» (آیفون). بعد آیکون «ویجتول» روی هوم‌اسکرینت میاد.</p>
+      </div>
+    </section>
+
+    <!-- ============ تنظیمات ============ -->
+    <section class="tab-page hidden" data-page="settings">
+      <div class="card">
+        <h3>👤 پروفایل من</h3>
+        <label class="field"><span>اسم من</span><input id="profileName" type="text" maxlength="30"></label>
+        <div class="field"><span>آواتار</span><div id="avatarPicker2" class="avatar-picker"></div></div>
+        <button id="saveProfileBtn" class="btn primary" type="button">ذخیره</button>
+      </div>
+      <div class="card">
+        <h3>🎨 تم و والپیپر</h3>
+        <p class="muted small">تم رو انتخاب کن؛ با «تم مشترک» برای کل اتاق (رفیقت هم همین تم رو می‌بینه).</p>
+        <div id="themePicker" class="theme-grid"></div>
+        <div class="field"><span>والپیپر پس‌زمینه (ایموجی‌های شناور)</span><div id="wallpaperPicker" class="avatar-picker"></div></div>
+        <button id="roomThemeBtn" class="btn ghost" type="button" style="width:100%">👯 همین تم رو برای اتاقمون هم فعال کن</button>
+      </div>
+      <div class="card">
+        <h3>📤 خروجی و اشتراک</h3>
+        <div class="row-btns">
+          <button id="shareSummaryBtn" class="btn ghost" type="button">📣 خلاصه‌ی امروز رو کپی کن</button>
+          <button id="exportBtn" class="btn ghost" type="button">⬇ دانلود خروجی JSON</button>
+        </div>
+      </div>
+      <div class="card danger-zone">
+        <h3>⚠️ منطقه‌ی خطر</h3>
+        <div class="row-btns">
+          <button id="clearMineBtn" class="btn danger-ghost" type="button">پاک کردن همه‌ی ثبت‌های من</button>
+          <button id="newRoomBtn" class="btn danger-ghost" type="button">ساخت اتاق جدید</button>
+          <button id="logoutBtn" class="btn danger-ghost" type="button">خروج از حساب (همین گوشی)</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🌐 سرور آنلاین (ثبت واقعی با رفیقت)</h3>
+        <p class="muted small">در نسخه‌ی وب، سرور همینجاست و نیازی نیست چیزی وارد کنی. در <b>اپ اندروید</b>، آدرس سروری که ویجتول رو روش بالا آوردی اینجا وارد کن تا ثبت‌ها واقعاً آنلاین با رفیقت سینک بشن. بدون آدرس هم ثبت‌های شخصی روی گوشی خودت ذخیره می‌شن.</p>
+        <label class="field"><span>آدرس سرور ویجتول</span><input id="serverUrlInput" type="url" dir="ltr" placeholder="https://your-server.example.com"></label>
+        <div class="row-btns">
+          <button id="saveServerBtn" class="btn primary" type="button">💾 ذخیره و فعال‌سازی</button>
+          <button id="testServerBtn" class="btn ghost" type="button">🔌 تست اتصال</button>
+        </div>
+        <p class="muted small" id="serverStatus">سرور فعلی: همین اپ (وب)</p>
+      </div>
+      <div class="card about">
+        <h3>درباره‌ی ویجتول</h3>
+        <p class="muted">ویجتول — نسخه‌ی ایرانیِ کاملِ Widgetable: ریدن 💩، گوزیدن 💨، آب خوردن 💧، حیون مشترک 🦦، باغ 🌿، خواب 😴، مود 🫧، فاصله 📍، پین 📌 و لحظه‌ها 📸 با رفیقت، آنلاین و بدون تبلیغ.</p>
+        <p class="muted small">ساخته‌ی ابوالفضل • وب‌اپ قابل نصب روی آیفون و اندروید + پایه‌ی نیتیو Capacitor</p>
+      </div>
+    </section>
+  </main>
+
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button data-tab="home" class="active" type="button"><span>🏠</span>خانه</button>
+    <button data-tab="life" type="button"><span>🌿</span>حیون و باغ</button>
+    <button data-tab="history" type="button"><span>📅</span>تاریخچه</button>
+    <button data-tab="friends" type="button"><span>👯</span>رفیق و لحظه‌ها</button>
+    <button data-tab="settings" type="button"><span>⚙️</span>تنظیمات</button>
+  </nav>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/api-config.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

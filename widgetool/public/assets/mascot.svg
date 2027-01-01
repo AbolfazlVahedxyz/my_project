@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title">
+  <title id="title">Widgetool mascot</title>
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b9e8b0"/>
+      <stop offset="1" stop-color="#72c99a"/>
+    </linearGradient>
+    <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eff9d9"/>
+      <stop offset="1" stop-color="#d5efbd"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="120" cy="213" rx="70" ry="12" fill="#31534a" opacity=".12"/>
+  <path d="M63 82C38 55 48 30 76 48c8 20 18 31 34 37" fill="#8bd3a2" stroke="#4c9c78" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M177 82c25-27 15-52-13-34-8 20-18 31-34 37" fill="#8bd3a2" stroke="#4c9c78" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M120 35c-48 0-78 35-78 82 0 55 30 91 78 91s78-36 78-91c0-47-30-82-78-82z" fill="url(#body)" stroke="#4c9c78" stroke-width="5"/>
+  <path d="M120 126c-30 0-47 17-47 42 0 22 20 35 47 35s47-13 47-35c0-25-17-42-47-42z" fill="url(#belly)" opacity=".95"/>
+  <ellipse cx="84" cy="112" rx="10" ry="13" fill="#29483f"/>
+  <ellipse cx="156" cy="112" rx="10" ry="13" fill="#29483f"/>
+  <circle cx="87" cy="108" r="3" fill="#fff"/>
+  <circle cx="159" cy="108" r="3" fill="#fff"/>
+  <ellipse cx="66" cy="137" rx="13" ry="7" fill="#f5a6b8" opacity=".8"/>
+  <ellipse cx="174" cy="137" rx="13" ry="7" fill="#f5a6b8" opacity=".8"/>
+  <path d="M105 137c8 10 22 10 30 0" fill="none" stroke="#29483f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M54 151c-17 4-25 17-20 31 4 10 15 12 24 5M186 151c17 4 25 17 20 31-4 10-15 12-24 5" fill="none" stroke="#4c9c78" stroke-width="6" stroke-linecap="round"/>
+  <path d="M92 202c-8 8-20 8-27 2M148 202c8 8 20 8 27 2" fill="none" stroke="#4c9c78" stroke-width="6" stroke-linecap="round"/>
+  <path d="M120 35c-2-17 8-27 25-28-1 17-9 27-25 28z" fill="#f7c873" stroke="#d99b4e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M31 48l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#f7c873"/>
+  <path d="M207 39l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#f4a6bd"/>
+</svg>

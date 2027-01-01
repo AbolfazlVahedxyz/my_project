@@ -1,0 +1,11 @@
+{
+  "appId": "ir.widgetool.app",
+  "appName": "ویجتول",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

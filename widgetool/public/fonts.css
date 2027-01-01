@@ -1,0 +1,43 @@
+/* Self-hosted fonts keep Persian text and emoji consistent on every device. */
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/Vazirmatn-arabic-400.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/Vazirmatn-arabic-700.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/Vazirmatn-latin-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+20A0-20CF;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/Vazirmatn-latin-700.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+20A0-20CF;
+}
+@font-face {
+  font-family: "Noto Color Emoji";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/NotoColorEmoji-colr.woff2") format("woff2") tech(color-COLRv1),
+       url("/assets/NotoColorEmoji-svg.woff2") format("woff2") tech(color-SVG);
+  unicode-range: U+1F000-1FAFF, U+2300-23FF, U+2600-27BF, U+2B00-2BFF,
+                 U+25A0-25FF, U+2190-21FF, U+FE0F, U+200D;
+}

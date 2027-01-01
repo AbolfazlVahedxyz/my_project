@@ -1,0 +1,9 @@
+{
+  "name": "my-project-widgetool",
+  "private": true,
+  "scripts": {
+    "dev": "node widgetool/server.js",
+    "start": "node widgetool/server.js",
+    "test": "node --test widgetool/test/*.test.js"
+  }
+}
