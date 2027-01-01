@@ -222,6 +222,7 @@ class Dictionary:
         self.core: dict[str, Entry] = {}
         self.basic: dict[str, Entry] = {}
         self._load()
+        self._keys: list[str] = sorted(set(self.core) | set(self.basic))
 
     # -- loading ----------------------------------------------------------
     def _load(self) -> None:
@@ -343,6 +344,41 @@ class Dictionary:
         if e and e.ipa:
             return e.ipa
         return cmu_ipa(word)
+
+    def suggest(self, word: str, limit: int = 8) -> list[str]:
+        """Close words for a mistyped/unknown search.
+
+        FastDic-style live suggestions: prefix matches first (most
+        frequent first), then spelling-similar entries.  The exact
+        word itself is never suggested."""
+        import bisect
+        import difflib
+
+        w = normalize_text(word).strip().lower()
+        w = re.sub(r"^[^\w]+|[^\w]+$", "", w)
+        if not w:
+            return []
+        keys = getattr(self, "_keys", None)
+        if keys is None:
+            keys = self._keys = sorted(set(self.core) | set(self.basic))
+        out: list[str] = []
+        i = bisect.bisect_left(keys, w)
+        cand: list[str] = []
+        while i < len(keys) and keys[i].startswith(w):
+            if keys[i] != w:
+                cand.append(keys[i])
+            i += 1
+        cand.sort(key=len)
+        cand = cand[:60]
+        cand.sort(key=lambda k: (-frequency(k), k))
+        out.extend(cand[:limit])
+        if len(out) < limit:
+            for m in difflib.get_close_matches(w, keys, n=limit * 2, cutoff=0.55):
+                if m != w and m not in out:
+                    out.append(m)
+                if len(out) >= limit:
+                    break
+        return out[:limit]
 
     def define(self, word: str) -> Entry:
         """Return an Entry, synthesising a structural fallback when unknown."""

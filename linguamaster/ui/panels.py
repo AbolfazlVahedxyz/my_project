@@ -6,7 +6,7 @@ import html
 import re
 from datetime import date, timedelta
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QTimer, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -416,6 +416,254 @@ class VocabPanel(QWidget):
 # ---------------------------------------------------------------------------
 # Review (SRS) panel
 # ---------------------------------------------------------------------------
+class DictionaryPanel(QWidget):
+    """FastDic-style dictionary lookup page.
+
+    Reverse-engineered from FastDic's published feature set — live
+    search-as-you-type with spelling suggestions, phonetic
+    transcription, part of speech, numbered Persian senses, English
+    definition, example sentences with audio, clickable
+    synonyms/antonyms/word-family chips, search history, word of
+    the day, and a favourites (save-to-vocabulary) action — rebuilt
+    on LinguaMaster's own offline dictionary data and local Piper
+    voice, so the whole page works without internet.
+    """
+
+    speakRequested = Signal(str)
+    saveWordRequested = Signal(str)
+
+    POS_FA = {
+        "v": "فعل", "verb": "فعل", "n": "اسم", "noun": "اسم",
+        "adj": "صفت", "adjective": "صفت", "adv": "قید", "adverb": "قید",
+        "prep": "حرف اضافه", "preposition": "حرف اضافه",
+        "conj": "حرف ربط", "pron": "ضمیر", "article": "حرف تعریف",
+        "num": "عدد", "intj": "حرف ندا", "phr": "عبارت", "det": "تعیین‌کننده",
+    }
+
+    def __init__(self, dictionary, db, parent=None):
+        super().__init__(parent)
+        self.dictionary = dictionary
+        self.db = db
+        self.current_word = ""
+        self._entry = None
+        self._history: list[str] = []
+        self._save_btn = None
+
+        layout = QVBoxLayout(self)
+        row = QHBoxLayout()
+        self.search = QLineEdit()
+        self.search.setPlaceholderText("کلمه‌ی انگلیسی را بنویسید… مثلاً achieve")
+        self.search.returnPressed.connect(self.lookup_current)
+        self._debounce = QTimer(self)
+        self._debounce.setSingleShot(True)
+        self._debounce.setInterval(350)
+        self._debounce.timeout.connect(self.lookup_current)
+        self.search.textChanged.connect(lambda _t: self._debounce.start())
+        search_btn = _btn("جستجو")
+        search_btn.clicked.connect(self.lookup_current)
+        row.addWidget(self.search, 1)
+        row.addWidget(search_btn)
+        layout.addLayout(row)
+
+        self._hist_row = QWidget()
+        self._hist_layout = QHBoxLayout(self._hist_row)
+        self._hist_layout.setContentsMargins(0, 0, 0, 0)
+        self._hist_layout.addStretch(1)
+        layout.addWidget(self._hist_row)
+
+        self._scroll = QScrollArea()
+        self._scroll.setWidgetResizable(True)
+        self._results = QWidget()
+        self._results_layout = QVBoxLayout(self._results)
+        self._results_layout.setContentsMargins(6, 6, 6, 6)
+        self._scroll.setWidget(self._results)
+        layout.addWidget(self._scroll, 1)
+
+        self._show_word_of_the_day()
+
+    # -- public -----------------------------------------------------------
+    def focus_search(self) -> None:
+        self.search.setFocus()
+        self.search.selectAll()
+
+    def lookup_current(self) -> None:
+        self.lookup_word(self.search.text())
+
+    def lookup_word(self, word: str) -> None:
+        w = (word or "").strip().lower()
+        if not w:
+            return
+        self._debounce.stop()
+        entry = self.dictionary.define(w)
+        self._entry = entry
+        self.current_word = entry.word
+        self._add_history(entry.word)
+        self._clear_results()
+
+        if entry.source == "none":
+            self._add_label(f"«{w}» در دیکشنری آفلاین پیدا نشد.")
+            suggestions = self.dictionary.suggest(w)
+            if suggestions:
+                self._add_heading("کلمه‌های نزدیک:")
+                self._add_chip_row(suggestions)
+            else:
+                self._add_label("املای کلمه را بررسی کنید.")
+            self._results_layout.addStretch(1)
+            return
+
+        if entry.word != w:
+            self._add_label(f"مدخلِ «{entry.word}» نمایش داده شد (جستجو: {w})")
+
+        # Word header: word, pronunciation, part of speech, level.
+        head = QWidget()
+        head_row = QHBoxLayout(head)
+        head_row.setContentsMargins(0, 0, 0, 0)
+        title = QLabel(entry.word)
+        title_font = QFont()
+        title_font.setPointSize(20)
+        title_font.setBold(True)
+        title.setFont(title_font)
+        head_row.addWidget(title)
+        if entry.ipa:
+            head_row.addWidget(QLabel(f"/{entry.ipa}/"))
+        pos_fa = self.POS_FA.get((entry.pos or "").lower(), entry.pos or "")
+        if pos_fa:
+            head_row.addWidget(QLabel(pos_fa))
+        if entry.cefr and entry.cefr != "—":
+            head_row.addWidget(QLabel(entry.cefr))
+        head_row.addStretch(1)
+        self._results_layout.addWidget(head)
+
+        # Actions: hear it (local voice) / favourite (save to vocab).
+        actions = QHBoxLayout()
+        speak_btn = _btn("گفتن")
+        speak_btn.clicked.connect(lambda: self.speakRequested.emit(entry.word))
+        actions.addWidget(speak_btn)
+        already = self.db is not None and self.db.get_vocab(entry.word) is not None
+        self._save_btn = _btn(
+            "در واژگان ذخیره شده" if already else "ذخیره در واژگان", "secondary")
+        self._save_btn.setEnabled(not already)
+        self._save_btn.clicked.connect(lambda: self._save_current())
+        actions.addWidget(self._save_btn)
+        actions.addStretch(1)
+        self._results_layout.addLayout(actions)
+
+        # Persian senses, numbered (FastDic's core results block).
+        self._add_heading("معنی فارسی")
+        fa_senses = [x.strip() for x in entry.fa_def.split("؛") if x.strip()]
+        if fa_senses:
+            for i, sense in enumerate(fa_senses[:6], 1):
+                self._add_label(f"{i}. {sense}")
+        else:
+            self._add_label("معنی فارسی در دیکشنری آفلاین موجود نیست.")
+
+        if entry.en_def:
+            self._add_heading("تعریف انگلیسی")
+            en_senses = [x.strip() for x in entry.en_def.split(";") if x.strip()]
+            for i, sense in enumerate(en_senses[:4], 1):
+                self._add_label(f"{i}. {sense}")
+
+        if entry.en_ex:
+            self._add_heading("مثال")
+            self._add_label(entry.en_ex)
+            if entry.fa_ex:
+                self._add_label(entry.fa_ex)
+            ex_btn = _btn("گفتن مثال", "secondary")
+            ex_btn.clicked.connect(lambda: self.speakRequested.emit(entry.en_ex))
+            self._results_layout.addWidget(ex_btn)
+
+        if entry.syn:
+            self._add_heading("مترادف‌ها")
+            self._add_chip_row(entry.syn)
+        if entry.ant:
+            self._add_heading("متضادها")
+            self._add_chip_row(entry.ant)
+        if entry.family:
+            self._add_heading("خانواده‌ی کلمات")
+            self._add_chip_row(entry.family)
+        if entry.note:
+            self._add_label(entry.note)
+
+        self._results_layout.addStretch(1)
+
+    # -- helpers ------------------------------------------------------------
+    def _save_current(self) -> None:
+        if self._entry is None or self._save_btn is None:
+            return
+        self.saveWordRequested.emit(self._entry.word)
+        self._save_btn.setText("در واژگان ذخیره شده")
+        self._save_btn.setEnabled(False)
+
+    def _goto(self, word: str) -> None:
+        self.search.setText(word)
+        self.lookup_word(word)
+
+    def _add_history(self, word: str) -> None:
+        if word in self._history:
+            self._history.remove(word)
+        self._history.insert(0, word)
+        del self._history[10:]
+        while self._hist_layout.count():
+            item = self._hist_layout.takeAt(0)
+            wdg = item.widget()
+            if wdg is not None:
+                wdg.deleteLater()
+        if self._history:
+            self._hist_layout.addWidget(QLabel("تاریخچه:"))
+            for h in self._history:
+                b = _btn(h, "secondary")
+                b.clicked.connect(lambda _c=False, h=h: self._goto(h))
+                self._hist_layout.addWidget(b)
+        self._hist_layout.addStretch(1)
+
+    def _show_word_of_the_day(self) -> None:
+        words = sorted(getattr(self.dictionary, "core", {}))
+        if not words:
+            return
+        wotd = words[date.today().toordinal() % len(words)]
+        entry = self.dictionary.lookup_raw(wotd)
+        self._add_heading("کلمه‌ی روز")
+        text = wotd
+        if entry is not None and entry.fa_def:
+            text = f"{wotd} — {entry.fa_def}"
+        self._add_label(text)
+        btn = _btn("مشاهده", "secondary")
+        btn.clicked.connect(lambda: self._goto(wotd))
+        self._results_layout.addWidget(btn)
+        self._results_layout.addStretch(1)
+
+    def _clear_results(self) -> None:
+        while self._results_layout.count():
+            item = self._results_layout.takeAt(0)
+            wdg = item.widget()
+            if wdg is not None:
+                wdg.deleteLater()
+
+    def _add_label(self, text: str) -> None:
+        lb = QLabel(text)
+        lb.setWordWrap(True)
+        self._results_layout.addWidget(lb)
+
+    def _add_heading(self, text: str) -> None:
+        lb = QLabel(text)
+        font = QFont()
+        font.setBold(True)
+        font.setPointSize(12)
+        lb.setFont(font)
+        self._results_layout.addWidget(lb)
+
+    def _add_chip_row(self, words) -> None:
+        row = QWidget()
+        lay = QHBoxLayout(row)
+        lay.setContentsMargins(0, 0, 0, 0)
+        for w in words:
+            b = _btn(w, "secondary")
+            b.clicked.connect(lambda _c=False, w=w: self._goto(w))
+            lay.addWidget(b)
+        lay.addStretch(1)
+        self._results_layout.addWidget(row)
+
+
 class ReviewPanel(QWidget):
     reviewed = Signal()
 

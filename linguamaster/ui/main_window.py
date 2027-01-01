@@ -41,6 +41,7 @@ from .panels import (
     SettingsPanel,
     StatsPanel,
     TestPanel,
+    DictionaryPanel,
     VocabPanel,
 )
 from .reader import ReaderWidget, pdf_paths_from_mime
@@ -280,6 +281,7 @@ class MainWindow(QMainWindow):
 
         # Study panels: constructed but hidden (no tab strip anymore).
         self.vocab_panel = VocabPanel(self.db, self)
+        self.dict_panel = DictionaryPanel(self.dictionary, self.db, self)
         self.review_panel = ReviewPanel(self.db, self.dictionary, self)
         self.test_panel = TestPanel(self.db, self.dictionary, self.lessons, self)
         self.stats_panel = StatsPanel(self)
@@ -288,7 +290,7 @@ class MainWindow(QMainWindow):
         self.settings_panel.set_values(self.settings)
         # Children of a shown window become visible by default in Qt;
         # hide them explicitly so nothing paints over the reader.
-        for _hidden in (self.vocab_panel, self.review_panel,
+        for _hidden in (self.vocab_panel, self.dict_panel, self.review_panel,
                         self.test_panel, self.stats_panel,
                         self.notes_panel, self.settings_panel):
             _hidden.hide()
@@ -328,6 +330,9 @@ class MainWindow(QMainWindow):
         vocab_action = QAction("واژگان", self)
         vocab_action.triggered.connect(self._show_vocab)
         toolbar.addAction(vocab_action)
+        dict_action = QAction("دیکشنری", self)
+        dict_action.triggered.connect(self._show_dictionary)
+        toolbar.addAction(dict_action)
         library_action = QAction("کتابخانه", self)
         library_action.triggered.connect(self._show_library)
         toolbar.addAction(library_action)
@@ -369,6 +374,8 @@ class MainWindow(QMainWindow):
 
         self.vocab_panel.wordActivated.connect(self._activate_vocab_word)
         self.vocab_panel.reviewSelected.connect(self._review_rows)
+        self.dict_panel.speakRequested.connect(self._speak)
+        self.dict_panel.saveWordRequested.connect(self._save_dictionary_word)
         self.review_panel.reviewed.connect(self.refresh_panels)
         self.settings_panel.applyRequested.connect(self._apply_settings)
         self.settings_panel.testVoiceRequested.connect(self._test_voice)
@@ -434,6 +441,16 @@ class MainWindow(QMainWindow):
         self.refresh_panels()
         return True
 
+    def _toggle_central(self, panel, refresh=None) -> None:
+        """Show `panel` as the central page, or return to the book
+        when it is already showing."""
+        if self.centralWidget() is panel:
+            self.setCentralWidget(self._reading_page)
+        else:
+            if refresh is not None:
+                refresh()
+            self.setCentralWidget(panel)
+
     def _show_vocab(self) -> None:
         """Toggle the vocabulary section as the central page.
 
@@ -441,11 +458,15 @@ class MainWindow(QMainWindow):
         constructed and kept up to date, just unreachable after
         the tab strip was removed.  Clicking «واژگان» again
         returns to the reading screen."""
-        if self.centralWidget() is self.vocab_panel:
-            self.setCentralWidget(self._reading_page)
-        else:
-            self.vocab_panel.refresh()
-            self.setCentralWidget(self.vocab_panel)
+        self._toggle_central(self.vocab_panel, refresh=self.vocab_panel.refresh)
+
+    def _show_dictionary(self) -> None:
+        """Toggle the FastDic-style dictionary lookup as the
+        central page (see DictionaryPanel); clicking again
+        returns to the book."""
+        self._toggle_central(self.dict_panel)
+        if self.centralWidget() is self.dict_panel:
+            self.dict_panel.focus_search()
 
     def _show_library(self) -> None:
         dialog = QDialog(self)
@@ -797,6 +818,17 @@ class MainWindow(QMainWindow):
         self._toast(f"«{entry.word}» در واژگان ذخیره شد", "success")
         self.refresh_panels()
 
+    def _save_dictionary_word(self, word: str) -> None:
+        """Favourite action from the dictionary page (FastDic-style):
+        save the looked-up word into the SRS vocabulary."""
+        entry = self.dictionary.define(word)
+        if entry is None or not entry.word:
+            return
+        self.db.save_vocab(entry, status="learning")
+        self.statusBar().showMessage(f"«{entry.word}» در واژگان ذخیره شد.", 4000)
+        self._toast(f"«{entry.word}» در واژگان ذخیره شد", "success")
+        self.refresh_panels()
+
     def _highlight_current(self) -> None:
         if not self.current_book_row or not self.reader.is_open():
             return
@@ -947,7 +979,7 @@ class MainWindow(QMainWindow):
             "۲) روی یک کلمه کلیک کنید: معنی فارسی (دوزبانه)، تعریف انگلیسی (تک‌زبانه)، تلفظ، مثال، مترادف/متضاد و خانواده‌ی کلمه همان‌جا نمایش داده می‌شود.\n"
             "۳) روی یک جمله دابل‌کلیک کنید: ترجمه، جدول کلمه‌به‌کلمه و تحلیل گرامری جمله نمایش داده می‌شود.\n"
             "۴) با کشیدن موس روی صفحه چند کلمه/جمله را انتخاب کنید.\n"
-            "۵) کلمه‌ها را با «ذخیره در واژگان» وارد مرور هوشمند (SRS) کنید؛ فهرستشان با دکمه‌ی «واژگان» در هدر باز می‌شود.\n"
+            "۵) کلمه‌ها را با «ذخیره در واژگان» وارد مرور هوشمند (SRS) کنید؛ فهرستشان با دکمه‌ی «واژگان» در هدر باز می‌شود. با دکمه‌ی «دیکشنری» هم هر کلمه‌ای را با معنی فارسی، تلفظ، مثال و مترادف‌ها جستجو کنید.\n"
             "۶) در بخش واژگان با «مرور همین‌ها» فلش‌کارت و آزمون تمرین کنید تا کلمه‌ها در حافظه بمانند.\n"
             "میانبرها: Ctrl+O باز کردن، Ctrl+F جست‌وجو، Ctrl+B نشانک، Ctrl+S ذخیره‌ی کلمه، Ctrl+T گفتن.\n"
             "داده‌ها محلی ذخیره می‌شوند؛ ترجمه آنلاین (MyMemory/Wiktionary) فقط با فعال‌کردن گزینه‌اش در تنظیمات استفاده می‌شود."

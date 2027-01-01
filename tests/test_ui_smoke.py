@@ -173,7 +173,7 @@ def test_header_toolbar_has_open_and_library_buttons(qapp, tmp_path):
         toolbars = window.findChildren(QToolBar)
         assert len(toolbars) == 1
         texts = [a.text() for a in toolbars[0].actions()]
-        assert texts == ["باز کردن PDF", "واژگان", "کتابخانه"], texts
+        assert texts == ["باز کردن PDF", "واژگان", "دیکشنری", "کتابخانه"], texts
         shortcuts = {a.shortcut().toString() for a in window.actions()}
         shortcuts |= {a.shortcut().toString() for a in toolbars[0].actions()}
         assert {"Ctrl+O", "Ctrl+B", "Ctrl+H", "Ctrl+S", "Ctrl+T", "Ctrl+F"} <= shortcuts
@@ -217,6 +217,57 @@ def test_vocab_section_restored_in_header(qapp, tmp_path):
         assert window.centralWidget() is window.vocab_panel
         vocab_action.trigger()
         assert window.centralWidget() is reading_page
+    finally:
+        window.close()
+
+def test_dictionary_section_fastdic_lookup(qapp, tmp_path):
+    """FastDic-style dictionary page (user request to put FastDic's
+    equivalent into the app): header «دیکشنری» opens it, a lookup
+    shows Persian senses + English definition + example, synonym
+    chips navigate, speak/save wiring works, and the header button
+    toggles back to the book."""
+    from PySide6.QtWidgets import QLabel, QPushButton, QToolBar
+
+    sample = _make_sample_pdf(tmp_path / "dict.pdf")
+    window = MainWindow(db_path=str(tmp_path / "dict.db"), open_path=str(sample))
+    try:
+        toolbar = window.findChildren(QToolBar)[0]
+        dict_action = next(a for a in toolbar.actions() if a.text() == "دیکشنری")
+        assert window.dict_panel.isHidden()
+        dict_action.trigger()
+        assert window.centralWidget() is window.dict_panel
+
+        spoken = []
+        window.dict_panel.speakRequested.connect(spoken.append)
+        window.dict_panel.search.setText("achieve")
+        window.dict_panel.lookup_current()
+        assert window.dict_panel.current_word == "achieve"
+        labels = [l.text() for l in window.dict_panel.findChildren(QLabel)]
+        assert any("به دست آوردن" in t for t in labels)  # Persian sense
+        assert any("succeed in reaching" in t for t in labels)  # English def
+        assert any("You can achieve your goal" in t for t in labels)  # example
+
+        # synonym chip navigates to the synonym's entry
+        chip = next(b for b in window.dict_panel.findChildren(QPushButton)
+                    if b.text() == "attain")
+        chip.click()
+        assert window.dict_panel.current_word == "attain"
+
+        # speak + save wiring back on achieve
+        window.dict_panel.search.setText("achieve")
+        window.dict_panel.lookup_current()
+        say = next(b for b in window.dict_panel.findChildren(QPushButton)
+                   if b.text() == "گفتن")
+        say.click()
+        assert spoken and spoken[0] == "achieve"
+        save = next(b for b in window.dict_panel.findChildren(QPushButton)
+                    if b.text() == "ذخیره در واژگان")
+        save.click()
+        assert window.db.get_vocab("achieve") is not None
+
+        # header button toggles back to the reading screen
+        dict_action.trigger()
+        assert window.centralWidget() is window._reading_page
     finally:
         window.close()
 

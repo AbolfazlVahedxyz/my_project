@@ -51,3 +51,16 @@ def test_unknown_word_fallback(dictionary):
     entry = dictionary.define("zzqqunknown")
     assert entry.word == "zzqqunknown"
     assert entry.source == "none"
+
+
+def test_suggest_prefix_matches(dictionary):
+    # FastDic-style live suggestions: a typed prefix offers the
+    # completion, most frequent first; the exact word is excluded.
+    assert "achieve" in dictionary.suggest("achiev")
+    assert "achieve" not in dictionary.suggest("achieve")
+    assert dictionary.suggest("") == []
+
+
+def test_suggest_spelling_close_match(dictionary):
+    # A misspelling still finds the intended entry.
+    assert "environment" in dictionary.suggest("enviroment")
