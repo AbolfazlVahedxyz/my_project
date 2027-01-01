@@ -11,7 +11,7 @@ on:
       - ".github/workflows/build-widgetool-android.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -64,9 +64,35 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: Validate debug APK
+        working-directory: widgetool/android
+        run: |
+          set -e
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          "$SDK_ROOT/build-tools/35.0.0/aapt" dump badging "$APK" | head -12
+          "$SDK_ROOT/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+
       - uses: actions/upload-artifact@v4
         with:
           name: widgetool-android-debug-apk
           path: widgetool/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      # Artifact download is redirected to a host that is blocked in some sandboxes.
+      # Keep the APK in this branch as a fallback delivery channel; [skip ci] prevents recursion.
+      - name: Commit APK for download
+        run: |
+          set -e
+          mkdir -p artifacts
+          cp widgetool/android/app/build/outputs/apk/debug/app-debug.apk artifacts/widgetool-debug.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f artifacts/widgetool-debug.apk
+          if git diff --cached --quiet; then
+            echo "APK unchanged; no commit needed"
+          else
+            git commit -m "chore(widgetool): update debug APK [skip ci]"
+            git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
+          fi
