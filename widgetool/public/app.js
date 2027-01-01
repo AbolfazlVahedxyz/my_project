@@ -869,7 +869,8 @@ function switchTab(name) {
   document.body.dataset.tab = name;
   $$(".bottom-nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   $$(".tab-page").forEach(p => p.classList.toggle("hidden", p.dataset.page !== name));
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  // Tab changes should be immediate; smooth scrolling can leave a WebView page blank.
+  window.scrollTo(0, 0);
 }
 $$(".bottom-nav button").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 
