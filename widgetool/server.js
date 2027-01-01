@@ -149,6 +149,32 @@ const cleanStr = (v, max = 40) => {
 };
 const TYPES = new Set(["poop", "fart", "water", "missyou"]);
 
+function roomLogDay(log) {
+  if (log.day) return log.day;
+  try { return tehranDay(new Date(log.ts)); } catch { return ""; }
+}
+
+// Remove units from the newest matching logs first. Never create a negative amount.
+function decrementRoomLogs(room, memberId, type, amount, day, logId = "") {
+  let remaining = Math.max(1, Math.min(24, Math.floor(Number(amount) || 1)));
+  let decremented = 0;
+  for (let i = room.logs.length - 1; i >= 0 && remaining > 0; i--) {
+    const log = room.logs[i];
+    if (!log || log.memberId !== memberId || log.type !== type) continue;
+    if (logId ? log.id !== logId : roomLogDay(log) !== day) continue;
+    const rawAmount = Number(log.amount);
+    const current = Math.max(0, Math.floor(Number.isFinite(rawAmount) ? rawAmount : 1));
+    if (current <= 0) { room.logs.splice(i, 1); continue; }
+    const take = Math.min(current, remaining);
+    const next = current - take;
+    if (next <= 0) room.logs.splice(i, 1);
+    else room.logs[i].amount = next;
+    remaining -= take;
+    decremented += take;
+  }
+  return decremented;
+}
+
 function ctx(b) {
   const room = db.rooms[cleanStr(b.room, 12).toUpperCase()];
   if (!room) return { error: [404, "اتاق پیدا نشد"] };
@@ -218,6 +244,16 @@ async function handleRequest(req, res) {
     c.member.lastSeen = Date.now();
     if (b.type === "poop") c.member.status = { key: "poop", emoji: "💩", label: "دستشوییم", note: "", ts: Date.now() };
     return ok(res, c.room);
+  }
+  if (req.method === "POST" && u.pathname === "/api/log/decrement") {
+    const b = await readBody(req); const c = ctx(b); if (c.error) return sendJson(res, c.error[0], { error: c.error[1] });
+    if (!TYPES.has(b.type)) return sendJson(res, 400, { error: "نوع نامعتبر" });
+    const amount = clamp(parseInt(b.amount, 10) || 1, 1, 24);
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(b.day || "") ? b.day : tehranDay();
+    const decremented = decrementRoomLogs(c.room, c.member.id, b.type, amount, day, cleanStr(b.logId, 64));
+    c.member.lastSeen = Date.now();
+    save();
+    return sendJson(res, 200, { state: publicState(c.room), decremented });
   }
   if (req.method === "POST" && u.pathname === "/api/delete-log") {
     const b = await readBody(req); const c = ctx(b); if (c.error) return sendJson(res, c.error[0], { error: c.error[1] });

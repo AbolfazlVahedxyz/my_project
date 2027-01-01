@@ -86,3 +86,42 @@ test("daily quest claim validates progress, rewards once, and syncs XP/coins", a
   assert.equal(friendView.body.state.questClaims.length, 1, "other room members must see the claim");
   assert.equal(friendView.body.state.members.find(item => item.id === second.body.memberId).xp, 0);
 });
+
+test("decrement removes units without negative counts and only changes own logs", async () => {
+  const today = day();
+  const created = await request("/api/join", { method: "POST", body: { name: "Decrement Tester", avatar: "🦊" } });
+  const room = created.body.roomCode;
+  const memberId = created.body.memberId;
+  const auth = { room, memberId };
+  const friend = await request("/api/join", { method: "POST", body: { code: room, name: "Friend", avatar: "🐼" } });
+  const friendAuth = { room, memberId: friend.body.memberId };
+  const add = (who, type, amount, logDay = today) => request("/api/log", { method: "POST", body: { ...who, type, amount, day: logDay } });
+  const ownTotal = state => (state.logs || []).filter(log => log.memberId === memberId && log.type === "poop").reduce((sum, log) => sum + log.amount, 0);
+
+  await add(auth, "poop", 2);
+  await add(auth, "poop", 1);
+  await add(friendAuth, "poop", 4);
+
+  let result = await request("/api/log/decrement", { method: "POST", body: { ...auth, type: "poop", amount: 1, day: today } });
+  assert.equal(result.status, 200);
+  assert.equal(result.body.decremented, 1);
+  assert.equal(ownTotal(result.body.state), 2, "one unit should be removed from the newest log");
+
+  result = await request("/api/log/decrement", { method: "POST", body: { ...auth, type: "poop", amount: 24, day: today } });
+  assert.equal(result.body.decremented, 2, "cannot remove more than the available amount");
+  assert.equal(ownTotal(result.body.state), 0);
+  assert.equal(result.body.state.logs.filter(log => log.memberId === friendAuth.memberId && log.type === "poop").reduce((sum, log) => sum + log.amount, 0), 4, "another member's logs must be untouched");
+
+  result = await request("/api/log/decrement", { method: "POST", body: { ...auth, type: "poop", amount: 1, day: today } });
+  assert.equal(result.body.decremented, 0, "decrementing at zero must be a no-op");
+  assert.equal(ownTotal(result.body.state), 0);
+
+  const water = await add(auth, "water", 6);
+  const waterLog = water.body.state.logs.find(log => log.memberId === memberId && log.type === "water");
+  result = await request("/api/log/decrement", { method: "POST", body: { ...auth, type: "water", amount: 1, logId: waterLog.id } });
+  assert.equal(result.body.decremented, 1);
+  assert.equal(result.body.state.logs.find(log => log.id === waterLog.id).amount, 5, "a multi-unit log should be reduced, not deleted");
+
+  result = await request("/api/log/decrement", { method: "POST", body: { ...auth, type: "unknown", amount: 1 } });
+  assert.equal(result.status, 400);
+});

@@ -68,6 +68,7 @@
         <div class="bar"><i id="poopBarMe"></i><i id="poopBarFr" class="fr"></i></div>
         <p class="muted small" id="poopTotal">کل: ۰</p>
         <button class="btn w-btn poop-bg" data-log="poop" data-amount="1" type="button">💩 +۱ ریدم</button>
+        <button class="btn w-btn decrement-btn" data-decrement="poop" type="button" aria-label="کم کردن یک واحد ریدن">−۱ کم کن</button>
       </div>
 
       <div class="widget w-fart">
@@ -76,6 +77,7 @@
         <div class="bar"><i id="fartBarMe"></i><i id="fartBarFr" class="fr"></i></div>
         <p class="muted small" id="fartTotal">کل: ۰</p>
         <button class="btn w-btn fart-bg" data-log="fart" data-amount="1" type="button">💨 +۱ گوزیدم</button>
+        <button class="btn w-btn decrement-btn" data-decrement="fart" type="button" aria-label="کم کردن یک واحد گوز">−۱ کم کن</button>
       </div>
 
       <div class="widget w-water">
@@ -87,6 +89,7 @@
           <button class="btn w-btn water-bg" data-log="water" data-amount="1" type="button">💧 +۱ جرعه</button>
           <button class="btn w-btn water2-bg" data-log="water" data-amount="6" type="button">🥛 +۱ لیوان</button>
         </div>
+        <button class="btn w-btn decrement-btn" data-decrement="water" type="button" aria-label="کم کردن یک جرعه آب">−۱ جرعه کم کن</button>
       </div>
 
       <div class="widget-grid-2 home-miss">
@@ -94,6 +97,7 @@
           <div class="w-head"><span class="w-icon">💌</span><div><h3>دلتنگتم!</h3><p class="muted small">miss you</p></div></div>
           <div class="mini-nums"><div><b id="myMissToday">۰</b><small>من امروز</small></div><div><b id="friendMissToday">۰</b><small>رفیقم امروز</small></div></div>
           <button class="btn w-btn miss-bg" data-log="missyou" data-amount="1" type="button">❤️ دلم برات تنگ شد!</button>
+          <button class="btn w-btn decrement-btn" data-decrement="missyou" type="button" aria-label="کم کردن یک واحد دلتنگی">−۱ کم کن</button>
         </div>
         <div class="widget mini w-moodb">
           <div class="w-head"><span class="w-icon" id="moodBubbleEmoji">🙂</span><div><h3>حباب حال من</h3><p class="muted small" id="moodBubbleLabel">هنوز مودی انتخاب نکردی</p></div></div>
@@ -207,7 +211,7 @@
         <p class="muted small">هر ستون = مجموع ثبت‌های اون روز (💩+💨+💧+💌)</p>
       </div>
       <div class="card">
-        <div class="row-head"><h3>🕐 آخرین ثبت‌ها</h3><button id="undoBtn" class="btn small ghost" type="button">↩ آخرین ثبت منو پاک کن</button></div>
+        <div class="row-head"><h3>🕐 آخرین ثبت‌ها</h3><button id="undoBtn" class="btn small ghost" type="button">↩ آخرین ثبت منو برگردون</button></div>
         <div id="timeline" class="timeline"><p class="muted">هنوز چیزی ثبت نکردی. یه دکمه‌ی بالا رو بزن! 😄</p></div>
       </div>
     </section>

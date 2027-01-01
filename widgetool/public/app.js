@@ -192,10 +192,14 @@ function localAction(path, body = {}, msg = "") {
   const clampValue = (value, min, max) => Math.max(min, Math.min(max, value));
   const amount = clampValue(parseInt(body.amount, 10) || 1, 1, 24);
   let supported = true;
+  let removedAmount = 0;
 
   if (path === "/api/log") {
     if (!TYPES[body.type]) supported = false;
     else state.logs.push({ id: localId("log"), memberId: me.id, type: body.type, amount, ts: Date.now(), day: body.day || todayKey() });
+  } else if (path === "/api/log/decrement") {
+    if (!TYPES[body.type]) supported = false;
+    else removedAmount = decrementLogEntries(state.logs, me.id, body.type, amount, String(body.day || todayKey()), String(body.logId || ""));
   } else if (path === "/api/delete-log") {
     state.logs = state.logs.filter(l => !(l.id === body.logId && l.memberId === me.id));
   } else if (path === "/api/clear-mine") {
@@ -283,7 +287,7 @@ function localAction(path, body = {}, msg = "") {
   cacheState();
   renderAll();
   if (msg) toast(msg);
-  return { state };
+  return { state, decremented: removedAmount };
 }
 
 /* ---------- تم و والپیپر ---------- */
@@ -398,8 +402,12 @@ async function startWith(codeRaw) {
 /* ---------- آمار ---------- */
 const todayKey = () => tehranDayKey();
 const logsOf = (mid, day = null, type = null) => (state?.logs || []).filter(l => l.memberId === mid && (!day || l.day === day) && (!type || l.type === type));
-const count = (mid, type, day = todayKey()) => logsOf(mid, day, type).reduce((sum, l) => sum + (Number(l.amount) || 1), 0);
-const waterSips = (mid, day = todayKey()) => logsOf(mid, day, "water").reduce((s, l) => s + (Number(l.amount) || 1), 0);
+const logAmount = log => {
+  const value = Number(log?.amount);
+  return Number.isFinite(value) ? Math.max(0, value) : 1;
+};
+const count = (mid, type, day = todayKey()) => logsOf(mid, day, type).reduce((sum, l) => sum + logAmount(l), 0);
+const waterSips = (mid, day = todayKey()) => logsOf(mid, day, "water").reduce((s, l) => s + logAmount(l), 0);
 const friendOfMine = () => (state?.members || []).find(m => m.id !== identity?.memberId) || null;
 const memberById = (id) => (state?.members || []).find(m => m.id === id);
 function dayNumber(day) {
@@ -415,6 +423,25 @@ function logDay(log) {
   if (log?.day) return log.day;
   if (!log?.ts) return "";
   try { return tehranDayKey(new Date(log.ts)); } catch { return ""; }
+}
+function decrementLogEntries(logs, memberId, type, amount, day, logId = "") {
+  let remaining = Math.max(1, Math.min(24, Math.floor(Number(amount) || 1)));
+  let decremented = 0;
+  for (let i = logs.length - 1; i >= 0 && remaining > 0; i--) {
+    const log = logs[i];
+    if (!log || log.memberId !== memberId || log.type !== type) continue;
+    if (logId ? log.id !== logId : logDay(log) !== day) continue;
+    const rawAmount = Number(log.amount);
+    const current = Math.max(0, Math.floor(Number.isFinite(rawAmount) ? rawAmount : 1));
+    if (current <= 0) { logs.splice(i, 1); continue; }
+    const take = Math.min(current, remaining);
+    const next = current - take;
+    if (next <= 0) logs.splice(i, 1);
+    else logs[i].amount = next;
+    remaining -= take;
+    decremented += take;
+  }
+  return decremented;
 }
 function streakStats(memberId) {
   const days = new Set((state?.logs || []).filter(log => log.memberId === memberId).map(logDay).filter(day => dayNumber(day) !== null));
@@ -496,7 +523,7 @@ function renderAdventure() {
 
   const badges = [
     { emoji: "🌱", title: "اولین قدم", description: "اولین ثبت فعالیت", unlocked: ownLogs.length > 0 },
-    { emoji: "💧", title: "آب‌رسان", description: "۶ جرعه آب", unlocked: ownLogs.filter(log => log.type === "water").reduce((sum, log) => sum + (Number(log.amount) || 1), 0) >= 6 },
+    { emoji: "💧", title: "آب‌رسان", description: "۶ جرعه آب", unlocked: ownLogs.filter(log => log.type === "water").reduce((sum, log) => sum + logAmount(log), 0) >= 6 },
     { emoji: "🔥", title: "۳ روز پیوسته", description: "استرایک ۳ روزه", unlocked: stats.best >= 3 },
     { emoji: "⚡", title: "۷ روز پیوسته", description: "استرایک ۷ روزه", unlocked: stats.best >= 7 },
     { emoji: "💌", title: "رفیق‌یار", description: "اولین پست یا پین", unlocked: ownPosts.length + ownPins.length > 0 },
@@ -522,7 +549,7 @@ function renderAdventure() {
     const logs = (state.logs || []).filter(log => log.memberId === member.id && inWeek(log));
     const posts = (state.posts || []).filter(post => post.memberId === member.id && inWeek(post)).length;
     const pins = (state.pins || []).filter(pin => pin.fromId === member.id && inWeek(pin)).length;
-    const score = logs.reduce((sum, log) => sum + (Number(log.amount) || 1), 0) + posts * 3 + pins * 3;
+    const score = logs.reduce((sum, log) => sum + logAmount(log), 0) + posts * 3 + pins * 3;
     return { member, score, streak: streakStats(member.id).current };
   }).sort((a, b) => b.score - a.score || a.member.name.localeCompare(b.member.name, "fa"));
   const leaderBox = $("#leaderboardList");
@@ -703,7 +730,7 @@ function renderWeek() {
   box.innerHTML = "";
   for (let i = 6; i >= 0; i--) {
     const key = tehranDayKey(new Date(Date.now() - i * 864e5));
-    const total = (state.logs || []).filter(l => l.memberId === identity.memberId && l.day === key).reduce((sum, l) => sum + (Number(l.amount) || 1), 0);
+    const total = (state.logs || []).filter(l => l.memberId === identity.memberId && l.day === key).reduce((sum, l) => sum + logAmount(l), 0);
     const col = document.createElement("div");
     col.className = "week-col" + (i === 0 ? " today" : "");
     col.innerHTML = `<b>${faNum(total)}</b><div class="week-bar" style="height:${Math.max(4, total * 9)}px"></div><small>${faDayLabel(key)}</small>`;
@@ -712,7 +739,7 @@ function renderWeek() {
 }
 function logLabel(l) {
   const type = TYPES[l.type] || { emoji: "•", label: "ثبت" };
-  const amount = Number(l.amount) || 1;
+  const amount = logAmount(l);
   if (l.type === "water") return amount >= 6 ? `🥛 ${faNum(amount / 6)} لیوان آب` : `💧 ${faNum(amount)} جرعه آب`;
   if (l.type === "missyou") return `💌 دلم برات تنگ شد!${amount > 1 ? ` ×${faNum(amount)}` : ""}`;
   return `${type.emoji} ${type.label}${amount > 1 ? ` ×${faNum(amount)}` : ""}`;
@@ -730,7 +757,13 @@ function renderTimeline() {
       <span class="t-main"><b>${escapeHtml(logLabel(l))}${mine ? "" : " — " + escapeHtml(m?.name || "رفیقم")}</b>
       <small>${escapeHtml(m?.avatar || "")} ${escapeHtml(m?.name || "")} • ${escapeHtml(faDayLabel(l.day))} • ساعت ${escapeHtml(faTime(l.ts))}</small></span>`;
     if (mine) {
+      const dec = document.createElement("button");
+      dec.type = "button"; dec.className = "del-btn decrement-btn"; dec.textContent = "−۱";
+      dec.dataset.decrement = l.type; dec.dataset.logId = l.id;
+      dec.setAttribute("aria-label", `کم کردن یک واحد ${TYPES[l.type].label}`);
+      row.appendChild(dec);
       const del = document.createElement("button"); del.type = "button"; del.className = "del-btn"; del.textContent = "🗑";
+      del.setAttribute("aria-label", "پاک کردن کامل این ثبت");
       del.onclick = () => {
         if (!online) { state.logs = state.logs.filter(x => x.id !== l.id); saveLocalLogs(state.logs); renderAll(); return; }
         postAction("/api/delete-log", { logId: l.id }, "ثبت پاک شد 🗑");
@@ -841,6 +874,26 @@ async function doLog(type, amount, ev) {
   }
 }
 
+async function decrementLog(type, amount = 1, logId = "") {
+  if (!identity || !state || !TYPES[type]) return null;
+  const day = todayKey();
+  const ownLog = logId ? state.logs.find(log => log.id === logId && log.memberId === identity.memberId) : null;
+  const available = logId
+    ? Math.max(0, Number(ownLog?.amount) || 0)
+    : Math.max(0, count(identity.memberId, type, day));
+  if (!available) {
+    toast(`تعداد ${TYPES[type].label} صفر است؛ چیزی برای کم کردن نیست ✅`);
+    return null;
+  }
+  const requested = Math.max(1, Math.min(Math.floor(Number(amount) || 1), Math.max(1, Math.floor(available))));
+  const result = await postAction("/api/log/decrement", { type, amount: requested, day, logId }, "");
+  if (!result) return null;
+  const changed = result.decremented ?? requested;
+  if (changed > 0) toast(`−${faNum(changed)} ${TYPES[type].label} کم شد ✅`);
+  else toast("ثبتی برای کم کردن نبود 👀");
+  return result;
+}
+
 /* ---------- سینک ---------- */
 function startPolling() {
   clearInterval(pollTimer);
@@ -886,6 +939,12 @@ document.addEventListener("click", async (e) => {
     questBtn.disabled = true;
     await postAction("/api/quest/claim", { questId: quest.id, day }, `🎁 ${quest.emoji} ${quest.title} کامل شد! +${faNum(quest.rewardXp)} XP و +${faNum(quest.rewardCoins)} سکه`);
     if (questBtn.isConnected) questBtn.disabled = false;
+    return;
+  }
+
+  const decrementBtn = e.target.closest("[data-decrement]");
+  if (decrementBtn) {
+    await decrementLog(decrementBtn.dataset.decrement, parseInt(decrementBtn.dataset.amount || "1", 10), decrementBtn.dataset.logId || "");
     return;
   }
 
