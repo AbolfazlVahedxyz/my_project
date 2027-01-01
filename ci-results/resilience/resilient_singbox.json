@@ -753,46 +753,33 @@
       }
     },
     {
-      "tag": "vless-38.107.234.57-8443-38",
-      "type": "vless",
-      "server": "38.107.234.57",
-      "server_port": 8443,
-      "uuid": "2424febb-43cb-488d-bdd1-401e923c8e48",
-      "tls": {
-        "enabled": true,
-        "server_name": "3h-kazakhstan1.09vpn.com",
-        "utls": {
-          "enabled": true,
-          "fingerprint": "chrome"
-        }
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/vless/",
-        "headers": {
-          "Host": "3h-kazakhstan1.09vpn.com"
-        }
-      }
+      "tag": "ss-67.219.151.70-19999-38",
+      "type": "shadowsocks",
+      "server": "67.219.151.70",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
     },
     {
-      "tag": "vless-46.250.231.137-443-39",
+      "tag": "vless-100.62.176.71-443-39",
       "type": "vless",
-      "server": "46.250.231.137",
+      "server": "100.62.176.71",
       "server_port": 443,
-      "uuid": "34e9c1d1-46ff-4561-bb56-4eafa8d3f195",
-      "flow": "xtls-rprx-vision",
+      "uuid": "61d7b154-0477-475c-9a3c-bb5947ffad55",
       "tls": {
         "enabled": true,
-        "server_name": "www.ubuntu.com",
+        "server_name": "aws26-31bb.ir-learn.com",
         "utls": {
           "enabled": true,
           "fingerprint": "chrome"
         },
-        "reality": {
-          "enabled": true,
-          "public_key": "nR5wnQRneBv-NV-NlHhbpbHFdn6JMMQvRXHJLoHk0DE",
-          "short_id": "d073dd2e8fded097"
-        }
+        "alpn": [
+          "http/1.1"
+        ]
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/Cpanel/Api/Logs/key=liodfjh5z6sct8q5vtfstmyphcbpugn4luykgiyf4c9sah378e4egolt19xu3o5g"
       }
     },
     {
@@ -837,8 +824,8 @@
         "vless-130.94.104.132-443-35",
         "vmess-ghus23.westmgreen.com-443-36",
         "vmess-ghus21.westmgreen.com-443-37",
-        "vless-38.107.234.57-8443-38",
-        "vless-46.250.231.137-443-39"
+        "ss-67.219.151.70-19999-38",
+        "vless-100.62.176.71-443-39"
       ],
       "url": "https://www.gstatic.com/generate_204",
       "interval": "30s",

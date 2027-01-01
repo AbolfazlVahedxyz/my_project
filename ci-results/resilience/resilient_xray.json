@@ -944,12 +944,26 @@
       }
     },
     {
-      "tag": "vless-38.107.234.57-8443-38",
+      "tag": "ss-67.219.151.70-19999-38",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "67.219.151.70",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "vless-100.62.176.71-443-39",
       "protocol": "vless",
       "settings": {
-        "address": "38.107.234.57",
-        "port": 8443,
-        "id": "2424febb-43cb-488d-bdd1-401e923c8e48",
+        "address": "100.62.176.71",
+        "port": 443,
+        "id": "61d7b154-0477-475c-9a3c-bb5947ffad55",
         "encryption": "none",
         "multiplex": {
           "enabled": true,
@@ -960,40 +974,15 @@
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "3h-kazakhstan1.09vpn.com",
+          "serverName": "aws26-31bb.ir-learn.com",
           "fingerprint": "chrome",
+          "alpn": [
+            "http/1.1"
+          ],
           "allowInsecure": false
         },
         "wsSettings": {
-          "path": "/vless/",
-          "headers": {
-            "Host": "3h-kazakhstan1.09vpn.com"
-          }
-        }
-      }
-    },
-    {
-      "tag": "vless-46.250.231.137-443-39",
-      "protocol": "vless",
-      "settings": {
-        "address": "46.250.231.137",
-        "port": 443,
-        "id": "34e9c1d1-46ff-4561-bb56-4eafa8d3f195",
-        "encryption": "none",
-        "flow": "xtls-rprx-vision",
-        "multiplex": {
-          "enabled": true,
-          "concurrency": 8
-        }
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "publicKey": "nR5wnQRneBv-NV-NlHhbpbHFdn6JMMQvRXHJLoHk0DE",
-          "fingerprint": "chrome",
-          "shortId": "d073dd2e8fded097",
-          "serverName": "www.ubuntu.com"
+          "path": "/Cpanel/Api/Logs/key=liodfjh5z6sct8q5vtfstmyphcbpugn4luykgiyf4c9sah378e4egolt19xu3o5g"
         }
       }
     },
@@ -1042,8 +1031,8 @@
       "vless-130.94.104.132-443-35",
       "vmess-ghus23.westmgreen.com-443-36",
       "vmess-ghus21.westmgreen.com-443-37",
-      "vless-38.107.234.57-8443-38",
-      "vless-46.250.231.137-443-39"
+      "ss-67.219.151.70-19999-38",
+      "vless-100.62.176.71-443-39"
     ],
     "probeUrl": "https://www.gstatic.com/generate_204",
     "probeInterval": "60s",
@@ -1093,8 +1082,8 @@
           "vless-130.94.104.132-443-35",
           "vmess-ghus23.westmgreen.com-443-36",
           "vmess-ghus21.westmgreen.com-443-37",
-          "vless-38.107.234.57-8443-38",
-          "vless-46.250.231.137-443-39"
+          "ss-67.219.151.70-19999-38",
+          "vless-100.62.176.71-443-39"
         ],
         "strategy": {
           "type": "leastPing"
