@@ -124,19 +124,44 @@ async function api(path, opts = {}) {
     error.network = true;
     throw error;
   }
-  const j = await r.json().catch(() => ({}));
+  let j;
+  try { j = await r.json(); }
+  catch {
+    const error = new Error(r.ok ? "پاسخ سرور معتبر نیست؛ دوباره تلاش کن" : "خطای سرور");
+    error.status = r.status;
+    // Capacitor can return its HTML shell for an unknown relative API URL.
+    // Never treat that response as an empty successful API response.
+    if (r.ok) error.network = true;
+    throw error;
+  }
   if (!r.ok) {
     const error = new Error(j.error || "خطای سرور");
     error.status = r.status;
     throw error;
   }
+  if (!j || typeof j !== "object" || Array.isArray(j)) {
+    const error = new Error("پاسخ سرور معتبر نیست؛ دوباره تلاش کن");
+    error.network = true;
+    throw error;
+  }
   return j;
+}
+function invalidServerResponse() {
+  const error = new Error("پاسخ سرور معتبر نیست؛ دوباره تلاش کن");
+  error.network = true;
+  return error;
+}
+function stateFromResponse(j) {
+  if (!j?.state || typeof j.state !== "object" || Array.isArray(j.state) || !Array.isArray(j.state.members)) {
+    throw invalidServerResponse();
+  }
+  return j.state;
 }
 async function postAction(path, body, msg) {
   if (!online || identity?.room === "OFFLINE") return localAction(path, body, msg);
   try {
     const j = await api(path, { method: "POST", body: JSON.stringify({ room: identity.room, memberId: identity.memberId, ...body }) });
-    if (j.state) { state = j.state; renderAll(); }
+    state = stateFromResponse(j); renderAll();
     if (msg) toast(msg);
     return j;
   } catch (e) {
@@ -298,9 +323,14 @@ function renderPickers() {
 /* ---------- ورود ---------- */
 async function joinServer(code, name, avatar, memberId) {
   const j = await api("/api/join", { method: "POST", body: JSON.stringify({ code: code || "", name, avatar, memberId: memberId || "" }) });
+  const nextState = stateFromResponse(j);
+  if (typeof j.roomCode !== "string" || !j.roomCode || typeof j.memberId !== "string" || !j.memberId ||
+      !nextState.members.some(member => member?.id === j.memberId)) {
+    throw invalidServerResponse();
+  }
   identity = { room: j.roomCode, memberId: j.memberId, name, avatar };
   saveIdentity();
-  state = { ...emptyState(j.roomCode), ...j.state }; online = true;
+  state = { ...emptyState(j.roomCode), ...nextState }; online = true;
   enterApp();
 }
 function enterApp() {
@@ -671,7 +701,7 @@ async function doLog(type, amount, ev) {
   }
   try {
     const j = await api("/api/log", { method: "POST", body: JSON.stringify({ room: identity.room, memberId: identity.memberId, type, amount, day: todayKey() }) });
-    state = j.state; renderAll(); toast(`${meta.emoji} +${faNum(amount)} ثبت شد — ${meta.verb}!`);
+    state = stateFromResponse(j); renderAll(); toast(`${meta.emoji} +${faNum(amount)} ثبت شد — ${meta.verb}!`);
   } catch (e) {
     if (e.network || (e.status && e.status >= 500)) {
       online = false; cacheState(); renderAll();
@@ -692,7 +722,7 @@ function startPolling() {
     polling = true;
     try {
       const j = await api(`/api/state?room=${encodeURIComponent(identity.room)}&member=${encodeURIComponent(identity.memberId)}`);
-      state = { ...emptyState(state?.code), ...j.state };
+      state = { ...emptyState(state?.code), ...stateFromResponse(j) };
       const wasOffline = !online;
       online = true;
       const cur = JSON.stringify(state);
@@ -955,9 +985,9 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
   if (identity && identity.room && identity.room !== "OFFLINE") {
     try {
       const j = await api(`/api/state?room=${encodeURIComponent(identity.room)}&member=${encodeURIComponent(identity.memberId)}`);
-      state = j.state; online = true; enterApp(); return;
+      state = stateFromResponse(j); online = true; enterApp(); return;
     } catch (e) {
-      if ((!e.status || e.status >= 500) && readCachedState()) {
+      if ((e.network || !e.status || e.status >= 500) && readCachedState()) {
         enterOffline(identity.name, identity.avatar, readCachedState());
         return;
       }
