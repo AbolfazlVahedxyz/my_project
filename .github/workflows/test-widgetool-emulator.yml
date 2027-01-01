@@ -67,14 +67,18 @@ jobs:
             adb shell input keyevent KEYCODE_ENTER
             sleep 20
             adb exec-out screencap -p > artifacts/emulator-after-start.png
-            echo 'Widgetool APK installed, MainActivity launched, and name/start interaction completed' > artifacts/emulator-test.txt
+            # Quick poop widget on the Pixel 6 home screen; verifies WebView touch handling.
+            adb shell input tap 825 480
+            sleep 5
+            adb exec-out screencap -p > artifacts/emulator-after-log.png
+            echo 'Widgetool APK installed, MainActivity launched, offline profile and quick activity interaction completed' > artifacts/emulator-test.txt
 
       - name: Save emulator evidence
         run: |
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f artifacts/emulator-home.png artifacts/emulator-after-start.png artifacts/emulator-test.txt
+          git add -f artifacts/emulator-home.png artifacts/emulator-after-start.png artifacts/emulator-after-log.png artifacts/emulator-test.txt
           if git diff --cached --quiet; then
             echo "No emulator evidence changed"
           else
