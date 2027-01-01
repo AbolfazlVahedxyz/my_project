@@ -469,3 +469,55 @@ def test_piper_voice_path_ignores_truncated_tiny_model(tmp_path, monkeypatch):
     assert speech_mod._piper_voice_path() is None
     tiny.write_bytes(b"x" * 2_000_000)
     assert speech_mod._piper_voice_path() == str(tiny)
+
+
+def test_agent_real_voice_end_to_end(tmp_path, monkeypatch):
+    """AGENT TEST — the verification gate for speech (user rule:
+    nothing ships unverified).  Run it with a REAL downloaded
+    voice model present:
+
+        LINGUAMASTER_TEST_VOICE_DIR=/path/to/voices \
+            python -m pytest tests/test_speech.py::<this test>
+
+    It synthesizes one sentence through the app's own Piper
+    path (real model, real espeak phonemization, real ONNX
+    session, slow default rate) and proves the output wav is
+    complete, voiced speech — not silence, not a stub.
+    Skipped automatically when no test voice dir is given."""
+    import os
+    import wave
+
+    import pytest
+
+    np = pytest.importorskip("numpy")
+
+    voice_dir = os.environ.get("LINGUAMASTER_TEST_VOICE_DIR")
+    if not voice_dir:
+        pytest.skip("set LINGUAMASTER_TEST_VOICE_DIR to a folder "
+                    "with a real Piper voice model to run the "
+                    "agent end-to-end voice test")
+
+    monkeypatch.setenv("LINGUAMASTER_VOICE_DIR", voice_dir)
+    import linguamaster.core.speech as speech_mod
+    from linguamaster.core.speech import SpeechService
+
+    model = speech_mod._piper_voice_path()
+    assert model, "no usable Piper model in the test voices dir"
+    voice = speech_mod._import_piper_voice_cls().load(
+        model, config_path=model + ".json")
+
+    svc = SpeechService()  # app default: slow rate -0.4
+    out = str(tmp_path / "agent_voice.wav")
+    svc._piper_synthesize_to_wav(
+        voice,
+        "This is a natural local voice, reading slowly and clearly.",
+        out)
+    with wave.open(out) as reader:
+        rate = reader.getframerate()
+        frames = reader.getnframes()
+        raw = reader.readframes(frames)
+    assert rate >= 16000
+    assert frames / rate > 3.0  # complete sentence at slow pace
+    audio = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
+    assert float((audio ** 2).mean() ** 0.5) > 0.03      # real loudness
+    assert float((abs(audio) > 0.01).mean()) > 0.4       # mostly voiced
