@@ -758,6 +758,8 @@ def test_installer_reuses_saved_voice_models():
     assert "previous install" in bat
     assert "LinguaMaster*" in bat
     assert ":HUNT_SKIP" in bat and ":KHUNT_SKIP" in bat
+    assert "my_project*" in bat
+    assert "my_project*\\my_project*" in bat
 
 def test_model_taken_from_previous_install_folder(tmp_path, monkeypatch):
     """User request: take the downloads from the previous files.
@@ -788,5 +790,42 @@ def test_model_taken_from_previous_install_folder(tmp_path, monkeypatch):
     found = speech_mod._piper_voice_path()
     assert found == str(model)
     # ...and discovery persists it into the permanent store.
+    speech_mod._persist_voice_copy(found)
+    assert (lm_paths.app_data_dir() / "voices" / model.name).exists()
+
+
+def test_model_taken_from_github_extracted_nested_folder(tmp_path, monkeypatch):
+    """The user's actual Desktop layout:
+    my_project-arena-cdb293e1-my-project_17\\
+    my_project-arena-cdb293e1-my-project\\voices\\
+    The hunt must find the model there (any _NN suffix, nested
+    double folder) even though the folder is not named
+    LinguaMaster*."""
+    import linguamaster.core.speech as speech_mod
+    from linguamaster.core import paths as lm_paths
+
+    home = tmp_path / "home"
+    old_voices = (home / "Desktop"
+                  / "my_project-arena-cdb293e1-my-project_17"
+                  / "my_project-arena-cdb293e1-my-project"
+                  / "voices")
+    old_voices.mkdir(parents=True)
+    model = old_voices / "en_US-hfc_female-medium.onnx"
+    with open(model, "wb") as fh:
+        fh.truncate(2_000_000)
+    (old_voices / "en_US-hfc_female-medium.onnx.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "localappdata"))
+    monkeypatch.delenv("LINGUAMASTER_VOICE_DIR", raising=False)
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.chdir(work)
+    speech_mod._PREVIOUS_INSTALL_DIRS = None
+    found_dirs = speech_mod._previous_install_voice_dirs()
+    assert old_voices in found_dirs
+    found = speech_mod._piper_voice_path()
+    assert found == str(model)
     speech_mod._persist_voice_copy(found)
     assert (lm_paths.app_data_dir() / "voices" / model.name).exists()

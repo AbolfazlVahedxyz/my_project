@@ -166,7 +166,13 @@ def _previous_install_voice_dirs() -> list[Path]:
     Desktop/Downloads/Documents and siblings of the current install
     — no recursive scans at runtime.  A model found here is copied
     into the permanent app-data store by _schedule_persist, so it
-    is hunted exactly once."""
+    is hunted exactly once.
+
+    Also matches the GitHub zip-extraction names the user actually
+    has on their Desktop, e.g.
+    my_project-arena-cdb293e1-my-project_17\
+    my_project-arena-cdb293e1-my-project\voices — both the single
+    folder and the nested double folder, any _NN suffix."""
     global _PREVIOUS_INSTALL_DIRS
     if _PREVIOUS_INSTALL_DIRS is not None:
         return list(_PREVIOUS_INSTALL_DIRS)
@@ -176,15 +182,24 @@ def _previous_install_voice_dirs() -> list[Path]:
         bases = [home / "Desktop", home / "Downloads", home / "Documents",
                  Path.cwd().parent]
         seen: set[str] = set()
+        patterns = (
+            "LinguaMaster*/voices",
+            "my_project*/voices",
+            "LinguaMaster*/LinguaMaster*/voices",
+            "LinguaMaster*/my_project*/voices",
+            "my_project*/LinguaMaster*/voices",
+            "my_project*/my_project*/voices",
+        )
         for base in bases:
             try:
                 if not base.is_dir():
                     continue
-                for cand in sorted(base.glob("LinguaMaster*/voices")):
-                    key = str(cand)
-                    if key not in seen:
-                        seen.add(key)
-                        dirs.append(cand)
+                for pattern in patterns:
+                    for cand in sorted(base.glob(pattern)):
+                        key = os.path.normcase(str(cand))
+                        if key not in seen:
+                            seen.add(key)
+                            dirs.append(cand)
             except Exception:
                 continue
     except Exception:
