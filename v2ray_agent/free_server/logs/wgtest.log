@@ -2,24 +2,15 @@
 [#] ip link set mtu 1280 up dev wgtest
 [#] resolvconf -a wgtest -m 0 -x
 --- trace through wgtest ---
-fl=1164f67
-h=www.cloudflare.com
-ip=104.28.237.111
-ts=1798760257.000
-visit_scheme=https
-uag=curl/8.18.0
-colo=LAX
-sliver=050-tier1
 --- 204 through wgtest ---
-204
+000
 interface: wgtest
   public key: TSQ2JU+L9mUcraBJjRVKLYkGZT6o2rQ5kQDYmhQTV3I=
   private key: (hidden)
-  listening port: 42980
+  listening port: 47051
 
 peer: bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=
-  endpoint: 162.159.192.1:864
+  endpoint: 162.159.192.1:500
   allowed ips: 0.0.0.0/0, ::/0
-  latest handshake: 4 seconds ago
-  transfer: 15.01 KiB received, 7.29 KiB sent
+  transfer: 0 B received, 740 B sent
   persistent keepalive: every 25 seconds
