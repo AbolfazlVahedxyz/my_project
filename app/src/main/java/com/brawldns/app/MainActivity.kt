@@ -192,12 +192,31 @@ class MainActivity : AppCompatActivity() {
         val remaining = AtomicInteger(DnsPresets.ALL.size)
         for (preset in DnsPresets.ALL) {
             benchmarkPool.execute {
-                val ms = try {
-                    DnsBenchmark.pingBestOf(preset.ip, preset.secondaryIp, timeoutMs = 2000)
-                        ?: preset.dohUrl?.let { DnsBenchmark.dohPing(it, 2000) }
-                } catch (_: Exception) {
-                    null
+                // v25.1: race UDP and DoH probes in parallel so a dead
+                // transport costs one timeout, not two stacked timeouts.
+                val udpMs = java.util.concurrent.atomic.AtomicReference<Long?>()
+                val dohMs = java.util.concurrent.atomic.AtomicReference<Long?>()
+                val udpThread = Thread {
+                    udpMs.set(
+                        try {
+                            DnsBenchmark.pingBestOf(preset.ip, preset.secondaryIp, timeoutMs = 2000)
+                        } catch (_: Exception) {
+                            null
+                        }
+                    )
                 }
+                val dohThread = Thread {
+                    dohMs.set(
+                        try {
+                            preset.dohUrl?.let { DnsBenchmark.dohPing(it, 2000) }
+                        } catch (_: Exception) {
+                            null
+                        }
+                    )
+                }
+                udpThread.start(); dohThread.start()
+                udpThread.join(5000); dohThread.join(5000)
+                val ms = listOfNotNull(udpMs.get(), dohMs.get()).minOrNull()
                 runOnUiThread {
                     latencyById[preset.id] = ms
                     if (remaining.decrementAndGet() == 0) {

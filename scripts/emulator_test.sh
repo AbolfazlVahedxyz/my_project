@@ -152,7 +152,7 @@ screenshot "02_main_simple.png"
 
 # ---- turn VPN on (real permission-dialog flow) --------------------------------
 tap_at_top "buttonToggle" toggle
-sleep 3
+sleep 6
 screenshot "03_after_toggle.png"
 
 DIALOG_COUNT=$(adb shell dumpsys activity activities 2>/dev/null | grep -c "vpndialogs" || true)
