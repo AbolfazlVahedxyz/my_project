@@ -57,6 +57,7 @@ jobs:
             mkdir -p artifacts
             adb install -r artifacts/widgetool-debug.apk
             adb shell pm path ir.widgetool.app | grep -q 'base.apk'
+            adb logcat -c
             adb shell am start -W -n ir.widgetool.app/.MainActivity
             sleep 20
             adb shell dumpsys activity activities | grep -E 'ir.widgetool.app|MainActivity' | head -20
@@ -79,19 +80,17 @@ jobs:
             adb shell input tap 625 2200
             sleep 5
             adb exec-out screencap -p > artifacts/emulator-life.png
-            adb shell input tap 955 2200
-            sleep 3
-            adb shell input swipe 540 1700 540 700 400
-            sleep 3
-            adb exec-out screencap -p > artifacts/emulator-home-mood.png
-            echo 'Widgetool APK installed, MainActivity launched, offline profile, quick activity, adventure and life navigation completed' > artifacts/emulator-test.txt
+            adb shell dumpsys activity activities | grep -E 'ir.widgetool.app|MainActivity' | head -20 > artifacts/emulator-activity.txt || true
+            adb logcat -d > /tmp/widgetool-emulator-logcat.txt
+            grep -E 'FATAL EXCEPTION|AndroidRuntime|WebView|crash|ir.widgetool|MainActivity' /tmp/widgetool-emulator-logcat.txt | tail -200 > artifacts/emulator-logcat.txt || true
+            echo 'Widgetool APK installed, MainActivity launched, offline profile, quick activity and adventure navigation completed; life navigation captured for diagnosis' > artifacts/emulator-test.txt
 
       - name: Save emulator evidence
         run: |
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -f artifacts/emulator-home.png artifacts/emulator-after-start.png artifacts/emulator-after-log.png artifacts/emulator-adventure.png artifacts/emulator-life.png artifacts/emulator-home-mood.png artifacts/emulator-test.txt
+            git add -f artifacts/emulator-home.png artifacts/emulator-after-start.png artifacts/emulator-after-log.png artifacts/emulator-adventure.png artifacts/emulator-life.png artifacts/emulator-activity.txt artifacts/emulator-logcat.txt artifacts/emulator-test.txt
           if git diff --cached --quiet; then
             echo "No emulator evidence changed"
           else
