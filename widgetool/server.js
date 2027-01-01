@@ -5,6 +5,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const QuestEngine = require("./public/quests.js");
 
 const PORT = process.env.PORT || 3000;
 const HOST = "0.0.0.0";
@@ -47,8 +48,13 @@ function ensureRoom(room) {
   room.pins = (Array.isArray(room.pins) ? room.pins : []).filter(Boolean);
   room.posts = (Array.isArray(room.posts) ? room.posts : []).filter(Boolean);
   room.moodLog = (Array.isArray(room.moodLog) ? room.moodLog : []).filter(Boolean);
+  room.questClaims = (Array.isArray(room.questClaims) ? room.questClaims : []).filter(Boolean);
   room.members = (Array.isArray(room.members) ? room.members : []).filter(Boolean);
   room.logs = (Array.isArray(room.logs) ? room.logs : []).filter(Boolean);
+  room.members.forEach(member => {
+    member.xp = Math.max(0, Number(member.xp) || 0);
+    member.coins = Math.max(0, Number(member.coins) || 0);
+  });
   if (!("plant" in room)) room.plant = null;
   if (!("themeId" in room)) room.themeId = null;
   if (room.plant) {
@@ -90,7 +96,7 @@ function publicState(room) {
     members: room.members.map(m => ({
       id: m.id, name: m.name, avatar: m.avatar, joinedAt: m.joinedAt, lastSeen: m.lastSeen,
       mood: m.mood || null, status: m.status || null, sleep: m.sleep || null,
-      location: m.location || null,
+      location: m.location || null, xp: Number(m.xp) || 0, coins: Number(m.coins) || 0,
     })),
     logs: room.logs.slice(-1000),
     pets: room.pets.map(p => petEff(p, now)),
@@ -98,6 +104,7 @@ function publicState(room) {
     pins: room.pins.slice(-50),
     posts: room.posts.slice(-100),
     moodLog: room.moodLog.slice(-500),
+    questClaims: room.questClaims.slice(-500),
     serverTime: now,
   };
 }
@@ -150,6 +157,14 @@ function ctx(b) {
   if (!member) return { error: [404, "عضو پیدا نشد"] };
   return { room, member };
 }
+function questContext(room, member, day) {
+  return {
+    day, memberId: member.id, member,
+    logs: room.logs, moodLog: room.moodLog, posts: room.posts, pins: room.pins,
+    pets: room.pets, plant: room.plant,
+    dayOf: ts => tehranDay(new Date(ts)),
+  };
+}
 function ok(res, room) { save(); return sendJson(res, 200, { state: publicState(room) }); }
 
 const server = http.createServer((req, res) => {
@@ -179,14 +194,14 @@ async function handleRequest(req, res) {
       ensureRoom(room);
     } else {
       code = genCode();
-      room = ensureRoom({ code, createdAt: Date.now(), members: [], logs: [], pets: [], pins: [], posts: [], moodLog: [], plant: null, themeId: null });
+      room = ensureRoom({ code, createdAt: Date.now(), members: [], logs: [], pets: [], pins: [], posts: [], moodLog: [], questClaims: [], plant: null, themeId: null });
       db.rooms[code] = room;
     }
     let memberId = cleanStr(b.memberId, 64);
     let member = memberId ? room.members.find(m => m.id === memberId) : null;
     if (!member) {
       memberId = memberId || crypto.randomUUID();
-      member = { id: memberId, name, avatar, joinedAt: Date.now(), lastSeen: Date.now(), mood: null, status: null, sleep: null, location: null };
+      member = { id: memberId, name, avatar, joinedAt: Date.now(), lastSeen: Date.now(), mood: null, status: null, sleep: null, location: null, xp: 0, coins: 0 };
       room.members.push(member);
     } else { member.name = name; member.avatar = avatar; member.lastSeen = Date.now(); }
     save();
@@ -350,6 +365,23 @@ async function handleRequest(req, res) {
     const b = await readBody(req); const c = ctx(b); if (c.error) return sendJson(res, c.error[0], { error: c.error[1] });
     const allowedThemes = new Set(["primary", "sunset", "ocean", "grape", "mint", "night"]);
     c.room.themeId = allowedThemes.has(b.themeId) ? b.themeId : null;
+    return ok(res, c.room);
+  }
+
+  // چالش‌های روزانه + جایزه؛ همان منطق shared quest engine در کلاینت هم استفاده می‌شود.
+  if (req.method === "POST" && u.pathname === "/api/quest/claim") {
+    const b = await readBody(req); const c = ctx(b); if (c.error) return sendJson(res, c.error[0], { error: c.error[1] });
+    const day = cleanStr(b.day, 10) || tehranDay();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day !== tehranDay()) return sendJson(res, 400, { error: "فقط می‌توانی چالش امروز رو جایزه بگیری." });
+    const quest = QuestEngine.questsForDay(day).find(item => item.id === cleanStr(b.questId, 40));
+    if (!quest) return sendJson(res, 400, { error: "این چالش برای امروز فعال نیست." });
+    const already = c.room.questClaims.some(claim => claim.memberId === c.member.id && claim.questId === quest.id && claim.day === day);
+    if (already) return sendJson(res, 409, { error: "این چالش امروز قبلاً جایزه گرفته شده." });
+    const progress = QuestEngine.questProgress(quest, questContext(c.room, c.member, day));
+    if (progress < quest.target) return sendJson(res, 400, { error: "هنوز هدف این چالش کامل نشده." });
+    c.member.xp = (Number(c.member.xp) || 0) + quest.rewardXp;
+    c.member.coins = (Number(c.member.coins) || 0) + quest.rewardCoins;
+    c.room.questClaims.push({ id: crypto.randomUUID(), memberId: c.member.id, questId: quest.id, day, rewardXp: quest.rewardXp, rewardCoins: quest.rewardCoins, ts: Date.now() });
     return ok(res, c.room);
   }
 

@@ -24,7 +24,7 @@
       <div><h1>ویجتول</h1><p>یه فضا برای تو و رفیقت</p></div>
     </div>
     <div class="top-actions">
-      <span id="streakChip" class="chip streak" title="استریک روزانه">🔥 ۰ روز</span>
+      <button id="streakChip" class="chip streak" type="button" data-goto="adventure" title="استرایک، چالش‌ها و دستاوردها">🔥 ۰ روز</button>
       <button id="installBtn" class="chip install hidden" type="button">⬇ نصب اپ</button>
       <span id="onlineChip" class="chip net">🟢 آنلاین</span>
     </div>
@@ -123,6 +123,45 @@
 
       <div class="widget w-plantmini">
         <div class="w-head"><span class="w-icon" id="plantMiniEmoji">🌱</span><div><h3 id="plantMiniName">باغ ما</h3><p class="muted small" id="plantMiniText">هنوز گیاهی نکاشتید — یه بذر انتخاب کنید و باغ رو شروع کنید!</p></div><button class="chip" data-goto="life" type="button">🌿 باغ</button></div>
+      </div>
+    </section>
+
+    <!-- ============ ماجرای روزانه، استرایک و دستاوردها ============ -->
+    <section class="tab-page hidden" data-page="adventure">
+      <div class="card adventure-hero">
+        <div class="row-head"><div><h3>🎮 ماجرای روزانه‌ی تو</h3><p class="muted small">هر روز یه چالش جدید، XP و سکه جمع کن و با رفیقت رقابت کن.</p></div><span id="adventureLevel" class="w-badge">لول ۱</span></div>
+        <div class="adventure-stats">
+          <div><b id="adventureXp">۰</b><small>XP</small></div>
+          <div><b id="adventureCoins">۰</b><small>سکه</small></div>
+          <div><b id="adventureStreak">۰</b><small>استرایک</small></div>
+        </div>
+        <div class="bar adventure-xp-bar"><i id="adventureXpBar"></i></div>
+        <p id="adventureXpHint" class="muted small"></p>
+      </div>
+
+      <div class="card">
+        <div class="row-head"><h3>✅ چالش‌های امروز</h3><span id="questDay" class="w-badge">امروز</span></div>
+        <p class="muted small">هدف رو انجام بده، بعد دکمه‌ی جایزه رو بزن. هر چالش فقط یک بار در روز قابل دریافت است.</p>
+        <div id="questList" class="quest-list"><p class="muted small">در حال آماده‌سازی چالش‌ها…</p></div>
+      </div>
+
+      <div class="card">
+        <div class="row-head"><h3>🏆 نشان‌های من</h3><span id="badgeCount" class="w-badge">۰/۷</span></div>
+        <p class="muted small">نشان‌ها با فعالیت واقعی تو و رفیقت باز می‌شن.</p>
+        <div id="badgeList" class="badge-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-head"><h3>🔥 استرایک و رکورد</h3><span class="w-badge">پیوسته</span></div>
+        <div class="streak-detail"><div><b id="bestStreak">۰</b><small>بهترین رکورد</small></div><div><b id="nextStreak">۳</b><small>روز تا نشان بعدی</small></div></div>
+        <div class="bar"><i id="streakProgressBar"></i></div>
+        <p id="streakHint" class="muted small">با ثبت هر فعالیت روزانه، استرایک‌ت ادامه پیدا می‌کنه.</p>
+      </div>
+
+      <div class="card">
+        <h3>👯 رتبه‌ی هفتگی اتاق</h3>
+        <p class="muted small">امتیاز هفتگی از ثبت‌های فعالیت، پست و پین ساخته می‌شه؛ برای ادامه‌ی رقابت با رفیقت تلاش کن.</p>
+        <div id="leaderboardList" class="leaderboard-list"></div>
       </div>
     </section>
 
@@ -280,15 +319,17 @@
 
   <nav id="bottomNav" class="bottom-nav hidden">
     <button data-tab="home" class="active" type="button"><span>🏠</span>خانه</button>
-    <button data-tab="life" type="button"><span>🌿</span>حیون و باغ</button>
+    <button data-tab="adventure" type="button"><span>🎮</span>ماجرا</button>
+    <button data-tab="life" type="button"><span>🌿</span>حیون</button>
     <button data-tab="history" type="button"><span>📅</span>تاریخچه</button>
-    <button data-tab="friends" type="button"><span>👯</span>رفیق و لحظه‌ها</button>
+    <button data-tab="friends" type="button"><span>👯</span>رفیق</button>
     <button data-tab="settings" type="button"><span>⚙️</span>تنظیمات</button>
   </nav>
 </div>
 
 <div id="toast" class="toast hidden"></div>
 <script src="/api-config.js"></script>
+<script src="/quests.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

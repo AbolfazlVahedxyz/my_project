@@ -281,6 +281,46 @@ body[data-tab]:not([data-tab="home"]) .glass-btn { display: none; }
 .th-ocean { background: linear-gradient(135deg,#e2f1ff,#ddf5ee); } .th-grape { background: linear-gradient(135deg,#f2e9fc,#e9e4ff); }
 .th-mint { background: linear-gradient(135deg,#ddf5ee,#fff3d9); } .th-night { background: linear-gradient(135deg,#403751,#292639); color: #fff !important; }
 
+/* ماجرای روزانه: استرایک، چالش، نشان و رتبه‌بندی */
+.adventure-hero { background: linear-gradient(135deg, color-mix(in srgb, var(--primary-soft) 85%, var(--card)), color-mix(in srgb, var(--peach) 65%, var(--card))); }
+.adventure-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 10px; text-align: center; }
+.adventure-stats > div { background: color-mix(in srgb, var(--card) 72%, transparent); border: 1px solid var(--line); border-radius: 16px; padding: 11px 5px; }
+.adventure-stats b { display: block; font-size: 28px; line-height: 1.1; color: var(--primary); }
+.adventure-stats small { color: var(--muted); font-size: 11px; }
+.adventure-xp-bar i, .quest-item .bar i, #streakProgressBar { background: linear-gradient(90deg, var(--primary), var(--primary-2)); }
+.quest-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.quest-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 17px; background: color-mix(in srgb, var(--card) 76%, var(--bg-soft)); }
+.quest-item.complete { border-color: color-mix(in srgb, var(--primary) 45%, var(--line)); }
+.quest-item.claimed { opacity: .72; }
+.quest-emoji { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 14px; background: var(--primary-soft); font-size: 25px; }
+.quest-main { min-width: 0; }
+.quest-title { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+.quest-title b { font-size: 14px; }
+.quest-title span { color: var(--primary); font-size: 10px; font-weight: 800; white-space: nowrap; }
+.quest-main p { margin: 4px 0 6px; font-size: 11px; line-height: 1.6; }
+.quest-main small { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+.quest-item .bar { height: 7px; margin: 5px 0; }
+.quest-item > button:disabled { cursor: default; opacity: .65; }
+.badge-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
+.badge-item { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 15px; background: color-mix(in srgb, var(--card) 75%, var(--bg-soft)); }
+.badge-item > span { width: 35px; height: 35px; display: grid; place-items: center; flex: none; border-radius: 12px; background: var(--primary-soft); font-size: 21px; }
+.badge-item b { display: block; font-size: 12px; }
+.badge-item small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+.badge-item.locked { opacity: .55; filter: grayscale(.45); }
+.streak-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 13px 0 8px; text-align: center; }
+.streak-detail > div { padding: 10px; border-radius: 15px; background: var(--primary-soft); }
+.streak-detail b { display: block; color: var(--primary); font-size: 29px; }
+.streak-detail small { color: var(--muted); font-size: 11px; }
+.leaderboard-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.leader-row { display: flex; align-items: center; gap: 9px; padding: 10px; border: 1px solid var(--line); border-radius: 15px; background: color-mix(in srgb, var(--card) 75%, var(--bg-soft)); }
+.leader-row.me { border-color: var(--primary); background: var(--primary-soft); }
+.leader-rank { width: 25px; color: var(--primary); font-weight: 900; text-align: center; }
+.leader-avatar { width: 36px; height: 36px; display: grid; place-items: center; flex: none; border-radius: 12px; background: var(--card); font-size: 22px; }
+.leader-main { flex: 1; min-width: 0; }
+.leader-main b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.leader-main small { color: var(--muted); font-size: 10px; }
+.leader-row > strong { color: var(--primary); font-size: 11px; white-space: nowrap; }
+
 /* دسکتاپ: ویجت‌ها مثل یک داشبورد مرتب، نه یک صفحه‌ی خیلی باریک */
 @media (min-width: 901px) {
   .tab-page[data-page="home"] { display: grid; grid-template-columns: repeat(10, minmax(0,1fr)); grid-template-areas: "intro intro intro intro intro intro intro intro intro intro" "group group group group group poop poop poop poop poop" "group group group group group fart fart fart fart fart" "water water water water water miss miss miss miss miss" "pet pet pet sleep sleep sleep sleep sleep sleep sleep" "plant plant plant sleep sleep sleep sleep sleep sleep sleep"; gap: 16px; }
@@ -344,6 +384,11 @@ body[data-tab]:not([data-tab="home"]) .glass-btn { display: none; }
   .bottom-nav button span { font-size: 18px; }
   .toast { top: 10px; font-size: 12px; padding: 10px 14px; }
   .theme-grid { grid-template-columns: 1fr 1fr; }
+  .quest-item { grid-template-columns: auto minmax(0, 1fr); }
+  .quest-item > button { grid-column: 1 / -1; width: 100%; }
+  .badge-list { grid-template-columns: 1fr; }
+  .adventure-stats b { font-size: 23px; }
+  .bottom-nav button { min-width: 0; font-size: 8px; }
 }
 @media (max-width: 390px) {
   .widget-grid-2 { grid-template-columns: 1fr; }

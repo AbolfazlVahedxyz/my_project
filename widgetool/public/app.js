@@ -1,6 +1,7 @@
 // ویجتول — نسخه‌ی کامل: ریدن 💩 • گوز 💨 • آب 💧 • دلتنگی 💌 • حیون 🦦 • باغ 🌿 • خواب 😴 • مود 🫧 • فاصله 📍 • پین 📌 • لحظه‌ها 📸
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const QuestEngine = window.WidgetoolQuests;
 const LS = "widgetool-v1", LS_LOCAL = "widgetool-local-logs-v1", LS_THEME = "widgetool-theme-v1", LS_WALL = "widgetool-wall-v1", LS_SERVER = "widgetool-server-v1", LS_CACHE = "widgetool-cached-state-v2";
 const AVATARS = ["🐼","🦊","🐯","🐸","🦦","🐰","🦄","🐨","🦁","🐙"];
 const SPECIES = ["🦦","🐼","🦊","🐯","🐸","🐰","🦄","🐨","🦁","🐙","🐶","🐱"];
@@ -63,7 +64,7 @@ function readCachedState() {
   try { const value = JSON.parse(localStorage.getItem(LS_CACHE) || "null"); return value && typeof value === "object" ? value : null; } catch { return null; }
 }
 function emptyState(code = "-") {
-  return { code, members: [], logs: [], pets: [], plant: null, pins: [], posts: [], moodLog: [], themeId: null };
+  return { code, members: [], logs: [], pets: [], plant: null, pins: [], posts: [], moodLog: [], questClaims: [], themeId: null };
 }
 function localId(prefix = "local") {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -178,13 +179,13 @@ async function postAction(path, body, msg) {
 /* حالت آفلاین، همین state را روی گوشی تغییر می‌دهد تا هیچ دکمه‌ای بی‌اثر نماند. */
 function localAction(path, body = {}, msg = "") {
   if (!state || !identity) return null;
-  for (const key of ["members", "logs", "pets", "pins", "posts", "moodLog"]) {
+  for (const key of ["members", "logs", "pets", "pins", "posts", "moodLog", "questClaims"]) {
     if (!Array.isArray(state[key])) state[key] = [];
   }
   state.code = "OFFLINE";
   let me = state.members.find(m => m.id === identity.memberId);
   if (!me) {
-    me = { id: identity.memberId, name: identity.name, avatar: identity.avatar, joinedAt: Date.now(), lastSeen: Date.now(), mood: null, status: null, sleep: null, location: null };
+    me = { id: identity.memberId, name: identity.name, avatar: identity.avatar, joinedAt: Date.now(), lastSeen: Date.now(), mood: null, status: null, sleep: null, location: null, xp: 0, coins: 0 };
     state.members.push(me);
   }
   me.lastSeen = Date.now();
@@ -259,6 +260,19 @@ function localAction(path, body = {}, msg = "") {
     if (post && text) { post.comments = Array.isArray(post.comments) ? post.comments : []; post.comments.push({ id: localId("comment"), memberId: me.id, text, ts: Date.now() }); }
   } else if (path === "/api/post/delete") {
     state.posts = state.posts.filter(p => !(p.id === body.postId && p.memberId === me.id));
+  } else if (path === "/api/quest/claim") {
+    const day = String(body.day || todayKey());
+    const quest = QuestEngine.questsForDay(day).find(item => item.id === body.questId);
+    const already = state.questClaims.some(claim => claim.memberId === me.id && claim.questId === body.questId && claim.day === day);
+    const progress = quest ? QuestEngine.questProgress(quest, questContext(me.id, day)) : 0;
+    if (!quest) supported = false;
+    else if (already) { toast("این چالش امروز قبلاً جایزه گرفته شده."); return null; }
+    else if (progress < quest.target) { toast("هنوز هدف این چالش کامل نشده."); return null; }
+    else {
+      me.xp = (Number(me.xp) || 0) + quest.rewardXp;
+      me.coins = (Number(me.coins) || 0) + quest.rewardCoins;
+      state.questClaims.push({ id: localId("quest"), memberId: me.id, questId: quest.id, day, rewardXp: quest.rewardXp, rewardCoins: quest.rewardCoins, ts: Date.now() });
+    }
   } else if (path === "/api/room-theme") {
     state.themeId = body.themeId || null;
   } else supported = false;
@@ -352,11 +366,11 @@ function enterOffline(name, avatar, cached = null) {
   const saved = cached || readCachedState();
   state = { ...emptyState("OFFLINE"), ...(saved || {}) };
   state.code = "OFFLINE";
-  for (const key of ["members", "logs", "pets", "pins", "posts", "moodLog"]) {
+  for (const key of ["members", "logs", "pets", "pins", "posts", "moodLog", "questClaims"]) {
     if (!Array.isArray(state[key])) state[key] = [];
   }
   if (!state.members.some(m => m.id === memberId)) {
-    state.members.push({ id: memberId, name, avatar, joinedAt: Date.now(), lastSeen: Date.now(), mood: null, status: null, sleep: null, location: null });
+    state.members.push({ id: memberId, name, avatar, joinedAt: Date.now(), lastSeen: Date.now(), mood: null, status: null, sleep: null, location: null, xp: 0, coins: 0 });
   }
   const storedLogs = localLogs();
   if (storedLogs.length) state.logs = storedLogs;
@@ -387,12 +401,47 @@ const count = (mid, type, day = todayKey()) => logsOf(mid, day, type).reduce((su
 const waterSips = (mid, day = todayKey()) => logsOf(mid, day, "water").reduce((s, l) => s + (Number(l.amount) || 1), 0);
 const friendOfMine = () => (state?.members || []).find(m => m.id !== identity?.memberId) || null;
 const memberById = (id) => (state?.members || []).find(m => m.id === id);
-function streakDays() {
-  const days = new Set((state?.logs || []).filter(l => l.memberId === identity?.memberId).map(l => l.day));
-  let n = 0, cursor = Date.now();
-  if (!days.has(tehranDayKey(new Date(cursor)))) cursor -= 864e5;
-  while (days.has(tehranDayKey(new Date(cursor)))) { n++; cursor -= 864e5; }
-  return n;
+function dayNumber(day) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ""));
+  if (!match) return null;
+  return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) / 86400000;
+}
+function shiftDay(day, amount) {
+  const value = dayNumber(day);
+  return value === null ? day : new Date((value + amount) * 86400000).toISOString().slice(0, 10);
+}
+function logDay(log) {
+  if (log?.day) return log.day;
+  if (!log?.ts) return "";
+  try { return tehranDayKey(new Date(log.ts)); } catch { return ""; }
+}
+function streakStats(memberId) {
+  const days = new Set((state?.logs || []).filter(log => log.memberId === memberId).map(logDay).filter(day => dayNumber(day) !== null));
+  const today = todayKey();
+  let cursor = days.has(today) ? today : shiftDay(today, -1);
+  let current = 0;
+  while (days.has(cursor) && current < 3660) { current++; cursor = shiftDay(cursor, -1); }
+  const sorted = [...days].map(dayNumber).filter(Number.isFinite).sort((a, b) => a - b);
+  let best = 0, run = 0, previous = null;
+  for (const value of sorted) {
+    run = previous !== null && value === previous + 1 ? run + 1 : 1;
+    best = Math.max(best, run); previous = value;
+  }
+  return { current, best };
+}
+function streakDays() { return identity ? streakStats(identity.memberId).current : 0; }
+function questContext(memberId = identity?.memberId, day = todayKey()) {
+  return {
+    day, memberId, member: memberById(memberId),
+    logs: state?.logs || [], moodLog: state?.moodLog || [], posts: state?.posts || [], pins: state?.pins || [],
+    pets: state?.pets || [], plant: state?.plant,
+    dayOf: ts => tehranDayKey(new Date(ts)),
+  };
+}
+function totalXp(member, memberId = identity?.memberId) {
+  const ownLogs = (state?.logs || []).filter(log => log.memberId === memberId).length;
+  const social = (state?.posts || []).filter(post => post.memberId === memberId).length + (state?.pins || []).filter(pin => pin.fromId === memberId).length;
+  return (Number(member?.xp) || 0) + ownLogs.length * 2 + social * 3;
 }
 function haversineKm(a, b) {
   const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
@@ -401,11 +450,89 @@ function haversineKm(a, b) {
 }
 const petLevel = (p) => Math.floor((p.xp || 0) / 100) + 1;
 
+/* ---------- ماجرای روزانه، استرایک و دستاوردها ---------- */
+function renderAdventure() {
+  if (!state || !identity || !QuestEngine) return;
+  const memberId = identity.memberId;
+  const me = memberById(memberId) || {};
+  const ownLogs = (state.logs || []).filter(log => log.memberId === memberId);
+  const ownPosts = (state.posts || []).filter(post => post.memberId === memberId);
+  const ownPins = (state.pins || []).filter(pin => pin.fromId === memberId);
+  const stats = streakStats(memberId);
+  const xp = totalXp(me, memberId);
+  const level = Math.floor(xp / 100) + 1;
+  const coins = Number(me.coins) || 0;
+  const day = todayKey();
+  const claims = (state.questClaims || []).filter(claim => claim.memberId === memberId);
+  const set = (id, value) => { const element = document.getElementById(id); if (element) element.textContent = value; };
+  const width = (id, value) => { const element = document.getElementById(id); if (element) element.style.width = `${Math.max(0, Math.min(100, value))}%`; };
+
+  set("adventureLevel", `لول ${faNum(level)}`);
+  set("adventureXp", faNum(xp));
+  set("adventureCoins", faNum(coins));
+  set("adventureStreak", faNum(stats.current));
+  set("adventureXpHint", `${faNum(xp % 100)}/۱۰۰ XP تا لول ${faNum(level + 1)}`);
+  width("adventureXpBar", xp % 100);
+
+  const questBox = $("#questList");
+  if (questBox) {
+    questBox.innerHTML = QuestEngine.questsForDay(day).map(quest => {
+      const rawProgress = QuestEngine.questProgress(quest, questContext(memberId, day));
+      const progress = Math.min(quest.target, rawProgress);
+      const claimed = claims.some(claim => claim.questId === quest.id && claim.day === day);
+      const complete = rawProgress >= quest.target;
+      const status = claimed ? "دریافت شده" : complete ? "آماده‌ی جایزه" : "در حال انجام";
+      return `<article class="quest-item ${claimed ? "claimed" : ""} ${complete ? "complete" : ""}">
+        <div class="quest-emoji">${escapeHtml(quest.emoji)}</div>
+        <div class="quest-main"><div class="quest-title"><b>${escapeHtml(quest.title)}</b><span>${status}</span></div>
+        <p>${escapeHtml(quest.description)}</p><div class="bar"><i style="width:${progress / quest.target * 100}%"></i></div>
+        <small>${faNum(progress)}/${faNum(quest.target)} • +${faNum(quest.rewardXp)} XP و +${faNum(quest.rewardCoins)} سکه</small></div>
+        <button class="btn small ${complete && !claimed ? "primary" : "ghost"}" type="button" data-quest-id="${escapeHtml(quest.id)}" ${claimed || !complete ? "disabled" : ""}>${claimed ? "✓ گرفته شد" : complete ? "🎁 دریافت" : "در حال انجام"}</button>
+      </article>`;
+    }).join("");
+  }
+  set("questDay", faDayLabel(day));
+
+  const badges = [
+    { emoji: "🌱", title: "اولین قدم", description: "اولین ثبت فعالیت", unlocked: ownLogs.length > 0 },
+    { emoji: "💧", title: "آب‌رسان", description: "۶ جرعه آب", unlocked: ownLogs.filter(log => log.type === "water").reduce((sum, log) => sum + (Number(log.amount) || 1), 0) >= 6 },
+    { emoji: "🔥", title: "۳ روز پیوسته", description: "استرایک ۳ روزه", unlocked: stats.best >= 3 },
+    { emoji: "⚡", title: "۷ روز پیوسته", description: "استرایک ۷ روزه", unlocked: stats.best >= 7 },
+    { emoji: "💌", title: "رفیق‌یار", description: "اولین پست یا پین", unlocked: ownPosts.length + ownPins.length > 0 },
+    { emoji: "🦦", title: "دوست‌یاب", description: "ساخت اولین حیون", unlocked: (state.pets || []).some(pet => pet.createdBy === memberId) },
+    { emoji: "🎁", title: "چالش‌جو", description: "۳ جایزه‌ی چالش", unlocked: claims.length >= 3 },
+  ];
+  const unlockedCount = badges.filter(badge => badge.unlocked).length;
+  set("badgeCount", `${faNum(unlockedCount)}/${faNum(badges.length)}`);
+  const badgeBox = $("#badgeList");
+  if (badgeBox) badgeBox.innerHTML = badges.map(badge => `<div class="badge-item ${badge.unlocked ? "unlocked" : "locked"}"><span>${badge.unlocked ? badge.emoji : "🔒"}</span><div><b>${escapeHtml(badge.title)}</b><small>${escapeHtml(badge.description)}</small></div></div>`).join("");
+
+  const milestones = [3, 7, 14, 30, 100, 365];
+  const nextMilestone = milestones.find(value => stats.current < value) || milestones[milestones.length - 1];
+  const remaining = Math.max(0, nextMilestone - stats.current);
+  set("bestStreak", faNum(stats.best));
+  set("nextStreak", faNum(remaining));
+  width("streakProgressBar", nextMilestone ? stats.current / nextMilestone * 100 : 100);
+  set("streakHint", stats.current ? `استرایک فعلی ${faNum(stats.current)} روزه است؛ با ثبت یه فعالیت امروز آن را حفظ کن.` : "با اولین ثبت امروز، استرایک جدیدت شروع می‌شه.");
+
+  const weekDays = new Set(Array.from({ length: 7 }, (_, index) => shiftDay(day, -index)));
+  const inWeek = item => weekDays.has(logDay(item));
+  const rows = (state.members || []).map(member => {
+    const logs = (state.logs || []).filter(log => log.memberId === member.id && inWeek(log));
+    const posts = (state.posts || []).filter(post => post.memberId === member.id && inWeek(post)).length;
+    const pins = (state.pins || []).filter(pin => pin.fromId === member.id && inWeek(pin)).length;
+    const score = logs.reduce((sum, log) => sum + (Number(log.amount) || 1), 0) + posts * 3 + pins * 3;
+    return { member, score, streak: streakStats(member.id).current };
+  }).sort((a, b) => b.score - a.score || a.member.name.localeCompare(b.member.name, "fa"));
+  const leaderBox = $("#leaderboardList");
+  if (leaderBox) leaderBox.innerHTML = rows.length ? rows.map((row, index) => `<div class="leader-row ${row.member.id === memberId ? "me" : ""}"><span class="leader-rank">${faNum(index + 1)}</span><span class="leader-avatar">${escapeHtml(row.member.avatar || "🐼")}</span><div class="leader-main"><b>${escapeHtml(row.member.name)}${row.member.id === memberId ? " (من)" : ""}</b><small>🔥 ${faNum(row.streak)} روز استرایک</small></div><strong>${faNum(row.score)} امتیاز</strong></div>`).join("") : `<p class="muted small">هنوز عضوی در اتاق نیست.</p>`;
+}
+
 /* ---------- رندر اصلی ---------- */
 function renderAll() {
   if (!state || !identity) return;
   state = { ...emptyState(state.code), ...state };
-  for (const key of ["members", "logs", "pets", "pins", "posts", "moodLog"]) {
+  for (const key of ["members", "logs", "pets", "pins", "posts", "moodLog", "questClaims"]) {
     if (!Array.isArray(state[key])) state[key] = [];
     state[key] = state[key].filter(Boolean);
   }
@@ -473,6 +600,7 @@ function renderAll() {
   renderWeek(); renderTimeline(); renderMembers(); renderPins(); renderFeed();
   const rc = $("#roomCodeText"); if (rc) rc.textContent = state.code === "OFFLINE" ? "آفلاین" : (state.code || "------");
   if (state.themeId && state.themeId !== selectedTheme) applyTheme(state.themeId);
+  renderAdventure();
   cacheState();
 }
 
@@ -747,6 +875,18 @@ $$(".bottom-nav button").forEach(btn => btn.addEventListener("click", () => swit
 
 /* ---------- کلیک سراسری ---------- */
 document.addEventListener("click", async (e) => {
+  const questBtn = e.target.closest("[data-quest-id]");
+  if (questBtn) {
+    if (!QuestEngine) return;
+    const day = todayKey();
+    const quest = QuestEngine.questsForDay(day).find(item => item.id === questBtn.dataset.questId);
+    if (!quest) return;
+    questBtn.disabled = true;
+    await postAction("/api/quest/claim", { questId: quest.id, day }, `🎁 ${quest.emoji} ${quest.title} کامل شد! +${faNum(quest.rewardXp)} XP و +${faNum(quest.rewardCoins)} سکه`);
+    if (questBtn.isConnected) questBtn.disabled = false;
+    return;
+  }
+
   const logBtn = e.target.closest("[data-log]");
   if (logBtn) { doLog(logBtn.dataset.log, parseInt(logBtn.dataset.amount || "1", 10), e); return; }
 

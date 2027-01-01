@@ -1,7 +1,7 @@
 /* Widgetool service worker: network-first for fresh UI, offline shell as fallback. */
-const CACHE = "widgetool-v5";
+const CACHE = "widgetool-v6";
 const SHELL = [
-  "/", "/index.html", "/fonts.css", "/style.css", "/app.js", "/api-config.js",
+  "/", "/index.html", "/fonts.css", "/style.css", "/app.js", "/api-config.js", "/quests.js",
   "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png",
   "/assets/mascot.svg", "/assets/poop.svg", "/assets/fart.svg", "/assets/water.svg", "/assets/pet.svg",
   "/assets/NotoColorEmoji-colr.woff2", "/assets/NotoColorEmoji-svg.woff2",
