@@ -215,7 +215,7 @@ object VpnState {
     fun onStarted(serverLabel: String, boost: Boolean = false, boostGame: String = "") {
         isRunning = true
         startedAtMs = System.currentTimeMillis()
-        lastError = 
+        lastError = ""
         activeServerLabel = serverLabel
         lastProbeMs = -1L
         lastProbeOk = false
