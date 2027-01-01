@@ -148,3 +148,16 @@ only if none answer); the WARP traffic probe requires both 1.1.1.1:443
 and supercell.com:443 through the tunnel, else it falls back to
 direct+Iranian DNS. Note: 10.202.x/10.139.x resolvers only answer on
 Iranian ISP connections by design.
+
+## v23 addendum — field bugfixes (not-installed, manual DNS, stuck ON)
+
+User field reports: (1) Boost screen claimed Brawl Stars was not
+installed; (2) manual DNS choice was overridden by home auto-best;
+(3) the ON button sometimes never started the VPN. Root causes/fixes:
+Android 11+ package visibility — missing `<queries>` made
+getPackageInfo/getLaunchIntentForPackage fail for installed games;
+manual route picks in Boost now set auto-best off (switchDnsAuto, and
+the pick sticks across home-screen ONs); benchmark completion is
+failsafe-guarded (proceed exactly once, 6s timeout, probe exceptions
+cannot lose the callback) and establish() failures now surface on the
+home status line via VpnState.lastError instead of failing silently.

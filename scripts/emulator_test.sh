@@ -279,6 +279,10 @@ sleep 1
 AM_OUT=$(adb shell am start -W -n "$PKG/.BoostActivity" --ez warp_on true 2>&1 | tail -3 | tr '\n' ' ' | cut -c1-180 || true)
 note "boost warp am start: $AM_OUT"
 sleep 2
+# v23: manual/auto DNS switch must exist and be tappable on Boost screen
+tap_after_scroll "switchDnsAuto" dns_auto_switch || true
+sleep 1
+screenshot "07b_dns_auto_switch.png" || true
 tap_after_scroll "buttonBoost" warp_on || true
 sleep 40
 WARP_UP=$(adb logcat -d 2>/dev/null | grep -c "WarpTunnel UP" || true)

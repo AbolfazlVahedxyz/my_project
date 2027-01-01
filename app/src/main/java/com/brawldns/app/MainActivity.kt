@@ -110,11 +110,20 @@ class MainActivity : AppCompatActivity() {
         if (Prefs.isAutoBestEnabled(this)) {
             binding.buttonToggle.isEnabled = false
             binding.buttonToggle.text = "در حال یافتن سریع‌ترین سرور…"
-            benchmarkAll {
-                binding.buttonToggle.isEnabled = true
-                pickFastestInternal()
-                proceedToVpn()
+            // v23 failsafe: proceed exactly once — via the benchmark
+            // callback normally, or after 6s if that callback is ever lost
+            // (activity recreated mid-benchmark), so the big button can
+            // never stay stuck disabled.
+            val proceeded = java.util.concurrent.atomic.AtomicBoolean(false)
+            fun proceedOnce() {
+                if (proceeded.compareAndSet(false, true)) {
+                    binding.buttonToggle.isEnabled = true
+                    pickFastestInternal()
+                    proceedToVpn()
+                }
             }
+            benchmarkAll { proceedOnce() }
+            handler.postDelayed({ proceedOnce() }, 6000)
         } else {
             proceedToVpn()
         }
@@ -168,7 +177,11 @@ class MainActivity : AppCompatActivity() {
         val remaining = AtomicInteger(DnsPresets.ALL.size)
         for (preset in DnsPresets.ALL) {
             benchmarkPool.execute {
-                val ms = DnsBenchmark.pingBestOf(preset.ip, preset.secondaryIp, timeoutMs = 2000)
+                val ms = try {
+                    DnsBenchmark.pingBestOf(preset.ip, preset.secondaryIp, timeoutMs = 2000)
+                } catch (_: Exception) {
+                    null
+                }
                 runOnUiThread {
                     latencyById[preset.id] = ms
                     if (remaining.decrementAndGet() == 0) {
@@ -207,6 +220,7 @@ class MainActivity : AppCompatActivity() {
     // ---------------------------------------------------------------- status
 
     private fun refreshToggleUi() {
+        binding.buttonToggle.isEnabled = true
         val on = VpnState.isRunning
         binding.buttonToggle.text = getString(if (on) R.string.big_on else R.string.big_off)
         binding.buttonToggle.backgroundTintList = ColorStateList.valueOf(
@@ -235,6 +249,10 @@ class MainActivity : AppCompatActivity() {
     /** One-line background status: WARP verified / WARP fallback / direct DNS. */
     private fun diagText(): String {
         if (!VpnState.isRunning) {
+            if (VpnState.lastError.isNotBlank()) return VpnState.lastError
+            if (!Prefs.isAutoBestEnabled(this)) {
+                return "DNS دستی: ${Prefs.effectivePreset(this)?.label ?: "-"}"
+            }
             return if (Prefs.isWarpEnabled(this)) {
                 "حالت خودکار: اول WARP — اگر مسیر خراب باشد، مستقیم ادامه می‌دهد"
             } else {

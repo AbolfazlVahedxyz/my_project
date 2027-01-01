@@ -22,6 +22,18 @@
         android:name="android.hardware.telephony"
         android:required="false" />
 
+    <!-- Android 11+ package visibility (v23): without <queries>, installed
+         games look "not installed" and launch intents return null even
+         though they are installed. -->
+    <queries>
+        <package android:name="com.supercell.brawlstars" />
+        <package android:name="com.supercell.clashroyale" />
+        <package android:name="com.supercell.clashofclans" />
+        <package android:name="com.tencent.ig" />
+        <package android:name="com.dts.freefireth" />
+        <package android:name="com.activision.callofduty.shooter" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

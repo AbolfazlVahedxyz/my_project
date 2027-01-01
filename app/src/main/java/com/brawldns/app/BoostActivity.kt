@@ -51,10 +51,21 @@ class BoostActivity : AppCompatActivity() {
         binding.buttonBoost.setOnClickListener { toggleBoost() }
         binding.buttonLaunchGame.setOnClickListener { launchSelectedGame() }
         binding.buttonShareLag.setOnClickListener { shareLagReport() }
+        initDnsAutoSwitch()
         initRelayFromPrefs()
         binding.switchRelay.setOnCheckedChangeListener { _, on -> onRelayToggled(on) }
         initWarpFromPrefs()
         binding.switchWarp.setOnCheckedChangeListener { _, on -> onWarpToggled(on) }
+    }
+
+    /** v23: auto-best switch for the DNS route list (manual pick turns it off). */
+    private fun initDnsAutoSwitch() {
+        val sw = binding.switchDnsAuto
+        sw.isChecked = Prefs.isAutoBestEnabled(this)
+        sw.setOnCheckedChangeListener { _, on ->
+            Prefs.setAutoBestEnabled(this, on)
+            refreshAll()
+        }
     }
 
     /** v17 relay config: fields + switch from Prefs (intent extras win, for deep links/tests). */
@@ -169,6 +180,10 @@ class BoostActivity : AppCompatActivity() {
     private fun selectRoute(preset: DnsPreset) {
         Prefs.setPresetId(this, preset.id)
         Prefs.setCustomIp(this, "")
+        // v23: a manual DNS pick must stick — the home-screen auto-best
+        // would otherwise override it on the next ON.
+        Prefs.setAutoBestEnabled(this, false)
+        if (binding.switchDnsAuto.isChecked) binding.switchDnsAuto.isChecked = false
         if (VpnState.isRunning) {
             launchBoostVpn()
         }
@@ -239,6 +254,13 @@ class BoostActivity : AppCompatActivity() {
             row.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
             row.setBackgroundColor(if (on) 0x3322D3EE else 0x00000000)
         }
+        val autoDns = Prefs.isAutoBestEnabled(this)
+        if (binding.switchDnsAuto.isChecked != autoDns) {
+            binding.switchDnsAuto.isChecked = autoDns
+        }
+        binding.textDnsManual.text = getString(
+            if (autoDns) R.string.dns_auto_mode else R.string.dns_manual_mode
+        )
         refreshStatus()
     }
 

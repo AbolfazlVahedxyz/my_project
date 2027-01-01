@@ -164,6 +164,15 @@ object VpnState {
     var warpFallback: Boolean = false
         private set
 
+    /** v23: last start-failure reason shown on the home screen status line. */
+    @Volatile
+    var lastError: String = ""
+        private set
+
+    fun setLastError(msg: String) {
+        lastError = msg
+    }
+
     fun onWarpSession(serverLabel: String, boost: Boolean, boostGame: String, endpoint: String) {
         onStarted(serverLabel, boost, boostGame)
         warpMode = true
@@ -206,6 +215,7 @@ object VpnState {
     fun onStarted(serverLabel: String, boost: Boolean = false, boostGame: String = "") {
         isRunning = true
         startedAtMs = System.currentTimeMillis()
+        lastError = 
         activeServerLabel = serverLabel
         lastProbeMs = -1L
         lastProbeOk = false
@@ -248,6 +258,7 @@ object VpnState {
         warpHealthy = false
         warpHandshakeAgeSec = -1L
         warpFallback = false
+        lastError = ""
     }
 
     fun uptimeMs(): Long =

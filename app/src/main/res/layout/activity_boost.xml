@@ -89,6 +89,25 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:orientation="vertical" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchDnsAuto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/dns_auto_label"
+                    android:textColor="@color/bd_text_on_dark"
+                    android:textSize="14sp"
+                    app:thumbTint="@color/bd_cyan"
+                    app:trackTint="@color/bd_navy_light" />
+
+                <TextView
+                    android:id="@+id/textDnsManual"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/bd_subtext_on_dark"
+                    android:textSize="13sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

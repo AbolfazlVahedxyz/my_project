@@ -295,6 +295,7 @@ class DnsVpnService : VpnService() {
         if (vpnInterface == null) {
             Log.e(TAG, "VPN establish() returned null - VPN permission missing?")
             VpnState.onStopped()
+            VpnState.setLastError("روشن نشد: VPN دیگری فعال است یا مجوز VPN داده نشده")
             stopSelf()
             return
         }

@@ -104,4 +104,8 @@
     <string name="advanced_settings">تنظیمات پیشرفته</string>
     <string name="footer_logs">گزارش‌ها</string>
     <string name="footer_help">راهنما</string>
+    <!-- v23 manual/auto DNS mode (Boost screen) -->
+    <string name="dns_auto_label">انتخاب سریع‌ترین DNS (خودکار)</string>
+    <string name="dns_manual_mode">حالت دستی: DNS انتخاب‌شده ثابت می‌ماند</string>
+    <string name="dns_auto_mode">حالت خودکار: سریع‌ترین DNS جواب‌دهنده انتخاب می‌شود</string>
 </resources>
