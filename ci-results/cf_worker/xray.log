@@ -1,11 +1,11 @@
 Xray 26.12.22 (Xray, Penetrates Everything.) cb0b20e (go1.27.5 linux/amd64)
 A unified platform for anti-censorship.
-2027/01/01 13:46:07.273740 [Info] infra/conf/serial: Reading config: &{Name:/tmp/cf_local.json Format:json}
-2027/01/01 13:46:07.274389 [Warning] common/errors: The feature WebSocket transport (with ALPN http/1.1, etc.) is deprecated, not recommended for using and might be removed. Please migrate to XHTTP H2 & H3 as soon as possible.
-2027/01/01 13:46:07.274407 [Warning] common/errors: This feature "host" in "headers" is deprecated, will be removed soon and being migrated to independent "host". Please update your config(s) according to release note and documentation before removal.
-2027/01/01 13:46:07.274886 [Warning] core: Xray 26.12.22 started
-2027/01/01 13:46:11.270676 from tcp:127.0.0.1:44364 accepted tcp:api.country.is:443
-2027/01/01 13:46:11.451274 from tcp:127.0.0.1:44378 accepted tcp:www.gstatic.com:443
-2027/01/01 13:46:11.499483 from tcp:127.0.0.1:44394 accepted tcp:www.google.com:443
-2027/01/01 13:46:11.583827 from tcp:127.0.0.1:44406 accepted tcp:www.tiktok.com:443
-2027/01/01 13:46:12.313100 from tcp:127.0.0.1:44414 accepted tcp:www.instagram.com:443
+2027/01/02 12:22:47.711760 [Info] infra/conf/serial: Reading config: &{Name:/tmp/cf_local.json Format:json}
+2027/01/02 12:22:47.712367 [Warning] common/errors: The feature WebSocket transport (with ALPN http/1.1, etc.) is deprecated, not recommended for using and might be removed. Please migrate to XHTTP H2 & H3 as soon as possible.
+2027/01/02 12:22:47.712397 [Warning] common/errors: This feature "host" in "headers" is deprecated, will be removed soon and being migrated to independent "host". Please update your config(s) according to release note and documentation before removal.
+2027/01/02 12:22:47.712864 [Warning] core: Xray 26.12.22 started
+2027/01/02 12:22:51.707625 from tcp:127.0.0.1:54670 accepted tcp:api.country.is:443
+2027/01/02 12:22:52.126780 from tcp:127.0.0.1:54684 accepted tcp:www.gstatic.com:443
+2027/01/02 12:22:52.234016 from tcp:127.0.0.1:54690 accepted tcp:www.google.com:443
+2027/01/02 12:22:52.373570 from tcp:127.0.0.1:54696 accepted tcp:www.tiktok.com:443
+2027/01/02 12:22:52.947160 from tcp:127.0.0.1:54708 accepted tcp:www.instagram.com:443

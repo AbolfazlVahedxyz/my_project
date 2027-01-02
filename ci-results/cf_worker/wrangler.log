@@ -8,12 +8,12 @@ env.PATH ("/")                                         Environment Variable     
 
 ⎔ Starting local server...
 [wrangler:info] Ready on http://127.0.0.1:8787
-[wrangler:info] GET / 200 OK (13ms)
+[wrangler:info] GET / 200 OK (15ms)
 [wrangler:info] GET / 200 OK (4ms)
 [wrangler:info] GET / 101 Switching Protocols (4ms)
-[wrangler:info] GET / 101 Switching Protocols (4ms)
 [wrangler:info] GET / 101 Switching Protocols (3ms)
-[wrangler:info] GET / 101 Switching Protocols (4ms)
 [wrangler:info] GET / 101 Switching Protocols (3ms)
+[wrangler:info] GET / 101 Switching Protocols (3ms)
+[wrangler:info] GET / 101 Switching Protocols (2ms)
 [wrangler:info] GET / 101 Switching Protocols (3ms)
 [wrangler:info] GET / 101 Switching Protocols (3ms)
