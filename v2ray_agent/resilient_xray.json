@@ -23,10 +23,10 @@
   ],
   "outbounds": [
     {
-      "tag": "ss-95.155.131.153-19999-0",
+      "tag": "ss-64.204.147.252-19999-0",
       "protocol": "shadowsocks",
       "settings": {
-        "address": "95.155.131.153",
+        "address": "64.204.147.252",
         "port": 19999,
         "method": "aes-256-gcm",
         "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
@@ -37,10 +37,10 @@
       }
     },
     {
-      "tag": "ss-95.155.131.27-19999-1",
+      "tag": "ss-158.173.196.82-19999-1",
       "protocol": "shadowsocks",
       "settings": {
-        "address": "95.155.131.27",
+        "address": "158.173.196.82",
         "port": 19999,
         "method": "aes-256-gcm",
         "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
@@ -51,10 +51,10 @@
       }
     },
     {
-      "tag": "ss-95.155.131.54-19999-2",
+      "tag": "ss-64.204.147.225-19999-2",
       "protocol": "shadowsocks",
       "settings": {
-        "address": "95.155.131.54",
+        "address": "64.204.147.225",
         "port": 19999,
         "method": "aes-256-gcm",
         "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
@@ -65,10 +65,10 @@
       }
     },
     {
-      "tag": "ss-95.155.131.18-19999-3",
+      "tag": "ss-158.173.197.18-19999-3",
       "protocol": "shadowsocks",
       "settings": {
-        "address": "95.155.131.18",
+        "address": "158.173.197.18",
         "port": 19999,
         "method": "aes-256-gcm",
         "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
@@ -79,10 +79,10 @@
       }
     },
     {
-      "tag": "ss-199.189.85.72-19999-4",
+      "tag": "ss-158.173.198.18-19999-4",
       "protocol": "shadowsocks",
       "settings": {
-        "address": "199.189.85.72",
+        "address": "158.173.198.18",
         "port": 19999,
         "method": "aes-256-gcm",
         "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
@@ -93,10 +93,10 @@
       }
     },
     {
-      "tag": "ss-151.242.31.45-19999-5",
+      "tag": "ss-151.242.31.171-19999-5",
       "protocol": "shadowsocks",
       "settings": {
-        "address": "151.242.31.45",
+        "address": "151.242.31.171",
         "port": 19999,
         "method": "aes-256-gcm",
         "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
@@ -107,193 +107,7 @@
       }
     },
     {
-      "tag": "ss-87.82.61.27-19999-6",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "87.82.61.27",
-        "port": 19999,
-        "method": "aes-256-gcm",
-        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "ss-173.208.209.34-19999-7",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "173.208.209.34",
-        "port": 19999,
-        "method": "aes-256-gcm",
-        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "ss-87.82.61.54-19999-8",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "87.82.61.54",
-        "port": 19999,
-        "method": "aes-256-gcm",
-        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "ss-87.82.61.45-19999-9",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "87.82.61.45",
-        "port": 19999,
-        "method": "aes-256-gcm",
-        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "ss-23.108.41.68-19999-10",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "23.108.41.68",
-        "port": 19999,
-        "method": "aes-256-gcm",
-        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "ss-151.242.31.99-19999-11",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "151.242.31.99",
-        "port": 19999,
-        "method": "aes-256-gcm",
-        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "ss-95.155.131.99-19999-12",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "95.155.131.99",
-        "port": 19999,
-        "method": "aes-256-gcm",
-        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "ss-23.108.41.71-19999-13",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "23.108.41.71",
-        "port": 19999,
-        "method": "aes-256-gcm",
-        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "vless-piracy-android.video-streams.org-443-14",
-      "protocol": "vless",
-      "settings": {
-        "address": "piracy-android.video-streams.org",
-        "port": 443,
-        "id": "90e2a611-00c9-48b5-b101-7e0fc7a77438",
-        "encryption": "none",
-        "multiplex": {
-          "enabled": true,
-          "concurrency": 8
-        }
-      },
-      "streamSettings": {
-        "network": "ws",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "piracy-android.video-streams.org",
-          "fingerprint": "chrome",
-          "alpn": [
-            "http/1.1"
-          ],
-          "allowInsecure": false
-        },
-        "wsSettings": {
-          "path": "/ws",
-          "headers": {
-            "Host": "piracy-android.video-streams.org"
-          }
-        }
-      }
-    },
-    {
-      "tag": "ss-23.108.41.82-19999-15",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "23.108.41.82",
-        "port": 19999,
-        "method": "aes-256-gcm",
-        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "ss-64.204.147.207-19999-16",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "64.204.147.207",
-        "port": 19999,
-        "method": "aes-256-gcm",
-        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "ss-23.108.41.72-19999-17",
-      "protocol": "shadowsocks",
-      "settings": {
-        "address": "23.108.41.72",
-        "port": 19999,
-        "method": "aes-256-gcm",
-        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "none"
-      }
-    },
-    {
-      "tag": "ss-212.60.154.9-19999-18",
+      "tag": "ss-212.60.154.9-19999-6",
       "protocol": "shadowsocks",
       "settings": {
         "address": "212.60.154.9",
@@ -307,10 +121,10 @@
       }
     },
     {
-      "tag": "ss-64.204.147.243-19999-19",
+      "tag": "ss-158.173.198.9-19999-7",
       "protocol": "shadowsocks",
       "settings": {
-        "address": "64.204.147.243",
+        "address": "158.173.198.9",
         "port": 19999,
         "method": "aes-256-gcm",
         "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
@@ -321,7 +135,133 @@
       }
     },
     {
-      "tag": "ss-64.204.147.234-19999-20",
+      "tag": "ss-158.173.199.9-19999-8",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "158.173.199.9",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-151.242.31.81-19999-9",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "151.242.31.81",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-136.176.125.9-19999-10",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "136.176.125.9",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-64.204.147.198-19999-11",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "64.204.147.198",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-64.204.147.207-19999-12",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "64.204.147.207",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-64.204.147.117-19999-13",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "64.204.147.117",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-64.204.147.162-19999-14",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "64.204.147.162",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-64.204.147.153-19999-15",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "64.204.147.153",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-64.204.147.189-19999-16",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "64.204.147.189",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-64.204.147.234-19999-17",
       "protocol": "shadowsocks",
       "settings": {
         "address": "64.204.147.234",
@@ -335,7 +275,7 @@
       }
     },
     {
-      "tag": "ss-151.242.31.63-19999-21",
+      "tag": "ss-151.242.31.63-19999-18",
       "protocol": "shadowsocks",
       "settings": {
         "address": "151.242.31.63",
@@ -349,10 +289,10 @@
       }
     },
     {
-      "tag": "ss-151.242.31.36-19999-22",
+      "tag": "ss-151.242.31.45-19999-19",
       "protocol": "shadowsocks",
       "settings": {
-        "address": "151.242.31.36",
+        "address": "151.242.31.45",
         "port": 19999,
         "method": "aes-256-gcm",
         "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
@@ -363,7 +303,21 @@
       }
     },
     {
-      "tag": "ss-64.204.147.216-19999-23",
+      "tag": "ss-151.242.31.153-19999-20",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "151.242.31.153",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-64.204.147.216-19999-21",
       "protocol": "shadowsocks",
       "settings": {
         "address": "64.204.147.216",
@@ -377,10 +331,38 @@
       }
     },
     {
-      "tag": "ss-158.173.197.9-19999-24",
+      "tag": "ss-95.155.131.54-19999-22",
       "protocol": "shadowsocks",
       "settings": {
-        "address": "158.173.197.9",
+        "address": "95.155.131.54",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-64.204.147.90-19999-23",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "64.204.147.90",
+        "port": 19999,
+        "method": "aes-256-gcm",
+        "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "none"
+      }
+    },
+    {
+      "tag": "ss-151.242.31.36-19999-24",
+      "protocol": "shadowsocks",
+      "settings": {
+        "address": "151.242.31.36",
         "port": 19999,
         "method": "aes-256-gcm",
         "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
@@ -755,31 +737,31 @@
   ],
   "observatory": {
     "subjectSelector": [
-      "ss-95.155.131.153-19999-0",
-      "ss-95.155.131.27-19999-1",
-      "ss-95.155.131.54-19999-2",
-      "ss-95.155.131.18-19999-3",
-      "ss-199.189.85.72-19999-4",
-      "ss-151.242.31.45-19999-5",
-      "ss-87.82.61.27-19999-6",
-      "ss-173.208.209.34-19999-7",
-      "ss-87.82.61.54-19999-8",
-      "ss-87.82.61.45-19999-9",
-      "ss-23.108.41.68-19999-10",
-      "ss-151.242.31.99-19999-11",
-      "ss-95.155.131.99-19999-12",
-      "ss-23.108.41.71-19999-13",
-      "vless-piracy-android.video-streams.org-443-14",
-      "ss-23.108.41.82-19999-15",
-      "ss-64.204.147.207-19999-16",
-      "ss-23.108.41.72-19999-17",
-      "ss-212.60.154.9-19999-18",
-      "ss-64.204.147.243-19999-19",
-      "ss-64.204.147.234-19999-20",
-      "ss-151.242.31.63-19999-21",
-      "ss-151.242.31.36-19999-22",
-      "ss-64.204.147.216-19999-23",
-      "ss-158.173.197.9-19999-24",
+      "ss-64.204.147.252-19999-0",
+      "ss-158.173.196.82-19999-1",
+      "ss-64.204.147.225-19999-2",
+      "ss-158.173.197.18-19999-3",
+      "ss-158.173.198.18-19999-4",
+      "ss-151.242.31.171-19999-5",
+      "ss-212.60.154.9-19999-6",
+      "ss-158.173.198.9-19999-7",
+      "ss-158.173.199.9-19999-8",
+      "ss-151.242.31.81-19999-9",
+      "ss-136.176.125.9-19999-10",
+      "ss-64.204.147.198-19999-11",
+      "ss-64.204.147.207-19999-12",
+      "ss-64.204.147.117-19999-13",
+      "ss-64.204.147.162-19999-14",
+      "ss-64.204.147.153-19999-15",
+      "ss-64.204.147.189-19999-16",
+      "ss-64.204.147.234-19999-17",
+      "ss-151.242.31.63-19999-18",
+      "ss-151.242.31.45-19999-19",
+      "ss-151.242.31.153-19999-20",
+      "ss-64.204.147.216-19999-21",
+      "ss-95.155.131.54-19999-22",
+      "ss-64.204.147.90-19999-23",
+      "ss-151.242.31.36-19999-24",
       "vless-45.137.201.245-443-25",
       "vless-45.137.201.93-443-26",
       "vless-81.180.93.162-858-27",
@@ -806,31 +788,31 @@
       {
         "tag": "balancer",
         "selector": [
-          "ss-95.155.131.153-19999-0",
-          "ss-95.155.131.27-19999-1",
-          "ss-95.155.131.54-19999-2",
-          "ss-95.155.131.18-19999-3",
-          "ss-199.189.85.72-19999-4",
-          "ss-151.242.31.45-19999-5",
-          "ss-87.82.61.27-19999-6",
-          "ss-173.208.209.34-19999-7",
-          "ss-87.82.61.54-19999-8",
-          "ss-87.82.61.45-19999-9",
-          "ss-23.108.41.68-19999-10",
-          "ss-151.242.31.99-19999-11",
-          "ss-95.155.131.99-19999-12",
-          "ss-23.108.41.71-19999-13",
-          "vless-piracy-android.video-streams.org-443-14",
-          "ss-23.108.41.82-19999-15",
-          "ss-64.204.147.207-19999-16",
-          "ss-23.108.41.72-19999-17",
-          "ss-212.60.154.9-19999-18",
-          "ss-64.204.147.243-19999-19",
-          "ss-64.204.147.234-19999-20",
-          "ss-151.242.31.63-19999-21",
-          "ss-151.242.31.36-19999-22",
-          "ss-64.204.147.216-19999-23",
-          "ss-158.173.197.9-19999-24",
+          "ss-64.204.147.252-19999-0",
+          "ss-158.173.196.82-19999-1",
+          "ss-64.204.147.225-19999-2",
+          "ss-158.173.197.18-19999-3",
+          "ss-158.173.198.18-19999-4",
+          "ss-151.242.31.171-19999-5",
+          "ss-212.60.154.9-19999-6",
+          "ss-158.173.198.9-19999-7",
+          "ss-158.173.199.9-19999-8",
+          "ss-151.242.31.81-19999-9",
+          "ss-136.176.125.9-19999-10",
+          "ss-64.204.147.198-19999-11",
+          "ss-64.204.147.207-19999-12",
+          "ss-64.204.147.117-19999-13",
+          "ss-64.204.147.162-19999-14",
+          "ss-64.204.147.153-19999-15",
+          "ss-64.204.147.189-19999-16",
+          "ss-64.204.147.234-19999-17",
+          "ss-151.242.31.63-19999-18",
+          "ss-151.242.31.45-19999-19",
+          "ss-151.242.31.153-19999-20",
+          "ss-64.204.147.216-19999-21",
+          "ss-95.155.131.54-19999-22",
+          "ss-64.204.147.90-19999-23",
+          "ss-151.242.31.36-19999-24",
           "vless-45.137.201.245-443-25",
           "vless-45.137.201.93-443-26",
           "vless-81.180.93.162-858-27",
